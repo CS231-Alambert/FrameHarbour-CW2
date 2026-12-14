@@ -43,8 +43,8 @@ Native browser test on the live site: JPEG upload, RIPS detail, UIPS caption
 save, Inspect image, Translate caption, DIPS delete — all succeeded; gallery
 ended empty.
 
-GitHub Actions connected and successful; latest run after docs/native updates is
-in the repository Actions history. Workflow: `.github/workflows/build.yml`
+GitHub Actions connected and successful; native migration run `49304677815`
+succeeded (commit `0c0de0d`). Workflow: `.github/workflows/build.yml`
 (checkout v7 for the SHA-256 repository; real `FRAMEHARBOUR_CONFIG` secret).
 
 ## Remaining

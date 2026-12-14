@@ -60,7 +60,7 @@ and the native Blob/Cosmos connector workflow design.
 - [x] Storage CORS + Logic Apps CORS/preflight verified in the browser
 - [x] Functions/Translator deployed and tested (JPEG metadata, Welsh translation)
 - [x] Deployed UI upload/detail/update/inspect/delete tested
-- [x] Native Blob/Cosmos connector Logic Apps migrated and verified (2026-12-14)
+- [x] Native Blob/Cosmos connector Logic Apps migrated and verified (2026-12-14; CI run 49304677815)
 - [x] GitHub Actions connected and successful (artifact `frameharbour-web`)
 - [ ] Real-data video recording
 
