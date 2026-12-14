@@ -56,6 +56,7 @@ Repository: `https://github.com/CS231-Alambert/FrameHarbour-CW2`.
 - Workflow: `.github/workflows/build.yml`; `actions/checkout@v7` (required for
   the SHA-256 remote); Node 22; tests; build; artifact `frameharbour-web`.
 - Native migration commit `0c0de0d` triggered run `49304677815` — success.
+- Latest docs/native snapshot run `49304806247` — success.
   The local repo is SHA-1 while the GitHub repo is SHA-256, so pushes were
   done through a SHA-256 mirror clone.
 

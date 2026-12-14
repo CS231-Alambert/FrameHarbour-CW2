@@ -6,10 +6,11 @@ Project: `D:\CourseWork\CloudNativeDevelopment\cw2-frameharbour`
 
 ## Authority hierarchy used
 
-1. CW2 brief / FTUG
-2. CW1 FrameHarbour design deck
-3. Lab 9 `Multimedia Sharing App` / `Asset Tracker App`
-4. `eventlens-web` — visual reference only; not the CW2 baseline
+1. Detailed guidance subtitles (`guidance/cw2-detailed-guidance.txt`)
+2. CW2 brief / FTUG / Module Handbook
+3. CW1 FrameHarbour design deck
+4. Lab 6/8 connector patterns + Lab 7/12 advanced features
+5. Lab 9 sample apps (pattern only); `eventlens-*` low-authority reference
 
 ## Implemented
 
@@ -25,7 +26,7 @@ Project: `D:\CourseWork\CloudNativeDevelopment\cw2-frameharbour`
   with `/eventID`, five native Logic Apps Blob/Cosmos connector workflows, API connections, and Translator.
 - Two advanced features deployed and tested:
   JPEG inspector (`width/height/size/contentType`) and caption translator.
-- CI/CD: GitHub Actions workflow `.github/workflows/build.yml`; successful run 49291840896 on CS231-Alambert/FrameHarbour-CW2 with real secret; local build script too.
+- CI/CD: GitHub Actions workflow `.github/workflows/build.yml`; successful run 49304806247 on CS231-Alambert/FrameHarbour-CW2 with real secret; local build script too.
 - Evidence: `EVIDENCE.md`, `ARCHITECTURE.md`, `NATIVE-CONNECTORS.md`, `REQUIREMENTS-MATRIX.md`, `TRACEABILITY.md`, `VIDEO-PLAN.md`.
 
 ## Verified on the live deployment
@@ -56,12 +57,14 @@ PASS RIPS after delete 404
 ALL MOCK CRUD CHECKS PASSED
 ```
 
-## Important architecture difference
+## Architecture
 
-The five public endpoints are Logic Apps. Their actions call a Function storage
-adapter because Logic Apps cannot compute the Cosmos DB master-key HMAC without
-placing the key in a workflow definition. Blob and Cosmos are still the real
-storage layer. Explain this in the video.
+The five public endpoints are native Logic Apps workflows using Azure Blob and
+Cosmos DB connector actions: IUPS `Create blob (V2)` + `Create or update document
+(V3)`; RAI `Get all documents (V3)`; RIPS `Get a document (V2)`; UIPS Get +
+`Replace a document (V2)`; DIPS Get + `Delete blob (V2)` + `Delete a document
+(V2)`. API connections hold the Blob/Cosmos keys. The earlier Function CRUD
+adapter was removed. See `NATIVE-CONNECTORS.md`.
 
 ## Azure status
 
@@ -80,5 +83,6 @@ The earlier `frameharbour-rg` was deleted on 2026-11-11 to stop billing.
 ## Security
 
 Never commit `js/config.js`; it contains trigger signatures and a read SAS.
-The write SAS, Cosmos key and Translator key belong only in Function App
-settings.
+Blob/Cosmos keys live in the two API connection resources; the Translator key
+is a Function App setting. `inspect`/`translate` Functions remain advanced
+feature HTTP endpoints; no CRUD Function remains.

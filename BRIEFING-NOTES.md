@@ -37,7 +37,7 @@ The workspace map is in `../WORKSPACE-USAGE.md`.
 | Implement CW1 in Azure | Live deployment rebuilt 2026-11-20; revalidated 2026-12-14 |
 | Blob Storage | Storage `$web` + private `media`; tested |
 | REST APIs / Logic Apps | Five Logic Apps; tested IUPS/RAI/RIPS/UIPS/DIPS |
-| CI/CD | GitHub Actions connected and successful (run 49293979040, real secret) |
+| CI/CD | GitHub Actions connected and successful (run 49304806247, real secret) |
 | Advanced features (20%) | JPEG inspector + Translator deployed and tested |
 | 5-minute video | Not recorded; script in `VIDEO-SCRIPT.md`; plan in `VIDEO-PLAN.md` |
 | Face visible | User must record |

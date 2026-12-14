@@ -9,7 +9,7 @@ them. This file lists what is still missing or deliberately different.
 | # | Gap | Severity | Current state | Action |
 |---|---|---|---|---|
 | A1 | **No 5-minute video** | Critical | Only `VIDEO-SCRIPT.md` / `VIDEO-PLAN.md`; no recording | Record ≤5 min, camera on, walk through live site + Azure portal + CI/CD |
-| A2 | **GitHub Actions run** | ✅ Resolved | Run `49291840896` succeeded using the real `FRAMEHARBOUR_CONFIG` secret; artifact `frameharbour-web` uploaded. Run URL: https://github.com/CS231-Alambert/FrameHarbour-CW2/actions/runs/49291840896 | Show this run in the video |
+| A2 | **GitHub Actions run** | ✅ Resolved | Run `49304806247` succeeded using the real `FRAMEHARBOUR_CONFIG` secret; artifact `frameharbour-web` uploaded. Run URL: https://github.com/CS231-Alambert/FrameHarbour-CW2/actions/runs/49304806247 | Show this run in the video |
 | A3 | **Test image / real photos** | High | Live gallery is currently empty; verification image was deleted | Upload real event photos before recording |
 | A4 | **Source of work must be the live deployment** | High | Live deployment exists at `https://frameharbour20261120.z7.web.core.windows.net/`; earlier links/old resource names are dead | Use current names/URLs only in the video |
 
@@ -30,7 +30,7 @@ exact lab steps differ from the implementation, say so in the video.
 | # | Difference | Why | Risk |
 |---|---|---|---|
 | C1 | **Native Blob/Cosmos connectors** | ✅ Resolved 2026-12-14: five native workflows use Create blob (V2), Create/update document (V3), Get all documents (V3), Get a document (V2), Replace a document (V2), Delete blob (V2), Delete a document (V2). Function CRUD adapter removed. | Verified via native cloud CRUD and browser UI. See `NATIVE-CONNECTORS.md`. |
-| C2 | CI/CD is **GitHub Actions**, not Azure DevOps | Detailed guidance explicitly says Git/GitHub Actions; Azure YAML is kept as an optional alternative | ✅ Successful run 49294273709 |
+| C2 | CI/CD is **GitHub Actions**, not Azure DevOps | Detailed guidance explicitly says Git/GitHub Actions; Azure YAML is kept as an optional alternative | ✅ Successful run 49304806247 |
 | C3 | Private media uses a static **read-only SAS** in the config, not a fresh per-asset SAS from RAI | Simpler within Labs 1–6 scope; CW1 already lists SAS/identity as a limitation | Low–medium; explain time-limited capability, no identity service |
 | C4 | No thumbnail generation / server-side image processing | CW1 lists manual preview export as a limitation; inspector only reads metadata | Low if stated |
 | C5 | No identity service / access control | Outside Labs 1–6 scope; CW1 limitation | Must not claim authenticated private access |

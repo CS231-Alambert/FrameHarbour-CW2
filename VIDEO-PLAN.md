@@ -14,7 +14,7 @@ accepted, over 5 minutes incurs a 10–20% penalty. Live deployment was rebuilt 
 | 2:40–3:10 | Update / UIPS | Change caption; show `PUT /assets/{id}` + `X-Event-ID`; 200; Cosmos field changes |
 | 3:10–3:35 | Delete / DIPS | Show `DELETE /assets/{id}`; 204; Blob object gone and Cosmos document gone |
 | 3:35–3:55 | Backend tour | Five Logic Apps, Cosmos `frameharbour/assets`, Blob `media`, Function App, CORS evidence; show native Blob/Cosmos connector actions |
-| 3:55–4:20 | CI/CD | Show the successful GitHub Actions run 49291840896, steps and `frameharbour-web` artifact |
+| 3:55–4:20 | CI/CD | Show the successful GitHub Actions run 49304806247, steps and `frameharbour-web` artifact |
 | 4:20–4:45 | Advanced features | Functions JPEG inspector (width/height) and Translator (Welsh caption), both deployed |
 | 4:45–4:55 | Differences/close | Native connectors match Lab 6/8; Functions inspect/translate; read SAS; region policy; camera on |
 
@@ -36,7 +36,7 @@ accepted, over 5 minutes incurs a 10–20% penalty. Live deployment was rebuilt 
 - [ ] Storage CORS and Logic Apps CORS/OPTIONS tested in the browser
 - [ ] `media` container private, per-event SAS working
 - [x] Functions deployed and `inspectUrl`/`translateUrl` set
-- [x] GitHub Actions workflow connected and has a successful run (49291840896)
+- [x] GitHub Actions workflow connected and has a successful run (49304806247)
 - [ ] Real upload/create/update/delete rehearsal done twice (test pass already recorded)
 - [ ] `URI-TABLE.md` visible in the video
 - [ ] Camera and microphone checked
