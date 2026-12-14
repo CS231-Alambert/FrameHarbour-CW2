@@ -15,8 +15,9 @@ jobs:
     name: Validate and build static site
     runs-on: ubuntu-latest
     steps:
+      # v7 is required for SHA-256 Git repositories such as this remote.
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node 22
         uses: actions/setup-node@v4
