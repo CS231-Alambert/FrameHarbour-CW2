@@ -34,10 +34,10 @@ The workspace map is in `../WORKSPACE-USAGE.md`.
 
 | Briefing point | Current state |
 |---|---|
-| Implement CW1 in Azure | Done and tested before the stop; resources now deleted |
+| Implement CW1 in Azure | Live deployment rebuilt 2026-11-20; revalidated 2026-12-14 |
 | Blob Storage | Storage `$web` + private `media`; tested |
 | REST APIs / Logic Apps | Five Logic Apps; tested IUPS/RAI/RIPS/UIPS/DIPS |
-| CI/CD | YAML + local build; **not connected to GitHub/Azure DevOps** |
+| CI/CD | GitHub Actions connected and successful (run 49293979040, real secret) |
 | Advanced features (20%) | JPEG inspector + Translator deployed and tested |
 | 5-minute video | Not recorded; script in `VIDEO-SCRIPT.md`; plan in `VIDEO-PLAN.md` |
 | Face visible | User must record |
@@ -45,10 +45,8 @@ The workspace map is in `../WORKSPACE-USAGE.md`.
 
 ## Gaps to close before recording
 
-1. Redeploy Azure (all resources were deleted on 2026-11-11 to stop billing).
-2. Connect the GitHub repository to the Azure DevOps pipeline and run it.
-3. Record the video with real photos; do not show mock or test data.
-4. Explain the CW1 deviation honestly: the five public endpoints are Logic Apps,
+1. Record the video with real photos; do not show mock or test data.
+2. Explain the CW1 deviation honestly: the five public endpoints are Logic Apps,
    but storage is accessed through a Function adapter.
 
 ## Important correction

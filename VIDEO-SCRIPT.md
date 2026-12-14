@@ -5,10 +5,10 @@ no PPT, documentation or code. The video must show the face, the working
 product, resources, URIs and briefly the code. Target **4:40**. A video under
 5 minutes is not penalised; over 5 minutes loses 10–20%.
 
-> Prerequisites before recording: redeploy Azure from `infra/`, rebuild
-> `js/config.js` from the new trigger URLs, upload real photos, and connect the
-> GitHub Actions pipeline (`.github/workflows/build.yml`). If the pipeline is not
-> connected, say so; do not claim it ran.
+> Prerequisites before recording: the live Azure deployment is already rebuilt
+> and GitHub Actions has a successful run with the real secret. Upload real
+> photos and record; if you change event values, update `js/config.js` and
+> redeploy the static site first.
 
 ## 0:00–0:20 — Opening (face visible)
 

@@ -87,8 +87,7 @@ JPEG-only rule are unchanged.
 
 ## Still not done
 
-- Azure DevOps pipeline has not been connected to a GitHub repository (no GitHub
-  credentials in this session). The pipeline definition is in
-  `azure-pipelines.yml`.
+- GitHub Actions is connected and successful (run 49293979040, real secret);
+  `azure-pipelines.yml` is an optional Azure DevOps alternative.
 - The 5-minute video has not been recorded.
 - No identity service: CW1's manual access/SAS limitations still apply.

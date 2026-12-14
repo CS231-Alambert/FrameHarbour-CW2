@@ -49,4 +49,5 @@ Show:
 - uploaded `frameharbour-web` artifact;
 - deployed static site URL.
 
-If the pipeline has not run, say so; do not claim it ran.
+The connected repository has successful runs (for example 49293979040); show
+the green run and `frameharbour-web` artifact in the video.
