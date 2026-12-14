@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+dev/tmp/
+*.log
+.local/
+js/config.js
+dist/
+infra/00-variables.ps1

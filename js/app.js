@@ -1,0 +1,826 @@
+/* FrameHarbour gallery front end.
+ *
+ * Bootstrap 5 + jQuery, following the Lab 9 sample app structure.
+ * API contract (CW1 design):
+ *   IUPS  POST   /assets
+ *   RAI   GET    /assets?eventID={eventID}
+ *   RIPS  GET    /assets/{id}          X-Event-ID
+ *   UIPS  PUT    /assets/{id}          X-Event-ID
+ *   DIPS  DELETE /assets/{id}          X-Event-ID
+ */
+(function ($) {
+  'use strict';
+
+  var CFG = window.FRAMEHARBOUR_CONFIG || {};
+  var PAGE_SIZE = Number(CFG.pageSize) || 6;
+
+  var state = {
+    assets: [],
+    selectedIds: new Set(),
+    activeId: null,
+    filter: 'all',
+    sort: 'newest',
+    view: 'grid',
+    selectMode: false,
+    loading: false,
+    visibleCount: PAGE_SIZE
+  };
+
+  var $el = {};
+
+  function cacheEls() {
+    $el.gallery = $('#gallery');
+    $el.emptyState = $('#emptyState');
+    $el.galleryStatus = $('#galleryStatus');
+    $el.eventTitle = $('#eventTitle');
+    $el.coverImage = $('#coverImage');
+    $el.coverPlaceholder = $('#coverPlaceholder');
+    $el.loadMoreBtn = $('#loadMoreBtn');
+    $el.eventMeta = $('#eventMeta');
+    $el.eventCounts = $('#eventCounts');
+    $el.footerEvent = $('#footerEvent');
+    $el.selectionBar = $('#selectionBar');
+    $el.selectedCount = $('#selectedCount');
+    $el.search = $('#searchInput');
+    $el.sort = $('#sortSelect');
+    $el.selectModeBtn = $('#selectModeBtn');
+    $el.gridBtn = $('#gridBtn');
+    $el.listBtn = $('#listBtn');
+    $el.uploadForm = $('#uploadForm');
+    $el.fileInput = $('#fileInput');
+    $el.fileNameInput = $('#fileNameInput');
+    $el.uploadCaption = $('#uploadCaption');
+    $el.uploadBtn = $('#uploadBtn');
+    $el.uploadStatus = $('#uploadStatus');
+    $el.detailEmpty = $('#detailEmpty');
+    $el.detailPanel = $('#detailPanel');
+    $el.detailThumb = $('#detailThumb');
+    $el.detailName = $('#detailName');
+    $el.detailMeta = $('#detailMeta');
+    $el.editFileName = $('#editFileName');
+    $el.editCaption = $('#editCaption');
+    $el.editStatus = $('#editStatus');
+    $el.translateLang = $('#translateLang');
+    $el.translateBtn = $('#translateBtn');
+    $el.translateStatus = $('#translateStatus');
+    $el.inspectBtn = $('#inspectBtn');
+    $el.saveAssetBtn = $('#saveAssetBtn');
+    $el.deleteAssetBtn = $('#deleteAssetBtn');
+    $el.detailStatus = $('#detailStatus');
+    $el.contact = $('#contactPhotographer');
+    $el.toastArea = $('#toastArea');
+  }
+
+  // ---------------------------------------------------------------- helpers
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function pick(obj, names) {
+    if (!obj || typeof obj !== 'object') return '';
+    for (var i = 0; i < names.length; i += 1) {
+      if (obj[names[i]] !== undefined && obj[names[i]] !== null) return obj[names[i]];
+    }
+    var lower = {};
+    Object.keys(obj).forEach(function (key) { lower[String(key).toLowerCase()] = obj[key]; });
+    for (var j = 0; j < names.length; j += 1) {
+      var k = String(names[j]).toLowerCase();
+      if (lower[k] !== undefined && lower[k] !== null) return lower[k];
+    }
+    return '';
+  }
+
+  function decodeMaybe(value) {
+    if (value && typeof value === 'object' && value.$content !== undefined) {
+      try { return atob(value.$content); } catch (e) { return value.$content; }
+    }
+    return value;
+  }
+
+  function unwrap(value, depth) {
+    depth = depth || 0;
+    if (depth > 5 || value === null || value === undefined) return value;
+    if (typeof value === 'string') {
+      var text = value.trim();
+      if (!text) return text;
+      if ((text.charAt(0) === '{' && text.charAt(text.length - 1) === '}') ||
+          (text.charAt(0) === '[' && text.charAt(text.length - 1) === ']')) {
+        try { return unwrap(JSON.parse(text), depth + 1); } catch (e) { return value; }
+      }
+      return value;
+    }
+    if (Array.isArray(value)) return value;
+    if (typeof value === 'object') {
+      if (value.$content !== undefined) return unwrap(decodeMaybe(value), depth + 1);
+      if (value.body !== undefined) return unwrap(value.body, depth + 1);
+      if (value.Body !== undefined) return unwrap(value.Body, depth + 1);
+      if (value.data !== undefined) return unwrap(value.data, depth + 1);
+      if (value.documents !== undefined) return unwrap(value.documents, depth + 1);
+      if (value.items !== undefined) return unwrap(value.items, depth + 1);
+      if (value.value !== undefined) return unwrap(value.value, depth + 1);
+    }
+    return value;
+  }
+
+  function asArray(payload) {
+    var value = unwrap(payload);
+    if (Array.isArray(value)) return value;
+    if (value && typeof value === 'object') {
+      var keys = ['documents', 'items', 'assets', 'results', 'value'];
+      for (var i = 0; i < keys.length; i += 1) {
+        if (Array.isArray(value[keys[i]])) return value[keys[i]];
+      }
+      // A single document response is still useful for detail views.
+      if (value.id !== undefined || value.fileName !== undefined) return [value];
+    }
+    return [];
+  }
+
+  function asDocument(payload) {
+    var value = unwrap(payload);
+    if (Array.isArray(value)) return value.length ? value[0] : null;
+    if (value && typeof value === 'object') {
+      var keys = ['documents', 'items', 'assets', 'results'];
+      for (var i = 0; i < keys.length; i += 1) {
+        if (Array.isArray(value[keys[i]])) return value[keys[i]][0] || null;
+      }
+      return value;
+    }
+    return null;
+  }
+
+  function normalizeAsset(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    return {
+      id: String(pick(src, ['id', 'assetID', 'assetId', 'ID']) || ''),
+      eventID: String(pick(src, ['eventID', 'eventId', 'EventID', 'EventId']) || ''),
+      eventName: String(pick(src, ['eventName', 'EventName']) || ''),
+      eventDate: String(pick(src, ['eventDate', 'EventDate']) || ''),
+      fileName: String(pick(src, ['fileName', 'FileName', 'filename']) || ''),
+      fileLocator: String(pick(src, ['fileLocator', 'FileLocator']) || ''),
+      filePath: String(pick(src, ['filePath', 'FilePath']) || ''),
+      thumbPath: String(pick(src, ['thumbPath', 'ThumbPath']) || ''),
+      sizeBytes: Number(pick(src, ['sizeBytes', 'SizeBytes', 'size', 'Size']) || 0),
+      contentType: String(pick(src, ['contentType', 'ContentType', 'type']) || ''),
+      width: Number(pick(src, ['width', 'Width']) || 0),
+      height: Number(pick(src, ['height', 'Height']) || 0),
+      userID: String(pick(src, ['userID', 'userId', 'UserID', 'UserId']) || ''),
+      userName: String(pick(src, ['userName', 'UserName', 'username']) || ''),
+      uploadedAt: String(pick(src, ['uploadedAt', 'UploadedAt']) || ''),
+      caption: String(pick(src, ['caption', 'Caption']) || ''),
+      status: String(pick(src, ['status', 'Status']) || 'published')
+    };
+  }
+
+  function configValue(template) {
+    return String(template || '').trim();
+  }
+
+  function endpointFor(kind, id) {
+    var template = configValue((CFG.endpoints || {})[kind]);
+    if (!template) throw new Error('Missing endpoint: ' + kind);
+    if (template.indexOf('REPLACE') !== -1) {
+      throw new Error('Replace the ' + kind + ' endpoint in js/config.js before using Azure.');
+    }
+    if (id !== undefined && id !== null) {
+      if (template.indexOf('{id}') !== -1) {
+        return template.replace('{id}', encodeURIComponent(id));
+      }
+      return template.replace(/\/+$/, '') + '/' + encodeURIComponent(id);
+    }
+    return template;
+  }
+
+  function addEventQuery(url, eventID) {
+    if (!eventID) return url;
+    var sep = url.indexOf('?') === -1 ? '?' : '&';
+    if (/[?&]eventID=/.test(url)) return url;
+    return url + sep + 'eventID=' + encodeURIComponent(eventID);
+  }
+
+  function mediaUrl(asset, preferThumb) {
+    var raw = preferThumb && asset.thumbPath ? asset.thumbPath : (asset.fileLocator || asset.filePath || asset.thumbPath);
+    if (!raw) return '';
+    raw = String(raw).trim();
+    if (!/^https?:\/\//i.test(raw)) {
+      if (!CFG.mediaBase) return '';
+      raw = String(CFG.mediaBase).replace(/\/+$/, '') + '/' + raw.replace(/^\/+/, '');
+    }
+    if (CFG.mediaSas && raw.indexOf('?') === -1) raw += '?' + String(CFG.mediaSas).replace(/^\?/, '');
+    return raw;
+  }
+
+  function displayName(asset) {
+    return asset.fileName || asset.id || 'untitled asset';
+  }
+
+  function formatBytes(bytes) {
+    var n = Number(bytes) || 0;
+    if (!n) return 'size unknown';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function formatDate(value) {
+    if (!value) return '';
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return String(value);
+    return d.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function showToast(message, isError) {
+    var $toast = $('<div class="toast"></div>').text(message);
+    if (isError) $toast.addClass('error');
+    $el.toastArea.append($toast);
+    setTimeout(function () { $toast.fadeOut(200, function () { $(this).remove(); }); }, 4200);
+  }
+
+  function setStatus($node, message, type) {
+    $node.text(message || '');
+    $node.removeClass('error success');
+    if (type === 'error') $node.addClass('error');
+    if (type === 'success') $node.addClass('success');
+  }
+
+  // ---------------------------------------------------------------- API
+  function apiRequest(kind, options) {
+    options = options || {};
+    var url = endpointFor(kind, options.id);
+    if (kind === 'list') url = addEventQuery(url, CFG.event && CFG.event.id);
+    var headers = { Accept: 'application/json' };
+    // RIPS/UIPS/DIPS need the Cosmos partition key; the Logic Apps read it
+    // from this header because {id} alone cannot identify the partition.
+    if (options.id !== undefined) headers['X-Event-ID'] = CFG.event && CFG.event.id;
+    if (options.headers) $.extend(headers, options.headers);
+
+    var settings = {
+      url: url,
+      method: options.method || 'GET',
+      headers: headers,
+      timeout: Number(CFG.requestTimeoutMs) || 30000
+    };
+    if (options.formData) {
+      settings.data = options.formData;
+      settings.processData = false;
+      settings.contentType = false;
+    } else if (options.body !== undefined) {
+      settings.data = JSON.stringify(options.body);
+      settings.processData = false;
+      settings.contentType = 'application/json; charset=utf-8';
+    }
+
+    return new Promise(function (resolve, reject) {
+      $.ajax(settings)
+        .done(function (data, textStatus, xhr) {
+          resolve({ data: data, status: xhr.status });
+        })
+        .fail(function (xhr, textStatus, errorThrown) {
+          var payload = unwrap(xhr.responseText || '');
+          var message = 'Request failed';
+          if (payload && typeof payload === 'object') {
+            message = payload.error || payload.message || JSON.stringify(payload);
+          } else if (typeof payload === 'string' && payload.trim()) {
+            message = payload.trim();
+          } else if (errorThrown) {
+            message = errorThrown;
+          }
+          reject(new Error('HTTP ' + (xhr.status || 0) + ': ' + message));
+        });
+    });
+  }
+
+  function listAssets() {
+    return apiRequest('list').then(function (res) {
+      return asArray(res.data).map(normalizeAsset).filter(function (a) { return a.id; });
+    });
+  }
+
+  function getAsset(id) {
+    return apiRequest('get', { id: id }).then(function (res) {
+      var doc = asDocument(res.data);
+      if (!doc) throw new Error('RIPS returned no document for ' + id);
+      return normalizeAsset(doc);
+    });
+  }
+
+  function createAsset(formData) {
+    return apiRequest('create', { method: 'POST', formData: formData }).then(function (res) {
+      return asDocument(res.data);
+    });
+  }
+
+  function updateAsset(id, values) {
+    return apiRequest('update', { id: id, method: 'PUT', body: values }).then(function (res) {
+      return asDocument(res.data);
+    });
+  }
+
+  function deleteAsset(id) {
+    return apiRequest('delete', { id: id, method: 'DELETE' });
+  }
+
+  // ---------------------------------------------------------------- rendering
+  function filteredAssets() {
+    var term = String($el.search.val() || '').trim().toLowerCase();
+    var filter = state.filter;
+    var result = state.assets.filter(function (asset) {
+      if (filter !== 'all') {
+        var hay = (asset.caption + ' ' + asset.fileName).toLowerCase();
+        if (hay.indexOf(filter) === -1) return false;
+      }
+      if (!term) return true;
+      return (asset.fileName + ' ' + asset.caption + ' ' + asset.userName).toLowerCase().indexOf(term) !== -1;
+    });
+
+    result.sort(function (a, b) {
+      if (state.sort === 'name') return displayName(a).localeCompare(displayName(b));
+      var at = Date.parse(a.uploadedAt) || 0;
+      var bt = Date.parse(b.uploadedAt) || 0;
+      if (state.sort === 'oldest') return at - bt;
+      return bt - at;
+    });
+    return result;
+  }
+
+  function renderEventHeader() {
+    var first = state.assets[0] || {};
+    var event = CFG.event || {};
+    var title = first.eventName || event.name || 'Event gallery';
+    var date = first.eventDate || event.date || '';
+    var venue = event.venue || '';
+    var meta = [formatDate(date), venue].filter(Boolean).join(' · ') || 'Event metadata comes from the RAI documents';
+    $el.eventTitle.text(title);
+    $el.eventMeta.text(meta);
+    $el.eventCounts.text(state.assets.length + (state.assets.length === 1 ? ' photo' : ' photos'));
+    $el.footerEvent.text(title + (date ? ' · ' + formatDate(date) : ''));
+    document.title = 'FrameHarbour — ' + title;
+
+    var cover = state.assets.length ? mediaUrl(state.assets[0], true) : '';
+    if (cover) {
+      $el.coverImage.attr('src', cover).prop('hidden', false);
+      $el.coverPlaceholder.prop('hidden', true);
+    } else {
+      $el.coverImage.removeAttr('src').prop('hidden', true);
+      $el.coverPlaceholder.prop('hidden', false);
+    }
+  }
+
+  function renderGallery() {
+    var all = filteredAssets();
+    var assets = all.slice(0, state.visibleCount);
+    $el.gallery.empty();
+
+    if (!all.length) {
+      $el.emptyState.show();
+      $el.emptyState.find('h2').text(state.assets.length ? 'No matching photos' : 'No assets yet');
+      $el.emptyState.find('p').text(state.assets.length
+        ? 'Adjust the filter, search term or sort order.'
+        : 'Upload a JPEG to start the gallery, or check the API configuration.');
+      $el.gallery.append($el.emptyState);
+    } else {
+      $el.emptyState.hide();
+      assets.forEach(function (asset) {
+        $el.gallery.append(renderCard(asset));
+      });
+    }
+
+    $el.loadMoreBtn.prop('hidden', all.length <= state.visibleCount);
+    setStatus($el.galleryStatus, state.assets.length
+      ? 'Showing ' + assets.length + ' of ' + all.length + ' matching assets'
+      : 'No assets returned by RAI', '');
+  }
+
+  function renderCard(asset) {
+    var $card = $('<article class="asset-card"></article>').attr('data-id', asset.id);
+    var $thumb = $('<div class="asset-thumb"></div>');
+    var thumb = mediaUrl(asset, true);
+    if (thumb) {
+      $('<img alt="">')
+        .attr('src', thumb)
+        .attr('alt', asset.caption || displayName(asset))
+        .on('error', function () {
+          var full = mediaUrl(asset, false);
+          if (full && full !== thumb) {
+            $(this).attr('src', full);
+          } else {
+            $(this).remove();
+            $thumb.text('preview unavailable');
+          }
+        })
+        .appendTo($thumb);
+    } else {
+      $thumb.text('no preview');
+    }
+
+    $('<input type="checkbox" class="asset-check" aria-label="Select photo">')
+      .prop('checked', state.selectedIds.has(asset.id))
+      .attr('data-id', asset.id)
+      .appendTo($thumb);
+
+    var full = mediaUrl(asset, false);
+    if (full) {
+      $('<a class="asset-download" download>Save</a>')
+        .attr('href', full)
+        .appendTo($thumb);
+    } else {
+      $('<span class="asset-download">No URL</span>').appendTo($thumb);
+    }
+    $card.append($thumb);
+
+    var $body = $('<div class="asset-body"></div>');
+    $('<button class="asset-title" type="button"></button>')
+      .text(displayName(asset))
+      .attr('data-open', asset.id)
+      .appendTo($body);
+    $('<div class="asset-caption"></div>').text(asset.caption || 'No caption').appendTo($body);
+    $('<div class="asset-meta"></div>')
+      .text([formatBytes(asset.sizeBytes), asset.status, formatDate(asset.uploadedAt)].filter(Boolean).join(' · '))
+      .appendTo($body);
+    $card.append($body);
+    return $card;
+  }
+
+  function renderSelection() {
+    var count = state.selectedIds.size;
+    $el.selectedCount.text(count + ' selected');
+    $el.selectionBar.prop('hidden', count === 0);
+    $el.selectModeBtn.attr('aria-pressed', state.selectMode ? 'true' : 'false')
+      .toggleClass('active', state.selectMode)
+      .text(state.selectMode ? 'Done' : 'Select');
+  }
+
+  function renderDetail(asset) {
+    if (!asset) {
+      $el.detailEmpty.show();
+      $el.detailPanel.prop('hidden', true);
+      return;
+    }
+    $el.detailEmpty.hide();
+    $el.detailPanel.prop('hidden', false);
+    $el.detailName.text(displayName(asset));
+    $el.detailMeta.text([
+      formatBytes(asset.sizeBytes),
+      asset.contentType || 'image/jpeg',
+      asset.width && asset.height ? asset.width + '×' + asset.height : '',
+      asset.status
+    ].filter(Boolean).join(' · '));
+    $el.editFileName.val(asset.fileName || '');
+    $el.editCaption.val(asset.caption || '');
+    $el.editStatus.val(asset.status || 'published');
+    $el.detailThumb.empty();
+    var thumb = mediaUrl(asset, true);
+    if (thumb) {
+      $('<img alt="">')
+        .attr('src', thumb)
+        .attr('alt', asset.caption || displayName(asset))
+        .on('error', function () {
+          var full = mediaUrl(asset, false);
+          if (full && full !== thumb) $(this).attr('src', full);
+          else { $(this).remove(); $el.detailThumb.text('thumb'); }
+        })
+        .appendTo($el.detailThumb);
+    } else {
+      $el.detailThumb.text('thumb');
+    }
+  }
+
+  function selectAsset(id) {
+    state.activeId = id;
+    setStatus($el.translateStatus, '');
+    setStatus($el.detailStatus, '');
+    var local = state.assets.filter(function (a) { return a.id === id; })[0];
+    if (local) renderDetail(local);
+    getAsset(id).then(function (asset) {
+      // Merge RIPS fields without discarding useful RAI fields.
+      var merged = $.extend({}, local || {}, asset);
+      var index = state.assets.findIndex(function (a) { return a.id === id; });
+      if (index >= 0) state.assets[index] = merged;
+      renderDetail(merged);
+      renderEventHeader();
+    }).catch(function (error) {
+      setStatus($el.detailStatus, error.message, 'error');
+      showToast(error.message, true);
+    });
+  }
+
+  // ---------------------------------------------------------------- actions
+  function loadAssets() {
+    if (state.loading) return;
+    state.loading = true;
+    $el.galleryStatus.text('Loading assets from RAI…');
+    listAssets().then(function (assets) {
+      state.assets = assets;
+      state.visibleCount = PAGE_SIZE;
+      state.selectedIds.clear();
+      if (state.activeId && !assets.some(function (a) { return a.id === state.activeId; })) {
+        state.activeId = null;
+        renderDetail(null);
+      }
+      renderEventHeader();
+      renderGallery();
+      renderSelection();
+    }).catch(function (error) {
+      state.assets = [];
+      renderEventHeader();
+      renderGallery();
+      renderSelection();
+      $el.emptyState.find('h2').text('API not reachable');
+      $el.emptyState.find('p').text(error.message);
+      setStatus($el.galleryStatus, 'RAI failed: ' + error.message, 'error');
+      showToast(error.message, true);
+    }).finally(function () {
+      state.loading = false;
+    });
+  }
+
+  function uploadAsset(event) {
+    event.preventDefault();
+    var file = $el.fileInput[0] && $el.fileInput[0].files[0];
+    if (!file) {
+      setStatus($el.uploadStatus, 'Choose a JPEG file first.', 'error');
+      return;
+    }
+    if (!/^image\/jpeg$/i.test(file.type) && !/\.jpe?g$/i.test(file.name)) {
+      setStatus($el.uploadStatus, 'The CW1 design is JPEG-only. Choose a .jpg or .jpeg file.', 'error');
+      return;
+    }
+
+    var fileName = String($el.fileNameInput.val() || '').trim() || file.name;
+    var formData = new FormData();
+    formData.append('File', file);
+    formData.append('fileName', fileName);
+    formData.append('eventID', CFG.event.id);
+    formData.append('eventName', CFG.event.name || '');
+    formData.append('eventDate', CFG.event.date || '');
+    formData.append('userID', (CFG.user && CFG.user.id) || '');
+    formData.append('userName', (CFG.user && CFG.user.name) || '');
+    formData.append('contentType', file.type || 'image/jpeg');
+    formData.append('sizeBytes', String(file.size || 0));
+    formData.append('caption', String($el.uploadCaption.val() || '').trim());
+
+    $el.uploadBtn.prop('disabled', true);
+    setStatus($el.uploadStatus, 'Uploading ' + fileName + '…');
+    createAsset(formData).then(function (created) {
+      var createdId = created && (created.id || pick(created, ['id']));
+      setStatus($el.uploadStatus, 'Uploaded ' + fileName + '. Refreshing gallery.', 'success');
+      $el.uploadForm[0].reset();
+      showToast('Uploaded ' + fileName);
+      loadAssets();
+      if (createdId) selectAsset(String(createdId));
+    }).catch(function (error) {
+      setStatus($el.uploadStatus, error.message, 'error');
+      showToast(error.message, true);
+    }).finally(function () {
+      $el.uploadBtn.prop('disabled', false);
+    });
+  }
+
+  function saveAsset() {
+    if (!state.activeId) return;
+    var values = {
+      fileName: String($el.editFileName.val() || '').trim(),
+      caption: String($el.editCaption.val() || '').trim(),
+      status: String($el.editStatus.val() || 'published')
+    };
+    if (!values.fileName) {
+      setStatus($el.detailStatus, 'File name cannot be empty.', 'error');
+      return;
+    }
+    $el.saveAssetBtn.prop('disabled', true);
+    setStatus($el.detailStatus, 'Saving…');
+    updateAsset(state.activeId, values).then(function () {
+      setStatus($el.detailStatus, 'Saved.', 'success');
+      showToast('Metadata updated');
+      loadAssets();
+    }).catch(function (error) {
+      setStatus($el.detailStatus, error.message, 'error');
+      showToast(error.message, true);
+    }).finally(function () {
+      $el.saveAssetBtn.prop('disabled', false);
+    });
+  }
+
+  function removeAsset() {
+    if (!state.activeId) return;
+    if (!window.confirm('Delete this asset and its Blob object? This cannot be undone.')) return;
+    var id = state.activeId;
+    $el.deleteAssetBtn.prop('disabled', true);
+    setStatus($el.detailStatus, 'Deleting…');
+    deleteAsset(id).then(function () {
+      state.selectedIds.delete(id);
+      state.activeId = null;
+      renderDetail(null);
+      setStatus($el.detailStatus, 'Deleted.', 'success');
+      showToast('Asset deleted');
+      loadAssets();
+    }).catch(function (error) {
+      setStatus($el.detailStatus, error.message, 'error');
+      showToast(error.message, true);
+    }).finally(function () {
+      $el.deleteAssetBtn.prop('disabled', false);
+    });
+  }
+
+  function downloadSelected() {
+    var selected = state.assets.filter(function (a) { return state.selectedIds.has(a.id); });
+    if (!selected.length) return;
+    var opened = 0;
+    selected.forEach(function (asset) {
+      var url = mediaUrl(asset, false);
+      if (!url) return;
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = asset.fileName || 'asset';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      opened += 1;
+    });
+    showToast(opened ? 'Opened ' + opened + ' download link(s)' : 'These assets have no media URL');
+  }
+
+  // ---------------------------------------------------------------- advanced features
+  function translateCaption() {
+    var text = String($el.editCaption.val() || '').trim();
+    if (!text) {
+      setStatus($el.translateStatus, 'Add a caption before translating.', 'error');
+      return;
+    }
+    if (!String(CFG.translateUrl || '').trim()) {
+      setStatus($el.translateStatus, 'Set translateUrl in js/config.js first.', 'error');
+      return;
+    }
+    var url = String(CFG.translateUrl).replace(/\/+$/, '') +
+      '?text=' + encodeURIComponent(text) + '&to=' + encodeURIComponent($el.translateLang.val() || 'cy');
+    $el.translateBtn.prop('disabled', true);
+    setStatus($el.translateStatus, 'Translating...');
+    $.ajax({ url: url, method: 'GET', headers: { Accept: 'application/json' }, timeout: 30000 })
+      .done(function (data) {
+        var payload = unwrap(data);
+        var translated = payload && (payload.translatedText || payload.translation || (payload[0] && payload[0].translations && payload[0].translations[0] && payload[0].translations[0].text));
+        if (!translated) throw new Error('Translator returned no text');
+        $el.editCaption.val(translated);
+        setStatus($el.translateStatus, 'Translated. Save to persist via UIPS.', 'success');
+        showToast('Caption translated');
+      })
+      .fail(function (xhr, status, error) {
+        setStatus($el.translateStatus, 'Translate failed: ' + (error || status), 'error');
+      })
+      .always(function () { $el.translateBtn.prop('disabled', false); });
+  }
+
+  function inspectAsset() {
+    if (!state.activeId) {
+      setStatus($el.detailStatus, 'Select an asset first.', 'error');
+      return;
+    }
+    if (!String(CFG.inspectUrl || '').trim()) {
+      setStatus($el.detailStatus, 'Set inspectUrl in js/config.js first.', 'error');
+      return;
+    }
+    var asset = state.assets.filter(function (a) { return a.id === state.activeId; })[0];
+    var media = asset ? mediaUrl(asset, false) : '';
+    if (!media) {
+      setStatus($el.detailStatus, 'This asset has no media URL to inspect.', 'error');
+      return;
+    }
+    var url = String(CFG.inspectUrl).replace(/\/+$/, '') + '?url=' + encodeURIComponent(media);
+    $el.inspectBtn.prop('disabled', true);
+    setStatus($el.detailStatus, 'Inspecting JPEG metadata...');
+    $.ajax({ url: url, method: 'GET', headers: { Accept: 'application/json' }, timeout: 30000 })
+      .done(function (data) {
+        var payload = unwrap(data);
+        if (!payload || typeof payload !== 'object') throw new Error('Inspector returned no object');
+        var values = {
+          fileName: asset.fileName,
+          caption: $el.editCaption.val() || '',
+          status: $el.editStatus.val() || 'published',
+          sizeBytes: payload.sizeBytes || asset.sizeBytes,
+          contentType: payload.contentType || asset.contentType,
+          width: payload.width || asset.width,
+          height: payload.height || asset.height
+        };
+        return updateAsset(state.activeId, values).then(function () {
+          setStatus($el.detailStatus, 'Inspected and saved metadata.', 'success');
+          showToast('Image metadata inspected');
+          loadAssets();
+        });
+      })
+      .fail(function (xhr, status, error) {
+        setStatus($el.detailStatus, 'Inspect failed: ' + (error || status), 'error');
+      })
+      .always(function () { $el.inspectBtn.prop('disabled', false); });
+  }
+
+  // ---------------------------------------------------------------- events
+  function bindEvents() {
+    $('#refreshBtn').on('click', loadAssets);
+    $el.loadMoreBtn.on('click', function () {
+      state.visibleCount += PAGE_SIZE;
+      renderGallery();
+    });
+    $el.search.on('input', function () { state.visibleCount = PAGE_SIZE; renderGallery(); });
+    $el.sort.on('change', function () { state.sort = this.value; state.visibleCount = PAGE_SIZE; renderGallery(); });
+    $el.selectModeBtn.on('click', function () {
+      state.selectMode = !state.selectMode;
+      renderSelection();
+    });
+    $el.gridBtn.on('click', function () {
+      state.view = 'grid';
+      $el.gallery.removeClass('list-view');
+      $el.gridBtn.addClass('active').attr('aria-pressed', 'true');
+      $el.listBtn.removeClass('active').attr('aria-pressed', 'false');
+    });
+    $el.listBtn.on('click', function () {
+      state.view = 'list';
+      $el.gallery.addClass('list-view');
+      $el.listBtn.addClass('active').attr('aria-pressed', 'true');
+      $el.gridBtn.removeClass('active').attr('aria-pressed', 'false');
+    });
+    $el.gallery.on('click', '[data-open]', function () {
+      selectAsset(String($(this).attr('data-open')));
+    });
+    $el.gallery.on('change', '.asset-check', function () {
+      var id = String($(this).attr('data-id'));
+      if (this.checked) state.selectedIds.add(id); else state.selectedIds.delete(id);
+      renderSelection();
+    });
+    $('#clearSelection').on('click', function () {
+      state.selectedIds.clear();
+      $el.gallery.find('.asset-check').prop('checked', false);
+      renderSelection();
+    });
+    $('#downloadSelected').on('click', downloadSelected);
+    $el.uploadForm.on('submit', uploadAsset);
+    $el.saveAssetBtn.on('click', saveAsset);
+    $el.deleteAssetBtn.on('click', removeAsset);
+    $el.translateBtn.on('click', translateCaption);
+    $el.inspectBtn.on('click', inspectAsset);
+
+    var contact = String(CFG.contactEmail || '').trim();
+    if (contact) {
+      $el.contact.attr('href', 'mailto:' + contact);
+    } else {
+      $el.contact.attr('href', '#accessCard').on('click', function (e) {
+        e.preventDefault();
+        showToast('Set contactEmail in js/config.js to email the photographer.');
+      });
+    }
+
+    document.querySelectorAll('.tab').forEach(function (button) {
+      button.addEventListener('click', function () {
+        document.querySelectorAll('.tab').forEach(function (b) {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        this.classList.add('active');
+        this.setAttribute('aria-selected', 'true');
+        state.filter = this.getAttribute('data-filter') || 'all';
+        state.visibleCount = PAGE_SIZE;
+        renderGallery();
+      });
+    });
+  }
+
+  function configProblems() {
+    var problems = [];
+    var urls = Object.keys(CFG.endpoints || {}).map(function (k) { return String(CFG.endpoints[k] || ''); });
+    if (!urls.length || urls.some(function (u) { return !u || u.indexOf('REPLACE') !== -1; })) {
+      problems.push('One or more endpoint URLs are placeholders.');
+    }
+    var localPage = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    if (!localPage && urls.some(function (u) { return /localhost|127\.0\.0\.1/i.test(u); })) {
+      problems.push('The deployed page is still pointing at localhost. Replace js/config.js endpoints with Azure Logic App URLs.');
+    }
+    if (!CFG.event || !CFG.event.id) problems.push('event.id is missing in js/config.js.');
+    return problems;
+  }
+
+  // ---------------------------------------------------------------- boot
+  $(function () {
+    cacheEls();
+    if (!CFG.event || !CFG.event.id) {
+      showToast('Set event.id in js/config.js before uploading.', true);
+    }
+    if (String(CFG.mediaSas || '').trim()) {
+      showToast('mediaSas is set in config.js; keep it out of source control.', true);
+    }
+    var problems = configProblems();
+    if (problems.length) {
+      showToast(problems[0], true);
+      $el.galleryStatus.text(problems.join(' '));
+    }
+    bindEvents();
+    renderEventHeader();
+    renderDetail(null);
+    loadAssets();
+  });
+})(jQuery);

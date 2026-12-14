@@ -1,0 +1,48 @@
+@startuml c2-container
+!include style.iuml
+
+title <b>FrameHarbour — Container Diagram (C2)</b>
+
+actor "Event host\n[Person]" as host
+actor "Invited guest\n[Person]" as guest
+
+package "Microsoft Azure — resource group frameharbour-cw2-rg" {
+
+  rectangle "**Web front end**\n[Container: Bootstrap 5 + jQuery]\n\nSingle-page gallery served from\nthe storage account's $web hosting.\nHolds read-only runtime configuration (no write keys)." as spa
+
+  rectangle "**REST API**\n[Container: 5 Logic Apps workflows]\n\nOwns the public REST contract and CORS:\nPOST /assets · GET /assets · GET /assets/{id}\nPUT /assets/{id} · DELETE /assets/{id}" as logic
+
+  rectangle "**Adapter Functions**\n[Container: Node 22 · Functions v4 · Linux Consumption]\n\n/api/crud · data layer\n/api/inspect · JPEG inspection\n/api/translate · caption translation\nDependency-free: Cosmos REST + master-key HMAC" as fn
+
+  database "**Cosmos DB**\n[Container: Serverless · NoSQL]\n\ndb frameharbour / container assets\npartition key /eventID" as cosmos
+
+  database "**Blob Storage**\n[Container: Standard_LRS]\n\ncontainer media — private\nread via time-limited SAS" as blob
+
+  rectangle "**Azure AI Translator**\n[External service: TextTranslation, F0]\n\ncalled only by the translate Function" as tr
+
+  rectangle "**Application Insights**\n[Observability]\n\nrequests, dependencies, failures" as ai
+}
+
+host --> spa : "uses"
+guest --> spa : "uses"
+
+spa --> logic : "create / list / read / update / delete\n[HTTPS, workflow trigger URL]"
+spa --> blob : "loads images\n[HTTPS + read SAS]"
+spa --> fn : "inspect JPEG, request caption\n[HTTPS]"
+
+logic --> fn : "delegates every data operation\n[HTTPS, /api/crud?op=...]"
+
+fn --> cosmos : "writes and queries\nasset documents\n[Cosmos REST, HMAC]"
+fn --> blob : "writes uploads\n[HTTPS + write SAS]"
+fn --> tr : "translates caption text\n[HTTPS, region-scoped key]"
+fn --> ai : "emits telemetry"
+logic ..> ai : "run history"
+
+note bottom of logic
+  CW1 to CW2 design difference: a Logic App cannot compute the
+  Cosmos DB master-key HMAC, so the five public REST contracts stay
+  on Logic Apps while Blob and Cosmos writes move behind one adapter
+  Function. No Cosmos key is placed in a workflow definition.
+end note
+
+@enduml

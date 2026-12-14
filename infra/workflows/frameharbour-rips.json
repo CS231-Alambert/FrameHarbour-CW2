@@ -1,0 +1,78 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {},
+    "triggers": {
+      "manual": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "schema": {},
+          "relativePath": "assets/{id}",
+          "method": "GET"
+        }
+      }
+    },
+    "actions": {
+      "Check_OPTIONS": {
+        "type": "If",
+        "expression": {
+          "and": [
+            {
+              "equals": [
+                "@triggerOutputs()?['method']",
+                "OPTIONS"
+              ]
+            }
+          ]
+        },
+        "actions": {
+          "Preflight_Response": {
+            "type": "Response",
+            "kind": "Http",
+            "inputs": {
+              "statusCode": 204,
+              "headers": {
+                "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
+                "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                "Access-Control-Max-Age": "600"
+              },
+              "body": ""
+            }
+          }
+        },
+        "else": {
+          "actions": {
+            "Call_Backend": {
+              "type": "Http",
+              "inputs": {
+                "method": "GET",
+                "uri": "@concat('https://frameharbour-inspect-20261120.azurewebsites.net/api/crud?op=get', '&id=', triggerOutputs()?['relativePathParameters']?['id'])",
+                "headers": {
+                  "X-Event-ID": "@triggerOutputs()?['headers']?['X-Event-ID']"
+                }
+              }
+            },
+            "Response": {
+              "type": "Response",
+              "kind": "Http",
+              "runAfter": {
+                "Call_Backend": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "statusCode": "@outputs('Call_Backend')?['statusCode']",
+                "headers": "@outputs('Call_Backend')?['headers']",
+                "body": "@body('Call_Backend')"
+              }
+            }
+          }
+        }
+      }
+    },
+    "outputs": {}
+  }
+}

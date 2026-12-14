@@ -1,0 +1,84 @@
+# Azure DevOps build pipeline for FrameHarbour.
+# Brief requirement 5: GitHub repository connected to an Azure DevOps pipeline
+# that produces a working build. Automatic deployment is optional.
+
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  artifactName: frameharbour-web
+
+steps:
+  - checkout: self
+    displayName: Checkout GitHub repository
+
+  # js/config.js is gitignored because it contains trigger signatures/SAS.
+  # Supply the real content through the FRAMEHARBOUR_CONFIG pipeline variable
+  # (secret), or the build uses the committed example file.
+  - script: |
+      if [ -n "$FRAMEHARBOUR_CONFIG" ]; then
+        printf '%s' "$FRAMEHARBOUR_CONFIG" > js/config.js
+      else
+        cp js/config.example.js js/config.js
+        echo "WARNING: FRAMEHARBOUR_CONFIG not set; artifact uses placeholder config."
+      fi
+    displayName: Materialise runtime configuration
+    env:
+      FRAMEHARBOUR_CONFIG: $(FRAMEHARBOUR_CONFIG)
+
+  - script: |
+      node --version
+      node scripts/validate_env.mjs --mode azure
+      test -f index.html
+      test -f js/app.js
+      test -f js/config.js
+      echo "Static front end and Azure environment config present."
+    displayName: Validate static front end and environment
+
+  - task: ArchiveFiles@2
+    displayName: Build static site artifact
+    inputs:
+      rootFolderOrFile: $(Build.SourcesDirectory)
+      includeRootFolder: false
+      archiveType: zip
+      archiveFile: $(Build.ArtifactStagingDirectory)/$(artifactName).zip
+      replaceExistingArchive: true
+      include:
+        index.html
+        css/**
+        js/**
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish working build
+    inputs:
+      targetPath: $(Build.ArtifactStagingDirectory)/$(artifactName).zip
+      artifact: $(artifactName)
+
+  # Optional automatic deployment to Blob static website.
+  # Requires an Azure Resource Manager service connection named
+  # frameharbour-azure and the Storage Blob Data Contributor role.
+  #
+  # - task: AzureCLI@2
+  #   displayName: Deploy to $web
+  #   inputs:
+  #     azureSubscription: frameharbour-azure
+  #     scriptType: bash
+  #     scriptLocation: inlineScript
+  #     inlineScript: |
+  #       unzip -q $(Build.ArtifactStagingDirectory)/$(artifactName).zip -d $(Build.ArtifactStagingDirectory)/site
+  #       az storage blob upload-batch \
+  #         --account-name $(STORAGE_ACCOUNT) \
+  #         --destination '$web' \
+  #         --source $(Build.ArtifactStagingDirectory)/site \
+  #         --overwrite \
+  #         --auth-mode login

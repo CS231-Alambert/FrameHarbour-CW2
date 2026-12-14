@@ -1,0 +1,52 @@
+/' Shared C4-style skin for the FrameHarbour diagrams.
+   Deliberately plain PlantUML: the C4 stdlib is fetched from the network by
+   newer PlantUML releases, and this machine cannot reach it. The palette and
+   layout below follow the C4 model's published convention closely enough that
+   the figures read as C4 while rendering fully offline. '/
+
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam roundCorner 10
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam ArrowColor #707070
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #404040
+
+skinparam actor {
+  BackgroundColor #08427B
+  BorderColor #052E56
+  /' The actor label is drawn on the diagram background, not inside the shape,
+     so it must stay dark; a white font makes every person invisible. '/
+  FontColor #08427B
+}
+
+skinparam rectangle {
+  BackgroundColor #438DD5
+  BorderColor #2C6DA8
+  FontColor #FFFFFF
+}
+
+skinparam database {
+  BackgroundColor #438DD5
+  BorderColor #2C6DA8
+  FontColor #FFFFFF
+}
+
+skinparam package {
+  BackgroundColor #F4F7FB
+  BorderColor #8FA8C0
+  FontColor #1D3557
+  FontSize 13
+}
+
+skinparam note {
+  BackgroundColor #FFF8DC
+  BorderColor #C8B560
+}
+
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #CCCCCC
+}

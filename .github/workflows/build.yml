@@ -1,0 +1,70 @@
+name: FrameHarbour CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Validate and build static site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # js/config.js is gitignored because it contains Logic App trigger
+      # signatures and a read SAS. The real content comes from a repository
+      # secret; without it the build uses the committed template and warns.
+      - name: Materialise runtime configuration
+        env:
+          FRAMEHARBOUR_CONFIG: ${{ secrets.FRAMEHARBOUR_CONFIG }}
+        run: |
+          if [ -n "$FRAMEHARBOUR_CONFIG" ]; then
+            printf '%s' "$FRAMEHARBOUR_CONFIG" > js/config.js
+            echo "Using FRAMEHARBOUR_CONFIG secret."
+          else
+            cp js/config.example.js js/config.js
+            echo "::warning::FRAMEHARBOUR_CONFIG is not set; artifact uses placeholder config."
+          fi
+
+      - name: Validate environment
+        env:
+          FRAMEHARBOUR_CONFIG: ${{ secrets.FRAMEHARBOUR_CONFIG }}
+        run: |
+          if [ -n "$FRAMEHARBOUR_CONFIG" ]; then
+            node scripts/validate_env.mjs --mode azure
+          else
+            node scripts/validate_env.mjs --mode template --config js/config.js
+          fi
+
+      - name: Tests (unit, contract and mock smoke)
+        run: |
+          node dev/mock-server.mjs > /tmp/frameharbour-mock.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:7071/health; then break; fi
+            sleep 1
+          done
+          node tests/functions.test.mjs
+          node tests/translator.test.mjs
+          node tests/smoke.mjs
+
+      - name: Build artifact
+        run: python3 scripts/ci_build.py --config js/config.js
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frameharbour-web
+          path: dist/frameharbour-web.zip
+          if-no-files-found: error

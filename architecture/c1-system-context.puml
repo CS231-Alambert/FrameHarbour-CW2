@@ -1,0 +1,21 @@
+@startuml c1-system-context
+!include style.iuml
+
+title <b>FrameHarbour — System Context (C1)</b>
+
+actor "Event host\n[Person]\n\nDa Liu" as host
+actor "Invited guest\n[Person]\n\nHolds a shared link" as guest
+
+rectangle "**FrameHarbour**\n[Software system]\n\nPrivate event gallery: event-scoped\nphoto upload, curation and\nmulti-language captions" as fh
+
+host --> fh : "creates events, uploads,\nedits and deletes photos\n[HTTPS]"
+guest --> fh : "browses the gallery,\nreads translated captions\n[HTTPS]"
+
+legend right
+  Scope: what crosses the system boundary.
+  Everything the guest can see is reachable
+  without an Azure credential: the browser
+  carries only a time-limited read SAS.
+endlegend
+
+@enduml

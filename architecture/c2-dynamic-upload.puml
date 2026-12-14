@@ -1,0 +1,24 @@
+@startuml c2-dynamic-upload
+!include style.iuml
+
+title <b>FrameHarbour — Upload path (dynamic view)</b>
+
+actor "Event host" as host
+participant "Web front end\n[$web static site]" as spa
+participant "REST API\n[Logic App IUPS]" as logic
+participant "Adapter Functions\n[/api/crud]" as fn
+database "Blob Storage\n[media]" as blob
+database "Cosmos DB\n[assets]" as cosmos
+
+host -> spa : "1. selects a photo, submits the form"
+spa -> logic : "2. POST /assets (metadata + caption)"
+logic -> fn : "3. /api/crud?op=create"
+fn -> blob : "4. stores the binary\n(write-scoped SAS)"
+fn -> cosmos : "5. inserts the asset document\ninto the event's partition"
+fn --> logic : "6. 201 + asset id"
+logic --> spa : "7. 201 Created"
+spa --> host : "8. gallery re-renders\nwith the new card"
+
+note over fn, cosmos : "Steps 4-5 are ordered Blob first:\na failed metadata write never leaves\nan orphaned document pointing at\nmissing media."
+
+@enduml

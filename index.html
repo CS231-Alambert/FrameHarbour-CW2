@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FrameHarbour — private event gallery</title>
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container-xl header-inner">
+      <a class="brand" href="index.html" aria-label="FrameHarbour home">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span class="brand-name">FrameHarbour</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="active" href="index.html">Gallery</a>
+        <a href="#uploadCard">Upload</a>
+        <a href="#accessCard">Access</a>
+      </nav>
+      <div class="header-actions">
+        <label class="search-wrap" for="searchInput">
+          <span class="sr-only">Search photos</span>
+          <input id="searchInput" type="search" placeholder="Search caption or file name" autocomplete="off">
+        </label>
+        <span class="status-badge" title="Read-only gallery link, 30-day expiry">30d</span>
+        <button id="refreshBtn" class="btn btn-outline-dark btn-sm" type="button">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-xl">
+    <section class="hero" aria-labelledby="eventTitle">
+      <div class="cover" id="cover">
+        <img id="coverImage" alt="" hidden>
+        <span id="coverPlaceholder">Cover</span>
+        <small>first asset in RAI</small>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow">EVENT · PRIVATE LINK</p>
+        <h1 id="eventTitle">Event gallery</h1>
+        <p id="eventMeta" class="hero-meta">Loading event metadata…</p>
+        <p id="eventCounts" class="hero-counts">0 photos</p>
+        <p class="link-state"><span class="link-dot" aria-hidden="true"></span> Read-only link · 30-day expiry</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#gallerySection">Browse gallery</a>
+          <a class="btn btn-outline-dark" href="#uploadCard">Upload photos</a>
+          <a id="accessLink" class="btn btn-link" href="#accessCard">Request access</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallerySection" class="gallery-section" aria-labelledby="galleryHeading">
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Filter by caption">
+          <button class="tab active" data-filter="all" type="button" role="tab" aria-selected="true">All</button>
+          <button class="tab" data-filter="ceremony" type="button" role="tab" aria-selected="false">Ceremony</button>
+          <button class="tab" data-filter="portraits" type="button" role="tab" aria-selected="false">Portraits</button>
+          <button class="tab" data-filter="reception" type="button" role="tab" aria-selected="false">Reception</button>
+          <button class="tab" data-filter="details" type="button" role="tab" aria-selected="false">Details</button>
+        </div>
+        <div class="toolbar-controls">
+          <label class="sort-label" for="sortSelect">Sort</label>
+          <select id="sortSelect" class="form-select form-select-sm">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="name">File name</option>
+          </select>
+          <button id="selectModeBtn" class="btn btn-outline-dark btn-sm" type="button" aria-pressed="false">Select</button>
+          <div class="view-toggle" role="group" aria-label="View mode">
+            <button id="gridBtn" class="view-btn active" type="button" aria-pressed="true">Grid</button>
+            <button id="listBtn" class="view-btn" type="button" aria-pressed="false">List</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="selectionBar" class="selection-bar" hidden>
+        <span id="selectedCount">0 selected</span>
+        <div class="selection-actions">
+          <button id="clearSelection" class="btn btn-outline-secondary btn-sm" type="button">Clear</button>
+          <button id="downloadSelected" class="btn btn-primary btn-sm" type="button">Download selected</button>
+        </div>
+      </div>
+
+      <div id="gallery" class="gallery-grid" aria-live="polite">
+        <div class="empty-state" id="emptyState">
+          <h2 id="galleryHeading">No assets yet</h2>
+          <p>Upload a JPEG to start the gallery, or check the API configuration.</p>
+        </div>
+      </div>
+      <div class="gallery-footer">
+        <p id="galleryStatus" class="gallery-status" role="status"></p>
+        <button id="loadMoreBtn" class="btn btn-outline-dark btn-sm" type="button" hidden>Load more</button>
+      </div>
+    </section>
+
+    <aside class="side-rail">
+      <section id="uploadCard" class="panel" aria-labelledby="uploadHeading">
+        <h2 id="uploadHeading">Upload photos</h2>
+        <form id="uploadForm">
+          <div class="mb-3">
+            <label class="form-label" for="fileInput">JPEG file</label>
+            <input class="form-control form-control-sm" id="fileInput" type="file" accept="image/jpeg" required>
+            <div class="form-text">JPEG only · one event per upload.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="fileNameInput">File name</label>
+            <input class="form-control form-control-sm" id="fileNameInput" type="text" placeholder="auto from file" autocomplete="off">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="uploadCaption">Caption</label>
+            <textarea class="form-control form-control-sm" id="uploadCaption" rows="2" maxlength="180" placeholder="Optional caption"></textarea>
+          </div>
+          <button id="uploadBtn" class="btn btn-primary btn-sm" type="submit">Add files</button>
+          <p id="uploadStatus" class="form-status" role="status"></p>
+        </form>
+      </section>
+
+      <section id="detailCard" class="panel" aria-labelledby="detailHeading">
+        <h2 id="detailHeading">Selected photo</h2>
+        <div id="detailEmpty" class="muted">Select a photo to read its metadata.</div>
+        <div id="detailPanel" hidden>
+          <div class="detail-top">
+            <div id="detailThumb" class="detail-thumb">thumb</div>
+            <div>
+              <strong id="detailName">—</strong>
+              <div id="detailMeta" class="muted small">—</div>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="editFileName">File name</label>
+            <input id="editFileName" class="form-control form-control-sm" type="text">
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="editCaption">Caption</label>
+            <textarea id="editCaption" class="form-control form-control-sm" rows="2" maxlength="180"></textarea>
+          </div>
+          <div class="advanced-row">
+            <label class="form-label" for="translateLang">Translate caption</label>
+            <select id="translateLang" class="form-select form-select-sm">
+              <option value="cy">Welsh</option>
+              <option value="fr">French</option>
+              <option value="zh-Hans">Chinese (Simplified)</option>
+            </select>
+            <button id="translateBtn" class="btn btn-outline-dark btn-sm" type="button">Translate</button>
+          </div>
+          <p id="translateStatus" class="form-status" role="status"></p>
+          <div class="mb-2">
+            <label class="form-label" for="editStatus">Status</label>
+            <select id="editStatus" class="form-select form-select-sm">
+              <option value="draft">draft</option>
+              <option value="published">published</option>
+              <option value="archived">archived</option>
+            </select>
+          </div>
+          <div class="detail-actions">
+            <button id="saveAssetBtn" class="btn btn-primary btn-sm" type="button">Save</button>
+            <button id="inspectBtn" class="btn btn-outline-dark btn-sm" type="button">Inspect image</button>
+            <button id="deleteAssetBtn" class="btn btn-outline-danger btn-sm" type="button">Delete</button>
+          </div>
+          <p id="detailStatus" class="form-status" role="status"></p>
+        </div>
+      </section>
+
+      <section id="accessCard" class="panel" aria-labelledby="accessHeading">
+        <h2 id="accessHeading">Access</h2>
+        <p class="small mb-2">This gallery is shared as a read-only per-event link with a 30-day expiry. Access requests are handled out of band.</p>
+        <a id="contactPhotographer" class="btn btn-outline-dark btn-sm" href="#accessCard">Email the photographer</a>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container-xl footer-inner">
+      <span>FrameHarbour · private delivery</span>
+      <span id="footerEvent">—</span>
+      <span>Privacy · Contact</span>
+    </div>
+  </footer>
+
+  <div id="toastArea" class="toast-area" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/jquery-3.6.0.min.js"></script>
+  <script src="js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,2 +1,162 @@
-# FrameHarbour-CW2
-Coursework2 of Cloud Native Development
+# FrameHarbour — CW2 implementation
+
+Private event-gallery delivery for independent wedding/event photographers.
+
+This project is the CW2 implementation baseline, built from the official
+**Lab 9 Multimedia Sharing App** (Bootstrap 5 + jQuery) and tailored to the
+CW1 FrameHarbour design. It is **not** the Lab 9 sample submitted as-is.
+
+## Workspace usage
+
+Read `../WORKSPACE-USAGE.md` before using the surrounding course files.
+The lecturer's two guidance subtitle files are copied to `../guidance/`.
+CW1 is the product outline; the Labs are techniques; `eventlens-*` is
+low-authority reference only.
+
+## Authority order
+
+1. `CourseHandbook-Requirement/Coursework 2.docx` + FTUG (CW2 brief)
+2. CW1 FrameHarbour design deck
+3. Lab 9 sample apps (`Multimedia Sharing App`, `Asset Tracker App`)
+4. `eventlens-web` / earlier self-designed prototype (visual reference only)
+
+The selected resources and endpoint contract follow CW1:
+
+- Storage account: static website `$web` + Blob container `media`
+- Cosmos DB serverless: database `frameharbour`, container `assets`, partition key `/eventID`
+- Five Logic Apps (Consumption) workflows:
+  - IUPS `POST /assets`
+  - RAI `GET /assets?eventID={eventID}`
+  - RIPS `GET /assets/{id}` + `X-Event-ID`
+  - UIPS `PUT /assets/{id}` + `X-Event-ID`
+  - DIPS `DELETE /assets/{id}` + `X-Event-ID`
+- DIPS order: **Blob first, document last**
+
+## Current state
+
+Live deployment rebuilt on 2026-11-20:
+
+`https://frameharbour20261120.z7.web.core.windows.net/`
+
+The previous resource group was deleted on 2026-11-11 to stop billing; this is
+the current deployment after the rebuild.
+
+See `ARCHITECTURE.md` for the real resource inventory and the Logic Apps data-adapter difference from CW1.
+
+- [x] Front end: gallery, upload, tabs/search/sort, select/grid/list, detail, edit, delete
+- [x] Five API calls implemented against configurable Logic App URLs
+- [x] Local mock API for CRUD development (not a submission backend)
+- [x] `tests/smoke.mjs` passes IUPS/RAI/RIPS/UIPS/DIPS
+- [x] JPEG-only upload validation and X-Event-ID header
+- [x] Cover from first RAI asset, Load more pagination
+- [x] Advanced feature UI: Inspect image + Translate caption (Functions endpoints)
+- [x] Functions JPEG parser unit test and local inspect endpoint
+- [x] Translator no-key guard test
+- [x] CW1 → CW2 traceability matrix
+- [x] Response normalisation for Logic Apps `body`/base64 shapes
+- [x] Azure Storage, Cosmos DB, five Logic Apps, Function App and Translator are deployed and tested
+- [x] Five Logic Apps tested end-to-end (`tests/cloud-logic.test.mjs` / curl); evidence in `EVIDENCE.md`
+- [x] Storage CORS + Logic Apps CORS/preflight verified in the browser
+- [x] Functions/Translator deployed and tested (JPEG metadata, Welsh translation)
+- [x] Deployed UI upload/detail/update/inspect/delete tested
+- [ ] CI/CD pipeline connected to GitHub/Azure DevOps (definition only)
+- [ ] Real-data video recording
+- [ ] Optional: replace the Logic Apps -> Function adapter with direct connector actions
+
+## Run locally
+
+```bash
+# from this folder: use the local mock config first
+cp js/config.local.example.js js/config.js
+npm run dev
+# open http://localhost:7071
+
+# in another terminal (after creating a local JPEG fixture at dev/tmp/test.jpg):
+npm test
+```
+
+The mock server exposes the same five operations and serves the static front end.
+It stores assets in memory only; restarting clears them. It is a development
+harness, not evidence of Azure deployment.
+
+## Configure for Azure
+
+`js/config.js` is gitignored because it contains trigger signatures and a read SAS.
+Copy `js/config.example.js` to `js/config.js` for Azure, or
+`js/config.local.example.js` for the local mock, then edit it:
+
+- replace the five `endpoints.*` values with the actual Logic App trigger URLs;
+- set `mediaBase` to `https://<storage-account>.blob.core.windows.net`;
+- set `event.id` to the real event partition key;
+- set `event.name/date/venue` to the real event (or empty, then use the RAI values);
+- set `inspectUrl` and `translateUrl` to the deployed Function App;
+- set `user.id/user.name` to the uploader;
+- set `contactEmail` for the access request;
+- leave `mediaSas` empty unless the media container is private; never commit a SAS.
+
+Each Logic App Consumption workflow has its own trigger URL, so the config keeps
+five URLs rather than one `apiBase`.
+
+## API contract
+
+| Operation | Verb + URI | Request | Success |
+|---|---|---|---|
+| IUPS | `POST /assets` | multipart: `File`, `fileName`, `eventID`, `eventName`, `eventDate`, `userID`, `userName`, `contentType`, `sizeBytes`, `caption` | 201 + document |
+| RAI | `GET /assets?eventID={eventID}` | query | 200 + array |
+| RIPS | `GET /assets/{id}` | `X-Event-ID` header | 200 + document |
+| UIPS | `PUT /assets/{id}` | `X-Event-ID` + JSON `fileName`, `caption`, `status` | 200 + updated document |
+| DIPS | `DELETE /assets/{id}` | `X-Event-ID` header | 204 |
+
+`X-Event-ID` is required because `{id}` alone cannot identify the Cosmos
+partition key. CORS must allow `X-Event-ID` for PUT/DELETE preflight.
+
+## Repository layout
+
+```
+index.html                 gallery page
+css/styles.css             FrameHarbour tokens/layout
+js/config.js               deployment configuration (only file to edit)
+js/app.js                  UI + five REST calls
+js/jquery-3.6.0.min.js     Lab 9 stack
+js/bootstrap.bundle.min.js Lab 9 stack
+dev/mock-server.mjs        local CRUD harness
+infra/                     Azure CLI, Logic Apps, Functions and SAS runbooks
+                            01-storage.ps1, 02-cosmos.ps1, 03-static-site.ps1
+                            04-functions.ps1, 05-translator.ps1
+functions/inspect/         advanced feature: JPEG metadata inspector
+functions/translate/       advanced feature: caption translator
+azure-pipelines.yml        Azure DevOps build pipeline
+tests/                     mock CRUD smoke test
+VIDEO-PLAN.md              CW2 recording plan
+VIDEO-SCRIPT.md            5-minute narration/action script
+ENVIRONMENT.md             env files, allowed regions, Node/runtime and secret constraints
+GAP-REGISTER.md            missing items / implementation deviations
+../LAB-DECODER.md          plain-language guide to Practical Labs 01-12
+CODE-WALKTHROUGH.md        exact functions/lines to explain in the video
+architecture/              C4/PlantUML diagrams (SVG/PNG) for the video
+URI-TABLE.md               Week-8-style REST URI table for the video
+.github/workflows/build.yml GitHub Actions CI pipeline
+BRIEFING-NOTES.md          requirements from the lecturer's briefing
+EVIDENCE.md                deployed test/evidence log
+evidence/                  screenshots used as evidence
+scripts/ci_build.py       local equivalent of the pipeline build
+TRACEABILITY.md            CW1→CW2 requirement mapping
+```
+
+## Data discipline
+
+The mock API is the only place with test data. The submission/video must use
+real JPEG uploads and the deployed Azure resources: no seed gallery, no invented
+photo counts, no client data. The CW1 design is JPEG-only; the UI rejects other
+formats.
+
+## CW2 video checklist
+
+- [ ] Deployed static site URL visible
+- [ ] Create / retrieve-all / retrieve-individual / update / delete all executed
+- [ ] Five API URIs visible
+- [ ] Blob object + Cosmos document both shown
+- [ ] Five Logic Apps, Cosmos, Blob, CI/CD pipeline shown
+- [ ] Two advanced features demonstrated (or explicitly stated as missing)
+- [ ] Differences from CW1 explained
+- [ ] ≤5:00, on camera

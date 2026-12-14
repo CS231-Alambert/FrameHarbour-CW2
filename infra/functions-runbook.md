@@ -1,0 +1,71 @@
+# Functions and advanced features runbook
+
+Two advanced features are implemented in `functions/`:
+
+1. **JPEG inspector** — `GET /api/inspect?url=<blob-url>`
+   - HEAD for size/content-type
+   - ranged GET and JPEG SOF parsing for width/height
+   - encoded image is never re-uploaded through the API
+2. **Caption translator** — `GET /api/translate?text=...&to=cy`
+   - calls Azure AI Translator server-side
+   - the subscription key stays in Function App settings
+
+These are the CW2 advanced features (brief body says at least two; the heading
+says one, so deliver two).
+
+## Create the Function App
+
+In `frameharbour-rg`, create a **Function App** (Consumption, Node.js 20 or 18,
+UK South). Then deploy the `functions/` folder from VS Code or Core Tools:
+
+```powershell
+cd functions
+func azure functionapp publish <function-app-name>
+```
+
+Add app settings:
+
+| Setting | Value |
+|---|---|
+| `ALLOWED_MEDIA_HOST` | `<storage-account>.blob.core.windows.net` |
+| `TRANSLATOR_ENDPOINT` | `https://api.cognitive.microsofttranslator.com` |
+| `TRANSLATOR_KEY` | Translator key |
+| `TRANSLATOR_REGION` | Translator region, if regional |
+| `CORS_ORIGIN` | static website origin |
+
+Configure Function App **CORS** to allow the static website origin and the
+headers `Content-Type` (GET requests are simple, but OPTIONS must work).
+
+## Wire the front end
+
+Edit `js/config.js`:
+
+```js
+inspectUrl: 'https://<function-app>.azurewebsites.net/api/inspect',
+translateUrl: 'https://<function-app>.azurewebsites.net/api/translate',
+```
+
+Then:
+
+- **Inspect image** in the detail panel calls the inspector and persists
+  `sizeBytes`, `contentType`, `width`, `height` through UIPS.
+- **Translate** reads the caption, calls Translator, puts the translation in the
+  caption field; the user still presses **Save** to persist it through UIPS.
+
+This keeps the main CRUD path on Logic Apps and uses Functions only for
+supplementary processing.
+
+## Translator resource
+
+Create an **Azure AI Translator** resource (free F0 if available), copy one key
+and the region into the Function App settings. Do not put the key in
+`js/config.js`.
+
+## Video evidence
+
+Show:
+
+1. `GET /api/inspect?...` returning `sizeBytes`, `contentType`, `width`, `height`.
+2. The same values in the Cosmos document after UIPS.
+3. A caption translated to Welsh/French and saved.
+4. The Function App's function list and the two function names.
