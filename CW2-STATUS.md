@@ -79,3 +79,7 @@ See `GAP-REGISTER.md` for the full severity-ranked gap list.
 
 `js/config.js` and `infra/00-variables.ps1` are gitignored. The write SAS, Cosmos
 key and Translator key exist only in Function App settings.
+
+## Hardening (2026-12-14)
+
+CRUD Function now validates eventID/asset ID, JPEG magic bytes and sizes, scopes RAI queries to the partition, uses ETag checks on update/delete and cleans up orphan Blobs on a failed create. Redeployed and five-endpoint cloud regression passed.

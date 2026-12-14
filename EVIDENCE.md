@@ -110,3 +110,18 @@ PASS build artifact: dist/frameharbour-web.zip
 `js/config.js` and `infra/00-variables.ps1` are gitignored. The write SAS, Cosmos
 key and Translator key live only in Function App settings. Do not put keys or SAS
 values in the video.
+
+## Hardening deployed and tested (2026-12-14)
+
+`functions/crud/index.js` now adds, and the live endpoint regression still passes:
+
+- eventID and asset ID format validation;
+- JPEG magic-byte check (`FF D8`) in addition to `image/jpeg`;
+- server-side file size limit (20 MB) and field length caps;
+- actual `file.data.length` stored as size (not client size);
+- RAI query explicitly scoped with the Cosmos partition key `/eventID`;
+- ETag `If-Match` on UIPS replace and DIPS document delete;
+- Blob cleanup if the Cosmos create fails after the Blob write.
+
+Cloud test after redeploy: `RAI 200 0`, `IUPS 201`, `RIPS 200`, `UIPS 200`,
+`DIPS 204`, `CLOUD LOGIC APPS PASS`.

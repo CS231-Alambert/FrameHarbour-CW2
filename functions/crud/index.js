@@ -15,6 +15,8 @@ const DB = process.env.COSMOS_DB || 'frameharbour';
 const COLL = process.env.COSMOS_CONTAINER || 'assets';
 const MEDIA = process.env.MEDIA_CONTAINER || 'media';
 const MAX_BYTES = 20 * 1024 * 1024;
+const EVENT_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const ASSET_ID_PATTERN = /^[A-Za-z0-9-]{1,80}$/;
 
 function corsHeaders() {
   return {
@@ -84,6 +86,26 @@ function eventID(req) {
     (req.query && (req.query.eventID || req.query.eventId)) || '').trim();
 }
 
+function requireEventId(value) {
+  const id = String(value || '').trim();
+  if (!EVENT_ID_PATTERN.test(id)) {
+    const error = new Error('eventID must be 1-64 chars: letters, digits, dot, underscore or hyphen');
+    error.status = 400;
+    throw error;
+  }
+  return id;
+}
+
+function requireAssetId(value) {
+  const id = String(value || '').trim();
+  if (!ASSET_ID_PATTERN.test(id)) {
+    const error = new Error('asset id is invalid');
+    error.status = 400;
+    throw error;
+  }
+  return id;
+}
+
 function safeName(name) {
   return String(name || 'asset.jpg').replace(/[\\/:*?"<>|]/g, '_').slice(0, 180);
 }
@@ -115,10 +137,11 @@ async function cosmosRequest(verb, resourceType, resourceLink, options) {
     Accept: 'application/json'
   };
   if (options.partitionKey) headers['x-ms-documentdb-partitionkey'] = JSON.stringify([options.partitionKey]);
+  if (options.ifMatch) headers['If-Match'] = options.ifMatch;
   if (options.query) {
     headers['Content-Type'] = 'application/query+json';
     headers['x-ms-documentdb-isquery'] = 'True';
-    headers['x-ms-documentdb-query-enablecrosspartition'] = 'True';
+    if (!options.partitionKey) headers['x-ms-documentdb-query-enablecrosspartition'] = 'True';
   }
   const url = endpoint + '/' + (options.urlResourceLink || resourceLink);
   const response = await fetch(url, {
@@ -177,12 +200,15 @@ async function createAsset(req) {
   const file = files.File || files.file;
   if (!file || !file.data.length) throw new Error('multipart field File is required');
 
-  const eventId = fields.eventID || eventID(req);
-  if (!eventId) throw new Error('eventID is required');
+  const eventId = requireEventId(fields.eventID || eventID(req));
   const id = crypto.randomUUID();
-  const fileName = fields.fileName || file.filename || 'upload.jpg';
-  const contentType = fields.contentType || 'image/jpeg';
+  const fileName = String(fields.fileName || file.filename || 'upload.jpg').slice(0, 180);
+  const contentType = String(fields.contentType || 'image/jpeg').toLowerCase();
   if (contentType !== 'image/jpeg') throw new Error('Only image/jpeg is supported');
+  if (file.data.length > MAX_BYTES) throw new Error('JPEG file is too large');
+  if (file.data[0] !== 0xFF || file.data[1] !== 0xD8) {
+    throw new Error('Uploaded bytes are not a JPEG image');
+  }
 
   const blobPath = `originals/${eventId}/${id}-${safeName(fileName)}`;
   await putBlob(blobPath, file.data, contentType);
@@ -190,35 +216,42 @@ async function createAsset(req) {
   const document = {
     id,
     eventID: eventId,
-    eventName: fields.eventName || '',
-    eventDate: fields.eventDate || '',
+    eventName: String(fields.eventName || '').slice(0, 120),
+    eventDate: String(fields.eventDate || '').slice(0, 32),
     fileName,
     filePath: blobPath,
     fileLocator: blobUrl(blobPath),
     thumbPath: blobUrl(blobPath),
-    sizeBytes: Number(fields.sizeBytes) || file.data.length,
+    sizeBytes: file.data.length,
     contentType,
     width: Number(fields.width) || 0,
     height: Number(fields.height) || 0,
-    userID: fields.userID || '',
-    userName: fields.userName || '',
+    userID: String(fields.userID || '').slice(0, 80),
+    userName: String(fields.userName || '').slice(0, 120),
     uploadedAt: new Date().toISOString(),
-    caption: fields.caption || '',
+    caption: String(fields.caption || '').slice(0, 180),
     status: 'published'
   };
-  const created = await cosmosRequest('POST', 'docs', 'dbs/' + DB + '/colls/' + COLL + '/docs', {
-    authResourceLink: 'dbs/' + DB + '/colls/' + COLL,
-    partitionKey: eventId,
-    body: document
-  });
+  let created;
+  try {
+    created = await cosmosRequest('POST', 'docs', 'dbs/' + DB + '/colls/' + COLL + '/docs', {
+      authResourceLink: 'dbs/' + DB + '/colls/' + COLL,
+      partitionKey: eventId,
+      body: document
+    });
+  } catch (error) {
+    // Compensate for a Blob write that has no Cosmos document.
+    try { await deleteBlob(blobPath); } catch (cleanupError) { console.error('Blob cleanup failed', cleanupError.message); }
+    throw error;
+  }
   return { status: 201, body: created };
 }
 
 async function listAssets(req) {
-  const eventId = eventID(req);
-  if (!eventId) throw new Error('eventID is required');
+  const eventId = requireEventId(eventID(req));
   const result = await cosmosRequest('POST', 'docs', 'dbs/' + DB + '/colls/' + COLL + '/docs', {
     authResourceLink: 'dbs/' + DB + '/colls/' + COLL,
+    partitionKey: eventId,
     query: true,
     body: {
       query: 'SELECT * FROM c WHERE c.eventID = @eventID ORDER BY c.uploadedAt DESC',
@@ -229,9 +262,8 @@ async function listAssets(req) {
 }
 
 async function getAsset(req) {
-  const id = String((req.query && req.query.id) || '').trim();
-  const eventId = eventID(req);
-  if (!id || !eventId) throw new Error('id and X-Event-ID are required');
+  const id = requireAssetId(req.query && req.query.id);
+  const eventId = requireEventId(eventID(req));
   try {
     const result = await cosmosRequest('GET', 'docs', docLink(id), { partitionKey: eventId });
     return { status: 200, body: result };
@@ -242,9 +274,8 @@ async function getAsset(req) {
 }
 
 async function updateAsset(req) {
-  const id = String((req.query && req.query.id) || '').trim();
-  const eventId = eventID(req);
-  if (!id || !eventId) throw new Error('id and X-Event-ID are required');
+  const id = requireAssetId(req.query && req.query.id);
+  const eventId = requireEventId(eventID(req));
   const body = parseJson(req);
   const existing = await cosmosRequest('GET', 'docs', docLink(id), { partitionKey: eventId });
   const allowed = ['fileName', 'caption', 'status', 'sizeBytes', 'contentType', 'width', 'height'];
@@ -252,20 +283,23 @@ async function updateAsset(req) {
     if (body[key] !== undefined) existing[key] = body[key];
   }
   existing.updatedAt = new Date().toISOString();
-  const result = await cosmosRequest('PUT', 'docs', docLink(id), { partitionKey: eventId, body: existing });
+  const result = await cosmosRequest('PUT', 'docs', docLink(id), {
+    partitionKey: eventId,
+    ifMatch: existing._etag,
+    body: existing
+  });
   return { status: 200, body: result };
 }
 
 async function deleteAsset(req) {
-  const id = String((req.query && req.query.id) || '').trim();
-  const eventId = eventID(req);
-  if (!id || !eventId) throw new Error('id and X-Event-ID are required');
+  const id = requireAssetId(req.query && req.query.id);
+  const eventId = requireEventId(eventID(req));
   const existing = await cosmosRequest('GET', 'docs', docLink(id), { partitionKey: eventId });
 
   // CW1 DIPS order: Blob first, document last. A failed document delete remains
   // retryable because the document still exists.
   if (existing.filePath) await deleteBlob(existing.filePath);
-  await cosmosRequest('DELETE', 'docs', docLink(id), { partitionKey: eventId });
+  await cosmosRequest('DELETE', 'docs', docLink(id), { partitionKey: eventId, ifMatch: existing._etag });
   return { status: 204, body: '' };
 }
 

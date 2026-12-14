@@ -139,6 +139,7 @@ URI-TABLE.md               Week-8-style REST URI table for the video
 .github/workflows/build.yml GitHub Actions CI pipeline
 BRIEFING-NOTES.md          requirements from the lecturer's briefing
 EVIDENCE.md                deployed test/evidence log
+Hardening: eventID/JPEG/size validation, partition-scoped RAI, ETag, Blob cleanup
 evidence/                  screenshots used as evidence
 scripts/ci_build.py       local equivalent of the pipeline build
 TRACEABILITY.md            CW1→CW2 requirement mapping
