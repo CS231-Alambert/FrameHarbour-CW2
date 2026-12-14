@@ -1,0 +1,108 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "$connections": {
+        "defaultValue": {},
+        "type": "Object"
+      }
+    },
+    "triggers": {
+      "manual": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "schema": {},
+          "relativePath": "assets",
+          "method": "GET"
+        }
+      }
+    },
+    "actions": {
+      "Check_OPTIONS": {
+        "type": "If",
+        "expression": {
+          "and": [
+            {
+              "equals": [
+                "@triggerOutputs()?['method']",
+                "OPTIONS"
+              ]
+            }
+          ]
+        },
+        "actions": {
+          "Preflight_Response": {
+            "type": "Response",
+            "kind": "Http",
+            "inputs": {
+              "statusCode": 204,
+              "headers": {
+                "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
+                "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
+              },
+              "body": ""
+            }
+          }
+        },
+        "else": {
+          "actions": {
+            "Get_all_documents": {
+              "type": "ApiConnection",
+              "inputs": {
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['documentdb']['connectionId']"
+                  }
+                },
+                "method": "get",
+                "path": "/v2/cosmosdb/@{encodeURIComponent('frameharbour-cosmos-jp-20261120')}/dbs/@{encodeURIComponent('frameharbour')}/colls/@{encodeURIComponent('assets')}/docs",
+                "headers": {
+                  "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['queries']?['eventID'], '\"')"
+                }
+              }
+            },
+            "Response": {
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": 200,
+                "headers": {
+                  "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                  "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
+                  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                  "Content-Type": "application/json"
+                },
+                "body": "@body('Get_all_documents')?['Documents']"
+              },
+              "runAfter": {
+                "Get_all_documents": [
+                  "Succeeded"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "outputs": {}
+  },
+  "parameters": {
+    "$connections": {
+      "value": {
+        "documentdb": {
+          "connectionId": "/subscriptions/06d297a7-f8df-4d1a-93b0-d725e242791b/resourceGroups/frameharbour-cw2-rg/providers/Microsoft.Web/connections/frameharbour-cosmos-conn",
+          "connectionName": "frameharbour-cosmos-conn",
+          "id": "/subscriptions/06d297a7-f8df-4d1a-93b0-d725e242791b/providers/Microsoft.Web/locations/eastasia/managedApis/documentdb"
+        },
+        "azureblob": {
+          "connectionId": "/subscriptions/06d297a7-f8df-4d1a-93b0-d725e242791b/resourceGroups/frameharbour-cw2-rg/providers/Microsoft.Web/connections/frameharbour-blob-conn",
+          "connectionName": "frameharbour-blob-conn",
+          "id": "/subscriptions/06d297a7-f8df-4d1a-93b0-d725e242791b/providers/Microsoft.Web/locations/eastasia/managedApis/azureblob"
+        }
+      }
+    }
+  }
+}

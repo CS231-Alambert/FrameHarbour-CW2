@@ -41,7 +41,8 @@ Live deployment rebuilt on 2026-11-20:
 The previous resource group was deleted on 2026-11-11 to stop billing; this is
 the current deployment after the rebuild.
 
-See `ARCHITECTURE.md` for the real resource inventory and the Logic Apps data-adapter difference from CW1.
+See `ARCHITECTURE.md` and `NATIVE-CONNECTORS.md` for the live resource inventory
+and the native Blob/Cosmos connector workflow design.
 
 - [x] Front end: gallery, upload, tabs/search/sort, select/grid/list, detail, edit, delete
 - [x] Five API calls implemented against configurable Logic App URLs
@@ -59,9 +60,9 @@ See `ARCHITECTURE.md` for the real resource inventory and the Logic Apps data-ad
 - [x] Storage CORS + Logic Apps CORS/preflight verified in the browser
 - [x] Functions/Translator deployed and tested (JPEG metadata, Welsh translation)
 - [x] Deployed UI upload/detail/update/inspect/delete tested
-- [x] GitHub Actions connected and successful (run 49291840896; artifact `frameharbour-web`)
+- [x] Native Blob/Cosmos connector Logic Apps migrated and verified (2026-12-14)
+- [x] GitHub Actions connected and successful (artifact `frameharbour-web`)
 - [ ] Real-data video recording
-- [ ] Optional: replace the Logic Apps -> Function adapter with direct connector actions
 
 ## Run locally
 
@@ -120,11 +121,15 @@ js/app.js                  UI + five REST calls
 js/jquery-3.6.0.min.js     Lab 9 stack
 js/bootstrap.bundle.min.js Lab 9 stack
 dev/mock-server.mjs        local CRUD harness
-infra/                     Azure CLI, Logic Apps, Functions and SAS runbooks
+infra/                     Azure CLI, native connector workflow generator and runbooks
                             01-storage.ps1, 02-cosmos.ps1, 03-static-site.ps1
                             04-functions.ps1, 05-translator.ps1
 functions/inspect/         advanced feature: JPEG metadata inspector
 functions/translate/       advanced feature: caption translator
+infra/workflows-native/    five native Blob/Cosmos Logic Apps definitions
+infra/build_native_workflows.py  generator for those definitions
+NATIVE-CONNECTORS.md       source mapping + operation instructions for native connectors
+REQUIREMENTS-MATRIX.md     requirement → source lines → implementation/verification
 azure-pipelines.yml        Azure DevOps build pipeline
 tests/                     mock CRUD smoke test
 VIDEO-PLAN.md              CW2 recording plan

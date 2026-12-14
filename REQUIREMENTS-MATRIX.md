@@ -1,0 +1,38 @@
+# Requirements → implementation matrix (native version)
+
+The latest detailed guidance subtitles are the primary requirement statement.
+The CW2 brief/FTUG/Handbook and CW1 outline support them; Labs provide the
+operation patterns. Line numbers refer to the local dumps/copies.
+
+| Requirement | Source (local) | Implementation | Verification / operation instruction |
+|---|---|---|---|
+| Implement/deploy CW1 design in Azure; differences with rationale | Handbook `CourseHandbook-Requirement/handbook_dump.txt:987-990`; detailed guidance `guidance/cw2-detailed-guidance.txt:4-11`; CW1 deck `cw1-build/COM682_CW1_FrameHarbour_DaLiu_B01089121.pptx` | Live `frameharbour-cw2-rg`; five native Logic Apps; Blob/Cosmos API connections; advanced Functions | `CW2-STATUS.md`; native browser/CRUD tests in `EVIDENCE.md`; `NATIVE-CONNECTORS.md` |
+| Blob storage for binary images | Handbook `:999-1001`; Lab 4-a `Practical-lab/lab04a_dump.txt`; Lab 6 `Practical-lab/lab06_dump.txt:175-205` | Storage `frameharbour20261120`, private `media`; IUPS `Create blob (V2)`; DIPS `Delete blob (V2)`; read-only SAS in browser | Native workflow `frameharbour-native-iups.json`; `frameharbour-native-dips.json`; Blob download tested in `EVIDENCE.md` |
+| Cosmos DB metadata, `/eventID` partition | Handbook `:1002-1006`; Lab 6 `:207-262`; Lab 3/6 dumps; CW1 data schema | Cosmos `frameharbour-cosmos-jp-20261120`, DB `frameharbour`, collection `assets`, `/eventID`; native `Create or update document (V3)` and document actions | `NATIVE-CONNECTORS.md` action table; native CRUD test `EVIDENCE.md` |
+| IUPS create (multipart + metadata) | Lab 6 `:162-262`; handbook `:1007-1022`; CW1 endpoint table | `frameharbour-native-iups` POST `/assets`: Compose guid → `Create blob (V2)` → `Create or update document (V3)` → 201 | Trigger via `tests/cloud-logic.test.mjs` / browser upload; `infra/workflows-native/frameharbour-native-iups.json` |
+| RAI retrieve all | Lab 6 `:297-317`; handbook Cosmos extension | `frameharbour-native-rai` GET `/assets?eventID=`: `Get all documents (V3)` with eventID partition key header; response `.Documents` | `tests/cloud-logic.test.mjs`; browser refresh; native workflow JSON |
+| RIPS retrieve individual | Handbook `:1007-1022`; Lab 8 `Practical-lab/lab08_dump.txt:338-356`; CW1 endpoint table | `frameharbour-native-rips` GET `/assets/{id}` + `X-Event-ID`: `Get a document (V2)` | Native CRUD test; browser detail panel |
+| UIPS update | Handbook; Lab 8 `:357-379`; CW1 endpoint table | `frameharbour-native-uips` PUT `/assets/{id}` + `X-Event-ID`: `Get a document (V2)` → `Replace a document (V2)` with `union(existing, trigger body)` | Native CRUD test; browser Save caption; native workflow JSON |
+| DIPS delete, Blob first | Handbook; Lab 8 `:288-301`; CW1 DIPS order | `frameharbour-native-dips` DELETE `/assets/{id}` + `X-Event-ID`: Get document → `Delete blob (V2)` → `Delete a document (V2)` → 204 | Native CRUD test; browser Delete; `NATIVE-CONNECTORS.md` |
+| JPEG-only originals | CW1 design requirements | Front end validates `.jpg/.jpeg` + MIME; HTML file input accept; native connector receives `Content-Type: image/jpeg` | UI upload rejects non-JPEG; `js/app.js` `uploadAsset` |
+| Advanced feature 1: Azure Function | Handbook `:1031-1041`; detailed guidance `:55-64`; Lab 7 | `functions/inspect/index.js`: HTTP trigger, reads JPEG SOF marker for width/height; browser `inspectAsset` calls it then UIPS | Native browser test `Inspected and saved metadata`; unit test `tests/functions.test.mjs` |
+| Advanced feature 2: Azure AI Translator | Handbook `:1031-1041`; Lab 12 `Practical-lab/lab12_dump.txt:24-107`; detailed guidance | `functions/translate/index.js`: server-side Translator REST call; key in Function App settings; browser caption translate | Live test `hello → Helo`; browser translate status; `tests/translator.test.mjs` |
+| CI/CD: Git/GitHub Actions | Detailed guidance `:49-52`; handbook `:1023-1029`; Lab 10 `Practical-lab/lab10_dump.txt:21-160` | `.github/workflows/build.yml`; real `FRAMEHARBOUR_CONFIG` secret; tests + build + artifact; connected repo `CS231-Alambert/FrameHarbour-CW2` | Successful runs 49294273709 and native migration runs; `EVIDENCE.md`; `CI-CD-SETUP.md` |
+| REST URI table | Detailed guidance `:91-98`; Week 8 lab `lab08_dump.txt:215` | `URI-TABLE.md` lists operation, method, path, headers, request, response; native workflow names/API connections listed | Show in video |
+| Video content / only submission / time | Detailed guidance `:67-71`, `:73-98`, `:103-143` | `VIDEO-SCRIPT.md`, `VIDEO-PLAN.md`, `CODE-WALKTHROUGH.md` | Record ≤5 min, face visible, real photos, backend resources/URIs/advanced/CI |
+| Security/data ownership | CW1 limitations; detailed guidance architecture rationale | API connection keys only in Azure connections; read SAS in browser; no identity/roles in Labs 1–6 | State limitation in video; never show keys/SAS |
+
+## Exact native operation setup (summary)
+
+1. **API connections** — `frameharbour-blob-conn` (`managedApis/azureblob`, `accountName` + `accessKey`), `frameharbour-cosmos-conn` (`managedApis/documentdb`, `databaseAccount` + `accessKey`). Both show `Connected`.
+2. **Workflow definitions** — `python infra/build_native_workflows.py` generates `infra/workflows-native/*.json`; each JSON contains both `definition` and `parameters.$connections`.
+3. **Create/update** — `az logic workflow create --resource-group frameharbour-cw2-rg --name <name> --location eastasia --definition "@<file>"`.
+4. **Front end** — `js/config.js` (gitignored) contains the five native trigger URLs + read SAS; deploy with `powershell -File infra/03-static-site.ps1`.
+5. **Evidence** — native endpoint test and native browser run are in `EVIDENCE.md`; definitions are tracked.
+
+## Remaining honest limitations
+
+- No identity service/user roles; public trigger URLs + static read SAS are capability-style access.
+- `inspect`/`translate` Functions remain HTTP endpoints; they are the two advanced features, not CRUD.
+- No thumbnail generation/optimized derivatives yet.
+- Video is not yet recorded; real photos are not yet uploaded.

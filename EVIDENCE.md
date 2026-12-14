@@ -1,127 +1,83 @@
 # CW2 evidence log
 
-Rebuilt deployment: 2026-11-20 (the earlier resource group was deleted on
-2026-11-11 to stop billing; this is the current live deployment).
+## Current deployment — native connector migration (2026-12-14)
 
-## Deployment
+| Resource | Actual name |
+|---|---|
+| Resource group | `frameharbour-cw2-rg` |
+| Static site | `https://frameharbour20261120.z7.web.core.windows.net/` |
+| Storage | `frameharbour20261120` (East Asia), `$web` + private `media` |
+| Cosmos DB | `frameharbour-cosmos-jp-20261120` (Japan East), `frameharbour/assets`, `/eventID` |
+| API connections | `frameharbour-blob-conn`, `frameharbour-cosmos-conn` — Connected |
+| Native Logic Apps | `frameharbour-native-iups`, `-native-rai`, `-native-rips`, `-native-uips`, `-native-dips` |
+| Function App | `frameharbour-inspect-20261120` — `inspect` + `translate` only |
+| Translator | `frameharbour-translator-20261120` (F0) |
 
-- Resource group: `frameharbour-cw2-rg`
-- Static site: `https://frameharbour20261120.z7.web.core.windows.net/`
-- Storage: `frameharbour20261120` (East Asia) — `$web` + private `media`
-- Cosmos DB: `frameharbour-cosmos-jp-20261120` (Japan East) —
-  `frameharbour/assets`, partition key `/eventID`
-- Logic Apps: `frameharbour-iups`, `-rai`, `-rips`, `-uips`, `-dips`
-- Function App: `frameharbour-inspect-20261120` (`crud`, `inspect`, `translate`)
-- Translator: `frameharbour-translator-20261120` (F0, East Asia)
+The earlier `frameharbour-iups`… proxy workflows were deleted; `functions/crud`
+was removed from source and deployment. Verified Function routes now list only
+`inspect` and `translate`.
 
-Region note: the subscription policy rejected UK South/West Europe/East US. The
-allowed list included East Asia and Japan East. East Asia Cosmos was temporarily
-unavailable, so Cosmos is in Japan East.
+### Native cloud CRUD test
 
-## Revalidation — 2026-12-14
+Using `tests/cloud-logic.test.mjs` against the native workflows:
 
 ```text
-site GET / → 200
-translate hello → Helo (cy)
 RAI 200 0
-IUPS seed 201
-RIPS 200
-UIPS 200
-IUPS 201
-DIPS 204
+IUPS seed 201 c55b7867-...
+RIPS 200 c55b7867-...
+UIPS 200 seed for cloud test / logic test
+IUPS 201 4942bf96-...
+DIPS 4942bf96-... 204
+DIPS c55b7867-... 204
 CLOUD LOGIC APPS PASS
 ```
 
-## Five endpoint test (new deployment)
+IUPS action trace: Compose `guid()` → Create blob (V2) → Create or update
+document (V3) → 201. RAI action: Get all documents (V3), partition-scoped.
+RIPS: Get a document (V2). UIPS: Get document (V2) → Replace document (V2).
+DIPS: Get document (V2) → Delete blob (V2) → Delete document (V2) → 204.
 
-```text
-IUPS 201
-RIPS 200
-UIPS 200
-DIPS 204
-RAI 200 (0 remaining after cleanup)
-CURL CLOUD CRUD PASS
-```
+Native browser test on the live site (Edge/CDP):
+upload `NATIVE_BROWSER.JPG` → `Uploaded NATIVE_BROWSER.JPG. Refreshing gallery.`
+→ detail → caption save `Saved.` → inspect `Inspected and saved metadata.` →
+translate caption → delete `Deleted.` and gallery count 0.
 
-The test created a JPEG through IUPS, read it with RIPS, updated it with UIPS,
-deleted it with DIPS, and verified RAI returned an empty array afterward.
+Blob V2 `FileLocator` was connector-encoded, so the workflow builds the stored
+`fileLocator` from the storage account endpoint + returned `Path`; native DIPS
+uses `filePath` for Delete blob (V2), confirmed by the 204 above.
 
-## Blob / SAS / inspector
+### GitHub Actions
 
-```text
-Blob GET with read SAS: 200 image/jpeg
-JPEG: 320x200, decode OK
-Inspector: 200, width=320, height=200, contentType=image/jpeg
-UIPS persisted width/height: 200
-```
+Repository: `https://github.com/CS231-Alambert/FrameHarbour-CW2`.
 
-## Translator
+- Successful run 49291840896 used the real `FRAMEHARBOUR_CONFIG` secret.
+- Successful run 49292078696 followed docs changes.
+- Successful run 49294273709 followed CRUD/security hardening docs.
+- Workflow: `.github/workflows/build.yml`; `actions/checkout@v7` (required for
+  the SHA-256 remote); Node 22; tests; build; artifact `frameharbour-web`.
+- Later native migration commits are on `main`; the Actions page shows their
+  runs. The local repo is SHA-1 while the GitHub repo is SHA-256, so pushes were
+  done through a SHA-256 mirror clone.
 
-```json
-{"translatedText":"Helo","to":"cy"}
-```
+## Earlier adapter architecture (superseded 2026-12-14)
 
-## Static site
+The earlier deployed design used five proxy Logic Apps calling a Function
+`/api/crud` adapter that implemented raw Cosmos REST HMAC and Blob write-SAS
+access. It passed the same CRUD tests, but was replaced because the handbook/Lab
+6/8 expect native Blob/Cosmos connector actions. Its code and evidence remain in
+git history, not in the active data path.
 
-```text
-GET / → 200
-```
+### Earlier hardening (still useful concepts)
 
-Live browser test (Edge/CDP) on the deployed site:
-
-- file input upload -> `Uploaded LIVE_UI.JPG. Refreshing gallery.`
-- RIPS detail opened;
-- UIPS save -> `Saved.`;
-- Inspect image -> `Inspected and saved metadata.`;
-- Translator -> Welsh caption;
-- DIPS delete -> `Deleted.`, gallery count 0.
-
-A real 320×200 JPEG was also rendered in the live gallery (screenshot
-`evidence/live-gallery-card.png`). Verification images were then deleted; the
-final video should use real photos.
-
-## Local build
-
-```text
-PASS build artifact: dist/frameharbour-web.zip
-```
-
-## GitHub Actions — successful run (2026-12-14)
-
-- Repository: https://github.com/CS231-Alambert/FrameHarbour-CW2
-- Workflow: FrameHarbour CI (`.github/workflows/build.yml`)
-- Successful run: https://github.com/CS231-Alambert/FrameHarbour-CW2/actions/runs/49291840896
-- Trigger: `workflow_dispatch`, branch `main`, remote commit `e9fd528`
-- Secret used: real `FRAMEHARBOUR_CONFIG` (log: `Using FRAMEHARBOUR_CONFIG secret.`)
-- Steps: checkout v7, Node 22, materialise config, validate environment,
-  unit/contract/mock-smoke tests, build, upload artifact — all success
-- Artifact: `frameharbour-web` (zip), build log reports 93,251 bytes
-- Earlier run 49291638345 passed with placeholder config; run 49291372230 failed
-  because checkout@v4 cannot fetch this SHA-256 repository. Fixed with checkout@v7.
-
-## Remaining
-
-- CI/CD is connected and successful (above).
-- The 5-minute video has not been recorded.
-- The test image should be replaced with real photos.
+The adapter added eventID/asset-id/JPEG magic-byte/size validation, partition-
+scoped RAI, ETag checks and orphan cleanup. Native connector resources validate
+through the connector; native workflows enforce the five-endpoint contract,
+DIPS ordering and CORS. Current limitations are static read SAS/no identity and
+Functions inspect/translate remaining HTTP endpoints.
 
 ## Security
 
-`js/config.js` and `infra/00-variables.ps1` are gitignored. The write SAS, Cosmos
-key and Translator key live only in Function App settings. Do not put keys or SAS
-values in the video.
-
-## Hardening deployed and tested (2026-12-14)
-
-`functions/crud/index.js` now adds, and the live endpoint regression still passes:
-
-- eventID and asset ID format validation;
-- JPEG magic-byte check (`FF D8`) in addition to `image/jpeg`;
-- server-side file size limit (20 MB) and field length caps;
-- actual `file.data.length` stored as size (not client size);
-- RAI query explicitly scoped with the Cosmos partition key `/eventID`;
-- ETag `If-Match` on UIPS replace and DIPS document delete;
-- Blob cleanup if the Cosmos create fails after the Blob write.
-
-Cloud test after redeploy: `RAI 200 0`, `IUPS 201`, `RIPS 200`, `UIPS 200`,
-`DIPS 204`, `CLOUD LOGIC APPS PASS`.
+`js/config.js` (Logic App trigger signatures + read SAS) and
+`infra/00-variables.ps1` are gitignored. Blob/Cosmos connection keys live in
+`Microsoft.Web/connections`; Translator key is a Function App setting. No key is
+in the browser.

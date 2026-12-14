@@ -22,11 +22,11 @@ Project: `D:\CourseWork\CloudNativeDevelopment\cw2-frameharbour`
 - JPEG-only validation, Logic Apps response normalisation.
 - Real Azure deployment was completed and tested:
   Storage `$web` + private `media`, Cosmos DB serverless `frameharbour/assets`
-  with `/eventID`, five Logic Apps, Function App data adapter, Translator.
+  with `/eventID`, five native Logic Apps Blob/Cosmos connector workflows, API connections, and Translator.
 - Two advanced features deployed and tested:
   JPEG inspector (`width/height/size/contentType`) and caption translator.
 - CI/CD: GitHub Actions workflow `.github/workflows/build.yml`; successful run 49291840896 on CS231-Alambert/FrameHarbour-CW2 with real secret; local build script too.
-- Evidence: `EVIDENCE.md`, `ARCHITECTURE.md`, `TRACEABILITY.md`, `VIDEO-PLAN.md`.
+- Evidence: `EVIDENCE.md`, `ARCHITECTURE.md`, `NATIVE-CONNECTORS.md`, `REQUIREMENTS-MATRIX.md`, `TRACEABILITY.md`, `VIDEO-PLAN.md`.
 
 ## Verified on the live deployment
 
@@ -74,7 +74,7 @@ The earlier `frameharbour-rg` was deleted on 2026-11-11 to stop billing.
 
 ## Remaining manual steps
 
-1. **Video**: follow `VIDEO-PLAN.md`, use real photos, show the five Logic Apps,
+1. **Video**: follow `VIDEO-PLAN.md`, use real photos, show the five native Logic Apps,
    Blob + Cosmos, Functions/Translator and the successful pipeline run.
 
 ## Security

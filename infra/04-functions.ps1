@@ -28,19 +28,9 @@ az functionapp cors add `
   --resource-group $ResourceGroup `
   --allowed-origins $StaticOrigin | Out-Null
 
-$cosmosEndpoint = az cosmosdb show --name $CosmosAccount --resource-group $ResourceGroup --query documentEndpoint -o tsv
-$cosmosKey = az cosmosdb keys list --name $CosmosAccount --resource-group $ResourceGroup --query primaryMasterKey -o tsv
-$writeExpiry = (Get-Date).AddDays(90).ToUniversalTime().ToString("yyyy-MM-ddTHH:mmZ")
-$writeSas = az storage container generate-sas --account-name $StorageAccount --name $BlobContainer --permissions racwd --expiry $writeExpiry --auth-mode key -o tsv
 $settings = @(
   "ALLOWED_MEDIA_HOST=$StorageAccount.blob.core.windows.net",
   "CORS_ORIGIN=$StaticOrigin",
-  "COSMOS_ENDPOINT=$cosmosEndpoint",
-  "COSMOS_KEY=$cosmosKey",
-  "COSMOS_DB=$CosmosDatabase",
-  "COSMOS_CONTAINER=$CosmosContainer",
-  "BLOB_ENDPOINT=https://$StorageAccount.blob.core.windows.net",
-  "MEDIA_WRITE_SAS=$writeSas",
   "TRANSLATOR_ENDPOINT=https://api.cognitive.microsofttranslator.com"
 )
 if ($env:TRANSLATOR_KEY) {

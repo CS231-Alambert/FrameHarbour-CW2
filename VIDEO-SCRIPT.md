@@ -29,7 +29,7 @@ Show the resource group/resource list:
 - Storage account: `$web` static website + private `media`
 - Cosmos DB: `frameharbour/assets`, partition key `/eventID`
 - Logic Apps: IUPS, RAI, RIPS, UIPS, DIPS
-- Function App: data adapter, JPEG inspector, translator
+- Function App: JPEG inspector and translator (advanced features only)
 - Azure AI Translator
 
 Mention the region change and reason:
@@ -54,19 +54,19 @@ Show `js/app.js` functions:
 - `mediaUrl` (`:206`) → read-only Blob SAS
 - `uploadAsset` (`:542`) → multipart IUPS
 - `loadAssets` / `selectAsset` / `saveAsset` / `removeAsset` → RAI/RIPS/UIPS/DIPS
-- `functions/crud/index.js` → `cosmosAuth`, `putBlob`, `deleteAsset` (Blob-first)
+- `infra/workflows-native/*.json` → native Blob/Cosmos connector actions
 - `functions/inspect/index.js:41` `jpegSize`; `functions/translate/index.js:22` handler
 
 Keep this to one sentence per function; full details and exact line references
 are in `CODE-WALKTHROUGH.md`. Do not read line-by-line.
 
-State the CW1 deviation:
+State the native implementation:
 
-> "A deliberate difference from CW1: the public endpoints are Logic Apps, but
-> their HTTP actions call a Function storage adapter. This avoids putting the
-> Cosmos master key inside a workflow definition and avoids connector
-> dependencies; Blob and Cosmos are still the real persistence layer. I explain
-> this as the required rationale for the design change."
+> "The public endpoints are Logic Apps, and each one uses the native Azure Blob
+> and Azure Cosmos DB connector actions from Labs 6/8. IUPS uses Create blob
+> (V2) then Create or update document (V3); RAI uses Get all documents (V3);
+> RIPS uses Get a document (V2); UIPS uses Get then Replace; DIPS uses Get then
+> Delete blob (V2) then Delete a document (V2)."
 
 ## 1:20–2:55 — Live CRUD demonstration (show the URI table)
 
@@ -108,7 +108,7 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
 ## 4:10–4:40 — Changes from CW1 and limitations
 
 - Regions changed because of the student subscription policy.
-- Logic Apps delegate storage to a Function adapter (rationale above).
+- Native Logic Apps connector actions own the public REST path; no Function CRUD adapter remains.
 - Private media uses a read-only 30-day SAS; no identity service is in the CW1
   Labs 1–6 scope, so access is a time-limited capability, not authentication.
 - DIPS Blob-first order is preserved; a failed document delete remains retryable.

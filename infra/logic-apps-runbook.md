@@ -1,3 +1,5 @@
+> **Legacy/HISTORICAL**: this runbook described the earlier Function-adapter implementation. The current native Blob/Cosmos connector setup and exact operation instructions are in `../NATIVE-CONNECTORS.md` and `../infra/build_native_workflows.py`. Do not deploy this proxy design.
+
 # Five Logic Apps — portal runbook
 
 Create **five Consumption Logic Apps** in `frameharbour-rg` (UK South). Each has

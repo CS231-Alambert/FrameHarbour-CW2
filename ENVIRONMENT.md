@@ -85,8 +85,7 @@ and the pipeline secret step.
 1. Copy `infra/00-variables.example.ps1` → `infra/00-variables.ps1`; fill names.
 2. `.\01-storage.ps1`
 3. `.\02-cosmos.ps1`
-4. Create the five Logic Apps (or regenerate definitions with
-   `infra/build_workflows.py`), then create fresh trigger URLs.
+4. Create the two API connections and five native Logic Apps workflows (regenerate definitions with `infra/build_native_workflows.py`; see `NATIVE-CONNECTORS.md`), then use their trigger URLs.
 5. Copy `js/config.example.js` → `js/config.js`; fill the five URLs, Function
    URLs, read SAS, event/user.
 6. `npm run validate:env:azure`

@@ -41,13 +41,13 @@ The workspace map is in `../WORKSPACE-USAGE.md`.
 | Advanced features (20%) | JPEG inspector + Translator deployed and tested |
 | 5-minute video | Not recorded; script in `VIDEO-SCRIPT.md`; plan in `VIDEO-PLAN.md` |
 | Face visible | User must record |
-| Changes from CW1 with rationale | Logic Apps → Function adapter; region policy; read SAS; documented |
+| Changes from CW1 with rationale | Native Blob/Cosmos connector workflows; region policy; read SAS; documented |
 
 ## Gaps to close before recording
 
 1. Record the video with real photos; do not show mock or test data.
-2. Explain the CW1 deviation honestly: the five public endpoints are Logic Apps,
-   but storage is accessed through a Function adapter.
+2. Explain the implementation honestly: five native Logic Apps connector
+   workflows own CRUD; Functions are only the two advanced features.
 
 ## Important correction
 

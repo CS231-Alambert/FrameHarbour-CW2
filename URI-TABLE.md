@@ -35,11 +35,11 @@ the document still points at the (now missing) blob and can be reconciled.
 | Resource | Name |
 |---|---|
 | Static site | `https://frameharbour20261120.z7.web.core.windows.net/` |
-| Logic Apps | `frameharbour-iups`, `frameharbour-rai`, `frameharbour-rips`, `frameharbour-uips`, `frameharbour-dips` |
+| Logic Apps | `frameharbour-native-iups`, `frameharbour-native-rai`, `frameharbour-native-rips`, `frameharbour-native-uips`, `frameharbour-native-dips` |
 | Cosmos DB | `frameharbour-cosmos-jp-20261120` / `frameharbour` / `assets` / `/eventID` |
 | Blob | `frameharbour20261120` / `media` (private) |
-| Function App | `frameharbour-inspect-20261120` (`crud`, `inspect`, `translate`) |
+| Function App | `frameharbour-inspect-20261120` (`inspect`, `translate` only) |
 | Translator | `frameharbour-translator-20261120` |
 
-The public endpoints are Logic Apps. Their actions call a Function data adapter
-to access Cosmos/Blob; explain this architectural difference in the video.
+The public endpoints are Logic Apps using native Blob/Cosmos connector actions.
+The Function App is used only for the advanced features; see `NATIVE-CONNECTORS.md`.

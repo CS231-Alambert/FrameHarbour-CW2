@@ -29,8 +29,8 @@ exact lab steps differ from the implementation, say so in the video.
 
 | # | Difference | Why | Risk |
 |---|---|---|---|
-| C1 | **Logic Apps call a Function data adapter** instead of using native Blob/Cosmos connector actions | Logic App definitions cannot compute Cosmos master-key HMAC; this keeps the Cosmos key out of the workflow and avoided connector dependency install problems | The handbook explicitly describes the Lab 6/8 Cosmos connector pattern; this is the biggest possible rubric risk. The video **must** state the difference and rationale |
-| C2 | CI/CD is **GitHub Actions**, not Azure DevOps | Detailed guidance explicitly says Git/GitHub Actions; Azure YAML is kept as an optional alternative | Low if GitHub Actions is actually run |
+| C1 | **Native Blob/Cosmos connectors** | ✅ Resolved 2026-12-14: five native workflows use Create blob (V2), Create/update document (V3), Get all documents (V3), Get a document (V2), Replace a document (V2), Delete blob (V2), Delete a document (V2). Function CRUD adapter removed. | Verified via native cloud CRUD and browser UI. See `NATIVE-CONNECTORS.md`. |
+| C2 | CI/CD is **GitHub Actions**, not Azure DevOps | Detailed guidance explicitly says Git/GitHub Actions; Azure YAML is kept as an optional alternative | ✅ Successful run 49294273709 |
 | C3 | Private media uses a static **read-only SAS** in the config, not a fresh per-asset SAS from RAI | Simpler within Labs 1–6 scope; CW1 already lists SAS/identity as a limitation | Low–medium; explain time-limited capability, no identity service |
 | C4 | No thumbnail generation / server-side image processing | CW1 lists manual preview export as a limitation; inspector only reads metadata | Low if stated |
 | C5 | No identity service / access control | Outside Labs 1–6 scope; CW1 limitation | Must not claim authenticated private access |
@@ -51,8 +51,7 @@ exact lab steps differ from the implementation, say so in the video.
 
 ## E. Recommended order
 
-1. Download Lab 10/11/12 if available.
-2. Create GitHub repo and run GitHub Actions.
-3. Replace demo event with real photos/event values.
-4. Record ≤5 min video using `VIDEO-SCRIPT.md`.
-5. State C1/C3/C5 explicitly in the video.
+1. Replace demo event with real photos/event values.
+2. Record ≤5 min video using `VIDEO-SCRIPT.md`.
+3. State C3/C5 limitations (static SAS, no identity) in the video.
+4. Keep native connector workflow evidence visible (workflow run history / definitions).

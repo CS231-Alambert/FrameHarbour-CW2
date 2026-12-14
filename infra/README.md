@@ -21,8 +21,11 @@ $env:TRANSLATOR_KEY = ...
 .\04-functions.ps1
 ```
 
-Finally create the five Logic Apps from `logic-apps-runbook.md`, copy their
-trigger URLs into `js/config.js`, and deploy the front end again.
+Create the two API connections (`frameharbour-blob-conn`, `frameharbour-cosmos-conn`),
+generate the native definitions with `python build_native_workflows.py`, and create
+the five native Logic Apps with `az logic workflow create` (see
+`../NATIVE-CONNECTORS.md`). Copy their trigger URLs into `js/config.js`, and
+deploy the front end with `03-static-site.ps1`.
 
 ## Why the scripts stop early
 
@@ -31,25 +34,27 @@ trigger URLs into `js/config.js`, and deploy the front end again.
   `indiasouthcentral`, `indonesiacentral`; do not use UK South/East US.
 - Function App must use Node 22 or 26; Node 20 is rejected as EOL.
 - The static website origin is only known after the storage account exists.
-- The Logic Apps designer is easier to build accurately in the portal than to
-  generate five Consumption workflows cold; the runbook gives the exact actions.
+- The native workflows are generated from `build_native_workflows.py`; the
+  exported azureblob/documentdb swagger supplied the action paths and operation
+  IDs. Native connector actions are the current CRUD data path.
 
 ## Required Azure resources
 
 | Resource | Name (example) | Notes |
 |---|---|---|
-| Resource group | `frameharbour-rg` | UK South |
+| Resource group | `frameharbour-cw2-rg` | East Asia |
 | Storage account | `frameharbour<unique>` | StorageV2, Standard_LRS; `$web` + `media` |
 | Cosmos DB | `frameharbour-cosmos-<unique>` | NoSQL, serverless, database `frameharbour`, container `assets`, partition `/eventID` |
-| Logic Apps | five Consumption workflows | IUPS/RAI/RIPS/UIPS/DIPS, each HTTP-triggered |
-| Function App | `frameharbour-inspect-<unique>` | advanced feature: JPEG inspector |
+| API connections | `frameharbour-blob-conn`, `frameharbour-cosmos-conn` | Key-based; store Blob/Cosmos keys |
+| Logic Apps | five native connector workflows | `frameharbour-native-*` |
+| Function App | `frameharbour-inspect-<unique>` | advanced features: inspect + translate only |
 
 ## Cost guard
 
 Use Azure for Students, and delete the whole resource group after the video:
 
 ```powershell
-az group delete --name frameharbour-rg --yes --no-wait
+az group delete --name frameharbour-cw2-rg --yes --no-wait
 ```
 
 Do not delete it before Blackboard confirms the video upload.

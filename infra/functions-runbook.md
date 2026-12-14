@@ -1,3 +1,5 @@
+> Status: Functions now host only the two advanced features (JPEG inspector and Translator). The CRUD Function adapter was removed in the native connector migration. See `../NATIVE-CONNECTORS.md`.
+
 # Functions and advanced features runbook
 
 Two advanced features are implemented in `functions/`:

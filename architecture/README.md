@@ -37,12 +37,8 @@ printed) or export PNG with `-tpng`.
 
 ## Design points the diagrams deliberately show
 
-- **Logic Apps own the public REST contract; the Function App owns the data layer.** This is
-  the CW1 → CW2 design difference: a Logic App cannot compute the Cosmos DB master-key HMAC,
-  so Blob and Cosmos writes sit behind one adapter Function. Stating this in the video is a
-  requirement, and the C2 diagram is the evidence.
-- **No key in the browser.** The front end carries a read SAS with an expiry; the write SAS
-  and the Cosmos master key exist only as Function App settings.
+- **Logic Apps own the public REST contract using native Azure Blob and Cosmos DB connector actions.** The earlier Function adapter was removed in the native migration; Functions remain only for the advanced features (JPEG inspector and Translator).
+- **No key in the browser.** The front end carries a read SAS with an expiry; the Azure Blob/Cosmos keys live in API connection resources and the Translator key in Function App settings.
 - **One logical partition per event** (`/eventID`) is visible on the Cosmos container, which
   is why the list query stays single-partition.
 

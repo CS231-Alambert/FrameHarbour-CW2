@@ -13,10 +13,10 @@ accepted, over 5 minutes incurs a 10–20% penalty. Live deployment was rebuilt 
 | 2:15–2:40 | Retrieve-individual / RIPS | Open a card; show `GET /assets/{id}` + `X-Event-ID`; returned document |
 | 2:40–3:10 | Update / UIPS | Change caption; show `PUT /assets/{id}` + `X-Event-ID`; 200; Cosmos field changes |
 | 3:10–3:35 | Delete / DIPS | Show `DELETE /assets/{id}`; 204; Blob object gone and Cosmos document gone |
-| 3:35–3:55 | Backend tour | Five Logic Apps, Cosmos `frameharbour/assets`, Blob `media`, Function App, CORS evidence; explain Logic Apps → Function adapter |
+| 3:35–3:55 | Backend tour | Five Logic Apps, Cosmos `frameharbour/assets`, Blob `media`, Function App, CORS evidence; show native Blob/Cosmos connector actions |
 | 3:55–4:20 | CI/CD | Show the successful GitHub Actions run 49291840896, steps and `frameharbour-web` artifact |
 | 4:20–4:45 | Advanced features | Functions JPEG inspector (width/height) and Translator (Welsh caption), both deployed |
-| 4:45–4:55 | Differences/close | Differences from CW1: Logic Apps delegate storage to a Function adapter; Functions + Translator; read SAS; core five endpoints unchanged; camera on |
+| 4:45–4:55 | Differences/close | Native connectors match Lab 6/8; Functions inspect/translate; read SAS; region policy; camera on |
 
 ## Recording rules
 
