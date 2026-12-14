@@ -1,5 +1,7 @@
 # CI/CD setup
 
+> Status 2026-12-14: **connected and successful**. Run 49291840896 on `CS231-Alambert/FrameHarbour-CW2` used the real `FRAMEHARBOUR_CONFIG` secret and uploaded `frameharbour-web`. The steps below remain the setup reference.
+
 The detailed CW2 guidance accepts **Git / GitHub Actions** (the earlier video
 mentioned Azure DevOps; both are represented here). The primary pipeline is now
 `.github/workflows/build.yml`.

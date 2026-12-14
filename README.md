@@ -59,7 +59,7 @@ See `ARCHITECTURE.md` for the real resource inventory and the Logic Apps data-ad
 - [x] Storage CORS + Logic Apps CORS/preflight verified in the browser
 - [x] Functions/Translator deployed and tested (JPEG metadata, Welsh translation)
 - [x] Deployed UI upload/detail/update/inspect/delete tested
-- [ ] CI/CD pipeline connected to GitHub/Azure DevOps (definition only)
+- [x] GitHub Actions connected and successful (run 49291840896; artifact `frameharbour-web`)
 - [ ] Real-data video recording
 - [ ] Optional: replace the Logic Apps -> Function adapter with direct connector actions
 
@@ -130,6 +130,7 @@ tests/                     mock CRUD smoke test
 VIDEO-PLAN.md              CW2 recording plan
 VIDEO-SCRIPT.md            5-minute narration/action script
 ENVIRONMENT.md             env files, allowed regions, Node/runtime and secret constraints
+GitHub repository         https://github.com/CS231-Alambert/FrameHarbour-CW2
 GAP-REGISTER.md            missing items / implementation deviations
 ../LAB-DECODER.md          plain-language guide to Practical Labs 01-12
 CODE-WALKTHROUGH.md        exact functions/lines to explain in the video

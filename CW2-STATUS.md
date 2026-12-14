@@ -68,7 +68,7 @@ ALL MOCK CRUD CHECKS PASSED
 
 See `GAP-REGISTER.md` for the full severity-ranked gap list.
 
-1. **CI/CD**: `.github/workflows/build.yml` now runs unit, contract and mock-smoke tests and uploads the build artifact; `azure-pipelines.yml` remains optional. Still needs a GitHub repository/secret to run for real.
+1. **CI/CD**: ✅ GitHub Actions connected and successful. Run `49291840896` (workflow_dispatch, commit `e9fd528`) validated the real `FRAMEHARBOUR_CONFIG` secret, passed unit/contract/smoke tests, built `dist/frameharbour-web.zip`, and uploaded artifact `frameharbour-web`. `azure-pipelines.yml` remains optional.
 2. **Video**: not recorded. `VIDEO-SCRIPT.md` and `VIDEO-PLAN.md` are ready; use
    real photos and explain the Logic Apps → Function adapter and region choice.
 3. **Demo data**: verification images were deleted; the live gallery is empty.

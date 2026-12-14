@@ -9,7 +9,7 @@ them. This file lists what is still missing or deliberately different.
 | # | Gap | Severity | Current state | Action |
 |---|---|---|---|---|
 | A1 | **No 5-minute video** | Critical | Only `VIDEO-SCRIPT.md` / `VIDEO-PLAN.md`; no recording | Record ≤5 min, camera on, walk through live site + Azure portal + CI/CD |
-| A2 | **GitHub Actions has never run** | Critical | `.github/workflows/build.yml` exists and local build passes; no GitHub repo/remote | Create GitHub repo, push, set `FRAMEHARBOUR_CONFIG` secret, run Actions, show successful run/artifact |
+| A2 | **GitHub Actions run** | ✅ Resolved | Run `49291840896` succeeded using the real `FRAMEHARBOUR_CONFIG` secret; artifact `frameharbour-web` uploaded. Run URL: https://github.com/CS231-Alambert/FrameHarbour-CW2/actions/runs/49291840896 | Show this run in the video |
 | A3 | **Test image / real photos** | High | Live gallery is currently empty; verification image was deleted | Upload real event photos before recording |
 | A4 | **Source of work must be the live deployment** | High | Live deployment exists at `https://frameharbour20261120.z7.web.core.windows.net/`; earlier links/old resource names are dead | Use current names/URLs only in the video |
 

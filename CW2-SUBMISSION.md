@@ -25,8 +25,7 @@ Project: `D:\CourseWork\CloudNativeDevelopment\cw2-frameharbour`
   with `/eventID`, five Logic Apps, Function App data adapter, Translator.
 - Two advanced features deployed and tested:
   JPEG inspector (`width/height/size/contentType`) and caption translator.
-- CI/CD definition: `azure-pipelines.yml`, secret config materialisation,
-  local build script `scripts/ci_build.py`.
+- CI/CD: GitHub Actions workflow `.github/workflows/build.yml`; successful run 49291840896 on CS231-Alambert/FrameHarbour-CW2 with real secret; local build script too.
 - Evidence: `EVIDENCE.md`, `ARCHITECTURE.md`, `TRACEABILITY.md`, `VIDEO-PLAN.md`.
 
 ## Verified on the live deployment
@@ -75,9 +74,7 @@ The earlier `frameharbour-rg` was deleted on 2026-11-11 to stop billing.
 
 ## Remaining manual steps
 
-1. **CI/CD**: create GitHub repository, push, connect Azure DevOps pipeline
-   `azure-pipelines.yml`, set `FRAMEHARBOUR_CONFIG` secret, run it.
-2. **Video**: follow `VIDEO-PLAN.md`, use real photos, show the five Logic Apps,
+1. **Video**: follow `VIDEO-PLAN.md`, use real photos, show the five Logic Apps,
    Blob + Cosmos, Functions/Translator and the successful pipeline run.
 
 ## Security

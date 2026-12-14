@@ -96,20 +96,14 @@ Show translation (e.g. Welsh) and saving it through UIPS.
 
 ## 3:35–4:10 — CI/CD
 
-Show the GitHub repository + GitHub Actions run (or `azure-pipelines.yml` as the
-optional alternative) + published `frameharbour-web` artifact. Explain:
+Show the GitHub repository + GitHub Actions run `49291840896` (successful, real secret) + published `frameharbour-web` artifact. Explain:
 
 > "The GitHub Actions workflow validates the static front end, materialises the
 > runtime config from the FRAMEHARBOUR_CONFIG secret, archives the site and
 > uploads the artifact. `js/config.js` is not committed because it contains
 > trigger signatures and a read SAS."
 
-If the pipeline is not connected, show `azure-pipelines.yml` and say clearly:
-
-> "The GitHub Actions workflow and local build are ready; the workflow was not
-> run before this recording."
-
-Do not claim a successful run if it did not happen.
+Do not say the workflow is unrun: it has a successful run using the real secret.
 
 ## 4:10–4:40 — Changes from CW1 and limitations
 

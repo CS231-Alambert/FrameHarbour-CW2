@@ -86,9 +86,22 @@ final video should use real photos.
 PASS build artifact: dist/frameharbour-web.zip
 ```
 
+## GitHub Actions — successful run (2026-12-14)
+
+- Repository: https://github.com/CS231-Alambert/FrameHarbour-CW2
+- Workflow: FrameHarbour CI (`.github/workflows/build.yml`)
+- Successful run: https://github.com/CS231-Alambert/FrameHarbour-CW2/actions/runs/49291840896
+- Trigger: `workflow_dispatch`, branch `main`, remote commit `e9fd528`
+- Secret used: real `FRAMEHARBOUR_CONFIG` (log: `Using FRAMEHARBOUR_CONFIG secret.`)
+- Steps: checkout v7, Node 22, materialise config, validate environment,
+  unit/contract/mock-smoke tests, build, upload artifact — all success
+- Artifact: `frameharbour-web` (zip), build log reports 93,251 bytes
+- Earlier run 49291638345 passed with placeholder config; run 49291372230 failed
+  because checkout@v4 cannot fetch this SHA-256 repository. Fixed with checkout@v7.
+
 ## Remaining
 
-- CI/CD has not been connected to GitHub/Azure DevOps.
+- CI/CD is connected and successful (above).
 - The 5-minute video has not been recorded.
 - The test image should be replaced with real photos.
 
