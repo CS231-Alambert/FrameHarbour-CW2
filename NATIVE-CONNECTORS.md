@@ -41,9 +41,9 @@ Names: `frameharbour-native-iups`, `frameharbour-native-rai`,
 |---|---|---|
 | IUPS `POST /assets` | Compose `guid()` → `Create blob (V2)` (original) → `Create blob (V2)` (preview) → `Create or update document (V3)` → Response 201 | Original Blob: `/media/originals/{eventID}`, `name={guid}.jpg`, body `triggerFormDataValue('File')`. Preview Blob: `/media/thumbs/{eventID}`, `name={guid}.jpg`, body `triggerFormDataValue('Thumb')`. Both `Content-Type: image/jpeg`. Cosmos: POST `/v2/cosmosdb/{account}/dbs/{db}/colls/{collection}/docs`; stores `filePath`, `fileLocator`, `thumbPath`, `thumbFilePath`. |
 | RAI `GET /assets?eventID=...` | `Get all documents (V3)` → Response 200 | GET same Cosmos docs path with `x-ms-documentdb-raw-partitionkey` set to the quoted `eventID`; body returns `.Documents` array. |
-| RIPS `GET /assets/{id}` | `Get a document (V2)` → Response 200 | GET `/v2/cosmosdb/.../docs/{documentId}`, header `x-ms-documentdb-raw-partitionkey` from `X-Event-ID`. |
-| UIPS `PUT /assets/{id}` | `Get a document (V2)` → `Replace a document (V2)` → Response 200 | PUT same docs path; body `@union(body('Get_document'), triggerBody())`; partition header from `X-Event-ID`. |
-| DIPS `DELETE /assets/{id}` | `Get a document (V2)` → `Delete blob (V2)` (original) → `Delete blob (V2)` (preview) → `Delete a document (V2)` → Response 204 | Original DELETE using `filePath`; preview DELETE using `thumbFilePath` with `SkipDeleteIfFileNotFoundOnServer: true`; then Cosmos DELETE. Blob-first order from CW1. |
+| RIPS `GET /assets/{id}` | `Get a document (V2)` → Response 200 / 404 | GET `/v2/cosmosdb/.../docs/{documentId}`, header `x-ms-documentdb-raw-partitionkey` from `X-Event-ID`. `Response_not_found` runs when Get fails with 404. |
+| UIPS `PUT /assets/{id}` | `Get a document (V2)` → `Replace a document (V2)` → Response 200 / 404 / 409 | PUT same docs path; body `@union(body('Get_document'), triggerBody())`; partition header from `X-Event-ID`. Missing get → 404; replace failure → 409 branch. |
+| DIPS `DELETE /assets/{id}` | `Get a document (V2)` → `Delete blob (V2)` (original) → `Delete blob (V2)` (preview) → `Delete a document (V2)` → Response 204 / 404 | Original DELETE using `filePath`; preview DELETE using `thumbFilePath` with `SkipDeleteIfFileNotFoundOnServer: true`; then Cosmos DELETE. Missing get → 404. Blob-first order from CW1. |
 
 All five workflows answer `OPTIONS` with a 204 CORS response; normal responses
 include the static-site origin and allow `Content-Type,Accept,X-Event-ID`.
@@ -93,6 +93,7 @@ for each file in infra\workflows-native\*.json:
 
 - Native five-endpoint regression: `RAI 200`, `IUPS 201`, `RIPS 200`,
   `UIPS 200`, `DIPS 204`, `CLOUD LOGIC APPS PASS`.
+- Missing-asset contract: RIPS/UIPS/DIPS return **404** `{"error":"asset not found"}` (not 502); verified against live workflows.
 - Native browser test: upload JPEG → detail → caption save → Inspect image →
   Translate → delete; all succeeded. A second browser test after preview support
   confirmed the card uses `/media/thumbs/...`, inspect metadata is saved, and
@@ -107,6 +108,9 @@ for each file in infra\workflows-native\*.json:
   stated limitation. The browser sends `File` + `Thumb`; IUPS writes both to Blob.
 
 ## Still limitations
+
+Production-readiness gaps and launch roadmap: `PRODUCTION-READINESS.md`.
+
 
 - No identity service; browser carries the Logic Apps trigger signatures and a
   30-day read-only SAS. This is a CW1-scoped limitation, not hidden.

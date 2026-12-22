@@ -187,3 +187,20 @@ in the browser.
   `rings` → 2 of 2; Grid/List; Load more 6→12; Refresh; nav anchors; invalid
   upload rejected; Save no-change `Saved.`; all 12 thumbnails loaded.
 - Local `npm run test:local`: PASS. Gallery restored to 12 published assets.
+
+## Production-readiness hardening (2026-12-22)
+
+- Added `PRODUCTION-READINESS.md` (launch strengths, real blockers, 14-day
+  roadmap) and linked it from README/URI table/GAP register.
+- Native RIPS/UIPS/DIPS now have `runAfter: Failed` responses: missing asset
+  returns **404** `{"error":"asset not found"}` instead of the previous 502
+  gateway error; UIPS replace failure returns 409. Verified with curl and in
+  `tests/cloud-logic.test.mjs` (`404 contract RIPS/UIPS/DIPS PASS`).
+- Cloud regression is non-destructive and preserves all 12 existing asset IDs;
+  output: `RAI 200 12` → `IUPS 201` → `THUMB` → `RIPS 200` → `UIPS 200` →
+  `DIPS 204` → `RAI after delete 200 12` → 404 contract PASS.
+- Server-side multipart content-type validation was prototyped but reverted:
+  Logic Apps nested-condition evaluation against multipart Compose output was
+  unreliable and broke valid uploads; the working upload path was restored and
+  retested. Front-end validation and input contract remain; server validation is
+  listed as a launch gap (L3), not claimed as implemented.

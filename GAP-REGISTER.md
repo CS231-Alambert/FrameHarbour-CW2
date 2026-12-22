@@ -41,11 +41,22 @@ remain the requirement sources.
 | C8 | `filePath`/`thumbPath` shapes differ from CW1 schema: `/media/...` and full URL, not `media/...` path | Native Blob `Path`/full URL representation; semantics preserved | Document/explain briefly as implementation detail; optional normalisation later |
 | C9 | 72-hour delivery / 30-day link are not enforced by app logic | 30-day read SAS exists in config; 72h is CW1 business constraint | State as operating/commercial constraint, not enforced access control |
 
+## C1. Production-readiness gaps
+
+See `PRODUCTION-READINESS.md` for the full launch assessment. Main items:
+no identity/roles (C5), static read SAS (C3), input trust mostly client-side,
+no events/retention/erasure model, no monitoring alerts/SLOs, CI builds but
+manual deploy (auto-deploy is bonus), create not atomic across stores, manual
+inspect, no browser E2E in CI, no configured contact email. These are stated
+limitations / post-submission roadmap; do not fake them in the demo.
+
 ## D. Complete / verified
 
 - Front end adapted from Lab 9 Bootstrap/jQuery; gallery, upload, tabs/search/sort/select/grid/list/detail/edit/delete/cover/load-more.
 - Real thumbnail previews: browser-generated 720 px JPEGs in `/media/thumbs/`; DIPS removes original + preview + document.
 - 12 licensed demo photos live; measured 24 Blob objects (12 originals + 12 previews), 6,934,323 B total; 12 Cosmos docs all inspected; pagination 6→12 verified.
+- Missing-asset RIPS/UIPS/DIPS now return 404 (not 502); UIPS replace failure → 409; cloud smoke includes 404 contract and preserves existing gallery IDs.
+- All visible controls (tabs, search, sort, select, downloads, nav, details, upload validation, contact visibility) audited; see `INTERACTION-SPEC.md`.
 - Five native Logic Apps with real Blob/Cosmos connectors; API connections Connected.
 - Blob + Cosmos real resources; DIPS Blob-first order; `X-Event-ID`; CORS/OPTIONS.
 - Full browser CRUD + inspect + translate tested on native architecture.

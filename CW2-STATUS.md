@@ -7,6 +7,8 @@ submitted; no code, PPT or documentation.
 ## Where the evidence lives
 
 - Requirements + highest-mark rubric: `HIGHEST-MARKS-ASSESSMENT.md`
+- Launch-readiness assessment/roadmap: `PRODUCTION-READINESS.md`
+- Every-control interaction spec: `INTERACTION-SPEC.md`
 - Requirement → implementation matrix: `REQUIREMENTS-MATRIX.md`
 - Gaps/limitations: `GAP-REGISTER.md`
 - Native connector operations: `NATIVE-CONNECTORS.md`
@@ -92,7 +94,7 @@ SAS vs identity). Do not rewrite the core design.
 | P0 | Edit generic AI acknowledgment to true use; include in video and Blackboard declaration |
 | P1 | ✅ **Thumbnail/preview gap closed 2026-12-22**: browser-generated preview under `media/thumbs/`; delete removes both |
 | P1 | Show API connections, native workflow run history, App Insights, GitHub Actions; strengthen “teachability” narrative |
-| P2 | Optional QnA third feature, auto-inspect, auto-deploy bonus, auth/event model — only after P0/P1 secure |
+| P2 | Optional QnA third feature, auto-inspect, auto-deploy bonus, auth/event model — only after P0/P1 secure (see `PRODUCTION-READINESS.md`) |
 | — | Do **not** add in-app video upload; not required by sources; would be a CW1 change/rationale |
 
 ## Hard timeline

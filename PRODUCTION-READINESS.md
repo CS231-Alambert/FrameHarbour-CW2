@@ -1,0 +1,96 @@
+# Production-readiness assessment — FrameHarbour
+
+As of 2026-12-22. Deadline: 6 Jan 2027, 12:00 noon (≈14–15 days).
+
+**Verdict:** the system is a strong *deployed cloud-native implementation* with
+several launch-grade practices already in place. It is **not yet a public
+production service** because identity/authorisation, dynamic short-lived media
+tokens, operational alerting and data-governance policies are missing. Those are
+the right post-submission/launch roadmap; for CW2, chasing them before the video
+is a poor trade. The highest-mark rubric rewards expert integration, a coherent
+teachable implementation and a professional demonstration — not extra unverified
+services.
+
+## 1. What is already production-minded
+
+| Area | Current state | Evidence |
+|---|---|---|
+| Architecture | Native serverless: static `$web`, 5 Logic Apps with native Blob/Cosmos connectors, 2 Functions, Translator, API connections, App Insights | `ARCHITECTURE.md`, `NATIVE-CONNECTORS.md` |
+| Credentials | Blob/Cosmos keys live only in API connection resources; Translator key is a Function App setting; no key in browser; `js/config.js` and `infra/00-variables.ps1` gitignored | repo + live settings |
+| Media access | `media` private; read-only SAS with expiry; CORS restricted to static origin; storage CORS GET/HEAD only | live Blob config; SAS renewed to 2027-01-21 |
+| Correctness | Native CRUD pass; 12 real preview images; missing assets now return **404** (RIPS/UIPS/DIPS), not 502; UIPS has 409 failure branch | `npm run test:cloud`: `404 contract RIPS/UIPS/DIPS PASS`; `EVIDENCE.md` |
+| Data integrity | DIPS deletes original Blob → preview Blob → Cosmos doc; non-destructive cloud smoke asserts existing gallery IDs unchanged; browser preview generation; 12 inspected docs | `tests/cloud-logic.test.mjs`, `EVIDENCE.md` |
+| CI | GitHub Actions: checkout v7 for SHA-256 repo, Node 22, env validation, unit/contract/smoke tests, build, artifact `frameharbour-web` | `.github/workflows/build.yml`; successful runs |
+| UX | Every visible control has real behaviour; toasts visible; Select mode works; real downloads; fake Access buttons hidden unless `contactEmail` configured; objective status tabs; accessible labels | `INTERACTION-SPEC.md` |
+| Reproducibility | generator for native workflows, deployment scripts, runbooks, API connection instructions, manifests/licences for demo data | `infra/`, `NATIVE-CONNECTORS.md`, `demo-assets/photos/` |
+| Advanced features | Functions JPEG inspector + Translator, integrated on the same gallery assets | all 12 inspected; Welsh translation tested |
+| Observability foundation | App Insights resource exists; Logic Apps run history; structured error responses | resource list; runs |
+
+## 2. Real launch blockers (honest)
+
+| # | Gap | Impact | Minimum launch-grade fix | CW2 impact / approach |
+|---|---|---|---|---|
+| L1 | **No identity / roles / ownership** | Any holder of a Logic Apps trigger URL can create/update/delete; any holder of read SAS can read gallery; no admin/client distinction | Entra ID Easy Auth or APIM/JWT validation in front of Logic Apps; auth on Functions; role claims; owner checks; per-event access grants | CW1 explicitly limited to Labs 1–6 (no identity); **state as limitation**. Do not fake login UI. Post-submission work. |
+| L2 | **Static 30-day read SAS in browser config** | Anyone with link can read until expiry; manual rotation; not per-event/per-asset | Function-issued short-lived SAS (e.g. 5–15 min) tied to authenticated event membership; remove static SAS from config | Accepted limitation in CW1; static SAS renewed to 2027-01-21. Dynamic SAS is a good post-submission hardening; risky before video. |
+| L3 | **Input trust mostly client-side** | Browser restricts JPEG ≤20 MB and generates previews, but API trigger accepts other content types directly; no malware scanning; no magic-byte check in native IUPS | Add a validation Function/APIM policy or native pre-check; JPEG magic bytes; size limits; quarantine; audit | CW2 requires JPEG design; front end enforces; mention limitation. A server-side validation attempt was reverted after unreliable multipart condition evaluation; don't ship unverified validation. |
+| L4 | **Single-event demo model, no events entity / retention / erasure** | Event metadata is denormalised/config; no owner, consent, retention, deletion/export workflow | `events` container + owner/roles; retention/erasure job; audit log; privacy notice/consent | CW1 schema has one event; keep design; state limitations. |
+| L5 | **No monitoring alerts / SLOs / dashboards** | App Insights + run history exist but no alert rules, availability tests, dashboards or on-call ownership | Alert on failure rate/latency, availability tests, budget alerts, dashboard | Can show App Insights/run history in video as Azure usage depth; alerts optional. |
+| L6 | **CI/CD builds artifact but does not auto-deploy** | Successful build/test/artifact, but `$web` is uploaded manually; no separate dev/prod environments | Optional GitHub Actions deploy job using OIDC/SP or deployment token; staging slot/env; rollback | Automatic deployment is a **bonus**, not required for full marks (CW2 brief). Don't destabilize CI before recording. |
+| L7 | **Native create is not atomic across two Blob writes + Cosmos** | Failure after Blob uploads can orphan blobs; no reconciliation job; no ETag on UIPS (last-write-wins) | Compensation/reconcile job; idempotency keys; ETag/If-Match; expired orphan cleanup | CW1 acknowledges non-atomic stores/manual reconciliation; state honestly. 404/409 error branches now added. |
+| L8 | **Advanced features are modest** | JPEG inspector + caption translator; no QnA; inspect is manual; translation requires Save | Auto-inspect after upload; batch translate; QnA FAQ (Lab 11); confidence/error metrics | Two features satisfy "multiple"; QnA optional/portal-heavy. Don't add unverified third feature now. |
+| L9 | **No automated browser E2E in CI** | Interaction audit was manual Edge/CDP; local unit/mock/cloud smoke automated | Playwright/Puppeteer E2E in CI against staging; accessibility audit | Manual interaction audit documented in `INTERACTION-SPEC.md`; acceptable for CW2. |
+| L10 | **Access contact requires config** | `contactEmail` empty → email/contact controls hidden; out-of-band only | Set real contact; real access-request workflow with approval/expiry | Hidden until real email configured; no fake control. |
+| L11 | **Demo data / privacy** | 12 licensed Unsplash demo wedding photos, captions `Demo · ...`, demo venue Belfast; not client data | Own photos + consent; privacy policy; retention; no client PII | Disclose as licensed demo photos; replace if own photos available. |
+| L12 | **SAS/secret rotation & cost guard** | SAS expires 2027-01-21; secrets in API connections/Function settings; no rotation policy; resources left running | Rotation runbook, budget alerts, cost review, deletion/archival policy | SAS valid past deadline; mention manual rotation; budget alerts optional. |
+
+## 3. Recommended order for the remaining ~14 days
+
+### Must do (highest marginal score)
+
+1. **Record the ≤5 min video** using the current live system (12 photos,
+   previews, native workflows, inspect/translate, CI, 404 contract, limitations,
+   focused reflection, AI acknowledgment).
+2. **Keep the data set**: 12 licensed demo photos are uploaded/inspected; replace
+   with own photos only if available and quick; don't restart data churn.
+3. **Use launch-readiness in the narrative** — not by adding unverified services:
+   - "I chose managed serverless resources, kept keys in API connections, made
+     media private, added real previews, tested missing-asset 404s and kept the
+     cloud regression test non-destructive."
+   - Then state what a public launch still needs: identity/roles, dynamic
+     short-lived SAS, retention/erasure, monitoring/alerts, automated deployment.
+4. **Verify the final live state and submit early** (Jan 4–5 target, deadline Jan
+   6 noon).
+
+### Low-risk optional improvements (only if video is already recorded)
+
+- Set real `contactEmail` (mailto access action) and maybe a short privacy note.
+- Add auto-inspect after upload; only if it doesn't disturb the demo flow.
+- Optional GitHub Actions auto-deploy in a **separate workflow** (bonus) — keep
+  the existing CI green and don't risk the deadline for a bonus.
+- Add App Insights alert rules/dashboard; show if time.
+
+### Do not do before submission
+
+- Full auth/Entra/APIM/event CRUD/retention system — big scope, would change the
+  CW1 architecture and consume video/rehearsal time.
+- Dynamic SAS rewrite without fallback/rollback; current static SAS is valid to
+  2027-01-21 and documented.
+- In-app video upload (not required; CW1 media is JPEG).
+- QnA third advanced feature unless everything else is done and tested.
+- Overclaim "production-ready/secure" in the video; present it as a **deployed
+  cloud-native CW1 implementation with explicit limitations and a launch roadmap**.
+
+## 4. How this maps to the 80+ rubric
+
+| Rubric | 80+ wording | How the current + launch-readiness story helps |
+|---|---|---|
+| Implementation 35% | exceptional, all components expertly integrated, teachable | One asset lifecycle across native connectors, previews, 404 contract, non-destructive tests, real UI controls; explain failures/limitations |
+| Azure Resources 35% | masterful use, flawless deployment/integration, teachable | Show live RG, API connections, native run history, App Insights, CI; explain Blob vs Cosmos roles, private media, key boundaries |
+| Advanced Features 20% | expert integration, significant value | Inspector writes real metadata through UIPS; Translator server-side; both on same assets; not isolated demos |
+| Video 10% | exemplary, publishable, clearly structured, teachable | 4:30–4:55 narrative, face, real data, clear problem→architecture→lifecycle→advanced→CI→limitations/reflection→AI acknowledgment |
+
+**Bottom line:** aim for a *credible, honest launch-ready implementation* and
+demonstrate it well. The highest score comes from synthesis and evidence — not
+from pretending this is an enterprise-authenticated product. Finish the video;
+use the launch gaps as your sophisticated limitations/reflection, and only then
+harden further.

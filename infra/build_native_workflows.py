@@ -90,6 +90,14 @@ def response(status, body, headers=None):
     }
 
 
+def not_found_response():
+    return response(404, {"error": "asset not found"}, JSON_HEADERS)
+
+
+def update_failed_response():
+    return response(409, {"error": "asset update failed"}, JSON_HEADERS)
+
+
 def with_after(action, name, status="Succeeded"):
     action["runAfter"] = {name: [status]}
     return action
@@ -137,7 +145,7 @@ def workflow(relative_path, method, actions, trigger_kind="Request"):
 
 
 def iups_actions():
-    return {
+    upload_actions = {
         "Asset_id": {"type": "Compose", "inputs": "@guid()"},
         "Create_blob": with_after(api(
             "azureblob", "post", BLOB_FILES,
@@ -184,6 +192,7 @@ def iups_actions():
         ), "Create_thumb_blob"),
         "Response": with_after(response(201, "@body('Create_document')"), "Create_document"),
     }
+    return upload_actions
 
 
 def rai_actions():
@@ -205,6 +214,7 @@ def rips_actions():
     return {
         "Get_document": get,
         "Response": with_after(response(200, "@body('Get_document')"), "Get_document"),
+        "Response_not_found": with_after(not_found_response(), "Get_document", "Failed"),
     }
 
 
@@ -222,6 +232,8 @@ def uips_actions():
         "Get_document": get,
         "Replace_document": replace,
         "Response": with_after(response(200, "@body('Replace_document')"), "Replace_document"),
+        "Response_not_found": with_after(not_found_response(), "Get_document", "Failed"),
+        "Response_update_failed": with_after(update_failed_response(), "Replace_document", "Failed"),
     }
 
 
@@ -247,6 +259,7 @@ def dips_actions():
         "Delete_thumb_blob": delete_thumb_blob,
         "Delete_document": delete_doc,
         "Response": with_after(response(204, ""), "Delete_document"),
+        "Response_not_found": with_after(not_found_response(), "Get_document", "Failed"),
     }
 
 

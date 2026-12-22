@@ -156,6 +156,7 @@ NATIVE-CONNECTORS.md       source mapping + operation instructions for native co
 REQUIREMENTS-MATRIX.md     requirement → source lines → implementation/verification
 HIGHEST-MARKS-ASSESSMENT.md authority map, 80+ rubric evidence, media scope, 15-day plan
 PROJECT-FILES.md            which files are runtime / rebuild / tests / evidence / demo data
+PRODUCTION-READINESS.md     launch-grade strengths, real gaps, 14-day roadmap
 INTERACTION-SPEC.md         every control, expected behaviour and verification status
 azure-pipelines.yml        Azure DevOps build pipeline
 tests/                     mock CRUD smoke test

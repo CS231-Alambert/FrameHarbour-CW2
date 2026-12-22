@@ -9,11 +9,11 @@ Base conceptual path: `https://<logic-app-host>/.../assets`
 
 | Operation | Method | Path | Required header | Request | Success |
 |---|---|---|---|---|---|
-| IUPS — create | `POST` | `/assets` | — | `multipart/form-data`: `File` (JPEG), `fileName`, `eventID`, `eventName`, `eventDate`, `userID`, `userName`, `contentType`, `sizeBytes`, `caption` | `201` + document |
+| IUPS — create | `POST` | `/assets` | — | `multipart/form-data`: `File` (JPEG original), `Thumb` (browser-generated JPEG preview), `fileName`, `eventID`, `eventName`, `eventDate`, `userID`, `userName`, `contentType`, `sizeBytes`, `caption` | `201` + document |
 | RAI — retrieve all | `GET` | `/assets?eventID={eventID}` | — | query `eventID` | `200` + array |
-| RIPS — retrieve one | `GET` | `/assets/{id}` | `X-Event-ID: {eventID}` | path `id` | `200` + document |
-| UIPS — update | `PUT` | `/assets/{id}` | `X-Event-ID: {eventID}` | JSON: `fileName`, `caption`, `status` (plus inspector fields) | `200` + updated document |
-| DIPS — delete | `DELETE` | `/assets/{id}` | `X-Event-ID: {eventID}` | path `id` | `204` |
+| RIPS — retrieve one | `GET` | `/assets/{id}` | `X-Event-ID: {eventID}` | path `id` | `200` + document; `404` not found |
+| UIPS — update | `PUT` | `/assets/{id}` | `X-Event-ID: {eventID}` | JSON: `fileName`, `caption`, `status` (plus inspector fields) | `200` + updated document; `404` not found; `409` replace failed |
+| DIPS — delete | `DELETE` | `/assets/{id}` | `X-Event-ID: {eventID}` | path `id` | `204`; `404` not found |
 
 ## Why X-Event-ID
 
@@ -24,8 +24,9 @@ IUPS includes `eventID` in the multipart body; RAI uses it as a query parameter.
 ## DIPS order
 
 1. Read the Cosmos document.
-2. Delete the Blob object first.
-3. Delete the Cosmos document last.
+2. Delete the original Blob object first.
+3. Delete the preview Blob object (`thumbFilePath`, missing-file skipped).
+4. Delete the Cosmos document last.
 
 This preserves CW1's retryable failure behaviour: if the document delete fails,
 the document still points at the (now missing) blob and can be reconciled.
@@ -43,3 +44,4 @@ the document still points at the (now missing) blob and can be reconciled.
 
 The public endpoints are Logic Apps using native Blob/Cosmos connector actions.
 The Function App is used only for the advanced features; see `NATIVE-CONNECTORS.md`.
+Production-readiness gaps/launch roadmap: `PRODUCTION-READINESS.md`.

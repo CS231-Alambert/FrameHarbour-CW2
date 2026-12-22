@@ -103,4 +103,18 @@ if (remainingIds.has(asset.id)) throw new Error('DIPS left the test asset in RAI
 const missingExisting = [...existingIds].filter((id) => !remainingIds.has(id));
 if (missingExisting.length) throw new Error('Cloud test changed existing gallery assets');
 console.log('RAI after delete', afterRes.status, remainingIds.size);
+
+// Negative-path contract: a nonexistent asset must return 404, not 502.
+const missingId = '00000000-0000-4000-8000-000000000000';
+const missingGet = await fetchRetry(CFG.endpoints.get.replace('{id}', missingId), { headers });
+if (missingGet.status !== 404) throw new Error('RIPS missing asset expected 404, got ' + missingGet.status);
+const missingUpdate = await fetchRetry(CFG.endpoints.update.replace('{id}', missingId), {
+  method: 'PUT',
+  headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify({ caption: 'should not exist' })
+});
+if (missingUpdate.status !== 404) throw new Error('UIPS missing asset expected 404, got ' + missingUpdate.status);
+const missingDelete = await fetchRetry(CFG.endpoints.delete.replace('{id}', missingId), { method: 'DELETE', headers });
+if (missingDelete.status !== 404) throw new Error('DIPS missing asset expected 404, got ' + missingDelete.status);
+console.log('404 contract RIPS/UIPS/DIPS PASS');
 console.log('CLOUD LOGIC APPS PASS');

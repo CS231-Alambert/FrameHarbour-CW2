@@ -139,6 +139,27 @@
                   "Succeeded"
                 ]
               }
+            },
+            "Response_not_found": {
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": 404,
+                "headers": {
+                  "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                  "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
+                  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                  "Content-Type": "application/json"
+                },
+                "body": {
+                  "error": "asset not found"
+                }
+              },
+              "runAfter": {
+                "Get_document": [
+                  "Failed"
+                ]
+              }
             }
           }
         }
