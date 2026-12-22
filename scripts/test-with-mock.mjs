@@ -37,6 +37,7 @@ try {
     ['scripts/validate_env.mjs', '--mode', 'auto'],
     ['tests/functions.test.mjs'],
     ['tests/translator.test.mjs'],
+    ['tests/insights.test.mjs'],
     ['tests/smoke.mjs'],
   ];
   for (const args of steps) {

@@ -233,3 +233,35 @@ in the browser.
   320×200 written without manual clicks.
 - Test assets `bulk-a.jpg`, `bulk-b.jpg`, `drag-test.jpg` deleted via DIPS (204);
   RAI 51 after cleanup, 0 uninspected.
+
+## Third advanced feature: Azure AI Language caption insights (2026-12-22)
+
+- Created Azure AI Language (TextAnalytics, F0) resource
+  `frameharbour-language-20261222` in East Asia (RG `frameharbour-cw2-rg`).
+- Function `functions/insights/` at `/api/insights?text=...&language=en` calls
+  Azure AI Language `KeyPhraseExtraction` + `SentimentAnalysis`
+  (`2023-04-01`) server-side; key/endpoint are Function App settings
+  (`LANGUAGE_ENDPOINT`, `LANGUAGE_KEY`), not in the browser.
+- Live API test: "joyful wedding ceremony" → `keyPhrases:["joyful wedding ceremony"]`,
+  `sentiment:positive`, confidence positive 1.0; HTTP 200 after settings applied.
+- Live browser UI: opened `51-aisle-lights.jpg`, `Analyze caption` →
+  `Analyzed. Click a key phrase to search the gallery.`, sentiment `neutral`
+  (caption "Demo · aisle lights"), chips `["aisle lights","Demo"]`; clicking
+  `aisle lights` set search and filtered gallery to `Showing 1 of 1 matching assets`.
+- Added `tests/insights.test.mjs`: no-config guard (400) + mocked key-phrase and
+  sentiment parsing + CORS; included in `npm test`, `npm run test:local` and
+  GitHub Actions; local suite passes.
+- Advanced features now: (1) Azure Functions JPEG inspector (auto after upload +
+  manual), (2) Azure AI Translator, (3) Azure AI Language caption insights.
+  QnA/Lab 11 not implemented; no fake QnA claim.
+
+## Dataset 51 + bulk upload + auto-inspect details
+
+- 51 licensed Unsplash demo JPEGs; 39 new (2400px; 2400×1591–2400×4265,
+  249,544–2,625,958 B), all authors recorded where resolved; manifest 51 rows.
+- Live: 51 Cosmos docs all inspected; 51 original + 51 preview Blob objects;
+  46,005,453 B originals + 3,002,431 B previews = 49,007,884 B / 102 objects.
+- pageSize 12; pagination 12→24→36→48→51; search `rings` 3/3; screenshot
+  `../demo-assets/gallery-preview.png` updated.
+- Bulk upload (2 files) + DataTransfer drag-drop (1 file) tested; auto-inspect
+  wrote 320×200 for each; test assets deleted; gallery back to 51 docs, 0 uninspected.

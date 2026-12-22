@@ -5,7 +5,7 @@
   "description": "FrameHarbour private event gallery \u2014 CW2 implementation",
   "scripts": {
     "dev": "node dev/mock-server.mjs",
-    "test": "npm run validate:env && node tests/functions.test.mjs && node tests/translator.test.mjs && node tests/smoke.mjs",
+    "test": "npm run validate:env && node tests/functions.test.mjs && node tests/translator.test.mjs && node tests/insights.test.mjs && node tests/smoke.mjs",
     "test:local": "node scripts/test-with-mock.mjs",
     "test:cloud": "node --dns-result-order=ipv4first tests/cloud-logic.test.mjs",
     "build": "npm run validate:env && python scripts/ci_build.py --config js/config.js",

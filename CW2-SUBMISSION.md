@@ -9,7 +9,7 @@ Project: `D:\CourseWork\CloudNativeDevelopment\cw2-frameharbour`
 1. Detailed guidance subtitles (`guidance/cw2-detailed-guidance.txt`)
 2. CW2 brief / FTUG / Module Handbook
 3. CW1 FrameHarbour design deck
-4. Lab 6/8 connector patterns + Lab 7/12 advanced features
+4. Lab 6/8 connector patterns + Lab 7/12/Azure AI Language advanced features
 5. Lab 9 sample apps (pattern only); `eventlens-*` low-authority reference
 
 ## Implemented
@@ -24,8 +24,9 @@ Project: `D:\CourseWork\CloudNativeDevelopment\cw2-frameharbour`
 - Real Azure deployment was completed and tested:
   Storage `$web` + private `media`, Cosmos DB serverless `frameharbour/assets`
   with `/eventID`, five native Logic Apps Blob/Cosmos connector workflows, API connections, and Translator.
-- Two advanced features deployed and tested:
-  JPEG inspector (`width/height/size/contentType`) and caption translator.
+- Three advanced features deployed and tested:
+  JPEG inspector (`width/height/size/contentType`, auto after upload + manual),
+  caption translator, and Azure AI Language caption insights (key phrases + sentiment).
 - CI/CD: GitHub Actions workflow `.github/workflows/build.yml`; successful run 49304806247 on CS231-Alambert/FrameHarbour-CW2 with real secret; local build script too.
 - Evidence: `EVIDENCE.md`, `ARCHITECTURE.md`, `NATIVE-CONNECTORS.md`, `REQUIREMENTS-MATRIX.md`, `TRACEABILITY.md`, `VIDEO-PLAN.md`.
 

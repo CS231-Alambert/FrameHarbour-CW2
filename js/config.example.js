@@ -39,6 +39,7 @@ window.FRAMEHARBOUR_CONFIG = {
 
   inspectUrl: 'https://<function-app>.azurewebsites.net/api/inspect',
   translateUrl: 'https://<function-app>.azurewebsites.net/api/translate',
+  insightsUrl: 'https://<function-app>.azurewebsites.net/api/insights',
 
   pageSize: 12,
   contactEmail: '',

@@ -70,14 +70,17 @@ Say:
 
 ## Segment D — advanced functions
 
-- `functions/inspect/index.js:41` (`jpegSize`): reads JPEG SOF marker to return
-  width/height without an image library.
-- `functions/translate/index.js:22`: calls Azure AI Translator server-side; key
+- `functions/inspect/index.js`: reads JPEG SOF marker to return width/height
+  without an image library; now also auto-invoked after upload.
+- `functions/translate/index.js`: calls Azure AI Translator server-side; key
   stays in Function App settings.
+- `functions/insights/index.js`: calls Azure AI Language KeyPhraseExtraction +
+  SentimentAnalysis server-side; UI shows sentiment + clickable key-phrase chips
+  that filter the gallery.
 
 Say:
 
-> "These are the two advanced features; they are not the CRUD data path."
+> "These are the three advanced features; they are not the CRUD data path."
 
 ## What not to say
 

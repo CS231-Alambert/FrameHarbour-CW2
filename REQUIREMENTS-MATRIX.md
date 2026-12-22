@@ -25,6 +25,7 @@ operation patterns. Line numbers refer to the local dumps/copies.
 | JPEG-only originals | CW1 design requirements | Front end validates `.jpg/.jpeg` + MIME; HTML file input accept; native connector receives `Content-Type: image/jpeg` | UI upload rejects non-JPEG; `js/app.js` `uploadAsset` |
 | Advanced feature 1: Azure Function | Handbook `:1031-1041`; detailed guidance `:55-64`; Lab 7 | `functions/inspect/index.js`: HTTP trigger, reads JPEG SOF marker for width/height; browser `inspectAsset` calls it then UIPS | Native browser test `Inspected and saved metadata`; unit test `tests/functions.test.mjs` |
 | Advanced feature 2: Azure AI Translator | Handbook `:1031-1041`; Lab 12 `Practical-lab/lab12_dump.txt:24-107`; detailed guidance | `functions/translate/index.js`: server-side Translator REST call; key in Function App settings; browser caption translate | Live test `hello → Helo`; browser translate status; `tests/translator.test.mjs` |
+| Advanced feature 3: Azure AI Language caption insights | Brief “options … not limited to”; Laboratory AI Services; Azure AI Language REST API | Resource `frameharbour-language-20261222` (TextAnalytics F0); `functions/insights/index.js` calls KeyPhraseExtraction + SentimentAnalysis server-side; UI `Analyze caption` shows sentiment + clickable chips; chip sets search | Live API test; UI test `Analyzed` → chips `aisle lights`, `Demo` → search 1 of 1; `tests/insights.test.mjs` guard + mocked parsing/CORS |
 | CI/CD: Git/GitHub Actions | Detailed guidance `:49-52`; handbook `:1023-1029`; Lab 10 `Practical-lab/lab10_dump.txt:21-160` | `.github/workflows/build.yml`; real `FRAMEHARBOUR_CONFIG` secret; tests + build + artifact; connected repo `CS231-Alambert/FrameHarbour-CW2` | Successful runs 49304806247 and native migration runs; `EVIDENCE.md`; `CI-CD-SETUP.md` |
 | REST URI table | Detailed guidance `:91-98`; Week 8 lab `lab08_dump.txt:215` | `URI-TABLE.md` lists operation, method, path, headers, request, response; native workflow names/API connections listed | Show in video |
 | Video content / only submission / time | Detailed guidance `:67-71`, `:73-98`, `:103-143` | `VIDEO-SCRIPT.md`, `VIDEO-PLAN.md`, `CODE-WALKTHROUGH.md` | Record ≤5 min, face visible, real photos, backend resources/URIs/advanced/CI |
@@ -43,7 +44,7 @@ operation patterns. Line numbers refer to the local dumps/copies.
 ## Remaining honest limitations
 
 - No identity service/user roles; public trigger URLs + static read SAS are capability-style access.
-- `inspect`/`translate` Functions remain HTTP endpoints; they are the two advanced features, not CRUD.
+- `inspect`/`translate`/`insights` Functions remain HTTP endpoints; they are the three advanced features, not CRUD.
 - Preview/thumbnail path now implemented (browser-generated 720 px JPEG, no server-side transcoding); CW1 said photographer-exported previews — small implementation difference.
 - Licensed demo photos (Unsplash) populated live gallery; own photos preferred for best authenticity; labelled `Demo · ...`.
 - Video is not yet recorded; real photos are not yet uploaded.

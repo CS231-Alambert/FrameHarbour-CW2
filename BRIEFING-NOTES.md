@@ -47,7 +47,7 @@ The workspace map is in `../WORKSPACE-USAGE.md`.
 
 1. Record the video with real photos; do not show mock or test data.
 2. Explain the implementation honestly: five native Logic Apps connector
-   workflows own CRUD; Functions are only the two advanced features.
+   workflows own CRUD; Functions are the advanced features (inspector, translator, Language insights).
 
 ## Important correction
 

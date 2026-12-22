@@ -334,6 +334,33 @@ main.container-xl {
 .advanced-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; margin: 8px 0 0; }
 .advanced-row .form-label { grid-column: 1 / -1; margin: 0; }
 .advanced-row select { min-width: 0; }
+.insights-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 2px 0 10px;
+}
+.insight-chip {
+  border: 1px solid var(--rule);
+  background: #fff;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--body);
+  cursor: pointer;
+}
+.insight-chip:hover { background: var(--soft); }
+.insight-sentiment {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--soft);
+  color: var(--muted);
+}
+.insight-sentiment.positive { background: #e8f5e9; color: #166534; }
+.insight-sentiment.negative { background: #fdecea; color: #7a271a; }
+.insight-sentiment.neutral { background: #eef2f6; color: #475569; }
 
 /* footer + toast */
 .site-footer { border-top: 1px solid var(--rule); background: #fff; }

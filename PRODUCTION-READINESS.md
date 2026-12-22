@@ -23,7 +23,7 @@ services.
 | CI | GitHub Actions: checkout v7 for SHA-256 repo, Node 22, env validation, unit/contract/smoke tests, build, artifact `frameharbour-web` | `.github/workflows/build.yml`; successful runs |
 | UX | Every visible control has real behaviour; toasts visible; Select mode works; real downloads; fake Access buttons hidden unless `contactEmail` configured; objective status tabs; accessible labels | `INTERACTION-SPEC.md` |
 | Reproducibility | generator for native workflows, deployment scripts, runbooks, API connection instructions, manifests/licences for demo data | `infra/`, `NATIVE-CONNECTORS.md`, `demo-assets/photos/` |
-| Advanced features | Functions JPEG inspector + Translator, integrated on the same gallery assets | all 12 inspected; Welsh translation tested |
+| Advanced features | Functions JPEG inspector (auto + manual), Translator, Azure AI Language caption insights | 51 inspected; Welsh translation tested; insights key phrases/sentiment + chip search tested |
 | Observability foundation | App Insights resource exists; Logic Apps run history; structured error responses | resource list; runs |
 
 ## 2. Real launch blockers (honest)
@@ -37,7 +37,7 @@ services.
 | L5 | **No monitoring alerts / SLOs / dashboards** | App Insights + run history exist but no alert rules, availability tests, dashboards or on-call ownership | Alert on failure rate/latency, availability tests, budget alerts, dashboard | Can show App Insights/run history in video as Azure usage depth; alerts optional. |
 | L6 | **CI/CD builds artifact but does not auto-deploy** | Successful build/test/artifact, but `$web` is uploaded manually; no separate dev/prod environments | Optional GitHub Actions deploy job using OIDC/SP or deployment token; staging slot/env; rollback | Automatic deployment is a **bonus**, not required for full marks (CW2 brief). Don't destabilize CI before recording. |
 | L7 | **Native create is not atomic across two Blob writes + Cosmos** | Failure after Blob uploads can orphan blobs; no reconciliation job; no ETag on UIPS (last-write-wins) | Compensation/reconcile job; idempotency keys; ETag/If-Match; expired orphan cleanup | CW1 acknowledges non-atomic stores/manual reconciliation; state honestly. 404/409 error branches now added. |
-| L8 | **Advanced features are modest** | JPEG inspector + caption translator; no QnA; inspect is manual; translation requires Save | Auto-inspect after upload; batch translate; QnA FAQ (Lab 11); confidence/error metrics | Two features satisfy "multiple"; QnA optional/portal-heavy. Don't add unverified third feature now. |
+| L8 | **Advanced features coverage / limitations** | Three live features: inspector (now auto after upload), Translator, Azure AI Language insights (key phrases + sentiment). QnA FAQ (Lab 11) not implemented; no batch translate; insights currently English (`language=en`), no AI-generated text. | Optional QnA/batch translate/confidence UI; retain honest scope. | Three features exceed "multiple"; no need to risk QnA before submission. |
 | L9 | **No automated browser E2E in CI** | Interaction audit was manual Edge/CDP; local unit/mock/cloud smoke automated | Playwright/Puppeteer E2E in CI against staging; accessibility audit | Manual interaction audit documented in `INTERACTION-SPEC.md`; acceptable for CW2. |
 | L10 | **Access contact requires config** | `contactEmail` empty → email/contact controls hidden; out-of-band only | Set real contact; real access-request workflow with approval/expiry | Hidden until real email configured; no fake control. |
 | L11 | **Demo data / privacy** | 51 licensed Unsplash demo wedding photos, captions `Demo · ...`, demo venue Belfast; not client data | Own photos + consent; privacy policy; retention; no client PII | Disclose as licensed demo photos; replace if own photos available. |
@@ -86,7 +86,7 @@ services.
 |---|---|---|
 | Implementation 35% | exceptional, all components expertly integrated, teachable | One asset lifecycle across native connectors, previews, 404 contract, non-destructive tests, real UI controls; explain failures/limitations |
 | Azure Resources 35% | masterful use, flawless deployment/integration, teachable | Show live RG, API connections, native run history, App Insights, CI; explain Blob vs Cosmos roles, private media, key boundaries |
-| Advanced Features 20% | expert integration, significant value | Inspector writes real metadata through UIPS; Translator server-side; both on same assets; not isolated demos |
+| Advanced Features 20% | expert integration, significant value | Auto-inspector writes metadata via UIPS; Translator server-side; Azure AI Language insights extract key phrases/sentiment and drive gallery search; all on same assets |
 | Video 10% | exemplary, publishable, clearly structured, teachable | 4:30–4:55 narrative, face, real data, clear problem→architecture→lifecycle→advanced→CI→limitations/reflection→AI acknowledgment |
 
 **Bottom line:** aim for a *credible, honest launch-ready implementation* and

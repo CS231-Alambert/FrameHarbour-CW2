@@ -14,8 +14,10 @@ workflows. The earlier Function CRUD adapter is removed.
 | Cosmos DB | `frameharbour-cosmos-jp-20261120` | Japan East | serverless; `frameharbour/assets`; `/eventID` |
 | API connections | `frameharbour-blob-conn`, `frameharbour-cosmos-conn` | East Asia | Connected; keys stored here |
 | Logic Apps | `frameharbour-native-iups/-rai/-rips/-uips/-dips` | East Asia | native connector actions |
-| Function App | `frameharbour-inspect-20261120` | East Asia | `inspect`, `translate` only |
+| Function App | `frameharbour-inspect-20261120` | East Asia | `inspect`, `translate`, `insights` |
+| Azure AI Language | `frameharbour-language-20261222` | East Asia | TextAnalytics F0; key phrase + sentiment |
 | Translator | `frameharbour-translator-20261120` | East Asia | F0; used by translate Function |
+| Azure AI Language | `frameharbour-language-20261222` | East Asia | TextAnalytics F0; key phrase + sentiment |
 
 ## Native flow
 
@@ -30,8 +32,8 @@ Browser (Bootstrap 5 + jQuery)
        DIPS -> Get a document (V2) -> Delete original blob (V2)
             -> Delete preview blob (V2) -> Delete a document (V2)
   -> Cosmos DB (assets, /eventID) and Blob Storage (media, private)
-  -> Function /api/inspect and /api/translate (advanced features only)
-  -> Translator
+  -> Function /api/inspect, /api/translate, /api/insights (advanced features)
+  -> Translator / Azure AI Language
 ```
 
 Action names, connection setup, exact paths and operation IDs are documented

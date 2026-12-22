@@ -37,7 +37,7 @@ printed) or export PNG with `-tpng`.
 
 ## Design points the diagrams deliberately show
 
-- **Logic Apps own the public REST contract using native Azure Blob and Cosmos DB connector actions.** The earlier Function adapter was removed in the native migration; Functions remain only for the advanced features (JPEG inspector and Translator).
+- **Logic Apps own the public REST contract using native Azure Blob and Cosmos DB connector actions.** The earlier Function adapter was removed in the native migration; Functions host the advanced features (JPEG inspector, Translator and Azure AI Language caption insights).
 - **No key in the browser.** The front end carries a read SAS with an expiry; the Azure Blob/Cosmos keys live in API connection resources and the Translator key in Function App settings.
 - **One logical partition per event** (`/eventID`) is visible on the Cosmos container, which
   is why the list query stays single-partition.

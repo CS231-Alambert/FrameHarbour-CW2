@@ -124,7 +124,7 @@ demonstration**.
 |---|---|---|---|---|
 | **Implementation 35%** | “exceptional, innovative implementation with all components expertly integrated and functional, of a standard that could be used to teach others” | One asset through the whole lifecycle; native Logic Apps + Blob + Cosmos + SPA working together; no dead UI; edge cases/limitations handled; design matched or differences explained | Native five-endpoint cloud CRUD + native browser test; **51 licensed demo photos** (4×1400 px + 47×2400 px); 51 real 720 px previews; 12/page pagination 12→24→36→48→51; bulk upload + drag/drop + auto-inspect; status tabs; all 51 inspected; inspect/translate/delete pass | No video recording yet; final end-to-end rehearsal; replace demo photos with own if possible |
 | **Use of Azure Resources 35%** | “masterful use of Azure resources, flawless deployment and integration … could be used to teach others” | Show actual resource group, Storage, Cosmos, five Logic Apps, API connections, Functions, Translator, App Insights/CI; show how they interact; show run history | Live RG has all; API connections Connected; Functions inspect/translate; App Insights exists (`frameharbour-inspect-20261120`); GitHub Actions success | Show resources in video; show native connector run history; optional auto-deploy bonus not required; no dead resources |
-| **Advanced Features 20%** | “advanced features integrated at an expert level, adding significant value … teachable” | Two+ features clearly identified, working on the same asset, and explained why they add value to the use case | JPEG inspector (Functions) updates width/height/size; Translator translates caption server-side; both tested | Make inspect integration stronger if time (e.g., prompt/trigger clarity); do not claim QnA; optional third feature only if time; show both in portal + app |
+| **Advanced Features 20%** | “advanced features integrated at an expert level, adding significant value … teachable” | Three features clearly identified, working on the same asset, and explained why they add value to the use case | **3 advanced features**: (1) JPEG inspector Function — automatic after upload + manual, writes width/height; (2) Translator Function — server-side Welsh/French/Chinese caption translation; (3) **Azure AI Language** insights Function — key phrases + sentiment, clickable chips search the gallery; tests + live UI verified | Show all three in portal + app; QnA not used (available option, not mandatory); explain value: metadata enrichment, multilingual captions, searchable caption insights |
 | **Video Quality 10%** | “exemplary video of a highly professional, publishable standard, clearly structured, that could be used to teach others” | Face, clear audio, strong opening, logical sections, strong closing reflection, strict ≤5:00, no secrets/test data | No recording yet; `VIDEO-SCRIPT.md` being tightened | Record at 4:30–4:55; include code, resources, URIs, advanced, differences, AI acknowledgment, focused reflection |
 
 **70–79 = detailed/highly effective, all components seamlessly integrated,
@@ -193,7 +193,7 @@ browser-generated client-side preview (no server-side transcoding).
 | P0.1 | Upload **real JPEG photos** (own/licensed, not test fixture), set real event name/date/venue in `js/config.js`, redeploy static site | Gallery + Blob + Cosmos docs |
 | P0.2 | Finalise a **4:30–4:55** video script and rehearse twice; record with camera; verify duration <5:00 | Video file |
 | P0.3 | Include **AI acknowledgment** and **focused reflection** in closing; paste the same declaration on Blackboard | Video + submission |
-| P0.4 | Show all four rubric areas explicitly: one asset lifecycle, all Azure resources, five URIs, two advanced features, CI run, differences/limitations | Video |
+| P0.4 | Show all four rubric areas explicitly: one asset lifecycle, all Azure resources, five URIs, **three advanced features**, CI run, differences/limitations | Video |
 | P0.5 | Do not show secrets/SAS/trigger signatures; use the real deployment only; no test fixture/fake data in final recording; disclose licensed demo photos if retained | Recording checklist |
 
 ### P1 — highest-mark differentiators, low/medium risk
@@ -201,7 +201,7 @@ browser-generated client-side preview (no server-side transcoding).
 | # | Action | Why it helps |
 |---|---|---|
 | P1.1 | **Thumbnail/preview gap** — ✅ done 2026-12-22 (browser-generated preview, `thumbs/`, delete both) | Implementation / CW1 mirror |
-| P1.2 | Strengthen advanced-feature integration: clearly show inspector + translator on same asset; optionally auto-run inspector after upload | Advanced Features 20% |
+| P1.2 | Advanced features integrated & extended: auto-inspect after upload, Translator, Azure AI Language insights with clickable tags (all live/tested) | Advanced Features 20% |
 | P1.3 | Show **App Insights / run history** and API connections in portal; show how Logic Apps run directly on Blob/Cosmos | Azure Resources 35% |
 | P1.4 | Add a concise **architecture/teaching narrative**: why Blob, Cosmos, Logic Apps, native connectors, Functions, GitHub Actions; what would transfer to another archive | “teachable / synthesised” 80+ wording |
 | P1.5 | Optional: auto-deploy CI artifact to `$web` (bonus, not required); **do not risk the build** for it | Azure / CI bonus |

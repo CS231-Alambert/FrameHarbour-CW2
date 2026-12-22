@@ -1,4 +1,4 @@
-> Status: Functions now host only the two advanced features (JPEG inspector and Translator). The CRUD Function adapter was removed in the native connector migration. See `../NATIVE-CONNECTORS.md`.
+> Status: Functions host the advanced features (JPEG inspector, Translator, Azure AI Language insights). The CRUD Function adapter was removed in the native connector migration. See `../NATIVE-CONNECTORS.md`.
 
 # Functions and advanced features runbook
 

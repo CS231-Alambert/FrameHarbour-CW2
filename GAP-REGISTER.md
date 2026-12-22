@@ -22,7 +22,7 @@ remain the requirement sources.
 | # | Item | Status |
 |---|---|---|
 | B1 | Lab 10 (CI/CD) | ✅ `lab10_dump.txt` present; Lab 10 uses Azure DevOps; detailed guidance accepts Git/GitHub Actions → GitHub Actions primary, `azure-pipelines.yml` optional |
-| B2 | Lab 11 (QnA) / Lab 12 (Translator) | ✅ Lab 11/12 present; QnA **not implemented**; Functions (inspect) + Translator are two working advanced features; rubric 70–79 says "multiple", so two satisfies; a third is optional/not required |
+| B2 | Lab 11 (QnA) / Lab 12 (Translator) | ✅ Lab 11/12 present; **QnA not implemented**, but **three** advanced features are live: JPEG inspector Function, Translator Function, and Azure AI Language caption insights (key phrases + sentiment); brief says at least two / "not limited to", so requirement exceeded without QnA |
 | B3 | Standalone CW2 rubric | ✅ **Found**: `Coursework 2.docx` table 1 + Handbook `:1091-1200`; earlier claim "no rubric file" was wrong |
 | B4 | Week 10–12 PPT | ✅ present |
 | B5 | Lecturer CW1 explanation video | Present (8:53); CW1-only context; audio not transcribed (no model weights offline); CW2 sources above are primary |
@@ -60,7 +60,7 @@ limitations / post-submission roadmap; do not fake them in the demo.
 - Five native Logic Apps with real Blob/Cosmos connectors; API connections Connected.
 - Blob + Cosmos real resources; DIPS Blob-first order; `X-Event-ID`; CORS/OPTIONS.
 - Full browser CRUD + inspect + translate tested on native architecture.
-- Two advanced features: JPEG inspector Function and Azure AI Translator Function.
+- Three advanced features: JPEG inspector Function (auto-inspect after upload + manual), Azure AI Translator Function, Azure AI Language caption insights Function (key phrases + sentiment; clickable chips search gallery).
 - CI/CD: GitHub Actions connected; real secret; tests/build/artifact; successful runs.
 - App Insights resource exists (`frameharbour-inspect-20261120`) + Logic Apps run history.
 - `URI-TABLE.md`, `NATIVE-CONNECTORS.md`, `REQUIREMENTS-MATRIX.md`, `HIGHEST-MARKS-ASSESSMENT.md`, evidence.

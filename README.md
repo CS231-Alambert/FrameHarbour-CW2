@@ -148,8 +148,9 @@ dev/mock-server.mjs        local CRUD harness
 infra/                     Azure CLI, native connector workflow generator and runbooks
                             01-storage.ps1, 02-cosmos.ps1, 03-static-site.ps1
                             04-functions.ps1, 05-translator.ps1
-functions/inspect/         advanced feature: JPEG metadata inspector
+functions/inspect/         advanced feature: JPEG metadata inspector (auto + manual)
 functions/translate/       advanced feature: caption translator
+functions/insights/        advanced feature: Azure AI Language key phrases + sentiment
 infra/workflows-native/    five native Blob/Cosmos Logic Apps definitions
 infra/build_native_workflows.py  generator for those definitions
 NATIVE-CONNECTORS.md       source mapping + operation instructions for native connectors

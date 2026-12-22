@@ -66,6 +66,9 @@
     $el.translateLang = $('#translateLang');
     $el.translateBtn = $('#translateBtn');
     $el.translateStatus = $('#translateStatus');
+    $el.insightsBtn = $('#insightsBtn');
+    $el.insightsStatus = $('#insightsStatus');
+    $el.insightsResult = $('#insightsResult');
     $el.inspectBtn = $('#inspectBtn');
     $el.saveAssetBtn = $('#saveAssetBtn');
     $el.deleteAssetBtn = $('#deleteAssetBtn');
@@ -511,6 +514,8 @@
   function selectAsset(id) {
     state.activeId = id;
     setStatus($el.translateStatus, '');
+    setStatus($el.insightsStatus, '');
+    $el.insightsResult.empty().prop('hidden', true);
     setStatus($el.detailStatus, '');
     var local = state.assets.filter(function (a) { return a.id === id; })[0];
     if (local) renderDetail(local);
@@ -844,6 +849,57 @@
       .always(function () { $el.translateBtn.prop('disabled', false); });
   }
 
+  function renderInsights(payload) {
+    $el.insightsResult.empty();
+    var phrases = payload && Array.isArray(payload.keyPhrases) ? payload.keyPhrases : [];
+    var sentiment = String((payload && payload.sentiment) || 'neutral').toLowerCase();
+    if (!['positive', 'neutral', 'negative'].includes(sentiment)) sentiment = 'neutral';
+    $('<span class="insight-sentiment ' + sentiment + '"></span>')
+      .text('Sentiment: ' + sentiment)
+      .appendTo($el.insightsResult);
+    phrases.slice(0, 10).forEach(function (phrase) {
+      $('<button type="button" class="insight-chip"></button>')
+        .attr('data-tag', phrase)
+        .attr('title', 'Search gallery for this phrase')
+        .text(phrase)
+        .appendTo($el.insightsResult);
+    });
+    $el.insightsResult.prop('hidden', false);
+  }
+
+  function analyzeCaption() {
+    if (!state.activeId) {
+      setStatus($el.insightsStatus, 'Select an asset first.', 'error');
+      return;
+    }
+    var text = String($el.editCaption.val() || '').trim();
+    if (!text) {
+      setStatus($el.insightsStatus, 'Add a caption before analyzing.', 'error');
+      return;
+    }
+    if (!String(CFG.insightsUrl || '').trim()) {
+      setStatus($el.insightsStatus, 'Set insightsUrl in js/config.js first.', 'error');
+      return;
+    }
+    var url = String(CFG.insightsUrl).replace(/\/+$/, '') +
+      '?text=' + encodeURIComponent(text) + '&language=en';
+    $el.insightsBtn.prop('disabled', true);
+    setStatus($el.insightsStatus, 'Analyzing caption with Azure AI Language…');
+    $.ajax({ url: url, method: 'GET', headers: { Accept: 'application/json' }, timeout: 30000 })
+      .done(function (data) {
+        var payload = unwrap(data);
+        if (!payload || !Array.isArray(payload.keyPhrases)) throw new Error('Language service returned no key phrases');
+        renderInsights(payload);
+        setStatus($el.insightsStatus, 'Analyzed. Click a key phrase to search the gallery.', 'success');
+        showToast('Caption analyzed');
+      })
+      .fail(function (xhr, status, error) {
+        var payload = unwrap(xhr.responseText || '');
+        setStatus($el.insightsStatus, 'Analysis failed: ' + ((payload && payload.error) || error || status), 'error');
+      })
+      .always(function () { $el.insightsBtn.prop('disabled', false); });
+  }
+
   function inspectAsset() {
     if (!state.activeId) {
       setStatus($el.detailStatus, 'Select an asset first.', 'error');
@@ -971,6 +1027,17 @@
     $el.saveAssetBtn.on('click', saveAsset);
     $el.deleteAssetBtn.on('click', removeAsset);
     $el.translateBtn.on('click', translateCaption);
+    $el.insightsBtn.on('click', analyzeCaption);
+    $el.insightsResult.on('click', '.insight-chip', function () {
+      var tag = String($(this).attr('data-tag') || '').trim();
+      if (!tag) return;
+      $el.search.val(tag);
+      var allTab = document.querySelector('.tab[data-filter="all"]');
+      if (allTab) allTab.click();
+      var gallery = document.getElementById('gallerySection');
+      if (gallery && gallery.scrollIntoView) gallery.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('Filtered gallery by "' + tag + '"');
+    });
     $el.inspectBtn.on('click', inspectAsset);
 
     var contact = String(CFG.contactEmail || '').trim();

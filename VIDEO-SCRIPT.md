@@ -102,6 +102,14 @@ Show the inspect response: `width: 320`, `height: 200`, `image/jpeg`.
 
 Show translation (e.g. Welsh) and saving it through UIPS.
 
+**Azure AI Language caption insights** (third advanced feature):
+
+> "The Azure AI Language Function extracts key phrases and sentiment from the
+> caption. The chips are interactive: clicking one filters the gallery."
+
+Click `Analyze caption`; show sentiment + chips; click a chip and show filtered result.
+Then clear search / return to All.
+
 ## 3:35–4:10 — CI/CD
 
 Show the GitHub repository + latest successful GitHub Actions run `49305675472` (real secret) + published `frameharbour-web` artifact. Explain:
@@ -151,7 +159,7 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
 - [ ] Real photos; no mock, no seed gallery.
 - [ ] Five Logic Apps URIs readable; API connections and native workflow run history shown.
 - [ ] Blob object + Cosmos document for the same asset.
-- [ ] Two advanced features shown (inspector + translator), clearly labelled.
+- [ ] Three advanced features shown (auto/manual inspector, translator, Azure AI Language insights), clearly labelled.
 - [ ] CI/CD shown only if actually connected/run.
 - [ ] No keys, SAS, trigger signatures, or passwords on screen.
 - [ ] No CW1 slide replay; focused reflection and AI acknowledgment included.

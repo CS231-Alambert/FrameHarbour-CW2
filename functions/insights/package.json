@@ -1,0 +1,10 @@
+{
+  "name": "frameharbour-insights",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Azure AI Language caption insights (key phrases + sentiment) for FrameHarbour",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  }
+}
