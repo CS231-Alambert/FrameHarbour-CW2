@@ -61,6 +61,15 @@ CRUD is native: IUPS Create blob (V2) → Create document (V3); RAI Get all
 documents (V3); RIPS Get document (V2); UIPS Get → Replace (V2); DIPS Get →
 Delete blob (V2) → Delete document (V2). The Function CRUD adapter is gone.
 
+## Layout v2 (2026-12-22 evening)
+
+Gallery-first full-width grid (4 cols at wide), full-size hash-addressable detail lightbox
+(`#asset=<id>`, X/backdrop/Escape), upload modal with batch/drop/auto-inspect, dedicated
+Access & privacy + Gallery help (QnA) sections below gallery. Old 360px side rail removed.
+Screenshots: `../demo-assets/gallery-preview.png`, `detail-modal-preview.png`,
+`upload-modal-preview.png`. Browser-tested detail, deep link, upload modal, auto/manual
+inspect sync, delete, QnA and Access expiry. Details: `INTERACTION-SPEC.md` §F3.
+
 ## Verified
 
 - Native five-endpoint cloud CRUD pass; native browser flow upload → RIPS →

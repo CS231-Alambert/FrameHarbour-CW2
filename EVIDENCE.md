@@ -298,3 +298,38 @@ in the browser.
   asset deleted, gallery restored to 51. Manual inspect now preserves unsaved
   caption/fileName/status drafts in the form (does not silently discard them or
   persist them until Save).
+
+## Layout v2 — gallery-first + modal workspaces (2026-12-22 evening)
+
+- Removed the narrow 360px side rail; gallery is now full-width (4 columns at
+  ＞1100px; 3 at 1100, 2 at 860, 1 at 560), with the hero and toolbar across the
+  full container.
+- Detail is a full-size lightbox (`#detailModal`): large 4:3 image left, edit and
+  AI controls right; hash-addressable `#asset=<id>`; closes on X, backdrop or
+  Escape; closing clears the asset hash and body scroll lock. Clicking a card
+  image or title opens it via RIPS. Verified live: image click → lightbox,
+  natural preview 480px portrait, `2.4 MB · image/jpeg · 2400×3600`, hash set,
+  Escape clears hash and `modal-open`; deep-link reload opens the same asset.
+- Upload is a spacious modal (`#uploadModal`): dropzone, single/batch guidance,
+  name/caption fields side-by-side, max 50, progress, auto-inspect; closes on
+  success and opens the detail lightbox for a single upload. Verified via hero
+  `Upload photos` → modal, file upload → `Uploaded 1 asset · auto-inspected 1`,
+  auto meta `320×200`, delete → gallery back to 51.
+- **Access & privacy** and **Gallery help (QnA)** are now dedicated two-column
+  sections below the gallery (access 378px tall / help 339px tall): link type,
+  actual read-SAS expiry parsed from `se` (`Expires 21 Jan 2027`; hero
+  `Read-only link · expires 21 Jan 2027`), clients can browse/download, privacy
+  note, out-of-band contact, honest no-login photographer-controls limitation;
+  QnA form/examples/answer/confidence already live.
+- Fixed a Bootstrap class collision: our backdrop reused `.modal-backdrop`
+  (Bootstrap z-index 1050), which dimmed the modal card; renamed to
+  `.modal-shade`, modal card now renders white and above the backdrop
+  (`cardBg rgb(255,255,255)`, shadeZ auto).
+- Auto/manual inspect sync re-verified inside the modal: auto `320×200`; manual
+  `Inspected and saved metadata.`, same `320×200`; draft caption "Draft stays"
+  preserved in the form; delete closes lightbox and restores 51.
+- Screenshots: `../demo-assets/gallery-preview.png` (gallery-first),
+  `detail-modal-preview.png`, `upload-modal-preview.png`, `access-help-preview.png`.
+- Rationale: no separate detail page/router — keeps CW1's one-page gallery IA
+  and all five operations while giving Detail/Upload room and promoting Access
+  to a trust section; hash deep link gives detail-page-like shareability.

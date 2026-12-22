@@ -90,7 +90,7 @@ contains `inspect`, `translate`, `insights`, `qna`).
 
 ## Browser integration
 
-- Sidebar **Gallery help** panel (`#helpCard`), linked from the `Help` nav item.
+- Dedicated **Gallery help** section (`#helpCard`) below the gallery, linked from the `Help` nav item.
 - Form input `#qnaQuestion` + `Ask` button (`#qnaForm` submit), example chips
   for downloading, link expiry, batch upload and privacy.
 - `#qnaAnswer` shows the returned answer plus `FAQ match · confidence N% ·

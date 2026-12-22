@@ -16,7 +16,7 @@
       </a>
       <nav class="main-nav" aria-label="Main navigation">
         <a class="active" href="#gallerySection">Gallery</a>
-        <a href="#uploadCard">Upload</a>
+        <a href="#uploadModal" data-open-upload>Upload</a>
         <a href="#accessCard">Access</a>
         <a href="#helpCard">Help</a>
       </nav>
@@ -25,7 +25,7 @@
           <span class="sr-only">Search photos</span>
           <input id="searchInput" type="search" placeholder="Search caption or file name" autocomplete="off">
         </label>
-        <span class="status-badge" title="Read-only gallery link, 30-day expiry">30d</span>
+        <span class="status-badge" id="expiryBadge" title="Read-only gallery link, 30-day expiry">30d</span>
         <button id="refreshBtn" class="btn btn-outline-dark btn-sm" type="button">Refresh</button>
       </div>
     </div>
@@ -43,10 +43,10 @@
         <h1 id="eventTitle">Event gallery</h1>
         <p id="eventMeta" class="hero-meta">Loading event metadata…</p>
         <p id="eventCounts" class="hero-counts">0 photos</p>
-        <p class="link-state"><span class="link-dot" aria-hidden="true"></span> Read-only link · 30-day expiry</p>
+        <p class="link-state"><span class="link-dot" aria-hidden="true"></span> <span id="linkStateText">Read-only link · 30-day expiry</span></p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#gallerySection">Browse gallery</a>
-          <a class="btn btn-outline-dark" href="#uploadCard">Upload photos</a>
+          <a class="btn btn-outline-dark" href="#uploadModal" data-open-upload>Upload photos</a>
           <a id="accessLink" class="btn btn-link" href="#accessCard">Request access</a>
         </div>
       </div>
@@ -96,108 +96,63 @@
       </div>
     </section>
 
-    <aside class="side-rail">
-      <section id="uploadCard" class="panel" aria-labelledby="uploadHeading">
-        <h2 id="uploadHeading">Upload photos</h2>
-        <form id="uploadForm">
-          <div class="mb-3">
-            <label class="form-label" for="fileInput">JPEG files</label>
-            <div class="upload-drop" id="uploadDrop">
-              <input class="form-control form-control-sm" id="fileInput" type="file" accept="image/jpeg" multiple required>
-              <div class="form-text">JPEG only · one or many · preview generated in your browser and saved to <code>thumbs/</code>.</div>
-              <div class="drop-hint">or drag &amp; drop JPEG files here</div>
+    <section class="info-section" aria-label="Access and help">
+      <div class="info-grid">
+        <section id="accessCard" class="panel access-panel" aria-labelledby="accessHeading">
+          <p class="eyebrow">SHARING</p>
+          <h2 id="accessHeading">Access &amp; privacy</h2>
+          <p class="small muted mb-3">A private per-event gallery for invited clients. Access requests are handled out of band by the photographer.</p>
+          <div class="access-grid">
+            <div class="access-item">
+              <span class="access-label">Link type</span>
+              <strong>Read-only gallery link</strong>
+              <small>No client account required</small>
+            </div>
+            <div class="access-item">
+              <span class="access-label">Link expiry</span>
+              <strong id="accessExpiry">Time-limited access</strong>
+              <small>Read-only SAS; do not share publicly</small>
+            </div>
+            <div class="access-item">
+              <span class="access-label">Clients can</span>
+              <strong>Browse &amp; download</strong>
+              <small>Save originals or select several</small>
+            </div>
+            <div class="access-item">
+              <span class="access-label">Privacy</span>
+              <strong>Invite-only link</strong>
+              <small>Demo data contains no client PII</small>
             </div>
           </div>
-          <div class="mb-3">
-            <label class="form-label" for="fileNameInput">File name</label>
-            <input class="form-control form-control-sm" id="fileNameInput" type="text" placeholder="auto from file" autocomplete="off">
+          <div class="access-actions">
+            <a id="contactPhotographer" class="btn btn-outline-dark btn-sm" href="#accessCard" hidden>Email the photographer</a>
+            <span id="accessContactNote" class="small muted">Access requests are handled out of band; contact your photographer directly.</span>
           </div>
-          <div class="mb-3">
-            <label class="form-label" for="uploadCaption">Caption</label>
-            <textarea class="form-control form-control-sm" id="uploadCaption" rows="2" maxlength="180" placeholder="Optional caption"></textarea>
-            <div class="form-text">For multiple files: own names + empty captions are used.</div>
-          </div>
-          <button id="uploadBtn" class="btn btn-primary btn-sm" type="submit">Add files</button>
-          <p id="uploadStatus" class="form-status" role="status"></p>
-        </form>
-      </section>
+          <p class="small muted access-note"><strong>Photographer controls:</strong> this implementation has no separate login or client/photographer roles; anyone with the link can view and use the gallery controls. Do not share it publicly. Production roadmap: identity/roles and short-lived per-asset links.</p>
+        </section>
 
-      <section id="detailCard" class="panel" aria-labelledby="detailHeading">
-        <h2 id="detailHeading">Selected photo</h2>
-        <div id="detailEmpty" class="muted">Select a photo to read its metadata.</div>
-        <div id="detailPanel" hidden>
-          <div class="detail-top">
-            <div id="detailThumb" class="detail-thumb">thumb</div>
-            <div>
-              <strong id="detailName">—</strong>
-              <div id="detailMeta" class="muted small">—</div>
+        <section id="helpCard" class="panel help-panel" aria-labelledby="helpHeading">
+          <p class="eyebrow">SELF-SERVICE FAQ · CUSTOM QNA</p>
+          <h2 id="helpHeading">Gallery help</h2>
+          <p class="small muted mb-2">Ask about downloads, access, captions, uploads or privacy. Answers come from the FrameHarbour Custom QnA project (14 curated FAQ pairs, confidence-scored).</p>
+          <form id="qnaForm">
+            <label class="form-label" for="qnaQuestion">Your question</label>
+            <div class="qna-row">
+              <input id="qnaQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="How do I download my photos?" autocomplete="off">
+              <button id="qnaBtn" class="btn btn-primary btn-sm" type="submit">Ask</button>
             </div>
+          </form>
+          <div class="faq-examples" aria-label="Example questions">
+            <button type="button" class="insight-chip" data-question="How do I download my photos?">Downloading photos</button>
+            <button type="button" class="insight-chip" data-question="How long does my gallery link last?">Link expiry</button>
+            <button type="button" class="insight-chip" data-question="Can I upload several photos at once?">Batch upload</button>
+            <button type="button" class="insight-chip" data-question="Who can see my gallery?">Privacy</button>
           </div>
-          <div class="mb-2">
-            <label class="form-label" for="editFileName">File name</label>
-            <input id="editFileName" class="form-control form-control-sm" type="text">
-          </div>
-          <div class="mb-2">
-            <label class="form-label" for="editCaption">Caption</label>
-            <textarea id="editCaption" class="form-control form-control-sm" rows="2" maxlength="180"></textarea>
-          </div>
-          <div class="advanced-row">
-            <label class="form-label" for="translateLang">Translate caption</label>
-            <select id="translateLang" class="form-select form-select-sm">
-              <option value="cy">Welsh</option>
-              <option value="fr">French</option>
-              <option value="zh-Hans">Chinese (Simplified)</option>
-            </select>
-            <button id="translateBtn" class="btn btn-outline-dark btn-sm" type="button">Translate</button>
-          </div>
-          <p id="translateStatus" class="form-status" role="status"></p>
-          <div class="advanced-row">
-            <label class="form-label" for="insightsBtn">AI caption insights</label>
-            <button id="insightsBtn" class="btn btn-outline-dark btn-sm" type="button">Analyze caption</button>
-          </div>
-          <p id="insightsStatus" class="form-status" role="status"></p>
-          <div id="insightsResult" class="insights-result" hidden></div>
-          <div class="mb-2">
-            <label class="form-label" for="editStatus">Status</label>
-            <select id="editStatus" class="form-select form-select-sm">
-              <option value="draft">draft</option>
-              <option value="published">published</option>
-              <option value="archived">archived</option>
-            </select>
-          </div>
-          <div class="detail-actions">
-            <button id="saveAssetBtn" class="btn btn-primary btn-sm" type="button">Save</button>
-            <button id="inspectBtn" class="btn btn-outline-dark btn-sm" type="button">Inspect image</button>
-            <button id="deleteAssetBtn" class="btn btn-outline-danger btn-sm" type="button">Delete</button>
-          </div>
-          <p id="detailStatus" class="form-status" role="status"></p>
-        </div>
-      </section>
-
-      <section id="accessCard" class="panel" aria-labelledby="accessHeading">
-        <h2 id="accessHeading">Access</h2>
-        <p class="small mb-2">This gallery is shared as a read-only per-event link with a 30-day expiry. Access requests are handled out of band.</p>
-        <a id="contactPhotographer" class="btn btn-outline-dark btn-sm" href="#accessCard" hidden>Email the photographer</a>
-      </section>
-
-      <section id="helpCard" class="panel" aria-labelledby="helpHeading">
-        <h2 id="helpHeading">Gallery help</h2>
-        <p class="small muted mb-2">Ask about downloads, access, captions, uploads or privacy. Answers come from the FrameHarbour FAQ.</p>
-        <form id="qnaForm">
-          <label class="form-label" for="qnaQuestion">Your question</label>
-          <input id="qnaQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="How do I download my photos?" autocomplete="off">
-          <button id="qnaBtn" class="btn btn-outline-dark btn-sm mt-2" type="submit">Ask</button>
-        </form>
-        <div class="faq-examples" aria-label="Example questions">
-          <button type="button" class="insight-chip" data-question="How do I download my photos?">Downloading photos</button>
-          <button type="button" class="insight-chip" data-question="How long does my gallery link last?">Link expiry</button>
-          <button type="button" class="insight-chip" data-question="Can I upload several photos at once?">Batch upload</button>
-          <button type="button" class="insight-chip" data-question="Who can see my gallery?">Privacy</button>
-        </div>
-        <p id="qnaStatus" class="form-status" role="status"></p>
-        <div id="qnaAnswer" class="qna-answer" hidden></div>
-      </section>
-    </aside>
+          <p id="qnaStatus" class="form-status" role="status"></p>
+          <div id="qnaAnswer" class="qna-answer" hidden></div>
+        </section>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -207,6 +162,112 @@
       <span><a href="#accessCard">Privacy &amp; access</a><span id="footerContactWrap" hidden> · <a id="footerContact" href="#">Contact</a></span></span>
     </div>
   </footer>
+
+  <!-- Detail is a full-size, hash-addressable lightbox workspace: #asset=<id>. -->
+  <div id="detailModal" class="modal" hidden>
+    <div class="modal-shade" data-close-modal="detailModal"></div>
+    <div class="modal-card detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailHeading">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">ASSET DETAIL</p>
+          <h2 id="detailHeading">Selected photo</h2>
+        </div>
+        <button id="detailClose" class="modal-close" type="button" aria-label="Close asset detail">×</button>
+      </div>
+      <div id="detailEmpty" class="muted">Select a photo to read its metadata.</div>
+      <div id="detailPanel" hidden>
+        <div class="detail-layout">
+          <div class="detail-top">
+            <div id="detailThumb" class="detail-thumb">thumb</div>
+            <div>
+              <strong id="detailName">—</strong>
+              <div id="detailMeta" class="muted small">—</div>
+            </div>
+          </div>
+          <div class="detail-form">
+            <div class="mb-2">
+              <label class="form-label" for="editFileName">File name</label>
+              <input id="editFileName" class="form-control form-control-sm" type="text">
+            </div>
+            <div class="mb-2">
+              <label class="form-label" for="editCaption">Caption</label>
+              <textarea id="editCaption" class="form-control form-control-sm" rows="2" maxlength="180"></textarea>
+            </div>
+            <div class="advanced-row">
+              <label class="form-label" for="translateLang">Translate caption</label>
+              <select id="translateLang" class="form-select form-select-sm">
+                <option value="cy">Welsh</option>
+                <option value="fr">French</option>
+                <option value="zh-Hans">Chinese (Simplified)</option>
+              </select>
+              <button id="translateBtn" class="btn btn-outline-dark btn-sm" type="button">Translate</button>
+            </div>
+            <p id="translateStatus" class="form-status" role="status"></p>
+            <div class="advanced-row">
+              <label class="form-label" for="insightsBtn">AI caption insights</label>
+              <button id="insightsBtn" class="btn btn-outline-dark btn-sm" type="button">Analyze caption</button>
+            </div>
+            <p id="insightsStatus" class="form-status" role="status"></p>
+            <div id="insightsResult" class="insights-result" hidden></div>
+            <div class="mb-2">
+              <label class="form-label" for="editStatus">Status</label>
+              <select id="editStatus" class="form-select form-select-sm">
+                <option value="draft">draft</option>
+                <option value="published">published</option>
+                <option value="archived">archived</option>
+              </select>
+            </div>
+            <div class="detail-actions">
+              <button id="saveAssetBtn" class="btn btn-primary btn-sm" type="button">Save</button>
+              <button id="inspectBtn" class="btn btn-outline-dark btn-sm" type="button">Inspect image</button>
+              <button id="deleteAssetBtn" class="btn btn-outline-danger btn-sm" type="button">Delete</button>
+            </div>
+            <p id="detailStatus" class="form-status" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload is a spacious modal workspace; the gallery stays full width. -->
+  <div id="uploadModal" class="modal" hidden>
+    <div class="modal-shade" data-close-modal="uploadModal"></div>
+    <div class="modal-card upload-modal" role="dialog" aria-modal="true" aria-labelledby="uploadHeading">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">ADD TO GALLERY</p>
+          <h2 id="uploadHeading">Upload photos</h2>
+        </div>
+        <button id="uploadClose" class="modal-close" type="button" aria-label="Close upload dialog">×</button>
+      </div>
+      <p class="small muted">JPEG originals up to 20 MB each. Choose one or many (max 50 per batch), or drag &amp; drop. Each file gets a 720px preview and is auto-inspected for width/height. Single uploads can set a custom name and caption; batch uploads use their own file names and an empty caption.</p>
+      <section id="uploadCard" class="panel upload-panel">
+        <form id="uploadForm">
+          <div class="mb-3">
+            <label class="form-label" for="fileInput">JPEG files</label>
+            <div class="upload-drop" id="uploadDrop">
+              <input class="form-control form-control-sm" id="fileInput" type="file" accept="image/jpeg" multiple required>
+              <div class="form-text">JPEG only · one or many · preview generated in your browser and saved to <code>thumbs/</code>.</div>
+              <div class="drop-hint">or drag &amp; drop JPEG files here</div>
+            </div>
+          </div>
+          <div class="upload-fields">
+            <div class="mb-3">
+              <label class="form-label" for="fileNameInput">File name</label>
+              <input class="form-control form-control-sm" id="fileNameInput" type="text" placeholder="auto from file" autocomplete="off">
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="uploadCaption">Caption</label>
+              <textarea class="form-control form-control-sm" id="uploadCaption" rows="2" maxlength="180" placeholder="Optional caption"></textarea>
+              <div class="form-text">For multiple files: own names + empty captions are used.</div>
+            </div>
+          </div>
+          <button id="uploadBtn" class="btn btn-primary btn-sm" type="submit">Add files</button>
+          <p id="uploadStatus" class="form-status" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </div>
 
   <div id="toastArea" class="toast-area" aria-live="polite" aria-atomic="true"></div>
 

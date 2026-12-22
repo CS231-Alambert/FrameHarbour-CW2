@@ -249,6 +249,20 @@
     return d.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
+  function mediaExpiryDate() {
+    try {
+      var params = new URLSearchParams(String(CFG.mediaSas || '').replace(/^\?/, ''));
+      var expiry = new Date(params.get('se') || '');
+      return isNaN(expiry.getTime()) ? null : expiry;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function formatExpiry(value) {
+    return value.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
   function showToast(message, isError) {
     // Use a custom class: Bootstrap's .toast is hidden unless it also has .show.
     var $toast = $('<div class="fh-toast"></div>').text(message);
@@ -383,6 +397,14 @@
       state.assets.length + (state.assets.length === 1 ? ' photo' : ' photos') +
       (totalBytes ? ' · ' + formatBytes(totalBytes) + ' originals' : '')
     );
+    var expiry = mediaExpiryDate();
+    if (expiry) {
+      var expiryLabel = formatExpiry(expiry);
+      $('#linkStateText').text('Read-only link · expires ' + expiryLabel);
+      $('#accessExpiry').text('Expires ' + expiryLabel);
+      var daysLeft = Math.max(0, Math.ceil((expiry.getTime() - Date.now()) / 86400000));
+      $('#expiryBadge').text(daysLeft + 'd').attr('title', 'Read-only gallery link · valid until ' + expiryLabel);
+    }
     $el.footerEvent.text(title + (date ? ' · ' + formatDate(date) : ''));
     document.title = 'FrameHarbour — ' + title;
 
@@ -429,6 +451,7 @@
       $('<img alt="">')
         .attr('src', thumb)
         .attr('alt', asset.caption || displayName(asset))
+        .attr('data-open', asset.id)
         .on('error', function () {
           var full = mediaUrl(asset, false);
           if (full && full !== thumb) {
@@ -517,6 +540,41 @@
     }
   }
 
+  var lastFocused = null;
+
+  function openModal(id) {
+    var modal = document.getElementById(id);
+    if (!modal || !modal.hidden) return;
+    lastFocused = document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    var close = modal.querySelector('.modal-close');
+    if (close) {
+      try { close.focus(); } catch (error) { /* noop */ }
+    }
+  }
+
+  function closeModal(id) {
+    var modal = document.getElementById(id);
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    if (!document.querySelector('.modal:not([hidden])')) document.body.classList.remove('modal-open');
+    if (id === 'detailModal') {
+      state.activeId = null;
+      renderDetail(null);
+      if (location.hash.indexOf('#asset=') === 0) history.replaceState(null, '', location.pathname + location.search);
+    }
+    if (lastFocused && typeof lastFocused.focus === 'function') {
+      try { lastFocused.focus(); } catch (error) { /* noop */ }
+    }
+  }
+
+  function openDetailFor(id) {
+    openModal('detailModal');
+    var target = '#asset=' + encodeURIComponent(id);
+    if (location.hash !== target) history.replaceState(null, '', target);
+  }
+
   function selectAsset(id) {
     state.activeId = id;
     setStatus($el.translateStatus, '');
@@ -524,16 +582,21 @@
     $el.insightsResult.empty().prop('hidden', true);
     setStatus($el.detailStatus, '');
     var local = state.assets.filter(function (a) { return a.id === id; })[0];
-    if (local) renderDetail(local);
+    if (local) {
+      renderDetail(local);
+      openDetailFor(id);
+    }
     getAsset(id).then(function (asset) {
       // Merge RIPS fields without discarding useful RAI fields.
       var merged = $.extend({}, local || {}, asset);
       var index = state.assets.findIndex(function (a) { return a.id === id; });
       if (index >= 0) state.assets[index] = merged;
       renderDetail(merged);
+      openDetailFor(id);
       renderEventHeader();
     }).catch(function (error) {
-      setStatus($el.detailStatus, error.message, 'error');
+      if (local) setStatus($el.detailStatus, error.message, 'error');
+      else setStatus($el.galleryStatus, 'RIPS failed for ' + id + ': ' + error.message, 'error');
       showToast(error.message, true);
     });
   }
@@ -705,6 +768,7 @@
       setStatus($el.uploadStatus, message, uploaded.length ? 'success' : 'error');
       showToast(uploaded.length ? 'Uploaded ' + uploaded.length + ' asset' + (uploaded.length === 1 ? '' : 's') : 'Upload failed', !uploaded.length);
       loadAssets();
+      if (uploaded.length && !failed.length) closeModal('uploadModal');
       if (uploaded.length === 1) selectAsset(uploaded[0].id);
     }).finally(function () {
       $el.uploadBtn.prop('disabled', false);
@@ -755,9 +819,8 @@
     setStatus($el.detailStatus, 'Deleting…');
     deleteAsset(id).then(function () {
       state.selectedIds.delete(id);
-      state.activeId = null;
-      renderDetail(null);
       setStatus($el.detailStatus, 'Deleted.', 'success');
+      closeModal('detailModal');
       showToast('Asset deleted');
       loadAssets();
     }).catch(function (error) {
@@ -988,6 +1051,22 @@
   // ---------------------------------------------------------------- events
   function bindEvents() {
     $('#refreshBtn').on('click', loadAssets);
+    $('[data-open-upload]').on('click', function (event) {
+      event.preventDefault();
+      openModal('uploadModal');
+    });
+    $('#detailClose').on('click', function () { closeModal('detailModal'); });
+    $('#uploadClose').on('click', function () { closeModal('uploadModal'); });
+    $('.modal-shade').on('click', function () {
+      closeModal(String($(this).attr('data-close-modal') || ''));
+    });
+    $(document).on('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      var detail = document.getElementById('detailModal');
+      var upload = document.getElementById('uploadModal');
+      if (detail && !detail.hidden) closeModal('detailModal');
+      else if (upload && !upload.hidden) closeModal('uploadModal');
+    });
     $el.loadMoreBtn.on('click', function () {
       state.visibleCount += PAGE_SIZE;
       renderGallery();
@@ -1147,5 +1226,7 @@
     renderEventHeader();
     renderDetail(null);
     loadAssets();
+    var hashAsset = /^#asset=(.+)$/.exec(location.hash || '');
+    if (hashAsset) selectAsset(decodeURIComponent(hashAsset[1]));
   });
 })(jQuery);

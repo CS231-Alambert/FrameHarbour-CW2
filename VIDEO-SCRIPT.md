@@ -79,11 +79,11 @@ Use the live gallery (currently 51 licensed Unsplash demo photos; 4×1400 px +
 47×2400 px; captions `Demo · ...`; replace with your own if available and say so).
 Keep the five URIs visible.
 
-1. **IUPS**: upload a JPEG; show `POST /assets`, `201`, new card appears.
-2. **RAI**: refresh/show `GET /assets?eventID=...`, returned array; show `12 of 51`, Load more → `24 → 36 → 48 → 51`; Published filter returns all; search `rings` → 3 matches (optional).
-3. **RIPS**: open the card; show `GET /assets/{id}` with `X-Event-ID`.
-4. **UIPS**: edit the caption; show `PUT /assets/{id}` with `X-Event-ID`, `200`, updated card.
-5. **DIPS**: delete; show `DELETE /assets/{id}` with `X-Event-ID`, `204`; card disappears.
+1. **IUPS**: open `Upload photos` modal; upload a JPEG; show `POST /assets`, `201`, modal closes and the new asset detail lightbox opens.
+2. **RAI**: close lightbox; refresh/show `GET /assets?eventID=...`, returned array; show `12 of 51`, Load more → `24 → 36 → 48 → 51`; Published filter returns all; search `rings` → 3 matches (optional).
+3. **RIPS**: open a card (image or title) → full-size detail lightbox with large preview/fields; show `GET /assets/{id}` with `X-Event-ID`; note `#asset=...` deep link.
+4. **UIPS**: edit caption/status in the lightbox; Save; show `PUT /assets/{id}` with `X-Event-ID`, `200`; close and show updated card.
+5. **DIPS**: delete from the lightbox; show `DELETE /assets/{id}` with `X-Event-ID`, `204`; modal closes, card disappears.
 6. Show the same asset in Cosmos DB (document with `filePath`/`fileLocator`, `thumbPath`/`thumbFilePath`) and both Blob objects (original and preview); after delete show all three gone.
 
 ## 2:55–3:35 — Advanced features
@@ -174,3 +174,4 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
 - [ ] CI/CD shown only if actually connected/run.
 - [ ] No keys, SAS, trigger signatures, or passwords on screen.
 - [ ] No CW1 slide replay; focused reflection and AI acknowledgment included.
+- [ ] Detail lightbox open/close (X/Escape/backdrop) and upload modal shown cleanly.

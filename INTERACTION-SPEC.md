@@ -12,8 +12,8 @@ Tested on the live site 2026-12-22 with Edge/CDP after the fixes below.
 |---|---|---|
 | Brand / logo (`FrameHarbour`) | Reloads gallery home (`index.html`) | ✅ link |
 | Nav `Gallery` | Scrolls to `#gallerySection`; sets active nav state | ✅ |
-| Nav `Upload` | Scrolls to upload panel; sets active nav state | ✅ |
-| Nav `Access` | Scrolls to access panel; sets active nav state | ✅ |
+| Nav `Upload` | Opens the spacious upload modal; sets active nav state | ✅ |
+| Nav `Access` | Scrolls to the dedicated Access & privacy section; sets active nav state | ✅ |
 | Search input | Filters current RAI assets by caption/fileName/userName; resets pagination to first page; shows match count/empty state | ✅ `rings` → 2 of 2 |
 | `30d` badge | **Status indicator only**, not a button; `title` explains read-only 30-day link expiry | — static indicator |
 | `Refresh` | Reloads RAI from live API; resets to 12 of 51; keeps selection cleared | ✅ |
@@ -23,8 +23,8 @@ Tested on the live site 2026-12-22 with Edge/CDP after the fixes below.
 | Control | Expected interaction | Verified |
 |---|---|---|
 | `Browse gallery` | Anchor scroll to gallery | ✅ link |
-| `Upload photos` | Anchor scroll to upload panel | ✅ link |
-| `Request access` | Anchor scroll to Access panel (does not pretend to submit an online request) | ✅ anchor |
+| `Upload photos` | Opens the upload modal | ✅ |
+| `Request access` | Anchor scroll to Access & privacy section (does not pretend to submit an online request) | ✅ anchor |
 | Cover | First RAI asset's real preview; placeholder if gallery empty | ✅ |
 | Event title/meta/count | From live RAI + event config; `51 photos · 43.9 MB originals`; updates after upload/delete | ✅ |
 
@@ -41,23 +41,23 @@ Tested on the live site 2026-12-22 with Edge/CDP after the fixes below.
 | `Load more` | Reveals next 6 matched assets; hides when all shown | ✅ 12 → 24 → 36 → 48 → 51, button hidden |
 | Card checkbox | Only visible/usable in Select mode; updates selected count/bar | ✅ |
 | Card `Save` | **Button** (not a fake anchor): fetches original Blob with read SAS and downloads it; shows “Saved …” toast; fallback opens new tab | ✅ 12-golden-rings.jpg 444,703 B; toast visible |
-| Card title | Opens detail via RIPS (`GET /assets/{id}` + `X-Event-ID`) | ✅ |
+| Card image or title | Opens the full-size detail lightbox via RIPS (`GET /assets/{id}` + `X-Event-ID`); updates URL hash `#asset=<id>` | ✅ |
 
 Empty states: no assets → “No assets yet”; filter/search no match → “No matching
 photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 
-## D. Upload panel
+## D. Upload modal
 
 | Control | Expected interaction | Verified |
 |---|---|---|
 | `JPEG files` input | Accepts one or many `image/jpeg`; client rejects non-JPEG/too-large (>20 MB); max 50/batch | ✅ `.txt` rejected; bulk + drop tested |
 | File name | Optional; defaults to selected file name; stored in Cosmos | ✅ |
 | Caption | Optional ≤180 chars; stored in Cosmos | ✅ |
-| `Add files` / drop | Generates a max-720 px JPEG preview in browser, sends `File` + `Thumb` + metadata via IUPS; batch progress; resets form; reloads gallery; auto-inspects each upload; opens single upload | ✅ 51 live; bulk 2 files + drag-drop tested with auto-inspect (320×200); DIPS tested |
+| `Add files` / drop | Generates a max-720 px JPEG preview in browser, sends `File` + `Thumb` + metadata via IUPS; batch progress; closes upload modal on success; reloads gallery; auto-inspects each upload; single upload opens detail lightbox | ✅ 51 live; bulk 2 files + drag-drop + single-through-modal tested with auto-inspect (320×200); DIPS tested |
 | Preview generation | No server transcoding; client canvas `makeThumbnail` | ✅ |
 | Upload feedback | `Preparing preview…` → `Uploading…` → success/error status + toast | ✅ (toast fix below) |
 
-## E. Selected asset / detail panel
+## E. Selected asset / detail lightbox
 
 | Control | Expected interaction | Verified |
 |---|---|---|
@@ -67,15 +67,18 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 | Translate language + `Translate` | Calls Function → Translator server-side; fills caption with translation; requires Save to persist | ✅ Welsh (and French/Chinese options wired) |
 | Status select | draft/published/archived; `Save` persists; tabs reflect change | ✅ |
 | `Save` | UIPS `PUT /assets/{id}` + `X-Event-ID`; toast/`Saved.`; gallery refresh | ✅ |
-| `Inspect image` | Calls JPEG inspector Function; writes actual width/height/size/contentType via UIPS; updates displayed meta | ✅ all 12 inspected |
-| `Delete` | Confirms; DIPS deletes original Blob → preview Blob → Cosmos document; toast; clears detail; reloads | ✅ 204 and gallery count restored |
-| Empty detail | No selection → instruction text, panel hidden | ✅ |
+| `Inspect image` | Same `inspectAndPersist` helper as auto-inspect: JPEG Function → UIPS metadata; keeps unsaved form drafts | ✅ auto and manual both 320×200 on test; draft "Draft stays" preserved |
+| `Delete` | Confirms; DIPS deletes original Blob → preview Blob → Cosmos document; toast; closes modal; reloads | ✅ 204 and gallery count restored |
+| Close (X, backdrop, Escape) | Closes lightbox, clears `#asset=` hash, restores body scroll/focus | ✅ |
+| Deep link `#asset=<id>` | Reload opens RIPS detail for that asset | ✅ |
+| `AI caption insights` | Calls Language Function; chip filters gallery search; results reset per asset | ✅ |
+| `Translate` | Calls Translator Function; fills caption; Save persists | ✅ |
 
 ## F. Access / footer
 
 | Control | Expected interaction | Verified |
 |---|---|---|
-| Access text | States read-only per-event link, 30-day expiry, out-of-band access | ✅ |
+| Access section | Dedicated Access & privacy section: link type, actual SAS expiry (from `se`), client abilities, privacy/demo note, honest no-login photographer-controls limitation | ✅ expiry shows `Expires 21 Jan 2027`; link state shows actual date |
 | `Email the photographer` | **Hidden unless `contactEmail` is configured** (no fake config toast); when configured, real `mailto:` with access-request subject | ✅ hidden with current empty config; code path present |
 | Footer `Privacy & access` | Anchor to Access panel | ✅ `#accessCard` |
 | Footer `Contact` | Same `mailto:` as above; hidden when no email configured | ✅ hidden with current config |
@@ -93,6 +96,20 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 | Example chips | Fill question and submit the QnA form | ✅ |
 | `Ask` with empty input | Inline error; no request | ✅ |
 | QnA not configured | Clear inline error; no fake answer | ✅ |
+
+## F3. Layout v2 (gallery-first + modal workspaces)
+
+- Main content is full-width gallery (4 columns at wide viewports); the old
+  360px side rail was removed.
+- **Detail** is a full-size, hash-addressable lightbox (`#detailModal`): large
+  image left, edit/AI controls right; closes via X, backdrop, or Escape.
+- **Upload** is a spacious modal (`#uploadModal`): dropzone, single/batch
+  guidelines, fields side-by-side, progress, auto-inspect; closes on success.
+- **Access & privacy** and **Gallery help (QnA)** are dedicated two-column
+  sections below the gallery with real expiry/privacy/limitation content.
+- Rationale: keeps CW1's one-page gallery IA and all five operations, but gives
+  Detail/Upload enough room and turns Access from a tiny card into a trust
+  section; no separate router/full page needed (deep link via hash).
 
 ## G. Toast / feedback
 
