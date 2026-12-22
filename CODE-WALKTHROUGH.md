@@ -23,7 +23,7 @@ tests/                           unit, contract and mock smoke tests
 - `unwrap` / `normalizeAsset` (`:105`, `:157`): handles `body`/base64 wrappers
   and normalises document fields.
 - `mediaUrl` (`:206`): appends the read-only SAS to the private Blob URL.
-- `uploadAsset` (`:542`): builds `FormData` with `File`, event/user/caption.
+- `uploadAsset` (`:542`): validates JPEG; calls `makeThumbnail` (canvas, max 720 px); sends `File` + `Thumb` + event/user/caption.
 
 Say:
 
@@ -40,16 +40,16 @@ Actions in order:
 ```text
 Compose: Asset_id = guid()
 Create_blob (V2)          -> /media/originals/{eventID}/{guid}.jpg
-Create_or_update_document (V3) -> document with id/eventID/filePath/fileLocator...
+Create_thumb_blob (V2)    -> /media/thumbs/{eventID}/{guid}.jpg
+Create_or_update_document (V3) -> document with filePath/fileLocator/thumbPath/thumbFilePath
 Response 201
 ```
 
 Say:
 
-> "IUPS uses the native Azure Blob Create blob (V2) action with the multipart
-> File value, then the native Cosmos Create or update document (V3) action.
-> The Blob action returns a Path; the document stores the Blob URL built from
-> the account endpoint plus that Path, plus the original file metadata."
+> "IUPS uses native Azure Blob Create blob (V2) twice: the original File and a
+> browser-generated 720-pixel preview Thumb. Then native Cosmos Create or update
+> document (V3) stores both paths, URLs and the original metadata."
 
 ## Segment C — RAI/RIPS/UIPS/DIPS native actions
 
@@ -60,13 +60,13 @@ Show the corresponding `*.json` definitions:
 - RIPS: `Get a document (V2)` with the `{id}` path and partition key header.
 - UIPS: `Get a document (V2)` -> `Replace a document (V2)` with
   `@union(body('Get_document'), triggerBody())`.
-- DIPS: `Get a document (V2)` -> `Delete blob (V2)` -> `Delete a document (V2)`.
+- DIPS: `Get a document (V2)` -> `Delete blob (V2)` original -> `Delete blob (V2)` preview -> `Delete a document (V2)`.
 
 Say:
 
-> "DIPS follows CW1's order: delete the Blob first, then delete the Cosmos
-> document. RAI and point reads pass the eventID partition key. The five
-> workflows answer OPTIONS with a CORS preflight response."
+> "DIPS follows CW1's order: delete the original Blob and its preview first,
+> then delete the Cosmos document. RAI and point reads pass the eventID
+> partition key. The five workflows answer OPTIONS with CORS."
 
 ## Segment D — advanced functions
 

@@ -68,20 +68,22 @@ State the native implementation:
 
 > "The public endpoints are Logic Apps, and each one uses the native Azure Blob
 > and Azure Cosmos DB connector actions from Labs 6/8. IUPS uses Create blob
-> (V2) then Create or update document (V3); RAI uses Get all documents (V3);
-> RIPS uses Get a document (V2); UIPS uses Get then Replace; DIPS uses Get then
-> Delete blob (V2) then Delete a document (V2)."
+> (V2) for the original, Create blob (V2) for the browser-generated preview,
+> then Create or update document (V3); RAI uses Get all documents (V3); RIPS
+> uses Get a document (V2); UIPS uses Get then Replace; DIPS uses Get then
+> Delete original blob, Delete preview blob, then Delete a document (V2)."
 
 ## 1:20–2:55 — Live CRUD demonstration (show the URI table)
 
-Use real photos (no seed data). Keep the five URIs visible.
+Use the live gallery (currently four licensed Unsplash demo photos, captions
+`Demo · ...`; replace with your own if available and say so). Keep the five URIs visible.
 
 1. **IUPS**: upload a JPEG; show `POST /assets`, `201`, new card appears.
 2. **RAI**: refresh/show `GET /assets?eventID=...`, returned array, card count.
 3. **RIPS**: open the card; show `GET /assets/{id}` with `X-Event-ID`.
 4. **UIPS**: edit the caption; show `PUT /assets/{id}` with `X-Event-ID`, `200`, updated card.
 5. **DIPS**: delete; show `DELETE /assets/{id}` with `X-Event-ID`, `204`; card disappears.
-6. Show the same asset in Cosmos DB and its Blob object; after delete show both gone.
+6. Show the same asset in Cosmos DB (document with `filePath`/`fileLocator`, `thumbPath`/`thumbFilePath`) and both Blob objects (original and preview); after delete show all three gone.
 
 ## 2:55–3:35 — Advanced features
 
@@ -117,9 +119,12 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
 - Private media uses a static read-only 30-day SAS; no identity service is in the CW1
   Labs 1–6 scope, so access is a time-limited capability, not authentication.
 - DIPS Blob-first order is preserved; a failed document delete remains retryable.
-- Preview/thumbnail limitation: this implementation uses the original Blob URL as
-  the preview; CW1 described a separate photographer-exported `thumbs/` preview.
-  There is no in-cloud transcoding, consistent with CW1's stated limitation.
+- Preview: CW1 described photographer-exported previews; this implementation
+  generates a max-720 px JPEG preview in the browser and uploads it as `Thumb`
+  to `media/thumbs/`. No server-side transcoding is performed. The gallery uses
+  the real preview URL, not the original.
+- If retaining the current gallery: state that the four photos are **licensed
+  Unsplash demo photographs**, not client work (captions say `Demo · ...`).
 
 ## 4:40–4:55 — Close (face visible)
 

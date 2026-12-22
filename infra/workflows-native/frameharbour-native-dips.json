@@ -81,6 +81,26 @@
                 ]
               }
             },
+            "Delete_thumb_blob": {
+              "type": "ApiConnection",
+              "inputs": {
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azureblob']['connectionId']"
+                  }
+                },
+                "method": "delete",
+                "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('frameharbour20261120'))}/files/@{encodeURIComponent(encodeURIComponent(body('Get_document')?['thumbFilePath']))}",
+                "headers": {
+                  "SkipDeleteIfFileNotFoundOnServer": true
+                }
+              },
+              "runAfter": {
+                "Delete_blob": [
+                  "Succeeded"
+                ]
+              }
+            },
             "Delete_document": {
               "type": "ApiConnection",
               "inputs": {
@@ -96,7 +116,7 @@
                 }
               },
               "runAfter": {
-                "Delete_blob": [
+                "Delete_thumb_blob": [
                   "Succeeded"
                 ]
               }

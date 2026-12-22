@@ -13,6 +13,9 @@
 
   var CFG = window.FRAMEHARBOUR_CONFIG || {};
   var PAGE_SIZE = Number(CFG.pageSize) || 6;
+  var MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+  var THUMBNAIL_MAX_EDGE = 720;
+  var THUMBNAIL_QUALITY = 0.78;
 
   var state = {
     assets: [],
@@ -165,6 +168,7 @@
       fileLocator: String(pick(src, ['fileLocator', 'FileLocator']) || ''),
       filePath: String(pick(src, ['filePath', 'FilePath']) || ''),
       thumbPath: String(pick(src, ['thumbPath', 'ThumbPath']) || ''),
+      thumbFilePath: String(pick(src, ['thumbFilePath', 'ThumbFilePath']) || ''),
       sizeBytes: Number(pick(src, ['sizeBytes', 'SizeBytes', 'size', 'Size']) || 0),
       contentType: String(pick(src, ['contentType', 'ContentType', 'type']) || ''),
       width: Number(pick(src, ['width', 'Width']) || 0),
@@ -539,6 +543,41 @@
     });
   }
 
+  function makeThumbnail(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var width = img.naturalWidth || img.width;
+          var height = img.naturalHeight || img.height;
+          if (!width || !height) throw new Error('Image has no usable dimensions');
+          var scale = Math.min(1, THUMBNAIL_MAX_EDGE / Math.max(width, height));
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(width * scale));
+          canvas.height = Math.max(1, Math.round(height * scale));
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(function (blob) {
+            URL.revokeObjectURL(url);
+            if (blob) resolve(blob);
+            else reject(new Error('Could not create a preview image'));
+          }, 'image/jpeg', THUMBNAIL_QUALITY);
+        } catch (error) {
+          URL.revokeObjectURL(url);
+          reject(error);
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('Could not decode this JPEG file'));
+      };
+      img.src = url;
+    });
+  }
+
   function uploadAsset(event) {
     event.preventDefault();
     var file = $el.fileInput[0] && $el.fileInput[0].files[0];
@@ -551,22 +590,30 @@
       return;
     }
 
-    var fileName = String($el.fileNameInput.val() || '').trim() || file.name;
-    var formData = new FormData();
-    formData.append('File', file);
-    formData.append('fileName', fileName);
-    formData.append('eventID', CFG.event.id);
-    formData.append('eventName', CFG.event.name || '');
-    formData.append('eventDate', CFG.event.date || '');
-    formData.append('userID', (CFG.user && CFG.user.id) || '');
-    formData.append('userName', (CFG.user && CFG.user.name) || '');
-    formData.append('contentType', file.type || 'image/jpeg');
-    formData.append('sizeBytes', String(file.size || 0));
-    formData.append('caption', String($el.uploadCaption.val() || '').trim());
+    if (file.size > MAX_IMAGE_BYTES) {
+      setStatus($el.uploadStatus, 'JPEG is too large. Maximum size is 20 MB.', 'error');
+      return;
+    }
 
+    var fileName = String($el.fileNameInput.val() || '').trim() || file.name;
     $el.uploadBtn.prop('disabled', true);
-    setStatus($el.uploadStatus, 'Uploading ' + fileName + '…');
-    createAsset(formData).then(function (created) {
+    setStatus($el.uploadStatus, 'Preparing a preview for ' + fileName + '…');
+    makeThumbnail(file).then(function (thumbBlob) {
+      var formData = new FormData();
+      formData.append('File', file);
+      formData.append('Thumb', thumbBlob, 'preview.jpg');
+      formData.append('fileName', fileName);
+      formData.append('eventID', CFG.event.id);
+      formData.append('eventName', CFG.event.name || '');
+      formData.append('eventDate', CFG.event.date || '');
+      formData.append('userID', (CFG.user && CFG.user.id) || '');
+      formData.append('userName', (CFG.user && CFG.user.name) || '');
+      formData.append('contentType', 'image/jpeg');
+      formData.append('sizeBytes', String(file.size || 0));
+      formData.append('caption', String($el.uploadCaption.val() || '').trim());
+      setStatus($el.uploadStatus, 'Uploading ' + fileName + ' and its preview…');
+      return createAsset(formData);
+    }).then(function (created) {
       var createdId = created && (created.id || pick(created, ['id']));
       setStatus($el.uploadStatus, 'Uploaded ' + fileName + '. Refreshing gallery.', 'success');
       $el.uploadForm[0].reset();
@@ -708,7 +755,12 @@
           width: payload.width || asset.width,
           height: payload.height || asset.height
         };
-        return updateAsset(state.activeId, values).then(function () {
+        return updateAsset(state.activeId, values).then(function (updated) {
+          var index = state.assets.findIndex(function (a) { return a.id === state.activeId; });
+          if (index >= 0) {
+            state.assets[index] = $.extend({}, state.assets[index], values, updated || {});
+            renderDetail(state.assets[index]);
+          }
           setStatus($el.detailStatus, 'Inspected and saved metadata.', 'success');
           showToast('Image metadata inspected');
           loadAssets();

@@ -8,11 +8,11 @@ Record one continuous screen + camera take; live deployment is ready.
 |---|---|---|
 | 0:00–0:20 | Camera on, title | Name/ID; FrameHarbour; "deployed solution demonstration, not a CW1 slide replay" |
 | 0:20–0:50 | What was built / Azure resources | Resource group: Storage (`$web` + private `media`), Cosmos `frameharbour/assets` `/eventID`, five native Logic Apps, two API connections, Function App, Translator, App Insights |
-| 0:50–1:25 | Code + native architecture | `js/app.js` five REST calls / `X-Event-ID` / response normalisation; native workflow JSON: IUPS Create blob (V2) → Create document (V3); RAI Get all documents (V3); RIPS Get; UIPS Get → Replace; DIPS Get → Delete blob (V2) → Delete document (V2) |
-| 1:25–2:55 | Live CRUD on real JPEGs | IUPS upload → Blob object + Cosmos document; RAI refresh; RIPS open detail; UIPS edit caption/status → 200; DIPS delete → 204; show both stores gone; keep five URIs visible (`URI-TABLE.md`) |
+| 0:50–1:25 | Code + native architecture | `js/app.js` five REST calls / `X-Event-ID` / `makeThumbnail`; native workflow JSON: IUPS Create original blob → Create preview blob → Create document (V3); RAI Get all documents (V3); RIPS Get; UIPS Get → Replace; DIPS Get → Delete original blob → Delete preview blob → Delete document (V2) |
+| 1:25–2:55 | Live CRUD on JPEGs | IUPS upload → original + preview in Blob + Cosmos document; RAI refresh; RIPS open detail; UIPS edit caption/status → 200; DIPS delete → 204; show original, preview and document gone; keep five URIs visible (`URI-TABLE.md`) |
 | 2:55–3:35 | Advanced features (20%) | Inspect image: Function JPEG parser fills width/height/size through UIPS; Translate: Azure AI Translator via Function, Welsh caption, save through UIPS; explain value to photographer/client |
 | 3:35–4:10 | CI/CD | GitHub repo, latest successful Actions run `49305675472`, steps, real secret config, tests/build, `frameharbour-web` artifact; native Logic Apps run history + `Connected` API connections |
-| 4:10–4:40 | CW1 differences / limitations / reflection | Regions (policy); native connectors; static 30-day read SAS not identity; thumbnail/preview uses original (CW1 separate `thumbs/` not implemented — state honestly); Blob-first orphan window; focused reflection on resource boundaries |
+| 4:10–4:40 | CW1 differences / limitations / reflection | Regions (policy); native connectors; browser-generated preview (CW1 said photographer export, no server transcoding); static 30-day read SAS not identity; Blob-first orphan window; focused reflection on resource boundaries |
 | 4:40–4:55 | Close, face on | Two advanced features + five CRUD operations verified; AI acknowledgment; thank you |
 
 ## Recording rules
@@ -21,19 +21,19 @@ Record one continuous screen + camera take; live deployment is ready.
 - Keep the five endpoint URIs readable; show one asset in both Blob and Cosmos.
 - Do not show SAS query strings, trigger signatures, account/Cosmos/Translator
   keys, connection strings, or `.local`/`dev/tmp` files on camera.
-- Use real JPEGs (own or licensed); no seed/test fixture in the final gallery.
+- Current gallery: four licensed Unsplash demo JPEGs (`Demo · ...`), not client work; replace with own if available; state licensed demo if retained.
 - Show actual resources and actual run history; do not claim undeployed work.
 - Hard stop before **5:00**; trim before uploading.
 
 ## Pre-record checklist
 
 - [ ] Real event name/date/venue set in `js/config.js`; static site redeployed
-- [ ] 2–4 real JPEGs uploaded; gallery/Blob/Cosmos contain real data
-- [ ] Native five-endpoint CRUD tested; one full browser rehearsal done twice
+- [x] 4 licensed demo JPEGs uploaded (orig 1400px + 720px previews); gallery/Blob/Cosmos populated — replace with own if available
+- [x] Native five-endpoint CRUD + thumbnail preview tested; full rehearsal done twice before recording
 - [ ] Inspect + Translate demonstrated and saved via UIPS
 - [ ] API connections `Connected`; native workflow run history to show
 - [x] GitHub Actions connected and successful (latest run `49305675472`)
 - [ ] `URI-TABLE.md` open/visible; resources names match live RG
 - [ ] Camera/microphone checked; timer visible; stop before 5:00
 - [ ] AI acknowledgment and focused reflection rehearsed
-- [ ] No secrets, SAS, trigger signatures, or test/demo data on screen
+- [ ] No secrets, SAS, trigger signatures, test fixture, or undisclosed stock data on screen; demo photos labelled

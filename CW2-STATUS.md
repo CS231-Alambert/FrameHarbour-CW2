@@ -32,8 +32,11 @@ submitted; no code, PPT or documentation.
   and doesn't need to be in Azure.
 - No in-app video upload is required by the CW2 brief, the two subtitles, or
   CW1; no dual-media scope change made.
-- Still needed: 2–4 real/own/licensed JPEGs uploaded to the live gallery with
-  real event name/date/venue. Test fixture does not count as real data.
+- **Gallery now has 4 licensed Unsplash demo JPEGs** (staged in
+  `../demo-assets/photos/` with `SOURCES.md`; captions marked `Demo · ...`).
+  Prefer replacing with own 2–4 JPEGs + real event name/date/venue; if retaining,
+  disclose licensed demo photos in the video. Read SAS renewed to
+  **2027-01-21T08:27Z** (the earlier SAS expired 2026-12-20; fixed).
 
 ## Live deployment (checked 2026-12-22)
 
@@ -58,6 +61,11 @@ Delete blob (V2) → Delete document (V2). The Function CRUD adapter is gone.
 
 - Native five-endpoint cloud CRUD pass; native browser flow upload → RIPS →
   UIPS → inspect → translate → delete pass.
+- Thumbnail closure 2026-12-22: browser generates max-720 px preview; IUPS writes
+  original + preview; gallery renders `/media/thumbs/...` (4 images at 720 px);
+  Inspect shows 1400×933; DIPS removed original, preview and document.
+- Gallery populated with 4 **licensed demo photos** (`Demo · ...` captions); no
+  claim they are the student's own event.
 - GitHub Actions successful runs: `49304677815`, `49304806247`, `49305675472`
   (latest); artifact `frameharbour-web`.
 - API connections Connected; Functions list only inspect/translate.
@@ -78,7 +86,7 @@ SAS vs identity). Do not rewrite the core design.
 | P0 | Real JPEGs + real event data; redeploy static site; record actual counts/sizes |
 | P0 | Record 4:30–4:55 video, camera on, hard stop <5:00; include code explanation, all resources, five URIs, advanced features, CI, limitations, focused reflection, AI acknowledgment |
 | P0 | Edit generic AI acknowledgment to true use; include in video and Blackboard declaration |
-| P1 | Close or explicitly state **thumbnail/preview gap**: `thumbPath` currently points to original; CW1 described separate photographer-exported `thumbs/` preview |
+| P1 | ✅ **Thumbnail/preview gap closed 2026-12-22**: browser-generated preview under `media/thumbs/`; delete removes both |
 | P1 | Show API connections, native workflow run history, App Insights, GitHub Actions; strengthen “teachability” narrative |
 | P2 | Optional QnA third feature, auto-inspect, auto-deploy bonus, auth/event model — only after P0/P1 secure |
 | — | Do **not** add in-app video upload; not required by sources; would be a CW1 change/rationale |
@@ -86,7 +94,7 @@ SAS vs identity). Do not rewrite the core design.
 ## Hard timeline
 
 - Dec 22–24: real event/photos; decide G1 preview path or limitation; finalise script
-- Dec 25–31: close low-risk P1 items; upload assets; rehearse; collect portal evidence
+- Dec 25–31: replace/confirm demo photos; rehearse; collect portal/run evidence; optional QnA/auto-inspect only if secure
 - Jan 1–3: record 2 takes; trim <5:00; verify no secrets; AI acknowledgment
 - Jan 4–5: submit early on Blackboard Ultra; verify receipt; buffer
 - Jan 6, 12:00 noon: deadline — do not leave submission to the last hour

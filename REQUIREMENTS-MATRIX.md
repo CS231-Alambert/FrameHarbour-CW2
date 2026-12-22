@@ -15,7 +15,7 @@ operation patterns. Line numbers refer to the local dumps/copies.
 | Requirement | Source (local) | Implementation | Verification / operation instruction |
 |---|---|---|---|
 | Implement/deploy CW1 design in Azure; differences with rationale | Handbook `CourseHandbook-Requirement/handbook_dump.txt:987-990`; detailed guidance `guidance/cw2-detailed-guidance.txt:4-11`; CW1 deck `cw1-build/COM682_CW1_FrameHarbour_DaLiu_B01089121.pptx` | Live `frameharbour-cw2-rg`; five native Logic Apps; Blob/Cosmos API connections; advanced Functions | `CW2-STATUS.md`; native browser/CRUD tests in `EVIDENCE.md`; `NATIVE-CONNECTORS.md` |
-| Blob storage for binary images | Handbook `:999-1001`; Lab 4-a `Practical-lab/lab04a_dump.txt`; Lab 6 `Practical-lab/lab06_dump.txt:175-205` | Storage `frameharbour20261120`, private `media`; IUPS `Create blob (V2)`; DIPS `Delete blob (V2)`; read-only SAS in browser | Native workflow `frameharbour-native-iups.json`; `frameharbour-native-dips.json`; Blob download tested in `EVIDENCE.md` |
+| Blob storage for binary images + previews | Handbook `:999-1001`; Lab 4-a `Practical-lab/lab04a_dump.txt`; Lab 6 `Practical-lab/lab06_dump.txt:175-205`; CW1 `thumbPath`/slide 11 | Storage `frameharbour20261120`, private `media`; IUPS writes original + browser-generated 720px preview via two `Create blob (V2)` actions; DIPS deletes original + preview + document; read-only SAS in browser | Native workflows `frameharbour-native-iups/dips.json`; Blob listing empty after test delete; `EVIDENCE.md` |
 | Cosmos DB metadata, `/eventID` partition | Handbook `:1002-1006`; Lab 6 `:207-262`; Lab 3/6 dumps; CW1 data schema | Cosmos `frameharbour-cosmos-jp-20261120`, DB `frameharbour`, collection `assets`, `/eventID`; native `Create or update document (V3)` and document actions | `NATIVE-CONNECTORS.md` action table; native CRUD test `EVIDENCE.md` |
 | IUPS create (multipart + metadata) | Lab 6 `:162-262`; handbook `:1007-1022`; CW1 endpoint table | `frameharbour-native-iups` POST `/assets`: Compose guid → `Create blob (V2)` → `Create or update document (V3)` → 201 | Trigger via `tests/cloud-logic.test.mjs` / browser upload; `infra/workflows-native/frameharbour-native-iups.json` |
 | RAI retrieve all | Lab 6 `:297-317`; handbook Cosmos extension | `frameharbour-native-rai` GET `/assets?eventID=`: `Get all documents (V3)` with eventID partition key header; response `.Documents` | `tests/cloud-logic.test.mjs`; browser refresh; native workflow JSON |
@@ -44,5 +44,6 @@ operation patterns. Line numbers refer to the local dumps/copies.
 
 - No identity service/user roles; public trigger URLs + static read SAS are capability-style access.
 - `inspect`/`translate` Functions remain HTTP endpoints; they are the two advanced features, not CRUD.
-- No thumbnail generation/optimized derivatives yet.
+- Preview/thumbnail path now implemented (browser-generated 720 px JPEG, no server-side transcoding); CW1 said photographer-exported previews — small implementation difference.
+- Licensed demo photos (Unsplash) populated live gallery; own photos preferred for best authenticity; labelled `Demo · ...`.
 - Video is not yet recorded; real photos are not yet uploaded.

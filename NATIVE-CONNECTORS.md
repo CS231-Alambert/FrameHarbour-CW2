@@ -39,11 +39,11 @@ Names: `frameharbour-native-iups`, `frameharbour-native-rai`,
 
 | Endpoint | Native actions | Connector paths / details |
 |---|---|---|
-| IUPS `POST /assets` | Compose `guid()` → `Create blob (V2)` → `Create or update document (V3)` → Response 201 | Blob: POST `/v2/datasets/{dataset}/files`, `folderPath=/media/originals/{eventID}`, `name={guid}.jpg`, body `triggerFormDataValue('File')`, header `Content-Type: image/jpeg`. Cosmos: POST `/v2/cosmosdb/{account}/dbs/{db}/colls/{collection}/docs`. |
+| IUPS `POST /assets` | Compose `guid()` → `Create blob (V2)` (original) → `Create blob (V2)` (preview) → `Create or update document (V3)` → Response 201 | Original Blob: `/media/originals/{eventID}`, `name={guid}.jpg`, body `triggerFormDataValue('File')`. Preview Blob: `/media/thumbs/{eventID}`, `name={guid}.jpg`, body `triggerFormDataValue('Thumb')`. Both `Content-Type: image/jpeg`. Cosmos: POST `/v2/cosmosdb/{account}/dbs/{db}/colls/{collection}/docs`; stores `filePath`, `fileLocator`, `thumbPath`, `thumbFilePath`. |
 | RAI `GET /assets?eventID=...` | `Get all documents (V3)` → Response 200 | GET same Cosmos docs path with `x-ms-documentdb-raw-partitionkey` set to the quoted `eventID`; body returns `.Documents` array. |
 | RIPS `GET /assets/{id}` | `Get a document (V2)` → Response 200 | GET `/v2/cosmosdb/.../docs/{documentId}`, header `x-ms-documentdb-raw-partitionkey` from `X-Event-ID`. |
 | UIPS `PUT /assets/{id}` | `Get a document (V2)` → `Replace a document (V2)` → Response 200 | PUT same docs path; body `@union(body('Get_document'), triggerBody())`; partition header from `X-Event-ID`. |
-| DIPS `DELETE /assets/{id}` | `Get a document (V2)` → `Delete blob (V2)` → `Delete a document (V2)` → Response 204 | Blob DELETE `/v2/datasets/{dataset}/files/{id}` using `body('Get_document')?['filePath']`; then Cosmos DELETE. Blob-first order from CW1. |
+| DIPS `DELETE /assets/{id}` | `Get a document (V2)` → `Delete blob (V2)` (original) → `Delete blob (V2)` (preview) → `Delete a document (V2)` → Response 204 | Original DELETE using `filePath`; preview DELETE using `thumbFilePath` with `SkipDeleteIfFileNotFoundOnServer: true`; then Cosmos DELETE. Blob-first order from CW1. |
 
 All five workflows answer `OPTIONS` with a 204 CORS response; normal responses
 include the static-site origin and allow `Content-Type,Accept,X-Event-ID`.
@@ -94,12 +94,17 @@ for each file in infra\workflows-native\*.json:
 - Native five-endpoint regression: `RAI 200`, `IUPS 201`, `RIPS 200`,
   `UIPS 200`, `DIPS 204`, `CLOUD LOGIC APPS PASS`.
 - Native browser test: upload JPEG → detail → caption save → Inspect image →
-  Translate → delete; all succeeded.
+  Translate → delete; all succeeded. A second browser test after preview support
+  confirmed the card uses `/media/thumbs/...`, inspect metadata is saved, and
+  deletion removes both original and preview objects.
 - `Get a document`/Replace/Delete require quoted string partition key values;
   `Get all documents (V3)` was tested with the eventID partition key.
 - Blob V2 `FileLocator` was connector-encoded in the create response, so the
-  document stores a full URL built from `https://<storage>.blob.core.windows.net`
-  + `body('Create_blob')?['Path']`.
+  document stores full URLs built from `https://<storage>.blob.core.windows.net`
+  + `body('Create_blob')?['Path']` / `body('Create_thumb_blob')?['Path']`.
+- Preview generation is **client-side canvas** (`makeThumbnail` in `js/app.js`,
+  max edge 720 px, JPEG quality 0.78): no server-side transcoding, matching CW1's
+  stated limitation. The browser sends `File` + `Thumb`; IUPS writes both to Blob.
 
 ## Still limitations
 

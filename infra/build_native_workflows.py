@@ -2,11 +2,12 @@
 """Generate the FIVE NATIVE Logic Apps workflows (Blob + Cosmos connectors).
 
 This replaces the temporary Function adapter as the public data path:
-  IUPS -> Create blob (V2) -> Create or update document (V3)
+  IUPS -> Create blob (V2) -> Create thumb blob (V2) -> Create or update document (V3)
   RAI  -> Get all documents (V3)
   RIPS -> Get a document (V2)
   UIPS -> Get a document (V2) -> Replace a document (V2)
-  DIPS -> Get a document (V2) -> Delete blob (V2) -> Delete a document (V2)
+  DIPS -> Get a document (V2) -> Delete original blob (V2) -> Delete thumb blob (V2)
+          -> Delete a document (V2)
 
 Run:
   python infra/build_native_workflows.py
@@ -60,6 +61,7 @@ COSMOS_DOCS = (
 COSMOS_DOC = COSMOS_DOCS + "/@{encodeURIComponent(" + ASSET_ID + ")}"
 BLOB_FILES = "/v2/datasets/@{encodeURIComponent(encodeURIComponent('" + STORAGE + "'))}/files"
 BLOB_FILE = BLOB_FILES + "/@{encodeURIComponent(encodeURIComponent(body('Get_document')?['filePath']))}"
+BLOB_THUMB_FILE = BLOB_FILES + "/@{encodeURIComponent(encodeURIComponent(body('Get_document')?['thumbFilePath']))}"
 
 
 def api(connector, method, path, **extra):
@@ -146,6 +148,15 @@ def iups_actions():
             headers={"Content-Type": "image/jpeg", "ReadFileMetadataFromServer": True},
             body="@triggerFormDataValue('File')",
         ), "Asset_id"),
+        "Create_thumb_blob": with_after(api(
+            "azureblob", "post", BLOB_FILES,
+            queries={
+                "folderPath": "@concat('/media/thumbs/', triggerFormDataValue('eventID'))",
+                "name": "@concat(outputs('Asset_id'), '.jpg')",
+            },
+            headers={"Content-Type": "image/jpeg", "ReadFileMetadataFromServer": True},
+            body="@triggerFormDataValue('Thumb')",
+        ), "Create_blob"),
         "Create_document": with_after(api(
             "documentdb", "post", COSMOS_DOCS,
             body={
@@ -158,7 +169,8 @@ def iups_actions():
                 # Blob V2's FileLocator is connector-encoded; build the public
                 # Blob URL from the storage account root and the returned Path.
                 "fileLocator": "@{concat('https://" + STORAGE + ".blob.core.windows.net', body('Create_blob')?['Path'])}",
-                "thumbPath": "@{concat('https://" + STORAGE + ".blob.core.windows.net', body('Create_blob')?['Path'])}",
+                "thumbPath": "@{concat('https://" + STORAGE + ".blob.core.windows.net', body('Create_thumb_blob')?['Path'])}",
+                "thumbFilePath": "@{body('Create_thumb_blob')?['Path']}",
                 "sizeBytes": "@{body('Create_blob')?['Size']}",
                 "contentType": "image/jpeg",
                 "width": 0,
@@ -169,7 +181,7 @@ def iups_actions():
                 "caption": "@{triggerFormDataValue('caption')}",
                 "status": "published",
             },
-        ), "Create_blob"),
+        ), "Create_thumb_blob"),
         "Response": with_after(response(201, "@body('Create_document')"), "Create_document"),
     }
 
@@ -221,13 +233,18 @@ def dips_actions():
     delete_blob = with_after(api(
         "azureblob", "delete", BLOB_FILE,
     ), "Get_document")
+    delete_thumb_blob = with_after(api(
+        "azureblob", "delete", BLOB_THUMB_FILE,
+        headers={"SkipDeleteIfFileNotFoundOnServer": True},
+    ), "Delete_blob")
     delete_doc = with_after(api(
         "documentdb", "delete", COSMOS_DOC,
         headers={"x-ms-documentdb-raw-partitionkey": PARTITION_KEY},
-    ), "Delete_blob")
+    ), "Delete_thumb_blob")
     return {
         "Get_document": get,
         "Delete_blob": delete_blob,
+        "Delete_thumb_blob": delete_thumb_blob,
         "Delete_document": delete_doc,
         "Response": with_after(response(204, ""), "Delete_document"),
     }

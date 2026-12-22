@@ -79,6 +79,32 @@
                 ]
               }
             },
+            "Create_thumb_blob": {
+              "type": "ApiConnection",
+              "inputs": {
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azureblob']['connectionId']"
+                  }
+                },
+                "method": "post",
+                "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('frameharbour20261120'))}/files",
+                "queries": {
+                  "folderPath": "@concat('/media/thumbs/', triggerFormDataValue('eventID'))",
+                  "name": "@concat(outputs('Asset_id'), '.jpg')"
+                },
+                "headers": {
+                  "Content-Type": "image/jpeg",
+                  "ReadFileMetadataFromServer": true
+                },
+                "body": "@triggerFormDataValue('Thumb')"
+              },
+              "runAfter": {
+                "Create_blob": [
+                  "Succeeded"
+                ]
+              }
+            },
             "Create_document": {
               "type": "ApiConnection",
               "inputs": {
@@ -97,7 +123,8 @@
                   "fileName": "@{triggerFormDataValue('fileName')}",
                   "filePath": "@{body('Create_blob')?['Path']}",
                   "fileLocator": "@{concat('https://frameharbour20261120.blob.core.windows.net', body('Create_blob')?['Path'])}",
-                  "thumbPath": "@{concat('https://frameharbour20261120.blob.core.windows.net', body('Create_blob')?['Path'])}",
+                  "thumbPath": "@{concat('https://frameharbour20261120.blob.core.windows.net', body('Create_thumb_blob')?['Path'])}",
+                  "thumbFilePath": "@{body('Create_thumb_blob')?['Path']}",
                   "sizeBytes": "@{body('Create_blob')?['Size']}",
                   "contentType": "image/jpeg",
                   "width": 0,
@@ -110,7 +137,7 @@
                 }
               },
               "runAfter": {
-                "Create_blob": [
+                "Create_thumb_blob": [
                   "Succeeded"
                 ]
               }

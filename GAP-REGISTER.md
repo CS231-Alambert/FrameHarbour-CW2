@@ -12,7 +12,7 @@ remain the requirement sources.
 |---|---|---|---|---|
 | A1 | **No recorded video** | Critical — video is the only submission | Script/plan ready; no recording | Record 4:30–4:55, camera on, show CRUD + resources + URIs + advanced + CI + limitations/reflection/AI |
 | A2 | **GitHub Actions run** | ✅ Resolved | Runs `49304677815`, `49304806247`, `49305675472` succeeded with real `FRAMEHARBOUR_CONFIG`; artifact `frameharbour-web`. Repo: https://github.com/CS231-Alambert/FrameHarbour-CW2 | Show latest success + artifact in video |
-| A3 | **Real photos + real event data** | Critical for "real deployment" and video | Live gallery empty; event still `FrameHarbour Demo Event`/`evt-cw2-demo`; verification assets deleted | Upload 2–4 real/own/licensed JPEGs; set event name/date/venue; redeploy static site; record actual metrics |
+| A3 | **Real photos + real event data** | Critical for "real deployment" and video | ✅ 4 licensed Unsplash demo JPEGs staged in `../demo-assets/photos/` and uploaded to live gallery (4 cards, 720 px previews, 1400×933 inspected); captions labelled `Demo · ...`. Event still `FrameHarbour Demo Event`/`evt-cw2-demo`. Not student's own photos | Prefer replacing with 2–4 own JPEGs + real event values; if retaining, say in video they are licensed Unsplash demo photos (see `demo-assets/photos/SOURCES.md`) |
 | A4 | **Record from current live deployment** | High | Site/metadata checked 2026-12-22: live site 200, 5 native workflows, 2 connected API connections, Functions only inspect/translate | Use current resource names/URLs only; never show old `frameharbour-rg` resources |
 | A5 | **AI acknowledgment** | High (declaration + academic integrity) | Generic wording in `HIGHEST-MARKS-ASSESSMENT.md §7`; closing section added to `VIDEO-SCRIPT.md` | Edit to true use, say it in video, repeat in Blackboard declaration/comment |
 | A6 | **CW1 feedback: focused reflection** | Medium (video quality; CW1 feedback) | Video script now has a focused reflection on resource boundaries, orphan window, SAS vs identity | Rehearse naturally; don't overrun |
@@ -34,9 +34,9 @@ remain the requirement sources.
 | C1 | Native Blob/Cosmos connectors | ✅ Resolved 2026-12-14: IUPS Create blob (V2) → Create document (V3); RAI Get all documents (V3); RIPS Get; UIPS Get → Replace; DIPS Get → Delete blob → Delete document. Function CRUD adapter deleted | None from architecture; show native definitions/run history |
 | C2 | CI/CD is GitHub Actions, not Azure DevOps | Detailed guidance explicitly allows Git/GitHub Actions; brief says Git/Azure DevOps; Lab 10 shows Azure DevOps. GitHub Actions has real successful runs | Explain in one sentence if needed; no points lost |
 | C3 | Static read-only 30-day SAS, not per-asset/per-event signed URL | CW1 limit acknowledged; browser carries one read SAS; no identity service | State as capability access, not authentication; keys stay server-side |
-| C4 | **Preview/thumbnail gap**: `thumbPath` currently points to the original Blob URL; no separate `thumbs/` object; no in-cloud transcoding | CW1 slide 11 explicitly says no server-side processing/transcoding, photographer exports previews; implementation did not upload separate previews | **Open**. Either implement browser-side preview upload or state as limitation; do not claim separate thumbnails |
+| C4 | **Preview/thumbnail implementation** | ✅ Resolved 2026-12-22: browser `makeThumbnail` generates max-720 px JPEG preview; IUPS writes original + preview; `thumbPath` uses `/media/thumbs/...`; DIPS deletes original, preview and document. No server-side transcoding. CW1 said photographer-exported previews; browser generation is a minor implementation difference | Explain in video if useful; data model and paths now have real preview objects |
 | C5 | No identity service / roles | CW1 limitation, outside Labs 1–6; no auth in app/Functions | Must not claim authenticated private access; state in limitations |
-| C6 | Demo event/test data | Current event is `evt-cw2-demo`; gallery empty | Replace with real event and real photos before recording |
+| C6 | Demo event / licensed stock photos | Gallery now has 4 licensed Unsplash demo photos under `FrameHarbour Demo Event`; captions marked `Demo · ...`; read SAS renewed to 2027-01-21T08:27Z | If retaining, disclose licensed demo photos in video; preferably replace with own photos/real event before recording |
 | C7 | No in-app video upload | CW1 deck media = high-resolution JPEG; CW2 brief = images/files; "video" in sources = recorded submission (detailed guidance `:67-71`) | **Not a gap.** Do not add video upload unless teacher gives an explicit new written requirement; see `HIGHEST-MARKS-ASSESSMENT.md §2` |
 | C8 | `filePath`/`thumbPath` shapes differ from CW1 schema: `/media/...` and full URL, not `media/...` path | Native Blob `Path`/full URL representation; semantics preserved | Document/explain briefly as implementation detail; optional normalisation later |
 | C9 | 72-hour delivery / 30-day link are not enforced by app logic | 30-day read SAS exists in config; 72h is CW1 business constraint | State as operating/commercial constraint, not enforced access control |
@@ -44,6 +44,7 @@ remain the requirement sources.
 ## D. Complete / verified
 
 - Front end adapted from Lab 9 Bootstrap/jQuery; gallery, upload, tabs/search/sort/select/grid/list/detail/edit/delete/cover/load-more.
+- Real thumbnail previews: browser-generated 720 px JPEGs in `/media/thumbs/`; DIPS removes original + preview + document.
 - Five native Logic Apps with real Blob/Cosmos connectors; API connections Connected.
 - Blob + Cosmos real resources; DIPS Blob-first order; `X-Event-ID`; CORS/OPTIONS.
 - Full browser CRUD + inspect + translate tested on native architecture.
@@ -55,7 +56,7 @@ remain the requirement sources.
 ## E. Recommended order now
 
 1. Replace demo event with real photos/event values; upload 2–4 JPEGs.
-2. Decide C4: implement actual thumbnail/preview path or state the limitation; do not leave ambiguous.
+2. C4 closed (real preview path implemented/tested). Decide whether to keep licensed demo photos or replace with own photos.
 3. Rehearse and record ≤5:00 video using `VIDEO-PLAN.md`/`VIDEO-SCRIPT.md`; include AI acknowledgment + focused reflection.
-4. Submit early (deadline 6 Jan 2027, 12:00 noon; ~15 days from 22 Dec).
+4. Submit early (deadline 6 Jan 2027, 12:00 noon; ~15 days from 22 Dec). SAS valid to 2027-01-21.
 5. Optional only after the above: auto-run inspect after upload, QnA third feature, auto-deploy bonus, auth/event model.

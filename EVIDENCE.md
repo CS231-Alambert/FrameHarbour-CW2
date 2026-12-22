@@ -82,3 +82,39 @@ Functions inspect/translate remaining HTTP endpoints.
 `infra/00-variables.ps1` are gitignored. Blob/Cosmos connection keys live in
 `Microsoft.Web/connections`; Translator key is a Function App setting. No key is
 in the browser.
+
+## Thumbnail/preview closure + SAS renewal (2026-12-22)
+
+- Browser `makeThumbnail` creates a client-side JPEG preview (max edge 720 px);
+  IUPS now writes original + preview via two native `Create blob (V2)` actions,
+  then the Cosmos document; fields `filePath`/`fileLocator` point to original and
+  `thumbPath`/`thumbFilePath` point to `/media/thumbs/...`.
+- Native DIPS now deletes original → preview (`SkipDeleteIfFileNotFoundOnServer`)
+  → Cosmos document. Verified: after test deletes, `media` container listing was
+  empty.
+- Browser test after deploy: upload `THUMB_TEST.JPG` → card image URL
+  `/media/thumbs/evt-cw2-demo/...jpg`, natural width 320, detail same preview,
+  Inspect `Inspected and saved metadata.`, Translate Welsh success, Delete
+  `Deleted.` and gallery 0. Before SAS renewal the card fell back to original and
+  Inspect returned Bad Request; root cause was the 30-day read SAS expiry
+  (2026-12-20), not the inspector.
+- Read SAS renewed to **2027-01-21T08:27Z** and static site redeployed; verified
+  gallery image loads and inspector succeeds after renewal.
+- Cloud CRUD test with `Thumb` field passed IUPS/THUMB; one transient Node fetch
+  timeout on DIPS was handled by retrying/curl; all test assets were cleaned.
+
+## Demo gallery populated + inspected (2026-12-22)
+
+- 4 licensed Unsplash wedding/event JPEGs uploaded through the live UI:
+  `01-bouquet-portrait.jpg` (1400×933, 119,999 B), `02-balloon-release.jpg`
+  (1400×935, 205,387 B), `03-reception-table.jpg` (1400×933, 172,989 B),
+  `04-holding-hands.jpg` (1400×933, 107,744 B).
+- Original bytes: 606,119 B. Browser-generated preview objects in `thumbs/`:
+  4 objects, 165,335 B total; displayed width 720 px (e.g. 720×480).
+- Cosmos documents: 4; all inspected via Function + UIPS with real width/height.
+  Captions `Demo · ...`; event metadata `FrameHarbour Demo Event`, `2026-11-20`,
+  venue `Belfast` (demo only; venue not stored per asset, comes from config).
+- Source/licence manifest: `../demo-assets/photos/SOURCES.md` (Unsplash License;
+  not client photos; disclose if retained in video).
+- Read SAS renewed to 2027-01-21T08:27Z; all 4 thumbnails loaded (720 px) and
+  Inspect/Translate/Delete tested after renewal.

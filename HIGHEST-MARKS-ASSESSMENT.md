@@ -1,7 +1,8 @@
 # Highest-mark assessment — what the sources actually ask for
 
-As of 2026-12-22. Deadline: **Wednesday 6 January 2027, 12:00 noon** (strict,
-Blackboard Ultra). That is **about 15 days**, not three weeks.
+As of 2026-12-22 (evening). Deadline: **Wednesday 6 January 2027, 12:00 noon** (strict,
+Blackboard Ultra). That is **about 15 days**, not three weeks. Read SAS was renewed
+to **2027-01-21T08:27Z**; earlier 30-day SAS had expired 2026-12-20 (fixed).
 
 This file separates four different things that were being mixed together:
 
@@ -85,7 +86,7 @@ demonstration**.
 
 | Criterion | 80+ descriptor (verbatim summary) | What must be visible / demonstrated | Current evidence | Gap / action |
 |---|---|---|---|---|
-| **Implementation 35%** | “exceptional, innovative implementation with all components expertly integrated and functional, of a standard that could be used to teach others” | One asset through the whole lifecycle; native Logic Apps + Blob + Cosmos + SPA working together; no dead UI; edge cases/limitations handled; design matched or differences explained | Native five-endpoint cloud CRUD + native browser test (upload, RIPS, UIPS, inspect, translate, delete) | Real gallery images; thumbnail/preview mismatch; no video recording yet; final end-to-end rehearsal |
+| **Implementation 35%** | “exceptional, innovative implementation with all components expertly integrated and functional, of a standard that could be used to teach others” | One asset through the whole lifecycle; native Logic Apps + Blob + Cosmos + SPA working together; no dead UI; edge cases/limitations handled; design matched or differences explained | Native five-endpoint cloud CRUD + native browser test; 4 licensed demo photos; real 720px previews; inspect/translate/delete pass | No video recording yet; final end-to-end rehearsal; replace demo photos with own if possible |
 | **Use of Azure Resources 35%** | “masterful use of Azure resources, flawless deployment and integration … could be used to teach others” | Show actual resource group, Storage, Cosmos, five Logic Apps, API connections, Functions, Translator, App Insights/CI; show how they interact; show run history | Live RG has all; API connections Connected; Functions inspect/translate; App Insights exists (`frameharbour-inspect-20261120`); GitHub Actions success | Show resources in video; show native connector run history; optional auto-deploy bonus not required; no dead resources |
 | **Advanced Features 20%** | “advanced features integrated at an expert level, adding significant value … teachable” | Two+ features clearly identified, working on the same asset, and explained why they add value to the use case | JPEG inspector (Functions) updates width/height/size; Translator translates caption server-side; both tested | Make inspect integration stronger if time (e.g., prompt/trigger clarity); do not claim QnA; optional third feature only if time; show both in portal + app |
 | **Video Quality 10%** | “exemplary video of a highly professional, publishable standard, clearly structured, that could be used to teach others” | Face, clear audio, strong opening, logical sections, strong closing reflection, strict ≤5:00, no secrets/test data | No recording yet; `VIDEO-SCRIPT.md` being tightened | Record at 4:30–4:55; include code, resources, URIs, advanced, differences, AI acknowledgment, focused reflection |
@@ -131,19 +132,19 @@ implementation checked 2026-12-22.
 
 | ID | CW1 design commitment | Current implementation | Status | Action |
 |---|---|---|---|---|
-| G1 | `thumbPath` separate preview files under `thumbs/`; photographer exports previews; no cloud transcoding | `thumbPath` and `fileLocator` both point to the original Blob URL; no separate preview object | **Open gap** | Either implement actual preview path (client-side canvas thumbnail upload + delete) or explicitly state as a limitation/difference in video; do not claim separate thumbnails exist |
+| G1 | `thumbPath` separate preview files under `thumbs/`; photographer exports previews; no cloud transcoding | ✅ **Closed 2026-12-22**: browser `makeThumbnail` creates a max-720 px JPEG preview; IUPS writes original + preview; `thumbPath`/`thumbFilePath` point to `/media/thumbs/...`; DIPS deletes original, preview and document. Live gallery has 4 licensed demo photos with 720 px previews | ✅ Closed | Mention preview generation in video; CW1 said manual photographer export, so note browser-generated preview as a small implementation choice (still no server-side transcoding) |
 | G2 | UIPS edits caption, status, fileName; UI exposes those | Detail panel edits fileName, caption, status; UIPS union preserves fields | ✅ Closed | Show in video |
 | G3 | Per-event read-only SAS with short expiry; browser gets SAS not keys | Static read-only SAS 30-day in gitignored config; no per-asset signing | **Accepted limitation** | Explain: capability link, 30-day expiry, no identity service; key stays in API connection |
 | G4 | Access request is out-of-band; no fake endpoint | Access card says out of band; contact button uses `mailto:` when `contactEmail` set, otherwise honest toast | Mostly closed | Set real `contactEmail` or leave explicit out-of-band text; never show dead/fake API |
 | G5 | Cover = first asset in RAI; no orphan `cover.jpg` | First asset used as hero cover | ✅ Closed | Mention if relevant |
-| G6 | Real measured bytes/counts, no fake estimates | Actual uploads/CRUD tested, but gallery currently empty; no real reference set recorded | **Open** | Upload 2–4 real JPEGs; record actual counts/sizes in video/evidence |
+| G6 | Real measured bytes/counts, no fake estimates | Gallery now has 4 licensed demo photos (originals 1400px + 720px previews); actual counts/sizes are measurable; labelled Demo, not client data | **Demo set live** | Record actual counts/sizes; replace with own photos if possible; never invent metrics |
 | G7 | 72-hour delivery window / 30-day access | 30-day read SAS in config; 72 h is a business constraint, not enforced by app | **Accepted limitation** | State as commercial/operating constraint; no claim of enforcement; optional UI text only |
 | G8 | `filePath` = `media/originals/...`; `thumbPath` = path | Stored `filePath` = `/media/originals/...` (native Blob Path), `thumbPath` = full URL | Minor schema deviation | Explain as connector/native URL representation; or normalise in a future adapter; schema fields and semantics exist |
 
-**G1 is the main remaining “design says it, product doesn’t” gap.** It is not a
-CW2 rubric must-have, but closing it strengthens “all components expertly
-integrated” and “implemented the CW1 design”. With ~15 days, only do it if it
-can be tested without risking the working gallery; otherwise state it plainly.
+**Update 2026-12-22: G1 is now closed.** The browser generates a preview and the
+native workflow stores it under `media/thumbs/`; deletion removes both objects.
+CW1 said the photographer exports previews, so describe this as a
+browser-generated client-side preview (no server-side transcoding).
 
 ---
 
@@ -157,13 +158,13 @@ can be tested without risking the working gallery; otherwise state it plainly.
 | P0.2 | Finalise a **4:30–4:55** video script and rehearse twice; record with camera; verify duration <5:00 | Video file |
 | P0.3 | Include **AI acknowledgment** and **focused reflection** in closing; paste the same declaration on Blackboard | Video + submission |
 | P0.4 | Show all four rubric areas explicitly: one asset lifecycle, all Azure resources, five URIs, two advanced features, CI run, differences/limitations | Video |
-| P0.5 | Do not show secrets/SAS/trigger signatures; use the real deployment only; no test/demo events in final recording | Recording checklist |
+| P0.5 | Do not show secrets/SAS/trigger signatures; use the real deployment only; no test fixture/fake data in final recording; disclose licensed demo photos if retained | Recording checklist |
 
 ### P1 — highest-mark differentiators, low/medium risk
 
 | # | Action | Why it helps |
 |---|---|---|
-| P1.1 | **Thumbnail/preview gap**: implement browser-generated preview upload OR state as explicit limitation; do not leave ambiguity | Implementation / CW1 mirror |
+| P1.1 | **Thumbnail/preview gap** — ✅ done 2026-12-22 (browser-generated preview, `thumbs/`, delete both) | Implementation / CW1 mirror |
 | P1.2 | Strengthen advanced-feature integration: clearly show inspector + translator on same asset; optionally auto-run inspector after upload | Advanced Features 20% |
 | P1.3 | Show **App Insights / run history** and API connections in portal; show how Logic Apps run directly on Blob/Cosmos | Azure Resources 35% |
 | P1.4 | Add a concise **architecture/teaching narrative**: why Blob, Cosmos, Logic Apps, native connectors, Functions, GitHub Actions; what would transfer to another archive | “teachable / synthesised” 80+ wording |
@@ -180,7 +181,7 @@ can be tested without risking the working gallery; otherwise state it plainly.
 
 | Dates (2026–27) | Focus |
 |---|---|
-| Dec 22–24 | Lock media scope; real event/photos; update script/docs; decide G1 thumbnail or limitation |
+| Dec 22–24 | Lock media scope; upload/label demo or own photos (done: 4 licensed demo + previews); update script/docs; rehearse |
 | Dec 25–31 | Close P1 gaps that are low risk; upload real assets; rehearse and collect portal/run evidence |
 | Jan 1–3 | Record 2 takes; pick best; trim <5:00; add AI acknowledgment/reflection; check no secrets |
 | Jan 4–5 | Submit early on Blackboard Ultra; verify upload/receipt; buffer before Jan 6 noon |
@@ -212,13 +213,15 @@ CW1 already distinguishes design assumptions from measured results.
 
 ## 8. Open inputs needed from you
 
-1. **Real JPEG photos** (2–4) and real event name/date/venue; or confirm you want
-   licensed demo photos and label them honestly.
+1. **Real JPEG photos / event**: four licensed Unsplash demo photos are staged in
+   `../demo-assets/photos/` and already uploaded, labelled `Demo · ...` with
+   `SOURCES.md`. Prefer replacing with your own 2–4 JPEGs; if keeping them, say
+   in the video they are licensed Unsplash demo photographs.
 2. **Contact email** for the Access button (or leave out-of-band text only).
 3. **AI acknowledgment wording** — user chose a generic template; edit before
    recording.
 4. If the teacher actually said **the app must host both images and videos**,
    provide the exact quote/time; otherwise current sources say JPEG-only app +
    recorded submission video.
-5. Preferred G1 path: implement real `thumbs/` previews (higher risk/effort) or
-   state the current single-original preview as a limitation (safe, honest).
+5. G1 is implemented (browser-generated previews, `thumbs/`, delete both);
+   remaining choice is own photos vs licensed demo set and venue wording.
