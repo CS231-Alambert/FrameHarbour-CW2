@@ -155,6 +155,7 @@ infra/build_native_workflows.py  generator for those definitions
 NATIVE-CONNECTORS.md       source mapping + operation instructions for native connectors
 REQUIREMENTS-MATRIX.md     requirement → source lines → implementation/verification
 HIGHEST-MARKS-ASSESSMENT.md authority map, 80+ rubric evidence, media scope, 15-day plan
+PROJECT-FILES.md            which files are runtime / rebuild / tests / evidence / demo data
 azure-pipelines.yml        Azure DevOps build pipeline
 tests/                     mock CRUD smoke test
 VIDEO-PLAN.md              CW2 recording plan
