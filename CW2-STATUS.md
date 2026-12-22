@@ -33,7 +33,8 @@ submitted; no code, PPT or documentation.
 - No in-app video upload is required by the CW2 brief, the two subtitles, or
   CW1; no dual-media scope change made.
 - **Gallery now has 4 licensed Unsplash demo JPEGs** (staged in
-  `../demo-assets/photos/` with `SOURCES.md`; captions marked `Demo · ...`).
+  `../demo-assets/photos/` with `SOURCES.md`; captions marked `Demo · ...`;
+  demo venue `Belfast` in config; event name `FrameHarbour Demo Event`).
   Prefer replacing with own 2–4 JPEGs + real event name/date/venue; if retaining,
   disclose licensed demo photos in the video. Read SAS renewed to
   **2027-01-21T08:27Z** (the earlier SAS expired 2026-12-20; fixed).

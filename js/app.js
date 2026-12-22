@@ -335,8 +335,13 @@
     var filter = state.filter;
     var result = state.assets.filter(function (asset) {
       if (filter !== 'all') {
-        var hay = (asset.caption + ' ' + asset.fileName).toLowerCase();
-        if (hay.indexOf(filter) === -1) return false;
+        var status = String(asset.status || 'published').toLowerCase();
+        if (['published', 'draft', 'archived'].indexOf(filter) !== -1) {
+          if (status !== filter) return false;
+        } else {
+          var hay = (asset.caption + ' ' + asset.fileName).toLowerCase();
+          if (hay.indexOf(filter) === -1) return false;
+        }
       }
       if (!term) return true;
       return (asset.fileName + ' ' + asset.caption + ' ' + asset.userName).toLowerCase().indexOf(term) !== -1;

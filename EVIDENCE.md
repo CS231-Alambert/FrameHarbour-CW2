@@ -118,3 +118,16 @@ in the browser.
   not client photos; disclose if retained in video).
 - Read SAS renewed to 2027-01-21T08:27Z; all 4 thumbnails loaded (720 px) and
   Inspect/Translate/Delete tested after renewal.
+
+## CW1 parity details (2026-12-22 evening)
+
+- Event theme: wedding/event photography (`FrameHarbour Demo Event`, `2026-11-20`,
+  demo venue `Belfast`). Venue comes from `js/config.js`; there is no fabricated
+  real-client claim. Final CW1 deck removed the earlier `The Glasshouse, Belfast`
+  example; current venue is labelled as part of the demo gallery only.
+- Tabs were changed from the old fictitious wedding-scene labels
+  (`Ceremony/Portraits/Reception/Details`, removed from final CW1 in QA) to
+  objective status filters `All / Published / Draft / Archived`, wired to the
+  document `status` field (UIPS-editable).
+- Gallery screenshot: `../demo-assets/gallery-preview.png`; sources:
+  `../demo-assets/photos/SOURCES.md`.
