@@ -71,6 +71,8 @@
     $el.deleteAssetBtn = $('#deleteAssetBtn');
     $el.detailStatus = $('#detailStatus');
     $el.contact = $('#contactPhotographer');
+    $el.footerContactWrap = $('#footerContactWrap');
+    $el.footerContact = $('#footerContact');
     $el.toastArea = $('#toastArea');
   }
 
@@ -239,7 +241,8 @@
   }
 
   function showToast(message, isError) {
-    var $toast = $('<div class="toast"></div>').text(message);
+    // Use a custom class: Bootstrap's .toast is hidden unless it also has .show.
+    var $toast = $('<div class="fh-toast"></div>').text(message);
     if (isError) $toast.addClass('error');
     $el.toastArea.append($toast);
     setTimeout(function () { $toast.fadeOut(200, function () { $(this).remove(); }); }, 4200);
@@ -427,15 +430,16 @@
       $thumb.text('no preview');
     }
 
-    $('<input type="checkbox" class="asset-check" aria-label="Select photo">')
+    $('<input type="checkbox" class="asset-check">')
       .prop('checked', state.selectedIds.has(asset.id))
       .attr('data-id', asset.id)
+      .attr('aria-label', 'Select ' + displayName(asset))
       .appendTo($thumb);
 
     var full = mediaUrl(asset, false);
     if (full) {
-      $('<a class="asset-download" download>Save</a>')
-        .attr('href', full)
+      $('<button type="button" class="asset-download" title="Download original">Save</button>')
+        .attr('data-download', asset.id)
         .appendTo($thumb);
     } else {
       $('<span class="asset-download">No URL</span>').appendTo($thumb);
@@ -457,6 +461,7 @@
 
   function renderSelection() {
     var count = state.selectedIds.size;
+    $el.gallery.toggleClass('select-mode', state.selectMode);
     $el.selectedCount.text(count + ' selected');
     $el.selectionBar.prop('hidden', count === 0);
     $el.selectModeBtn.attr('aria-pressed', state.selectMode ? 'true' : 'false')
@@ -679,24 +684,61 @@
     });
   }
 
-  function downloadSelected() {
-    var selected = state.assets.filter(function (a) { return state.selectedIds.has(a.id); });
-    if (!selected.length) return;
-    var opened = 0;
-    selected.forEach(function (asset) {
-      var url = mediaUrl(asset, false);
-      if (!url) return;
+  function downloadName(asset) {
+    return String(asset.fileName || ('frameharbour-' + asset.id + '.jpg')).replace(/[\\/:*?"<>|]+/g, '_');
+  }
+
+  function fetchBlobDownload(asset) {
+    var url = mediaUrl(asset, false);
+    if (!url) return Promise.reject(new Error('This asset has no media URL'));
+    return fetch(url, { mode: 'cors', credentials: 'omit' }).then(function (response) {
+      if (!response.ok) throw new Error('Download HTTP ' + response.status);
+      return response.blob();
+    }).then(function (blob) {
+      var objectUrl = URL.createObjectURL(blob);
       var a = document.createElement('a');
-      a.href = url;
-      a.download = asset.fileName || 'asset';
-      a.target = '_blank';
-      a.rel = 'noopener';
+      a.href = objectUrl;
+      a.download = downloadName(asset);
       document.body.appendChild(a);
       a.click();
       a.remove();
-      opened += 1;
+      setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 4000);
     });
-    showToast(opened ? 'Opened ' + opened + ' download link(s)' : 'These assets have no media URL');
+  }
+
+  function downloadAsset(asset) {
+    return fetchBlobDownload(asset).catch(function (error) {
+      var url = mediaUrl(asset, false);
+      if (url) window.open(url, '_blank', 'noopener');
+      throw error;
+    });
+  }
+
+  function downloadSelected() {
+    var selected = state.assets.filter(function (a) { return state.selectedIds.has(a.id); });
+    if (!selected.length) {
+      showToast('Select at least one asset first.', true);
+      return;
+    }
+    var downloaded = 0;
+    var fallback = 0;
+    var chain = Promise.resolve();
+    selected.forEach(function (asset) {
+      chain = chain.then(function () {
+        return downloadAsset(asset).then(function () {
+          downloaded += 1;
+        }, function () {
+          fallback += 1;
+        }).then(function () {
+          return new Promise(function (resolve) { setTimeout(resolve, 250); });
+        });
+      });
+    });
+    chain.then(function () {
+      if (downloaded && !fallback) showToast('Downloaded ' + downloaded + ' original' + (downloaded === 1 ? '' : 's'));
+      else if (downloaded) showToast('Downloaded ' + downloaded + '; opened ' + fallback + ' in new tab(s)');
+      else showToast('Could not download; opened the original in a new tab', true);
+    });
   }
 
   // ---------------------------------------------------------------- advanced features
@@ -788,6 +830,10 @@
     $el.sort.on('change', function () { state.sort = this.value; state.visibleCount = PAGE_SIZE; renderGallery(); });
     $el.selectModeBtn.on('click', function () {
       state.selectMode = !state.selectMode;
+      if (!state.selectMode) {
+        state.selectedIds.clear();
+        $el.gallery.find('.asset-check').prop('checked', false);
+      }
       renderSelection();
     });
     $el.gridBtn.on('click', function () {
@@ -810,6 +856,17 @@
       if (this.checked) state.selectedIds.add(id); else state.selectedIds.delete(id);
       renderSelection();
     });
+    $el.gallery.on('click', '.asset-download[data-download]', function (event) {
+      event.preventDefault();
+      var id = String($(this).attr('data-download'));
+      var asset = state.assets.filter(function (a) { return a.id === id; })[0];
+      if (!asset) return;
+      downloadAsset(asset).then(function () {
+        showToast('Saved ' + (asset.fileName || 'original'));
+      }).catch(function () {
+        showToast('Opened original in a new tab', true);
+      });
+    });
     $('#clearSelection').on('click', function () {
       state.selectedIds.clear();
       $el.gallery.find('.asset-check').prop('checked', false);
@@ -824,13 +881,21 @@
 
     var contact = String(CFG.contactEmail || '').trim();
     if (contact) {
-      $el.contact.attr('href', 'mailto:' + contact);
+      var mailto = 'mailto:' + contact + '?subject=' + encodeURIComponent('FrameHarbour access request');
+      $el.contact.attr('href', mailto).prop('hidden', false);
+      $el.footerContact.attr('href', mailto);
+      $el.footerContactWrap.prop('hidden', false);
     } else {
-      $el.contact.attr('href', '#accessCard').on('click', function (e) {
-        e.preventDefault();
-        showToast('Set contactEmail in js/config.js to email the photographer.');
-      });
+      // No configured contact: hide the mail action instead of showing a
+      // button that only produces a configuration toast.
+      $el.contact.prop('hidden', true);
+      $el.footerContactWrap.prop('hidden', true);
     }
+
+    $('.main-nav a').on('click', function () {
+      $('.main-nav a').removeClass('active');
+      $(this).addClass('active');
+    });
 
     document.querySelectorAll('.tab').forEach(function (button) {
       button.addEventListener('click', function () {

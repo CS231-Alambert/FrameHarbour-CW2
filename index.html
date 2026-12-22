@@ -15,7 +15,7 @@
         <span class="brand-name">FrameHarbour</span>
       </a>
       <nav class="main-nav" aria-label="Main navigation">
-        <a class="active" href="index.html">Gallery</a>
+        <a class="active" href="#gallerySection">Gallery</a>
         <a href="#uploadCard">Upload</a>
         <a href="#accessCard">Access</a>
       </nav>
@@ -52,8 +52,9 @@
     </section>
 
     <section id="gallerySection" class="gallery-section" aria-labelledby="galleryHeading">
+      <h2 id="galleryHeading" class="sr-only">Gallery</h2>
       <div class="toolbar">
-        <div class="tabs" role="tablist" aria-label="Filter by caption">
+        <div class="tabs" role="tablist" aria-label="Filter by status">
           <button class="tab active" data-filter="all" type="button" role="tab" aria-selected="true">All</button>
           <button class="tab" data-filter="published" type="button" role="tab" aria-selected="false">Published</button>
           <button class="tab" data-filter="draft" type="button" role="tab" aria-selected="false">Draft</button>
@@ -84,7 +85,7 @@
 
       <div id="gallery" class="gallery-grid" aria-live="polite">
         <div class="empty-state" id="emptyState">
-          <h2 id="galleryHeading">No assets yet</h2>
+          <h2>No assets yet</h2>
           <p>Upload a JPEG to start the gallery, or check the API configuration.</p>
         </div>
       </div>
@@ -165,7 +166,7 @@
       <section id="accessCard" class="panel" aria-labelledby="accessHeading">
         <h2 id="accessHeading">Access</h2>
         <p class="small mb-2">This gallery is shared as a read-only per-event link with a 30-day expiry. Access requests are handled out of band.</p>
-        <a id="contactPhotographer" class="btn btn-outline-dark btn-sm" href="#accessCard">Email the photographer</a>
+        <a id="contactPhotographer" class="btn btn-outline-dark btn-sm" href="#accessCard" hidden>Email the photographer</a>
       </section>
     </aside>
   </main>
@@ -174,7 +175,7 @@
     <div class="container-xl footer-inner">
       <span>FrameHarbour · private delivery</span>
       <span id="footerEvent">—</span>
-      <span>Privacy · Contact</span>
+      <span><a href="#accessCard">Privacy &amp; access</a><span id="footerContactWrap" hidden> · <a id="footerContact" href="#">Contact</a></span></span>
     </div>
   </footer>
 

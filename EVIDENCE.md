@@ -164,3 +164,26 @@ in the browser.
   own temporary asset and asserts existing IDs unchanged. Live check passed:
   `RAI 200 12` → `IUPS 201` → `THUMB` → `RIPS 200` → `UIPS 200` → `DIPS 204`
   → `RAI after delete 200 12`, `CLOUD LOGIC APPS PASS`.
+
+## Interaction audit and fixes (2026-12-22)
+
+- Added `INTERACTION-SPEC.md`: full control/behaviour/verification inventory.
+- Fixed **Select mode**: checkboxes now hidden until Select; Done clears
+  selection; Clear works; Download selected fetches real originals via SAS and
+  saves 2 files (1,684,350 B + 444,703 B) in browser test.
+- Fixed **card Save**: now a `<button>` using fetched Blob download; verified
+  `12-golden-rings.jpg` 444,703 B downloaded; fallback opens original in tab.
+- Fixed **toast visibility**: custom toast used Bootstrap `.toast` (hidden
+  without `.show`); renamed `.fh-toast`; `Saved 12-golden-rings.jpg` toast now
+  visible (computed display block, dark background).
+- Fixed **fake Access/social controls**: `Email the photographer` and footer
+  `Contact` are hidden when `contactEmail` is empty (no config-toast placeholder);
+  when configured they become real `mailto:` links. Footer `Privacy & access`
+  links to access panel. Access text remains out-of-band per CW1.
+- Added accessible hidden gallery heading, corrected tabs aria-label
+  "Filter by status", per-checkbox labels (`Select <file>`), and nav active state.
+- Tested live: tabs All/Published/Draft/Archived; status change saved draft
+  (`Showing 1 of 1`) then restored published; sort oldest/name/newest; search
+  `rings` → 2 of 2; Grid/List; Load more 6→12; Refresh; nav anchors; invalid
+  upload rejected; Save no-change `Saved.`; all 12 thumbnails loaded.
+- Local `npm run test:local`: PASS. Gallery restored to 12 published assets.
