@@ -18,6 +18,7 @@
         <a class="active" href="#gallerySection">Gallery</a>
         <a href="#uploadCard">Upload</a>
         <a href="#accessCard">Access</a>
+        <a href="#helpCard">Help</a>
       </nav>
       <div class="header-actions">
         <label class="search-wrap" for="searchInput">
@@ -177,6 +178,24 @@
         <h2 id="accessHeading">Access</h2>
         <p class="small mb-2">This gallery is shared as a read-only per-event link with a 30-day expiry. Access requests are handled out of band.</p>
         <a id="contactPhotographer" class="btn btn-outline-dark btn-sm" href="#accessCard" hidden>Email the photographer</a>
+      </section>
+
+      <section id="helpCard" class="panel" aria-labelledby="helpHeading">
+        <h2 id="helpHeading">Gallery help</h2>
+        <p class="small muted mb-2">Ask about downloads, access, captions, uploads or privacy. Answers come from the FrameHarbour FAQ.</p>
+        <form id="qnaForm">
+          <label class="form-label" for="qnaQuestion">Your question</label>
+          <input id="qnaQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="How do I download my photos?" autocomplete="off">
+          <button id="qnaBtn" class="btn btn-outline-dark btn-sm mt-2" type="submit">Ask</button>
+        </form>
+        <div class="faq-examples" aria-label="Example questions">
+          <button type="button" class="insight-chip" data-question="How do I download my photos?">Downloading photos</button>
+          <button type="button" class="insight-chip" data-question="How long does my gallery link last?">Link expiry</button>
+          <button type="button" class="insight-chip" data-question="Can I upload several photos at once?">Batch upload</button>
+          <button type="button" class="insight-chip" data-question="Who can see my gallery?">Privacy</button>
+        </div>
+        <p id="qnaStatus" class="form-status" role="status"></p>
+        <div id="qnaAnswer" class="qna-answer" hidden></div>
       </section>
     </aside>
   </main>

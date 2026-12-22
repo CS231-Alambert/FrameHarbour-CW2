@@ -13,7 +13,8 @@ video evidence.
 | Runtime config | `js/config.js` **gitignored** | Five native trigger URLs + read SAS + event/user/inspect/translate; never commit/show SAS/signatures |
 | Config templates | `js/config.example.js`, `js/config.local.example.js` | Examples only |
 | Native logic | `infra/workflows-native/frameharbour-native-iups.json`, `-rai.json`, `-rips.json`, `-uips.json`, `-dips.json` | Generated/deployed definitions; live workflows are `frameharbour-native-*` |
-| Functions | `functions/host.json`, `functions/package.json`, `functions/inspect/{function.json,index.js,package.json}`, `functions/translate/{function.json,index.js}` | inspect + translate only; no CRUD Function |
+| Functions | `functions/host.json`, `functions/package.json`, `functions/{inspect,translate,insights,qna}/...` | inspector, translator, Language insights, Custom QnA; no CRUD Function |
+| QnA source | `faq/frameharbour-faq.json`, `QNA-SETUP.md` | 14 curated FAQ pairs; project `frameharbour` / deployment `production`; docs for Search/Language setup |
 | CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py` | GitHub Actions builds/tests/artifact; `azure-pipelines.yml` is optional alternative |
 
 ## B. Reproduction / deployment files — needed to rebuild the live system
@@ -37,6 +38,7 @@ tracked PowerShell for them.
 | `tests/smoke.mjs` | Mock CRUD smoke |
 | `tests/cloud-logic.test.mjs` | **Non-destructive** live cloud CRUD smoke: creates/deletes only its own temp asset, checks existing gallery IDs unchanged |
 | `tests/fixtures/test.jpg` | Test fixture only — never final gallery data |
+| `tests/insights.test.mjs`, `tests/qna.test.mjs` | Language insights / Custom QnA guards + mocked parsing/CORS |
 | `scripts/test-with-mock.mjs`, `npm run test:local` | Auto-start mock + run local suite |
 | `dev/mock-server.mjs` | Local mock harness; not Azure evidence |
 | `.vscode/`, `frameharbour.code-workspace` | Editor convenience; no effect on deployment |
@@ -44,7 +46,7 @@ tracked PowerShell for them.
 
 ## D. Requirements / evidence / video support — helpful project documents, not submitted
 
-`README.md`, `ARCHITECTURE.md`, `NATIVE-CONNECTORS.md`,
+`README.md`, `ARCHITECTURE.md`, `NATIVE-CONNECTORS.md`, `QNA-SETUP.md`,
 `HIGHEST-MARKS-ASSESSMENT.md`, `REQUIREMENTS-MATRIX.md`, `GAP-REGISTER.md`,
 `CW2-STATUS.md`, `EVIDENCE.md`, `URI-TABLE.md`, `VIDEO-SCRIPT.md`,
 `VIDEO-PLAN.md`, `CODE-WALKTHROUGH.md`, `CW2-SUBMISSION.md`,

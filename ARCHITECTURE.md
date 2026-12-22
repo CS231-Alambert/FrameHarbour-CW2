@@ -14,8 +14,9 @@ workflows. The earlier Function CRUD adapter is removed.
 | Cosmos DB | `frameharbour-cosmos-jp-20261120` | Japan East | serverless; `frameharbour/assets`; `/eventID` |
 | API connections | `frameharbour-blob-conn`, `frameharbour-cosmos-conn` | East Asia | Connected; keys stored here |
 | Logic Apps | `frameharbour-native-iups/-rai/-rips/-uips/-dips` | East Asia | native connector actions |
-| Function App | `frameharbour-inspect-20261120` | East Asia | `inspect`, `translate`, `insights` |
-| Azure AI Language | `frameharbour-language-20261222` | East Asia | TextAnalytics F0; key phrase + sentiment |
+| Function App | `frameharbour-inspect-20261120` | East Asia | `inspect`, `translate`, `insights`, `qna` |
+| Azure AI Language | `frameharbour-language-20261222` | East Asia | TextAnalytics F0; key phrases/sentiment + Custom QnA |
+| Azure AI Search | `frameharbour-search-20261222` | East Asia | Free tier; linked to Language for Custom QnA |
 | Translator | `frameharbour-translator-20261120` | East Asia | F0; used by translate Function |
 | Azure AI Language | `frameharbour-language-20261222` | East Asia | TextAnalytics F0; key phrase + sentiment |
 
@@ -32,8 +33,8 @@ Browser (Bootstrap 5 + jQuery)
        DIPS -> Get a document (V2) -> Delete original blob (V2)
             -> Delete preview blob (V2) -> Delete a document (V2)
   -> Cosmos DB (assets, /eventID) and Blob Storage (media, private)
-  -> Function /api/inspect, /api/translate, /api/insights (advanced features)
-  -> Translator / Azure AI Language
+  -> Function /api/inspect, /api/translate, /api/insights, /api/qna (advanced features)
+  -> Translator / Azure AI Language + Custom QnA (Search-backed)
 ```
 
 Action names, connection setup, exact paths and operation IDs are documented

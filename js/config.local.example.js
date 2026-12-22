@@ -21,6 +21,7 @@ window.FRAMEHARBOUR_CONFIG = {
   inspectUrl: 'http://localhost:7071/api/inspect',
   translateUrl: '',
   insightsUrl: '',
+  qnaUrl: '',
   pageSize: 12,
   contactEmail: '',
   requestTimeoutMs: 30000

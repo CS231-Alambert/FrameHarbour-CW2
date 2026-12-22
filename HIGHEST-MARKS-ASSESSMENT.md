@@ -23,7 +23,7 @@ This file separates four different things that were being mixed together:
 | 3 | `guidance/cw2-briefing-subtitles.txt` (20 Nov, 19:23) | Earlier same-day briefing; adds practical details | face visible; **brief code explanation**; resources; video only; says ±10% but later detailed guidance is stricter → follow **≤5:00** |
 | 4 | CW1 final deck `COM682_CW1_FrameHarbour_DaLiu_B01089121.pptx` + CW1 brief | Design baseline; “implement the design produced in CW1” | media = **high-resolution JPEG**; 72 h burst; `/eventID`; five endpoints; thumbnails/photographer previews; per-event read SAS; 30-day link; out-of-band access; no identity; limitations |
 | 5 | Your CW1 feedback (pasted in chat, Dec 22) | Externally marked CW1 strengths/weaknesses | Problem, technical solution, limitations, scalability, referencing strong (70–79 descriptors); **Concluding Comments: “more focused reflections could have been added.”** |
-| 6 | Practical Labs 6/8 (CRUD), 7 (Functions), 10 (CI/CD), 11 (QnA, not used), 12 (Translator) | Operation patterns | Native Blob/Cosmos actions match Lab 6/8; Functions + Translator match Lab 7/12; GitHub Actions allowed by detailed guidance even though Lab 10 shows Azure DevOps |
+| 6 | Practical Labs 6/8 (CRUD), 7 (Functions), 10 (CI/CD), 11 (QnA), 12 (Translator) | Operation patterns | Native Blob/Cosmos actions match Lab 6/8; Functions + Translator + Azure AI Language insights + Custom QnA match Labs 7/11/12; GitHub Actions allowed by detailed guidance even though Lab 10 shows Azure DevOps |
 | 7 | `cw1-build/*` internal plans | Useful engineering record, **not** authority | Mirror matrix G1–G6, design baseline, topic rationale; re-check against raw sources |
 | 8 | `Sample CW1.pdf`, old `eventlens-*` prototype, `课后总结` | Low authority | Do not copy; visual/reference only |
 
@@ -124,7 +124,7 @@ demonstration**.
 |---|---|---|---|---|
 | **Implementation 35%** | “exceptional, innovative implementation with all components expertly integrated and functional, of a standard that could be used to teach others” | One asset through the whole lifecycle; native Logic Apps + Blob + Cosmos + SPA working together; no dead UI; edge cases/limitations handled; design matched or differences explained | Native five-endpoint cloud CRUD + native browser test; **51 licensed demo photos** (4×1400 px + 47×2400 px); 51 real 720 px previews; 12/page pagination 12→24→36→48→51; bulk upload + drag/drop + auto-inspect; status tabs; all 51 inspected; inspect/translate/delete pass | No video recording yet; final end-to-end rehearsal; replace demo photos with own if possible |
 | **Use of Azure Resources 35%** | “masterful use of Azure resources, flawless deployment and integration … could be used to teach others” | Show actual resource group, Storage, Cosmos, five Logic Apps, API connections, Functions, Translator, App Insights/CI; show how they interact; show run history | Live RG has all; API connections Connected; Functions inspect/translate; App Insights exists (`frameharbour-inspect-20261120`); GitHub Actions success | Show resources in video; show native connector run history; optional auto-deploy bonus not required; no dead resources |
-| **Advanced Features 20%** | “advanced features integrated at an expert level, adding significant value … teachable” | Three features clearly identified, working on the same asset, and explained why they add value to the use case | **3 advanced features**: (1) JPEG inspector Function — automatic after upload + manual, writes width/height; (2) Translator Function — server-side Welsh/French/Chinese caption translation; (3) **Azure AI Language** insights Function — key phrases + sentiment, clickable chips search the gallery; tests + live UI verified | Show all three in portal + app; QnA not used (available option, not mandatory); explain value: metadata enrichment, multilingual captions, searchable caption insights |
+| **Advanced Features 20%** | “advanced features integrated at an expert level, adding significant value … teachable” | Four features clearly identified, working on the same asset, and explained why they add value to the use case | **4 advanced features**: (1) JPEG inspector Function — automatic after upload + manual, writes width/height; (2) Translator Function — server-side Welsh/French/Chinese caption translation; (3) **Azure AI Language** insights Function — key phrases + sentiment, clickable chips search the gallery; (4) **Custom QnA** (Lab 11) — 14-pair FAQ project deployed on Language + Search, Gallery help panel, confidence/default answer; tests + live UI verified | Show all four in portal + app; explain value: metadata enrichment, multilingual captions, searchable insights, self-service client FAQ; disclose QnA scope limits |
 | **Video Quality 10%** | “exemplary video of a highly professional, publishable standard, clearly structured, that could be used to teach others” | Face, clear audio, strong opening, logical sections, strong closing reflection, strict ≤5:00, no secrets/test data | No recording yet; `VIDEO-SCRIPT.md` being tightened | Record at 4:30–4:55; include code, resources, URIs, advanced, differences, AI acknowledgment, focused reflection |
 
 **70–79 = detailed/highly effective, all components seamlessly integrated,
@@ -193,7 +193,7 @@ browser-generated client-side preview (no server-side transcoding).
 | P0.1 | Upload **real JPEG photos** (own/licensed, not test fixture), set real event name/date/venue in `js/config.js`, redeploy static site | Gallery + Blob + Cosmos docs |
 | P0.2 | Finalise a **4:30–4:55** video script and rehearse twice; record with camera; verify duration <5:00 | Video file |
 | P0.3 | Include **AI acknowledgment** and **focused reflection** in closing; paste the same declaration on Blackboard | Video + submission |
-| P0.4 | Show all four rubric areas explicitly: one asset lifecycle, all Azure resources, five URIs, **three advanced features**, CI run, differences/limitations | Video |
+| P0.4 | Show all four rubric areas explicitly: one asset lifecycle, all Azure resources, five URIs, **four advanced features**, CI run, differences/limitations | Video |
 | P0.5 | Do not show secrets/SAS/trigger signatures; use the real deployment only; no test fixture/fake data in final recording; disclose licensed demo photos if retained | Recording checklist |
 
 ### P1 — highest-mark differentiators, low/medium risk
@@ -208,7 +208,7 @@ browser-generated client-side preview (no server-side transcoding).
 
 ### P2 — only after P0/P1 are secure
 
-- QnA third advanced feature (Lab 11; portal-heavy; not required for 70–79 and two features already satisfy brief).
+- QnA is now implemented as the fourth advanced feature (Custom QnA project `frameharbour`, deployed `production`); optional extras: batch translate, QnA follow-up prompts.
 - Event/owner entity, auth/RBAC, dynamic per-asset SAS (would be new scope; CW1 limitations already state).
 - In-app video upload: **not required**; only if teacher gives explicit new written requirement.
 - More test automation/coverage; CI E2E.

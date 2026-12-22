@@ -76,6 +76,12 @@
     $el.contact = $('#contactPhotographer');
     $el.footerContactWrap = $('#footerContactWrap');
     $el.footerContact = $('#footerContact');
+    $el.qnaForm = $('#qnaForm');
+    $el.qnaQuestion = $('#qnaQuestion');
+    $el.qnaBtn = $('#qnaBtn');
+    $el.qnaStatus = $('#qnaStatus');
+    $el.qnaAnswer = $('#qnaAnswer');
+    $el.faqExamples = $('#faqExamples, .faq-examples');
     $el.toastArea = $('#toastArea');
   }
 
@@ -915,37 +921,68 @@
       setStatus($el.detailStatus, 'This asset has no media URL to inspect.', 'error');
       return;
     }
-    var url = String(CFG.inspectUrl).replace(/\/+$/, '') + '?url=' + encodeURIComponent(media);
     $el.inspectBtn.prop('disabled', true);
     setStatus($el.detailStatus, 'Inspecting JPEG metadata...');
+    var draft = {
+      fileName: $el.editFileName.val(),
+      caption: $el.editCaption.val(),
+      status: $el.editStatus.val()
+    };
+    // Same Function + same UIPS write as the automatic post-upload path, so
+    // width/height/size/contentType stay identical between automatic and manual
+    // inspect. This writes metadata only; unsaved caption/status edits remain
+    // unsaved until the user clicks Save.
+    inspectAndPersist(asset).then(function (updated) {
+      var index = state.assets.findIndex(function (a) { return a.id === state.activeId; });
+      if (index >= 0) {
+        state.assets[index] = updated;
+        // Keep unsaved editor drafts in the form while syncing the stored
+        // metadata numbers (width/height/size/contentType) from the inspector.
+        renderDetail($.extend({}, updated, draft));
+      }
+      setStatus($el.detailStatus, 'Inspected and saved metadata.', 'success');
+      showToast('Image metadata inspected');
+      loadAssets();
+    }).catch(function (error) {
+      setStatus($el.detailStatus, 'Inspect failed: ' + (error && error.message ? error.message : 'request failed'), 'error');
+    }).finally(function () {
+      $el.inspectBtn.prop('disabled', false);
+    });
+  }
+
+  function askQuestion(event) {
+    if (event) event.preventDefault();
+    var question = String($el.qnaQuestion.val() || '').trim();
+    if (!question) {
+      setStatus($el.qnaStatus, 'Type a question first.', 'error');
+      return;
+    }
+    if (!String(CFG.qnaUrl || '').trim()) {
+      setStatus($el.qnaStatus, 'Set qnaUrl in js/config.js first.', 'error');
+      return;
+    }
+    var url = String(CFG.qnaUrl).replace(/\/+$/, '') + '?question=' + encodeURIComponent(question);
+    $el.qnaBtn.prop('disabled', true);
+    setStatus($el.qnaStatus, 'Searching the FrameHarbour FAQ…');
     $.ajax({ url: url, method: 'GET', headers: { Accept: 'application/json' }, timeout: 30000 })
       .done(function (data) {
         var payload = unwrap(data);
-        if (!payload || typeof payload !== 'object') throw new Error('Inspector returned no object');
-        var values = {
-          fileName: asset.fileName,
-          caption: $el.editCaption.val() || '',
-          status: $el.editStatus.val() || 'published',
-          sizeBytes: payload.sizeBytes || asset.sizeBytes,
-          contentType: payload.contentType || asset.contentType,
-          width: payload.width || asset.width,
-          height: payload.height || asset.height
-        };
-        return updateAsset(state.activeId, values).then(function (updated) {
-          var index = state.assets.findIndex(function (a) { return a.id === state.activeId; });
-          if (index >= 0) {
-            state.assets[index] = $.extend({}, state.assets[index], values, updated || {});
-            renderDetail(state.assets[index]);
-          }
-          setStatus($el.detailStatus, 'Inspected and saved metadata.', 'success');
-          showToast('Image metadata inspected');
-          loadAssets();
-        });
+        if (!payload || !payload.answer) throw new Error('FAQ returned no answer');
+        $el.qnaAnswer.empty();
+        $('<div class="qna-answer-text"></div>').text(payload.answer).appendTo($el.qnaAnswer);
+        var score = Math.round((Number(payload.confidenceScore) || 0) * 100);
+        var meta = payload.matched
+          ? 'FAQ match · confidence ' + score + '% · ' + (payload.source || 'FrameHarbour FAQ')
+          : 'No strong FAQ match — showing the default answer';
+        $('<div class="qna-meta"></div>').text(meta).appendTo($el.qnaAnswer);
+        $el.qnaAnswer.prop('hidden', false);
+        setStatus($el.qnaStatus, payload.matched ? 'Answered from the FAQ.' : 'No strong match; contact the photographer for help.', payload.matched ? 'success' : 'error');
       })
       .fail(function (xhr, status, error) {
-        setStatus($el.detailStatus, 'Inspect failed: ' + (error || status), 'error');
+        var payload = unwrap(xhr.responseText || '');
+        setStatus($el.qnaStatus, 'Question failed: ' + ((payload && payload.error) || error || status), 'error');
       })
-      .always(function () { $el.inspectBtn.prop('disabled', false); });
+      .always(function () { $el.qnaBtn.prop('disabled', false); });
   }
 
   // ---------------------------------------------------------------- events
@@ -1039,6 +1076,11 @@
       showToast('Filtered gallery by "' + tag + '"');
     });
     $el.inspectBtn.on('click', inspectAsset);
+    $el.qnaForm.on('submit', askQuestion);
+    $el.faqExamples.on('click', '[data-question]', function () {
+      $el.qnaQuestion.val(String($(this).attr('data-question') || ''));
+      $el.qnaForm.trigger('submit');
+    });
 
     var contact = String(CFG.contactEmail || '').trim();
     if (contact) {

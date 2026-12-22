@@ -253,7 +253,7 @@ in the browser.
   GitHub Actions; local suite passes.
 - Advanced features now: (1) Azure Functions JPEG inspector (auto after upload +
   manual), (2) Azure AI Translator, (3) Azure AI Language caption insights.
-  QnA/Lab 11 not implemented; no fake QnA claim.
+  At that point QnA/Lab 11 was not implemented; it was subsequently added as the fourth advanced feature — see the Custom QnA section below.
 
 ## Dataset 51 + bulk upload + auto-inspect details
 
@@ -265,3 +265,36 @@ in the browser.
   `../demo-assets/gallery-preview.png` updated.
 - Bulk upload (2 files) + DataTransfer drag-drop (1 file) tested; auto-inspect
   wrote 320×200 for each; test assets deleted; gallery back to 51 docs, 0 uninspected.
+
+## Fourth advanced feature: Custom QnA + auto/manual inspect sync (2026-12-22)
+
+- Created free Azure AI Search `frameharbour-search-20261222` (East Asia) and
+  linked it to the existing Language resource `frameharbour-language-20261222`
+  (F0; one free TextAnalytics per subscription, so no second paid resource).
+- Custom QnA project `frameharbour` created with FAQ default answer; 14 curated
+  QnA pairs from `faq/frameharbour-faq.json` added via authoring API
+  `2021-10-01`; job succeeded; project deployed to `production`; deployment list
+  shows `production`, `lastDeployedDateTime 2026-12-22T12:17:54Z`.
+- Runtime test (before Function): "How do I download my photos?" score 1.0 id 1;
+  "When does my gallery access expire?" 1.0 id 2; "What does Inspect image do?"
+  1.0 id 9; "Who can see my gallery?" 1.0 id 12; "What is the weather today?"
+  score 0 id -1 default answer.
+- Function `functions/qna/` at `/api/qna?question=...` calls runtime server-side;
+  Function App settings `QNA_ENDPOINT`, `QNA_KEY`, `QNA_PROJECT=frameharbour`,
+  `QNA_DEPLOYMENT=production`. HTTP 200 verified through Function.
+- UI: nav `Help` + `Gallery help` panel with input, Ask, example chips, answer,
+  `FAQ match · confidence 100% · FrameHarbour FAQ`; unknown question shows
+  `No strong match; contact the photographer for help.` + default answer.
+- `tests/qna.test.mjs` added (no-config guard + mocked parsing/URL/confidence/
+  default/CORS); included in `npm test`, `npm run test:local`, GitHub Actions.
+- `QNA-SETUP.md` documents resources, authoring/deploy/query steps, settings,
+  UI integration, verification and limits. Docs updated to **four advanced
+  features**: inspector, Translator, Azure AI Language insights, Custom QnA.
+- **Auto/manual inspect sync:** manual `Inspect image` now calls the same
+  `inspectAndPersist` helper as auto-inspect after upload, writing the same
+  Function-derived width/height/size/contentType via UIPS. Browser test:
+  upload → auto `320×200`, meta `2.7 KB · image/jpeg · 320×200 · published`;
+  manual Inspect → `Inspected and saved metadata.`, meta still `320×200`; test
+  asset deleted, gallery restored to 51. Manual inspect now preserves unsaved
+  caption/fileName/status drafts in the form (does not silently discard them or
+  persist them until Save).

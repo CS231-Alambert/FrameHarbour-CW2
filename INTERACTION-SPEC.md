@@ -84,6 +84,16 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 > `js/config.js` (`contactEmail`) and redeploy via `infra/03-static-site.ps1`.
 > Do not put a fake/placeholder address in a public demo.
 
+## F2. Gallery help (Custom QnA)
+
+| Control | Expected interaction | Verified |
+|---|---|---|
+| `Help` nav / Gallery help panel | Anchor scroll; panel with question field, Ask, example chips | ✅ |
+| `Ask` / form submit | Calls `/api/qna?question=...`; disables button while waiting; shows answer + confidence/source; default answer when unmatched; inline error for empty/missing config | ✅ example → `Answered from the FAQ.`, `FAQ match · confidence 100% · FrameHarbour FAQ`; unknown → `No strong match; contact the photographer for help.` + default answer |
+| Example chips | Fill question and submit the QnA form | ✅ |
+| `Ask` with empty input | Inline error; no request | ✅ |
+| QnA not configured | Clear inline error; no fake answer | ✅ |
+
 ## G. Toast / feedback
 
 - All non-blocking success/error feedback uses `showToast`.
@@ -99,7 +109,7 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 - Event CRUD / multi-event switcher.
 - In-app video upload (CW1 media = high-resolution JPEG; submission video is
   recorded separately).
-- QnA/FAQ third advanced feature.
+- QnA is now implemented (fourth advanced feature); no fake chatbot/generative answers.
 - Online access-request submission (CW1 says out-of-band; only mailto when a
   real contact is configured).
 - Dynamic per-asset SAS (static read SAS; documented limitation).

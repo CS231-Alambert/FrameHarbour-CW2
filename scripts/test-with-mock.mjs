@@ -38,6 +38,7 @@ try {
     ['tests/functions.test.mjs'],
     ['tests/translator.test.mjs'],
     ['tests/insights.test.mjs'],
+    ['tests/qna.test.mjs'],
     ['tests/smoke.mjs'],
   ];
   for (const args of steps) {

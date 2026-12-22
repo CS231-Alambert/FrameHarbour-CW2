@@ -361,6 +361,17 @@ main.container-xl {
 .insight-sentiment.positive { background: #e8f5e9; color: #166534; }
 .insight-sentiment.negative { background: #fdecea; color: #7a271a; }
 .insight-sentiment.neutral { background: #eef2f6; color: #475569; }
+.faq-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.qna-answer {
+  margin-top: 6px;
+  padding: 9px 10px;
+  border-left: 3px solid var(--ink);
+  background: #f7f9fb;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.qna-meta { margin-top: 6px; color: var(--muted); font-size: 11px; }
 
 /* footer + toast */
 .site-footer { border-top: 1px solid var(--rule); background: #fff; }

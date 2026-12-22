@@ -77,10 +77,12 @@ Say:
 - `functions/insights/index.js`: calls Azure AI Language KeyPhraseExtraction +
   SentimentAnalysis server-side; UI shows sentiment + clickable key-phrase chips
   that filter the gallery.
+- `functions/qna/index.js`: calls the deployed Custom QnA project `frameharbour`
+  (`production`); Gallery help shows answer + confidence/default-answer.
 
 Say:
 
-> "These are the three advanced features; they are not the CRUD data path."
+> "These are the four advanced features; they are not the CRUD data path."
 
 ## What not to say
 

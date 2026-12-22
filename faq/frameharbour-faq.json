@@ -1,0 +1,142 @@
+[
+  {
+    "id": 1,
+    "source": "FrameHarbour FAQ",
+    "answer": "Open an asset and click Save to download the full-resolution original JPEG. For several photos, click Select, tick the photos (use Load more to reach more pages), then click Download selected. Your browser may ask permission to allow multiple downloads.",
+    "questions": [
+      "How do I download my photos?",
+      "How can I save an original image?",
+      "How do I download several photos at once?"
+    ]
+  },
+  {
+    "id": 2,
+    "source": "FrameHarbour FAQ",
+    "answer": "The gallery is shared as a read-only per-event link with a 30-day expiry. If your link has expired or you need access, contact your photographer; access requests are handled out of band.",
+    "questions": [
+      "How long does my gallery link last?",
+      "When does my gallery access expire?",
+      "How do I request access to a gallery?"
+    ]
+  },
+  {
+    "id": 3,
+    "source": "FrameHarbour FAQ",
+    "answer": "Open a photo, edit the Caption or File name in the Selected photo panel, choose a status, and click Save. Changes are saved to the gallery through the update API.",
+    "questions": [
+      "How do I edit a caption or file name?",
+      "How can I rename a photo?",
+      "How do I change a photo's status?"
+    ]
+  },
+  {
+    "id": 4,
+    "source": "FrameHarbour FAQ",
+    "answer": "Open a photo, choose Welsh, French or Chinese (Simplified) under Translate caption, and click Translate. Review the translated caption and click Save to keep it.",
+    "questions": [
+      "How do I translate a caption?",
+      "Can I translate captions into Welsh or French?",
+      "How does caption translation work?"
+    ]
+  },
+  {
+    "id": 5,
+    "source": "FrameHarbour FAQ",
+    "answer": "Click Analyze caption to run Azure AI Language on the current caption. It returns key phrases and a sentiment label. Click any key-phrase chip to search the gallery for that phrase. Insights are suggestions; edit the caption if it is not descriptive enough.",
+    "questions": [
+      "What do the AI caption insights do?",
+      "What are the key phrase chips?",
+      "How does sentiment analysis work on captions?"
+    ]
+  },
+  {
+    "id": 6,
+    "source": "FrameHarbour FAQ",
+    "answer": "Delete removes the original Blob, its 720-pixel preview Blob and the Cosmos metadata record. This cannot be undone, so download any copy you need first.",
+    "questions": [
+      "What happens when I delete a photo?",
+      "Can I recover a deleted photo?",
+      "Does deleting a photo remove the original file?"
+    ]
+  },
+  {
+    "id": 7,
+    "source": "FrameHarbour FAQ",
+    "answer": "FrameHarbour accepts JPEG images only (.jpg or .jpeg), up to 20 MB per original. The browser creates a 720-pixel JPEG preview and both files are stored in Azure Blob Storage.",
+    "questions": [
+      "Which file types and sizes are supported?",
+      "Can I upload PNG or HEIC photos?",
+      "What is the maximum upload size?"
+    ]
+  },
+  {
+    "id": 8,
+    "source": "FrameHarbour FAQ",
+    "answer": "Yes. Choose several JPEG files in the upload panel or drag and drop up to 50 at once. Each file gets its own preview and is automatically inspected for width and height. Multiple files use their own names and an empty caption.",
+    "questions": [
+      "Can I upload several photos at once?",
+      "How do I batch upload photos?",
+      "Can I drag and drop photos to upload?"
+    ]
+  },
+  {
+    "id": 9,
+    "source": "FrameHarbour FAQ",
+    "answer": "Uploads automatically run the JPEG inspector and save actual width, height, size and content type. You can click Inspect image on any selected asset to re-check and synchronise those numbers again.",
+    "questions": [
+      "What does Inspect image do?",
+      "Are image dimensions detected automatically?",
+      "Why do width and height change after Inspect?"
+    ]
+  },
+  {
+    "id": 10,
+    "source": "FrameHarbour FAQ",
+    "answer": "The All, Published, Draft and Archived tabs filter by the asset status. Change status in the Selected photo panel and click Save; then use the matching tab.",
+    "questions": [
+      "What do the gallery tabs mean?",
+      "How do I show only draft photos?",
+      "What is the difference between published and archived?"
+    ]
+  },
+  {
+    "id": 11,
+    "source": "FrameHarbour FAQ",
+    "answer": "The gallery displays 720-pixel previews for fast loading, while Save downloads the original JPEG. Original photos may be 1400 or 2400 pixels wide, so file sizes differ between assets.",
+    "questions": [
+      "Why do photos have different file sizes?",
+      "Is the preview the same as the original photo?",
+      "What resolution are the originals?"
+    ]
+  },
+  {
+    "id": 12,
+    "source": "FrameHarbour FAQ",
+    "answer": "Anyone with the read-only gallery link and a valid link token can view the gallery until the link expires. This implementation does not include user login or per-client accounts; do not share the link publicly.",
+    "questions": [
+      "Who can see my gallery?",
+      "Do I need to log in to view photos?",
+      "Is the gallery private?"
+    ]
+  },
+  {
+    "id": 13,
+    "source": "FrameHarbour FAQ",
+    "answer": "Original JPEGs and previews are stored in private Azure Blob Storage; captions, status and other metadata are stored in Azure Cosmos DB. Azure Logic Apps provide the gallery API, Functions create previews/metadata/insights, and GitHub Actions builds the front end.",
+    "questions": [
+      "Where are my photos stored?",
+      "Is my data kept in Azure?",
+      "What Azure services does FrameHarbour use?"
+    ]
+  },
+  {
+    "id": 14,
+    "source": "FrameHarbour FAQ",
+    "answer": "The current gallery uses licensed Unsplash demonstration photographs, captions are marked Demo, and no client data is used. Replace them with your own event photos before using this for a real event.",
+    "questions": [
+      "Are these real client photos?",
+      "Why are the photos marked Demo?",
+      "Can I use my own wedding photos?"
+    ]
+  }
+]

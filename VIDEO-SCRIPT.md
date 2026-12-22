@@ -110,6 +110,17 @@ Show translation (e.g. Welsh) and saving it through UIPS.
 Click `Analyze caption`; show sentiment + chips; click a chip and show filtered result.
 Then clear search / return to All.
 
+**Custom QnA — Gallery help** (fourth advanced feature, Lab 11):
+
+> "The Gallery help panel answers client questions from a curated Custom QnA
+> project deployed on Azure AI Language and Azure AI Search. It returns a
+> confidence score and falls back safely when there is no match."
+
+Click an example question (e.g. Downloading photos) or type "Can I upload
+several photos at once?"; show answer + `FAQ match · confidence …`; then ask
+something off-topic (e.g. "What is the weather today?") to show the default
+no-match answer.
+
 ## 3:35–4:10 — CI/CD
 
 Show the GitHub repository + latest successful GitHub Actions run `49305675472` (real secret) + published `frameharbour-web` artifact. Explain:
@@ -159,7 +170,7 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
 - [ ] Real photos; no mock, no seed gallery.
 - [ ] Five Logic Apps URIs readable; API connections and native workflow run history shown.
 - [ ] Blob object + Cosmos document for the same asset.
-- [ ] Three advanced features shown (auto/manual inspector, translator, Azure AI Language insights), clearly labelled.
+- [ ] Four advanced features shown (auto/manual inspector, translator, Azure AI Language insights, Custom QnA), clearly labelled.
 - [ ] CI/CD shown only if actually connected/run.
 - [ ] No keys, SAS, trigger signatures, or passwords on screen.
 - [ ] No CW1 slide replay; focused reflection and AI acknowledgment included.

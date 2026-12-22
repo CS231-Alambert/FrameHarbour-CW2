@@ -97,13 +97,13 @@ SAS vs identity). Do not rewrite the core design.
 | P0 | Edit generic AI acknowledgment to true use; include in video and Blackboard declaration |
 | P1 | ✅ **Thumbnail/preview gap closed 2026-12-22**: browser-generated preview under `media/thumbs/`; delete removes both |
 | P1 | Show API connections, native workflow run history, App Insights, GitHub Actions; strengthen “teachability” narrative |
-| P2 | Optional QnA third feature, auto-inspect, auto-deploy bonus, auth/event model — only after P0/P1 secure (see `PRODUCTION-READINESS.md`) |
+| P2 | Optional auto-deploy bonus, auth/event model, batch translate, QnA follow-up prompts — only after P0/P1 secure (see `PRODUCTION-READINESS.md`) |
 | — | Do **not** add in-app video upload; not required by sources; would be a CW1 change/rationale |
 
 ## Hard timeline
 
 - Dec 22–24: real event/photos; decide G1 preview path or limitation; finalise script
-- Dec 25–31: replace/confirm demo photos; rehearse; collect portal/run evidence; optional QnA/auto-inspect only if secure
+- Dec 25–31: replace/confirm demo photos; rehearse; collect portal/run evidence; QnA is live; optional auto-deploy/security only if secure
 - Jan 1–3: record 2 takes; trim <5:00; verify no secrets; AI acknowledgment
 - Jan 4–5: submit early on Blackboard Ultra; verify receipt; buffer
 - Jan 6, 12:00 noon: deadline — do not leave submission to the last hour

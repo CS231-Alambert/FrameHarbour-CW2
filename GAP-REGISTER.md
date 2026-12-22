@@ -22,7 +22,7 @@ remain the requirement sources.
 | # | Item | Status |
 |---|---|---|
 | B1 | Lab 10 (CI/CD) | ✅ `lab10_dump.txt` present; Lab 10 uses Azure DevOps; detailed guidance accepts Git/GitHub Actions → GitHub Actions primary, `azure-pipelines.yml` optional |
-| B2 | Lab 11 (QnA) / Lab 12 (Translator) | ✅ Lab 11/12 present; **QnA not implemented**, but **three** advanced features are live: JPEG inspector Function, Translator Function, and Azure AI Language caption insights (key phrases + sentiment); brief says at least two / "not limited to", so requirement exceeded without QnA |
+| B2 | Lab 11 (QnA) / Lab 12 (Translator) | ✅ **QnA implemented**: Custom QnA project `frameharbour`, deployment `production`, 14 FAQ pairs, Gallery help panel; four advanced features live: JPEG inspector Function, Translator Function, Azure AI Language caption insights, and Custom QnA. `QNA-SETUP.md` documents resources/operations. |
 | B3 | Standalone CW2 rubric | ✅ **Found**: `Coursework 2.docx` table 1 + Handbook `:1091-1200`; earlier claim "no rubric file" was wrong |
 | B4 | Week 10–12 PPT | ✅ present |
 | B5 | Lecturer CW1 explanation video | Present (8:53); CW1-only context; audio not transcribed (no model weights offline); CW2 sources above are primary |
@@ -60,7 +60,7 @@ limitations / post-submission roadmap; do not fake them in the demo.
 - Five native Logic Apps with real Blob/Cosmos connectors; API connections Connected.
 - Blob + Cosmos real resources; DIPS Blob-first order; `X-Event-ID`; CORS/OPTIONS.
 - Full browser CRUD + inspect + translate tested on native architecture.
-- Three advanced features: JPEG inspector Function (auto-inspect after upload + manual), Azure AI Translator Function, Azure AI Language caption insights Function (key phrases + sentiment; clickable chips search gallery).
+- Four advanced features: JPEG inspector Function (auto-inspect after upload + manual), Azure AI Translator Function, Azure AI Language caption insights Function (key phrases + sentiment; clickable chips search gallery), and Custom QnA (Gallery help, 14 FAQ pairs, confidence/default answer).
 - CI/CD: GitHub Actions connected; real secret; tests/build/artifact; successful runs.
 - App Insights resource exists (`frameharbour-inspect-20261120`) + Logic Apps run history.
 - `URI-TABLE.md`, `NATIVE-CONNECTORS.md`, `REQUIREMENTS-MATRIX.md`, `HIGHEST-MARKS-ASSESSMENT.md`, evidence.
@@ -71,4 +71,4 @@ limitations / post-submission roadmap; do not fake them in the demo.
 2. C4 closed (real preview path implemented/tested). Decide whether to keep licensed demo photos or replace with own photos.
 3. Rehearse and record ≤5:00 video using `VIDEO-PLAN.md`/`VIDEO-SCRIPT.md`; include AI acknowledgment + focused reflection.
 4. Submit early (deadline 6 Jan 2027, 12:00 noon; ~15 days from 22 Dec). SAS valid to 2027-01-21.
-5. Optional only after the above: auto-run inspect after upload, QnA third feature, auto-deploy bonus, auth/event model.
+5. Optional only after the above: auto-deploy bonus, auth/event model, batch translate, QnA follow-up prompts.

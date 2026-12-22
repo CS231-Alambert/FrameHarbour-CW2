@@ -1,0 +1,10 @@
+{
+  "name": "frameharbour-qna",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Custom Question Answering FAQ function for FrameHarbour",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  }
+}

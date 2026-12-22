@@ -37,7 +37,7 @@ services.
 | L5 | **No monitoring alerts / SLOs / dashboards** | App Insights + run history exist but no alert rules, availability tests, dashboards or on-call ownership | Alert on failure rate/latency, availability tests, budget alerts, dashboard | Can show App Insights/run history in video as Azure usage depth; alerts optional. |
 | L6 | **CI/CD builds artifact but does not auto-deploy** | Successful build/test/artifact, but `$web` is uploaded manually; no separate dev/prod environments | Optional GitHub Actions deploy job using OIDC/SP or deployment token; staging slot/env; rollback | Automatic deployment is a **bonus**, not required for full marks (CW2 brief). Don't destabilize CI before recording. |
 | L7 | **Native create is not atomic across two Blob writes + Cosmos** | Failure after Blob uploads can orphan blobs; no reconciliation job; no ETag on UIPS (last-write-wins) | Compensation/reconcile job; idempotency keys; ETag/If-Match; expired orphan cleanup | CW1 acknowledges non-atomic stores/manual reconciliation; state honestly. 404/409 error branches now added. |
-| L8 | **Advanced features coverage / limitations** | Three live features: inspector (now auto after upload), Translator, Azure AI Language insights (key phrases + sentiment). QnA FAQ (Lab 11) not implemented; no batch translate; insights currently English (`language=en`), no AI-generated text. | Optional QnA/batch translate/confidence UI; retain honest scope. | Three features exceed "multiple"; no need to risk QnA before submission. |
+| L8 | **Advanced features coverage / limitations** | Four live features: inspector (auto + manual), Translator, Azure AI Language insights, and Custom QnA FAQ (14 pairs, `language=en`, confidence/default answer). Limitations: no batch translate; insights/QnA English only; QnA is a curated FAQ, not a generative chatbot; Functions are anonymous. | Batch translate; multilingual QnA; QnA follow-up prompts; auth on Functions. | Four features exceed "multiple"; QnA adds real Lab 11 coverage and is integrated in Gallery help. |
 | L9 | **No automated browser E2E in CI** | Interaction audit was manual Edge/CDP; local unit/mock/cloud smoke automated | Playwright/Puppeteer E2E in CI against staging; accessibility audit | Manual interaction audit documented in `INTERACTION-SPEC.md`; acceptable for CW2. |
 | L10 | **Access contact requires config** | `contactEmail` empty → email/contact controls hidden; out-of-band only | Set real contact; real access-request workflow with approval/expiry | Hidden until real email configured; no fake control. |
 | L11 | **Demo data / privacy** | 51 licensed Unsplash demo wedding photos, captions `Demo · ...`, demo venue Belfast; not client data | Own photos + consent; privacy policy; retention; no client PII | Disclose as licensed demo photos; replace if own photos available. |
@@ -76,7 +76,7 @@ services.
 - Dynamic SAS rewrite without fallback/rollback; current static SAS is valid to
   2027-01-21 and documented.
 - In-app video upload (not required; CW1 media is JPEG).
-- QnA third advanced feature unless everything else is done and tested.
+- QnA is now implemented (fourth advanced feature); avoid expanding it into a generative chatbot — curated FAQ + confidence is enough.
 - Overclaim "production-ready/secure" in the video; present it as a **deployed
   cloud-native CW1 implementation with explicit limitations and a launch roadmap**.
 
@@ -86,7 +86,7 @@ services.
 |---|---|---|
 | Implementation 35% | exceptional, all components expertly integrated, teachable | One asset lifecycle across native connectors, previews, 404 contract, non-destructive tests, real UI controls; explain failures/limitations |
 | Azure Resources 35% | masterful use, flawless deployment/integration, teachable | Show live RG, API connections, native run history, App Insights, CI; explain Blob vs Cosmos roles, private media, key boundaries |
-| Advanced Features 20% | expert integration, significant value | Auto-inspector writes metadata via UIPS; Translator server-side; Azure AI Language insights extract key phrases/sentiment and drive gallery search; all on same assets |
+| Advanced Features 20% | expert integration, significant value | Auto-inspector writes metadata via UIPS; Translator server-side; Azure AI Language insights extract key phrases/sentiment and drive gallery search; Custom QnA answers client FAQ in Gallery help with confidence/default-answer; all integrated in the same SPA |
 | Video 10% | exemplary, publishable, clearly structured, teachable | 4:30–4:55 narrative, face, real data, clear problem→architecture→lifecycle→advanced→CI→limitations/reflection→AI acknowledgment |
 
 **Bottom line:** aim for a *credible, honest launch-ready implementation* and
