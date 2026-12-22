@@ -94,6 +94,23 @@ recorded as an explicit rationale. Do not infer it from the generic word
   EventLens draft**, not the final deck.
 - Full reading guide: `../cw1-build/CW1-SOURCES-GUIDE.md`.
 
+
+### 2.2 What data CW2 should use — CW1 data vs runtime assets
+
+**CW1's dataset is demand evidence, not application data.**
+
+| Layer | CW1 source | What CW2 should do | Do NOT do |
+|---|---|---|---|
+| Public demand evidence | ONS, *Marriages and civil partnerships in England and Wales: 2023*: 41.9% of marriages on a Saturday, 14.3% in August (CW1 slide 3; reference slide 14) | In the opening/architecture narrative, cite it once as the reason for bursty, fixed-date ingest and serverless/consumption design. It justifies the use case and scalability choices. | Do not import ONS tables into Cosmos, Blob or the gallery; do not call it a photo dataset; do not treat it as runtime app data. |
+| Runtime media | CW1 media = high-resolution JPEG originals; photographer previews | Upload real JPEG photos to Blob `media/originals/{eventID}/` and previews to `media/thumbs/{eventID}/`; show them in gallery and through CRUD. Current demo set: 4 licensed Unsplash wedding/event JPEGs, uploaded and inspected (see `../demo-assets/photos/SOURCES.md`). Own photos are better if available; 10–20 is a useful scale if you have them, but 4 is enough to demonstrate the flow. | Do not use test fixture/mock seed as final gallery; do not claim stock/client photos are your own; do not put the submission video in the app. |
+| Metadata | CW1 slide 7 asset document: `id`, `eventID`, `eventName`, `eventDate`, `fileName`, `fileLocator`, `filePath`, `thumbPath`, `sizeBytes`, `contentType`, `width/height`, `userID`, `userName`, `uploadedAt`, `caption`, `status` | Use the same schema/partition key `/eventID`; current native docs include those fields plus `thumbFilePath`. Event name/date/venue are config/demo values; current `FrameHarbour Demo Event`, `2026-11-20`, demo venue `Belfast`. | Do not invent client names/real venue; do not change schema/partition key without rationale. |
+| GitHub | Not in CW1 data/references; it is CW2 CI/CD (brief/Lab 10; GitHub Actions allowed by detailed guidance) | Use your repo `CS231-Alambert/FrameHarbour-CW2` for source/CI; show successful Actions run. | Do not claim GitHub is a dataset or copied asset source. |
+| Belfast | Not in final CW1. Only early draft example `evt-2026-09-12-belfast` / "The Glasshouse, Belfast"; removed before submission | Current `venue: Belfast` is a **demo label only**; if you keep it, don't present ONS England & Wales stats as Belfast-specific data. For Northern Ireland-specific demand evidence you would need NISRA/another citable source; not required for CW2. | Do not cite a "Belfast dataset" or the deleted Glasshouse example; do not claim ONS figures describe Belfast. |
+
+**What to use, in one sentence:** use the same wedding/event photography scenario and CW1 schema
+for the app; use **real uploaded JPEGs + metadata** as runtime data (current 4 licensed demo
+photos), **ONS only as cited demand rationale**, and **GitHub only for code/CI/CD**.
+
 ---
 
 ## 3. What “highest marks” means in the CW2 rubric
