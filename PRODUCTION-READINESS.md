@@ -40,17 +40,17 @@ services.
 | L8 | **Advanced features are modest** | JPEG inspector + caption translator; no QnA; inspect is manual; translation requires Save | Auto-inspect after upload; batch translate; QnA FAQ (Lab 11); confidence/error metrics | Two features satisfy "multiple"; QnA optional/portal-heavy. Don't add unverified third feature now. |
 | L9 | **No automated browser E2E in CI** | Interaction audit was manual Edge/CDP; local unit/mock/cloud smoke automated | Playwright/Puppeteer E2E in CI against staging; accessibility audit | Manual interaction audit documented in `INTERACTION-SPEC.md`; acceptable for CW2. |
 | L10 | **Access contact requires config** | `contactEmail` empty → email/contact controls hidden; out-of-band only | Set real contact; real access-request workflow with approval/expiry | Hidden until real email configured; no fake control. |
-| L11 | **Demo data / privacy** | 12 licensed Unsplash demo wedding photos, captions `Demo · ...`, demo venue Belfast; not client data | Own photos + consent; privacy policy; retention; no client PII | Disclose as licensed demo photos; replace if own photos available. |
+| L11 | **Demo data / privacy** | 51 licensed Unsplash demo wedding photos, captions `Demo · ...`, demo venue Belfast; not client data | Own photos + consent; privacy policy; retention; no client PII | Disclose as licensed demo photos; replace if own photos available. |
 | L12 | **SAS/secret rotation & cost guard** | SAS expires 2027-01-21; secrets in API connections/Function settings; no rotation policy; resources left running | Rotation runbook, budget alerts, cost review, deletion/archival policy | SAS valid past deadline; mention manual rotation; budget alerts optional. |
 
 ## 3. Recommended order for the remaining ~14 days
 
 ### Must do (highest marginal score)
 
-1. **Record the ≤5 min video** using the current live system (12 photos,
+1. **Record the ≤5 min video** using the current live system (51 photos,
    previews, native workflows, inspect/translate, CI, 404 contract, limitations,
    focused reflection, AI acknowledgment).
-2. **Keep the data set**: 12 licensed demo photos are uploaded/inspected; replace
+2. **Keep the data set**: 51 licensed demo photos are uploaded/inspected; replace
    with own photos only if available and quick; don't restart data churn.
 3. **Use launch-readiness in the narrative** — not by adding unverified services:
    - "I chose managed serverless resources, kept keys in API connections, made

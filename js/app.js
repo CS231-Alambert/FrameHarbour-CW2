@@ -369,7 +369,11 @@
     var meta = [formatDate(date), venue].filter(Boolean).join(' · ') || 'Event metadata comes from the RAI documents';
     $el.eventTitle.text(title);
     $el.eventMeta.text(meta);
-    $el.eventCounts.text(state.assets.length + (state.assets.length === 1 ? ' photo' : ' photos'));
+    var totalBytes = state.assets.reduce(function (sum, asset) { return sum + (Number(asset.sizeBytes) || 0); }, 0);
+    $el.eventCounts.text(
+      state.assets.length + (state.assets.length === 1 ? ' photo' : ' photos') +
+      (totalBytes ? ' · ' + formatBytes(totalBytes) + ' originals' : '')
+    );
     $el.footerEvent.text(title + (date ? ' · ' + formatDate(date) : ''));
     document.title = 'FrameHarbour — ' + title;
 
@@ -588,54 +592,123 @@
     });
   }
 
-  function uploadAsset(event) {
-    event.preventDefault();
-    var file = $el.fileInput[0] && $el.fileInput[0].files[0];
-    if (!file) {
-      setStatus($el.uploadStatus, 'Choose a JPEG file first.', 'error');
+  function inspectAndPersist(asset) {
+    if (!String(CFG.inspectUrl || '').trim()) return Promise.resolve(asset);
+    var media = mediaUrl(asset, false);
+    if (!media) return Promise.resolve(asset);
+    var url = String(CFG.inspectUrl).replace(/\/+$/, '') + '?url=' + encodeURIComponent(media);
+    return new Promise(function (resolve, reject) {
+      $.ajax({ url: url, method: 'GET', headers: { Accept: 'application/json' }, timeout: 30000 })
+        .done(function (data) {
+          var payload = unwrap(data);
+          if (!payload || !payload.width || !payload.height) {
+            reject(new Error('Inspector returned no dimensions'));
+            return;
+          }
+          updateAsset(asset.id, {
+            width: payload.width,
+            height: payload.height,
+            sizeBytes: payload.sizeBytes || asset.sizeBytes,
+            contentType: payload.contentType || asset.contentType
+          }).then(function (updated) {
+            resolve($.extend({}, asset, updated || {}));
+          }).catch(reject);
+        })
+        .fail(function (xhr, status, error) {
+          reject(new Error('Automatic inspect failed: ' + (error || status)));
+        });
+    });
+  }
+
+  function uploadFiles(files) {
+    var valid = [];
+    var rejected = [];
+    files.forEach(function (file) {
+      if (!/^image\/jpeg$/i.test(file.type) && !/\.jpe?g$/i.test(file.name)) rejected.push(file.name + ': not JPEG');
+      else if (file.size > MAX_IMAGE_BYTES) rejected.push(file.name + ': over 20 MB');
+      else valid.push(file);
+    });
+    if (!valid.length) {
+      setStatus($el.uploadStatus, rejected.join('; ') || 'Choose JPEG files first.', 'error');
       return;
     }
-    if (!/^image\/jpeg$/i.test(file.type) && !/\.jpe?g$/i.test(file.name)) {
-      setStatus($el.uploadStatus, 'The CW1 design is JPEG-only. Choose a .jpg or .jpeg file.', 'error');
+    if (valid.length > 50) {
+      setStatus($el.uploadStatus, 'Please upload at most 50 files per batch.', 'error');
       return;
     }
 
-    if (file.size > MAX_IMAGE_BYTES) {
-      setStatus($el.uploadStatus, 'JPEG is too large. Maximum size is 20 MB.', 'error');
-      return;
-    }
-
-    var fileName = String($el.fileNameInput.val() || '').trim() || file.name;
+    var single = valid.length === 1;
+    var customName = String($el.fileNameInput.val() || '').trim();
+    var customCaption = String($el.uploadCaption.val() || '').trim();
+    var uploaded = [];
+    var failed = rejected.slice();
+    var inspectFailed = 0;
+    var inspected = 0;
+    var chain = Promise.resolve();
     $el.uploadBtn.prop('disabled', true);
-    setStatus($el.uploadStatus, 'Preparing a preview for ' + fileName + '…');
-    makeThumbnail(file).then(function (thumbBlob) {
-      var formData = new FormData();
-      formData.append('File', file);
-      formData.append('Thumb', thumbBlob, 'preview.jpg');
-      formData.append('fileName', fileName);
-      formData.append('eventID', CFG.event.id);
-      formData.append('eventName', CFG.event.name || '');
-      formData.append('eventDate', CFG.event.date || '');
-      formData.append('userID', (CFG.user && CFG.user.id) || '');
-      formData.append('userName', (CFG.user && CFG.user.name) || '');
-      formData.append('contentType', 'image/jpeg');
-      formData.append('sizeBytes', String(file.size || 0));
-      formData.append('caption', String($el.uploadCaption.val() || '').trim());
-      setStatus($el.uploadStatus, 'Uploading ' + fileName + ' and its preview…');
-      return createAsset(formData);
-    }).then(function (created) {
-      var createdId = created && (created.id || pick(created, ['id']));
-      setStatus($el.uploadStatus, 'Uploaded ' + fileName + '. Refreshing gallery.', 'success');
+
+    valid.forEach(function (file, i) {
+      chain = chain.then(function () {
+        var fileName = single ? (customName || file.name) : file.name;
+        var caption = single ? customCaption : '';
+        setStatus($el.uploadStatus, 'Preparing preview ' + (i + 1) + '/' + valid.length + ': ' + fileName + '…');
+        return makeThumbnail(file).then(function (thumbBlob) {
+          var formData = new FormData();
+          formData.append('File', file);
+          formData.append('Thumb', thumbBlob, 'preview.jpg');
+          formData.append('fileName', fileName);
+          formData.append('eventID', CFG.event.id);
+          formData.append('eventName', CFG.event.name || '');
+          formData.append('eventDate', CFG.event.date || '');
+          formData.append('userID', (CFG.user && CFG.user.id) || '');
+          formData.append('userName', (CFG.user && CFG.user.name) || '');
+          formData.append('contentType', 'image/jpeg');
+          formData.append('sizeBytes', String(file.size || 0));
+          formData.append('caption', caption);
+          setStatus($el.uploadStatus, 'Uploading ' + (i + 1) + '/' + valid.length + ': ' + fileName + '…');
+          return createAsset(formData);
+        }).then(function (created) {
+          var createdId = created && (created.id || pick(created, ['id']));
+          if (!createdId) throw new Error('IUPS returned no id');
+          uploaded.push({ id: String(createdId), fileName: fileName });
+          // Advanced feature integrated into upload: inspect and persist real
+          // dimensions immediately; failure here does not fail the upload.
+          return inspectAndPersist(normalizeAsset(created)).then(function () {
+            inspected += 1;
+          }).catch(function () {
+            inspectFailed += 1;
+          });
+        }).catch(function (error) {
+          failed.push(file.name + ': ' + error.message);
+        });
+      });
+    });
+
+    chain.then(function () {
       $el.uploadForm[0].reset();
-      showToast('Uploaded ' + fileName);
+      var message = uploaded.length
+        ? 'Uploaded ' + uploaded.length + ' asset' + (uploaded.length === 1 ? '' : 's') + ' · auto-inspected ' + inspected
+        : 'Upload failed';
+      if (inspectFailed) message += ' · ' + inspectFailed + ' inspect fallback (use Inspect image)';
+      if (failed.length) message += ' · ' + failed.length + ' failed: ' + failed.join('; ');
+      setStatus($el.uploadStatus, message, uploaded.length ? 'success' : 'error');
+      showToast(uploaded.length ? 'Uploaded ' + uploaded.length + ' asset' + (uploaded.length === 1 ? '' : 's') : 'Upload failed', !uploaded.length);
       loadAssets();
-      if (createdId) selectAsset(String(createdId));
-    }).catch(function (error) {
-      setStatus($el.uploadStatus, error.message, 'error');
-      showToast(error.message, true);
+      if (uploaded.length === 1) selectAsset(uploaded[0].id);
     }).finally(function () {
       $el.uploadBtn.prop('disabled', false);
     });
+  }
+
+  function uploadAsset(event) {
+    event.preventDefault();
+    var input = $el.fileInput[0];
+    var files = input && input.files ? Array.prototype.slice.call(input.files) : [];
+    if (!files.length) {
+      setStatus($el.uploadStatus, 'Choose a JPEG file first.', 'error');
+      return;
+    }
+    uploadFiles(files);
   }
 
   function saveAsset() {
@@ -874,6 +947,27 @@
     });
     $('#downloadSelected').on('click', downloadSelected);
     $el.uploadForm.on('submit', uploadAsset);
+    var uploadCard = document.getElementById('uploadCard');
+    var uploadDrop = document.getElementById('uploadDrop');
+    ['dragenter', 'dragover'].forEach(function (name) {
+      uploadDrop.addEventListener(name, function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        uploadCard.classList.add('dragging');
+      });
+    });
+    uploadCard.addEventListener('dragleave', function (event) {
+      if (!uploadCard.contains(event.relatedTarget)) uploadCard.classList.remove('dragging');
+    });
+    uploadCard.addEventListener('drop', function (event) {
+      event.preventDefault();
+      uploadCard.classList.remove('dragging');
+      if ($el.uploadBtn.prop('disabled')) return;
+      var files = event.dataTransfer && event.dataTransfer.files
+        ? Array.prototype.slice.call(event.dataTransfer.files)
+        : [];
+      if (files.length) uploadFiles(files);
+    });
     $el.saveAssetBtn.on('click', saveAsset);
     $el.deleteAssetBtn.on('click', removeAsset);
     $el.translateBtn.on('click', translateCaption);

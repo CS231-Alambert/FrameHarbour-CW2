@@ -20,7 +20,7 @@ window.FRAMEHARBOUR_CONFIG = {
   user: { id: 'local-user', name: 'Local user' },
   inspectUrl: 'http://localhost:7071/api/inspect',
   translateUrl: '',
-  pageSize: 6,
+  pageSize: 12,
   contactEmail: '',
   requestTimeoutMs: 30000
 };

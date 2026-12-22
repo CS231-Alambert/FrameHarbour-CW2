@@ -12,7 +12,7 @@ remain the requirement sources.
 |---|---|---|---|---|
 | A1 | **No recorded video** | Critical — video is the only submission | Script/plan ready; no recording | Record 4:30–4:55, camera on, show CRUD + resources + URIs + advanced + CI + limitations/reflection/AI |
 | A2 | **GitHub Actions run** | ✅ Resolved | Runs `49304677815`, `49304806247`, `49305675472` succeeded with real `FRAMEHARBOUR_CONFIG`; artifact `frameharbour-web`. Repo: https://github.com/CS231-Alambert/FrameHarbour-CW2 | Show latest success + artifact in video |
-| A3 | **Real photos + real event data** | Critical for "real deployment" and video | ✅ **12 licensed Unsplash demo JPEGs** staged in `../demo-assets/photos/` with `SOURCES.md` + `DATA-MANIFEST.csv`, all uploaded (6,301,799 B originals; 632,524 B previews; 12 docs; all inspected; 6→12 Load more); captions `Demo · ...`. Event still `FrameHarbour Demo Event`/`evt-cw2-demo`, demo venue `Belfast`. Not student's own photos | Prefer replacing with own JPEGs + real event values; if retaining, disclose licensed Unsplash demo photos in video |
+| A3 | **Real photos + real event data** | Critical for "real deployment" and video | ✅ **51 licensed Unsplash demo JPEGs** staged in `../demo-assets/photos/` with `SOURCES.md` + `DATA-MANIFEST.csv`, all uploaded (46,005,453 B originals; 3,002,431 B previews; 51 docs; all inspected; 12/page 12→24→36→48→51; bulk upload/drag-drop/auto-inspect); captions `Demo · ...`. Event still `FrameHarbour Demo Event`/`evt-cw2-demo`, demo venue `Belfast`. Not student's own photos | Prefer replacing with own JPEGs + real event values; if retaining, disclose licensed Unsplash demo photos in video |
 | A4 | **Record from current live deployment** | High | Site/metadata checked 2026-12-22: live site 200, 5 native workflows, 2 connected API connections, Functions only inspect/translate | Use current resource names/URLs only; never show old `frameharbour-rg` resources |
 | A5 | **AI acknowledgment** | High (declaration + academic integrity) | Generic wording in `HIGHEST-MARKS-ASSESSMENT.md §7`; closing section added to `VIDEO-SCRIPT.md` | Edit to true use, say it in video, repeat in Blackboard declaration/comment |
 | A6 | **CW1 feedback: focused reflection** | Medium (video quality; CW1 feedback) | Video script now has a focused reflection on resource boundaries, orphan window, SAS vs identity | Rehearse naturally; don't overrun |
@@ -36,7 +36,7 @@ remain the requirement sources.
 | C3 | Static read-only 30-day SAS, not per-asset/per-event signed URL | CW1 limit acknowledged; browser carries one read SAS; no identity service | State as capability access, not authentication; keys stay server-side |
 | C4 | **Preview/thumbnail implementation** | ✅ Resolved 2026-12-22: browser `makeThumbnail` generates max-720 px JPEG preview; IUPS writes original + preview; `thumbPath` uses `/media/thumbs/...`; DIPS deletes original, preview and document. No server-side transcoding. CW1 said photographer-exported previews; browser generation is a minor implementation difference | Explain in video if useful; data model and paths now have real preview objects |
 | C5 | No identity service / roles | CW1 limitation, outside Labs 1–6; no auth in app/Functions | Must not claim authenticated private access; state in limitations |
-| C6 | Demo event / licensed stock photos | Gallery has **12** licensed Unsplash demo photos under `FrameHarbour Demo Event`, demo venue `Belfast`, captions `Demo · ...`; read SAS renewed to 2027-01-21T08:27Z. Final CW1 removed the earlier fabricated `The Glasshouse, Belfast`; venue now only a demo configuration value | If retaining, disclose licensed demo photos/demo venue in video; preferably replace with own photos/real event before recording |
+| C6 | Demo event / licensed stock photos | Gallery has **51** licensed Unsplash demo photos under `FrameHarbour Demo Event`, demo venue `Belfast`, captions `Demo · ...`; read SAS renewed to 2027-01-21T08:27Z. Final CW1 removed the earlier fabricated `The Glasshouse, Belfast`; venue now only a demo configuration value | If retaining, disclose licensed demo photos/demo venue in video; preferably replace with own photos/real event before recording |
 | C7 | No in-app video upload | CW1 deck media = high-resolution JPEG; CW2 brief = images/files; "video" in sources = recorded submission (detailed guidance `:67-71`) | **Not a gap.** Do not add video upload unless teacher gives an explicit new written requirement; see `HIGHEST-MARKS-ASSESSMENT.md §2` |
 | C8 | `filePath`/`thumbPath` shapes differ from CW1 schema: `/media/...` and full URL, not `media/...` path | Native Blob `Path`/full URL representation; semantics preserved | Document/explain briefly as implementation detail; optional normalisation later |
 | C9 | 72-hour delivery / 30-day link are not enforced by app logic | 30-day read SAS exists in config; 72h is CW1 business constraint | State as operating/commercial constraint, not enforced access control |
@@ -54,7 +54,7 @@ limitations / post-submission roadmap; do not fake them in the demo.
 
 - Front end adapted from Lab 9 Bootstrap/jQuery; gallery, upload, tabs/search/sort/select/grid/list/detail/edit/delete/cover/load-more.
 - Real thumbnail previews: browser-generated 720 px JPEGs in `/media/thumbs/`; DIPS removes original + preview + document.
-- 12 licensed demo photos live; measured 24 Blob objects (12 originals + 12 previews), 6,934,323 B total; 12 Cosmos docs all inspected; pagination 6→12 verified.
+- 51 licensed demo photos live; measured 102 Blob objects (51 originals + 51 previews), 49,007,884 B total (46,005,453 B originals + 3,002,431 B previews); 51 Cosmos docs all inspected; 12/page 12→24→36→48→51 verified; bulk upload, drag-drop and auto-inspect verified.
 - Missing-asset RIPS/UIPS/DIPS now return 404 (not 502); UIPS replace failure → 409; cloud smoke includes 404 contract and preserves existing gallery IDs.
 - All visible controls (tabs, search, sort, select, downloads, nav, details, upload validation, contact visibility) audited; see `INTERACTION-SPEC.md`.
 - Five native Logic Apps with real Blob/Cosmos connectors; API connections Connected.
@@ -67,7 +67,7 @@ limitations / post-submission roadmap; do not fake them in the demo.
 
 ## E. Recommended order now
 
-1. Replace demo event with real photos/event values if available; otherwise keep/labelled 12 licensed demo photos.
+1. Replace demo event with real photos/event values if available; otherwise keep/labelled 51 licensed demo photos.
 2. C4 closed (real preview path implemented/tested). Decide whether to keep licensed demo photos or replace with own photos.
 3. Rehearse and record ≤5:00 video using `VIDEO-PLAN.md`/`VIDEO-SCRIPT.md`; include AI acknowledgment + focused reflection.
 4. Submit early (deadline 6 Jan 2027, 12:00 noon; ~15 days from 22 Dec). SAS valid to 2027-01-21.

@@ -58,11 +58,11 @@ sees the video; do not submit these files.
 
 | Location | Content |
 |---|---|
-| `..\demo-assets\photos\` (sibling of project, not in GitHub) | 12 licensed Unsplash wedding/event JPEGs, `SOURCES.md`, `DATA-MANIFEST.csv`, `gallery-preview.png` |
-| Azure Blob `frameharbour20261120/media/` | 12 originals (`originals/evt-cw2-demo/...`) + 12 previews (`thumbs/evt-cw2-demo/...`) |
-| Azure Cosmos `frameharbour/assets` | 12 asset documents, `/eventID` = `evt-cw2-demo` |
+| `..\demo-assets\photos\` (sibling of project, not in GitHub) | 51 licensed Unsplash wedding/event JPEGs, `previews/`, `SOURCES.md`, `DATA-MANIFEST.csv`, `gallery-preview.png` |
+| Azure Blob `frameharbour20261120/media/` | 51 originals (`originals/evt-cw2-demo/...`) + 51 previews (`thumbs/evt-cw2-demo/...`) |
+| Azure Cosmos `frameharbour/assets` | 51 asset documents, `/eventID` = `evt-cw2-demo` |
 
-The 12 photos are **demo media**, not files that must be committed to the repo.
+The 51 photos are **demo media**, not files that must be committed to the repo.
 They are already uploaded/inspected in Azure. If you use your own photos, upload
 them through the live UI and keep a source/manifest record; do not commit client
 photos.

@@ -100,9 +100,12 @@
         <h2 id="uploadHeading">Upload photos</h2>
         <form id="uploadForm">
           <div class="mb-3">
-            <label class="form-label" for="fileInput">JPEG file</label>
-            <input class="form-control form-control-sm" id="fileInput" type="file" accept="image/jpeg" required>
-            <div class="form-text">JPEG only · browser-generated preview saved to <code>thumbs/</code>.</div>
+            <label class="form-label" for="fileInput">JPEG files</label>
+            <div class="upload-drop" id="uploadDrop">
+              <input class="form-control form-control-sm" id="fileInput" type="file" accept="image/jpeg" multiple required>
+              <div class="form-text">JPEG only · one or many · preview generated in your browser and saved to <code>thumbs/</code>.</div>
+              <div class="drop-hint">or drag &amp; drop JPEG files here</div>
+            </div>
           </div>
           <div class="mb-3">
             <label class="form-label" for="fileNameInput">File name</label>
@@ -111,6 +114,7 @@
           <div class="mb-3">
             <label class="form-label" for="uploadCaption">Caption</label>
             <textarea class="form-control form-control-sm" id="uploadCaption" rows="2" maxlength="180" placeholder="Optional caption"></textarea>
+            <div class="form-text">For multiple files: own names + empty captions are used.</div>
           </div>
           <button id="uploadBtn" class="btn btn-primary btn-sm" type="submit">Add files</button>
           <p id="uploadStatus" class="form-status" role="status"></p>

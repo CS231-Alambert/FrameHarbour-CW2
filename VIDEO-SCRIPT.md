@@ -75,12 +75,12 @@ State the native implementation:
 
 ## 1:20–2:55 — Live CRUD demonstration (show the URI table)
 
-Use the live gallery (currently 12 licensed Unsplash demo photos, 4×1400 px +
-8×2400 px; captions `Demo · ...`; replace with your own if available and say so).
+Use the live gallery (currently 51 licensed Unsplash demo photos; 4×1400 px +
+47×2400 px; captions `Demo · ...`; replace with your own if available and say so).
 Keep the five URIs visible.
 
 1. **IUPS**: upload a JPEG; show `POST /assets`, `201`, new card appears.
-2. **RAI**: refresh/show `GET /assets?eventID=...`, returned array; show `6 of 12`, Load more → `12 of 12`; Published filter still 12.
+2. **RAI**: refresh/show `GET /assets?eventID=...`, returned array; show `12 of 51`, Load more → `24 → 36 → 48 → 51`; Published filter returns all; search `rings` → 3 matches (optional).
 3. **RIPS**: open the card; show `GET /assets/{id}` with `X-Event-ID`.
 4. **UIPS**: edit the caption; show `PUT /assets/{id}` with `X-Event-ID`, `200`, updated card.
 5. **DIPS**: delete; show `DELETE /assets/{id}` with `X-Event-ID`, `204`; card disappears.
@@ -126,7 +126,7 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
   the real preview URL, not the original.
 - If retaining the current gallery: state that the four photos are **licensed
   Unsplash demo photographs**, not client work (captions say `Demo · ...`);
-  current set has 12 originals + 12 previews, 6.3 MB original bytes.
+  current set has 51 originals + 51 previews: 46.0 MB originals, 3.0 MB previews.
 
 ## 4:40–4:55 — Close (face visible)
 

@@ -204,3 +204,32 @@ in the browser.
   unreliable and broke valid uploads; the working upload path was restored and
   retested. Front-end validation and input contract remain; server validation is
   listed as a launch gap (L3), not claimed as implemented.
+
+## Dataset expanded to 51 high-resolution photos + batch upload + auto-inspect (2026-12-22)
+
+- Added 39 more licensed Unsplash wedding/event photographs at 2400 px
+  (2400×1591–2400×4265; 249,544 B–2,625,958 B each), authored by named Unsplash
+  photographers. Combined with the previous 12 → **51 originals**.
+- Live Cosmos: **51 documents**, every one inspected through the Function and
+  saved via UIPS with real width/height (no `0×0` left).
+- Live Blob `media`: **51 originals = 46,005,453 B; 51 previews = 3,002,431 B;
+  102 objects total = 49,007,884 B**. Local `previews/` contains 51 JPEG
+  derivatives (3,038,951 B) for reproduction.
+- `DATA-MANIFEST.csv` now has 51 rows with actual width/height/bytes, CDN source
+  URLs, author/author profile URLs where resolved (honest unresolved entries
+  for old set), license, access date, caption and modification note.
+- Gallery `pageSize` changed 6 → **12**. Browser-verified pagination:
+  `Showing 12 of 51` → 24 → 36 → 48 → 51 (Load more hides at 51); search `rings`
+  → 3 of 3; hero shows `51 photos · 43.9 MB originals`; 51/51 docs inspected.
+- **Bulk upload + drag-and-drop** implemented: file input `multiple`, up to 50
+  files per batch, per-file sequential progress, single-file custom name/caption
+  retained, bulk uses own filenames + empty captions. Tested via browser: 2 files
+  → `Uploaded 2 assets · auto-inspected 2`; drag-drop via DataTransfer → 1 asset,
+  `auto-inspected 1`; all test assets deleted; gallery restored to 51.
+- **Auto-inspect integrated into upload**: each successful native IUPS asset is
+  immediately sent to the Function inspector and updated through UIPS with
+  actual width/height/size/contentType; if inspection fails, upload still
+  succeeds and UI says to use the manual Inspect button. Bulk/drop tests:
+  320×200 written without manual clicks.
+- Test assets `bulk-a.jpg`, `bulk-b.jpg`, `drag-test.jpg` deleted via DIPS (204);
+  RAI 51 after cleanup, 0 uninspected.
