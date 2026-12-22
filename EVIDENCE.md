@@ -131,3 +131,23 @@ in the browser.
   document `status` field (UIPS-editable).
 - Gallery screenshot: `../demo-assets/gallery-preview.png`; sources:
   `../demo-assets/photos/SOURCES.md`.
+
+## Dataset expanded to 12 high-resolution demo photos (2026-12-22)
+
+- Added 8 more licensed Unsplash wedding/event photographs at 2400 px (originals
+  168,435 B–1,684,350 B; portrait 2400×3600; others 2400×1551–1602). Original 4
+  remain 1400 px; all are labelled `Demo · ...`.
+- Live Cosmos: **12 documents**, all inspected via Function + UIPS with real
+  dimensions (1400×933, 1400×935, 1400×933, 1400×933; 2400×1600, 2400×1600,
+  2400×1602, 2400×1551, 2400×1600, 2400×1600, 2400×3600, 2400×1600).
+- Blob `media`: **12 originals = 6,301,799 B; 12 previews = 632,524 B; 24 objects
+  total = 6,934,323 B**. Previews are max 720 px (portrait 480×720); reduction
+  ≈90% vs originals (632,524 / 6,301,799 ≈ 10%).
+- Pagination/filter verified in browser: initial `Showing 6 of 12`;
+  Load more → `Showing 12 of 12` and button hidden; Published tab → 6 of 12
+  (first page) / 12 total; Draft → `0 of 0` with empty-state message.
+- Manifest: `../demo-assets/photos/DATA-MANIFEST.csv` (12 rows, actual bytes,
+  dimensions, source URL, captions, license, accessed date, modification note);
+  `SOURCES.md` updated. Updated screenshot: `../demo-assets/gallery-preview.png`.
+- Sources are still stock (Unsplash License), not the student's own event; if
+  retained, disclose in video; own photos remain preferable.

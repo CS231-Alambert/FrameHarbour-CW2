@@ -65,7 +65,7 @@ and not recommended for the submission video.
 
 | Asset | Format | Where | How obtained | Needed? |
 |---|---|---|---|---|
-| Gallery images | `.jpg` / `.jpeg`, `image/jpeg` | **Azure Blob `media` + Cosmos docs**, via live upload | Your own event photos preferred; otherwise licensed royalty-free real photos (not watermarked/test fixture) | **Yes — 2–4 real images for demo** |
+| Gallery images | `.jpg` / `.jpeg`, `image/jpeg` | **Azure Blob `media` + Cosmos docs**, via live upload | Your own event photos preferred; otherwise licensed royalty-free real photos (not watermarked/test fixture) | **Yes — 12 licensed demo images now live** (10–20 internal plan; own photos preferred) |
 | Submission video | MP4/Panopto recording, ≤5:00 | **Blackboard Ultra only**, not app/Azure | Record your screen + camera with Panopto/OBS | **Yes — the only submitted item** |
 | Photographer previews (`thumbs/`) | JPEG previews | Only if implementing CW1 thumbnail path | Browser-side preview or manual photographer export | Optional gap (see §5) |
 | In-app MP4 clips | MP4 | Blob/Cosmos | Only if teacher explicitly requires app video scope change | **Not required by current sources** |
@@ -122,7 +122,7 @@ demonstration**.
 
 | Criterion | 80+ descriptor (verbatim summary) | What must be visible / demonstrated | Current evidence | Gap / action |
 |---|---|---|---|---|
-| **Implementation 35%** | “exceptional, innovative implementation with all components expertly integrated and functional, of a standard that could be used to teach others” | One asset through the whole lifecycle; native Logic Apps + Blob + Cosmos + SPA working together; no dead UI; edge cases/limitations handled; design matched or differences explained | Native five-endpoint cloud CRUD + native browser test; 4 licensed demo photos; real 720px previews; inspect/translate/delete pass | No video recording yet; final end-to-end rehearsal; replace demo photos with own if possible |
+| **Implementation 35%** | “exceptional, innovative implementation with all components expertly integrated and functional, of a standard that could be used to teach others” | One asset through the whole lifecycle; native Logic Apps + Blob + Cosmos + SPA working together; no dead UI; edge cases/limitations handled; design matched or differences explained | Native five-endpoint cloud CRUD + native browser test; **12 licensed demo photos** (4×1400 px + 8×2400 px); 12 real 720 px previews; Load more 6→12; status tabs; all 12 inspected; inspect/translate/delete pass | No video recording yet; final end-to-end rehearsal; replace demo photos with own if possible |
 | **Use of Azure Resources 35%** | “masterful use of Azure resources, flawless deployment and integration … could be used to teach others” | Show actual resource group, Storage, Cosmos, five Logic Apps, API connections, Functions, Translator, App Insights/CI; show how they interact; show run history | Live RG has all; API connections Connected; Functions inspect/translate; App Insights exists (`frameharbour-inspect-20261120`); GitHub Actions success | Show resources in video; show native connector run history; optional auto-deploy bonus not required; no dead resources |
 | **Advanced Features 20%** | “advanced features integrated at an expert level, adding significant value … teachable” | Two+ features clearly identified, working on the same asset, and explained why they add value to the use case | JPEG inspector (Functions) updates width/height/size; Translator translates caption server-side; both tested | Make inspect integration stronger if time (e.g., prompt/trigger clarity); do not claim QnA; optional third feature only if time; show both in portal + app |
 | **Video Quality 10%** | “exemplary video of a highly professional, publishable standard, clearly structured, that could be used to teach others” | Face, clear audio, strong opening, logical sections, strong closing reflection, strict ≤5:00, no secrets/test data | No recording yet; `VIDEO-SCRIPT.md` being tightened | Record at 4:30–4:55; include code, resources, URIs, advanced, differences, AI acknowledgment, focused reflection |
@@ -173,7 +173,7 @@ implementation checked 2026-12-22.
 | G3 | Per-event read-only SAS with short expiry; browser gets SAS not keys | Static read-only SAS 30-day in gitignored config; no per-asset signing | **Accepted limitation** | Explain: capability link, 30-day expiry, no identity service; key stays in API connection |
 | G4 | Access request is out-of-band; no fake endpoint | Access card says out of band; contact button uses `mailto:` when `contactEmail` set, otherwise honest toast | Mostly closed | Set real `contactEmail` or leave explicit out-of-band text; never show dead/fake API |
 | G5 | Cover = first asset in RAI; no orphan `cover.jpg` | First asset used as hero cover | ✅ Closed | Mention if relevant |
-| G6 | Real measured bytes/counts, no fake estimates | Gallery now has 4 licensed demo photos (originals 1400px + 720px previews); actual counts/sizes are measurable; labelled Demo, not client data | **Demo set live** | Record actual counts/sizes; replace with own photos if possible; never invent metrics |
+| G6 | Real measured bytes/counts, no fake estimates | Gallery now has **12 licensed demo photos**: 12 originals (6,301,799 B) + 12 previews (632,524 B) = 24 Blob objects / 6,934,323 B; 12 Cosmos docs; all inspected; 6→12 Load more; labelled Demo, not client data | **Demo set live + measured** | Record actual counts/sizes; replace with own photos if possible; never invent metrics |
 | G7 | 72-hour delivery window / 30-day access | 30-day read SAS in config; 72 h is a business constraint, not enforced by app | **Accepted limitation** | State as commercial/operating constraint; no claim of enforcement; optional UI text only |
 | G8 | `filePath` = `media/originals/...`; `thumbPath` = path | Stored `filePath` = `/media/originals/...` (native Blob Path), `thumbPath` = full URL | Minor schema deviation | Explain as connector/native URL representation; or normalise in a future adapter; schema fields and semantics exist |
 
@@ -217,7 +217,7 @@ browser-generated client-side preview (no server-side transcoding).
 
 | Dates (2026–27) | Focus |
 |---|---|
-| Dec 22–24 | Lock media scope; upload/label demo or own photos (done: 4 licensed demo + previews); update script/docs; rehearse |
+| Dec 22–24 | Lock media scope; upload/label demo or own photos (done: 12 licensed demo + previews); update script/docs; rehearse |
 | Dec 25–31 | Close P1 gaps that are low risk; upload real assets; rehearse and collect portal/run evidence |
 | Jan 1–3 | Record 2 takes; pick best; trim <5:00; add AI acknowledgment/reflection; check no secrets |
 | Jan 4–5 | Submit early on Blackboard Ultra; verify upload/receipt; buffer before Jan 6 noon |
@@ -249,9 +249,9 @@ CW1 already distinguishes design assumptions from measured results.
 
 ## 8. Open inputs needed from you
 
-1. **Real JPEG photos / event**: four licensed Unsplash demo photos are staged in
-   `../demo-assets/photos/` and already uploaded, labelled `Demo · ...` with
-   `SOURCES.md`. Prefer replacing with your own 2–4 JPEGs; if keeping them, say
+1. **Real JPEG photos / event**: **12 licensed Unsplash demo photos** are staged in
+   `../demo-assets/photos/` with `SOURCES.md` + `DATA-MANIFEST.csv`, and all 12
+   are uploaded, labelled `Demo · ...`. Prefer replacing with your own 2–4 JPEGs; if keeping them, say
    in the video they are licensed Unsplash demo photographs.
 2. **Contact email** for the Access button (or leave out-of-band text only).
 3. **AI acknowledgment wording** — user chose a generic template; edit before

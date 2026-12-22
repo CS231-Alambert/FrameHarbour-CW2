@@ -32,9 +32,10 @@ submitted; no code, PPT or documentation.
   and doesn't need to be in Azure.
 - No in-app video upload is required by the CW2 brief, the two subtitles, or
   CW1; no dual-media scope change made.
-- **Gallery now has 4 licensed Unsplash demo JPEGs** (staged in
-  `../demo-assets/photos/` with `SOURCES.md`; captions marked `Demo · ...`;
-  demo venue `Belfast` in config; event name `FrameHarbour Demo Event`).
+- **Gallery now has 12 licensed Unsplash demo JPEGs** (staged in
+  `../demo-assets/photos/` with `SOURCES.md` + `DATA-MANIFEST.csv`; 4×1400 px +
+  8×2400 px; captions marked `Demo · ...`; demo venue `Belfast`; event name
+  `FrameHarbour Demo Event`).
   Prefer replacing with own 2–4 JPEGs + real event name/date/venue; if retaining,
   disclose licensed demo photos in the video. Read SAS renewed to
   **2027-01-21T08:27Z** (the earlier SAS expired 2026-12-20; fixed).
@@ -63,9 +64,11 @@ Delete blob (V2) → Delete document (V2). The Function CRUD adapter is gone.
 - Native five-endpoint cloud CRUD pass; native browser flow upload → RIPS →
   UIPS → inspect → translate → delete pass.
 - Thumbnail closure 2026-12-22: browser generates max-720 px preview; IUPS writes
-  original + preview; gallery renders `/media/thumbs/...` (4 images at 720 px);
-  Inspect shows 1400×933; DIPS removed original, preview and document.
-- Gallery populated with 4 **licensed demo photos** (`Demo · ...` captions); no
+  original + preview; gallery renders `/media/thumbs/...`; DIPS removes original,
+  preview and document.
+- Gallery populated with **12 licensed demo photos** (`Demo · ...` captions): 12
+  originals 6,301,799 B + 12 previews 632,524 B; 24 Blob objects; 12 Cosmos docs
+  all inspected; Load more 6→12 verified; Published tab returns 12, Draft 0; no
   claim they are the student's own event.
 - GitHub Actions successful runs: `49304677815`, `49304806247`, `49305675472`
   (latest); artifact `frameharbour-web`.

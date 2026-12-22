@@ -9,7 +9,7 @@ Record one continuous screen + camera take; live deployment is ready.
 | 0:00–0:20 | Camera on, title | Name/ID; FrameHarbour; "deployed solution demonstration, not a CW1 slide replay" |
 | 0:20–0:50 | What was built / Azure resources | Resource group: Storage (`$web` + private `media`), Cosmos `frameharbour/assets` `/eventID`, five native Logic Apps, two API connections, Function App, Translator, App Insights |
 | 0:50–1:25 | Code + native architecture | `js/app.js` five REST calls / `X-Event-ID` / `makeThumbnail`; native workflow JSON: IUPS Create original blob → Create preview blob → Create document (V3); RAI Get all documents (V3); RIPS Get; UIPS Get → Replace; DIPS Get → Delete original blob → Delete preview blob → Delete document (V2) |
-| 1:25–2:55 | Live CRUD on JPEGs | IUPS upload → original + preview in Blob + Cosmos document; RAI refresh; RIPS open detail; UIPS edit caption/status → 200; DIPS delete → 204; show original, preview and document gone; keep five URIs visible (`URI-TABLE.md`) |
+| 1:25–2:55 | Live CRUD on JPEGs | IUPS upload → original + preview in Blob + Cosmos document; RAI refresh, 6 of 12 → Load more 12 of 12; RIPS open detail; UIPS edit caption/status → 200; DIPS delete → 204; show original, preview and document gone; keep five URIs visible (`URI-TABLE.md`) |
 | 2:55–3:35 | Advanced features (20%) | Inspect image: Function JPEG parser fills width/height/size through UIPS; Translate: Azure AI Translator via Function, Welsh caption, save through UIPS; explain value to photographer/client |
 | 3:35–4:10 | CI/CD | GitHub repo, latest successful Actions run `49305675472`, steps, real secret config, tests/build, `frameharbour-web` artifact; native Logic Apps run history + `Connected` API connections |
 | 4:10–4:40 | CW1 differences / limitations / reflection | Regions (policy); native connectors; browser-generated preview (CW1 said photographer export, no server transcoding); static 30-day read SAS not identity; Blob-first orphan window; focused reflection on resource boundaries |
@@ -21,16 +21,16 @@ Record one continuous screen + camera take; live deployment is ready.
 - Keep the five endpoint URIs readable; show one asset in both Blob and Cosmos.
 - Do not show SAS query strings, trigger signatures, account/Cosmos/Translator
   keys, connection strings, or `.local`/`dev/tmp` files on camera.
-- Current gallery: four licensed Unsplash demo JPEGs (`Demo · ...`), not client work; replace with own if available; state licensed demo if retained.
+- Current gallery: 12 licensed Unsplash demo JPEGs (`Demo · ...`): 4×1400 px + 8×2400 px, 24 Blob objects; not client work; replace with own if available; state licensed demo if retained.
 - Show actual resources and actual run history; do not claim undeployed work.
 - Hard stop before **5:00**; trim before uploading.
 
 ## Pre-record checklist
 
 - [ ] Real event name/date/venue set in `js/config.js`; static site redeployed
-- [x] 4 licensed demo JPEGs uploaded (orig 1400px + 720px previews); gallery/Blob/Cosmos populated — replace with own if available
-- [x] Native five-endpoint CRUD + thumbnail preview tested; full rehearsal done twice before recording
-- [ ] Inspect + Translate demonstrated and saved via UIPS
+- [x] 12 licensed demo JPEGs uploaded (4×1400px + 8×2400px originals, 720px previews); gallery/Blob/Cosmos populated; Load more 6→12 verified — replace with own if available
+- [x] Native five-endpoint CRUD + thumbnail preview + 6→12 pagination tested; [ ] full rehearsal done twice before recording
+- [x] All 12 inspected + saved via UIPS; Translate tested and saved
 - [ ] API connections `Connected`; native workflow run history to show
 - [x] GitHub Actions connected and successful (latest run `49305675472`)
 - [ ] `URI-TABLE.md` open/visible; resources names match live RG
