@@ -3,7 +3,9 @@
 Based on the detailed CW2 briefing: only a 5-minute-or-less video is submitted;
 no PPT, documentation or code. The video must show the face, the working
 product, resources, URIs and briefly the code. Target **4:40**. A video under
-5 minutes is not penalised; over 5 minutes loses 10–20%.
+5 minutes is not penalised; over 5 minutes loses 10–20%. The first briefing
+mentioned ±10%, but the later detailed guidance is stricter; hard-stop at
+**5:00**.
 
 > Prerequisites before recording: the live Azure deployment is already rebuilt
 > and GitHub Actions has a successful run with the real secret. Upload real
@@ -29,8 +31,10 @@ Show the resource group/resource list:
 - Storage account: `$web` static website + private `media`
 - Cosmos DB: `frameharbour/assets`, partition key `/eventID`
 - Logic Apps: IUPS, RAI, RIPS, UIPS, DIPS
+- API connections: `frameharbour-blob-conn`, `frameharbour-cosmos-conn` (Connected)
 - Function App: JPEG inspector and translator (advanced features only)
 - Azure AI Translator
+- Application Insights: `frameharbour-inspect-20261120`
 
 Mention the region change and reason:
 
@@ -83,8 +87,9 @@ Use real photos (no seed data). Keep the five URIs visible.
 
 **JPEG inspector** (Function):
 
-> "After upload, the inspector reads the JPEG header and returns size,
-> content-type, width and height. The UI saves those values through UIPS."
+> "After upload, I use Inspect image. The Function reads the JPEG header and
+> returns size, content-type, width and height. The UI saves those values
+> through UIPS."
 
 Show the inspect response: `width: 320`, `height: 200`, `image/jpeg`.
 
@@ -96,7 +101,7 @@ Show translation (e.g. Welsh) and saving it through UIPS.
 
 ## 3:35–4:10 — CI/CD
 
-Show the GitHub repository + GitHub Actions run `49304806247` (successful, real secret) + published `frameharbour-web` artifact. Explain:
+Show the GitHub repository + latest successful GitHub Actions run `49305675472` (real secret) + published `frameharbour-web` artifact. Explain:
 
 > "The GitHub Actions workflow validates the static front end, materialises the
 > runtime config from the FRAMEHARBOUR_CONFIG secret, archives the site and
@@ -107,27 +112,39 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
 
 ## 4:10–4:40 — Changes from CW1 and limitations
 
-- Regions changed because of the student subscription policy.
+- Regions changed because of the student subscription policy (East Asia / Japan East).
 - Native Logic Apps connector actions own the public REST path; no Function CRUD adapter remains.
-- Private media uses a read-only 30-day SAS; no identity service is in the CW1
+- Private media uses a static read-only 30-day SAS; no identity service is in the CW1
   Labs 1–6 scope, so access is a time-limited capability, not authentication.
 - DIPS Blob-first order is preserved; a failed document delete remains retryable.
+- Preview/thumbnail limitation: this implementation uses the original Blob URL as
+  the preview; CW1 described a separate photographer-exported `thumbs/` preview.
+  There is no in-cloud transcoding, consistent with CW1's stated limitation.
 
 ## 4:40–4:55 — Close (face visible)
 
-> "All five operations were tested against the deployed Azure resources, and
-> the two advanced features are deployed. FrameHarbour is a working CW2
-> implementation of the CW1 design, with the deployment changes explained.
-> Thank you."
+> "A focused reflection: splitting the burst across Blob, Cosmos, Logic Apps and
+> static hosting kept each resource on its own scaling axis. Blob-first writes
+> preserve a retryable record, but leave a small orphan window; a static SAS
+> gives time-boxed access, but not identity. A production version would add
+> identity and short-lived per-asset URLs.
+>
+> I acknowledge that I used generative AI assistants during development for
+> brainstorming, code review, debugging and documentation drafting. I reviewed
+> and tested the deployed solution and take responsibility for the submitted
+> work; any AI-assisted material is acknowledged in line with Ulster's guidance.
+>
+> All five operations and both advanced features were demonstrated on the live
+> Azure resources. Thank you."
 
 ## Recording checklist
 
 - [ ] Face visible at start and end.
-- [ ] 4:30–5:30 total; stop before 5:30.
+- [ ] 4:30–4:55 total; hard stop before **5:00** (no ±10% assumption).
 - [ ] Real photos; no mock, no seed gallery.
-- [ ] Five Logic Apps URIs readable.
+- [ ] Five Logic Apps URIs readable; API connections and native workflow run history shown.
 - [ ] Blob object + Cosmos document for the same asset.
-- [ ] Two advanced features shown.
+- [ ] Two advanced features shown (inspector + translator), clearly labelled.
 - [ ] CI/CD shown only if actually connected/run.
 - [ ] No keys, SAS, trigger signatures, or passwords on screen.
-- [ ] No CW1 slide replay.
+- [ ] No CW1 slide replay; focused reflection and AI acknowledgment included.

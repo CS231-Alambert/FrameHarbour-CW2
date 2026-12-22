@@ -1,5 +1,13 @@
 # Requirements → implementation matrix (native version)
 
+> **Authority note (updated 2026-12-22):** the formal rubric descriptors are in
+> `CourseHandbook-Requirement/Coursework 2.docx` (table 1) and
+> `handbook_dump.txt:1091-1200`; the latest lecturer explanation is
+> `guidance/cw2-detailed-guidance.txt`. See `HIGHEST-MARKS-ASSESSMENT.md` for the
+> authority order, 80+ evidence mapping, image-vs-video scope, CW1 mirror gaps and
+> the 15-day plan. This file remains the source → implementation/verification
+> matrix for day-to-day checking.
+
 The latest detailed guidance subtitles are the primary requirement statement.
 The CW2 brief/FTUG/Handbook and CW1 outline support them; Labs provide the
 operation patterns. Line numbers refer to the local dumps/copies.
@@ -21,6 +29,8 @@ operation patterns. Line numbers refer to the local dumps/copies.
 | REST URI table | Detailed guidance `:91-98`; Week 8 lab `lab08_dump.txt:215` | `URI-TABLE.md` lists operation, method, path, headers, request, response; native workflow names/API connections listed | Show in video |
 | Video content / only submission / time | Detailed guidance `:67-71`, `:73-98`, `:103-143` | `VIDEO-SCRIPT.md`, `VIDEO-PLAN.md`, `CODE-WALKTHROUGH.md` | Record ≤5 min, face visible, real photos, backend resources/URIs/advanced/CI |
 | Security/data ownership | CW1 limitations; detailed guidance architecture rationale | API connection keys only in Azure connections; read SAS in browser; no identity/roles in Labs 1–6 | State limitation in video; never show keys/SAS |
+| Media scope (image vs video) | CW1 deck media = high-res JPEG; brief “images/files”; detailed guidance `:67-71` video = submission | App stores JPEG in Blob; video recording is Blackboard-only, not an Azure asset | Do not add app video upload without written requirement; see `HIGHEST-MARKS-ASSESSMENT.md §2` |
+| Real data + AI declaration | CW2 brief; CW2 docx declaration; Handbook `:365-385` | Real gallery JPEGs needed; generic AI acknowledgment drafted | Upload real JPEGs; edit/say acknowledgment; see `GAP-REGISTER.md` A5 |
 
 ## Exact native operation setup (summary)
 

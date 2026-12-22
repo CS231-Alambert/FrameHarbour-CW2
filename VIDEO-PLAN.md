@@ -1,43 +1,39 @@
-# CW2 video plan (5:00 maximum)
+# CW2 video plan (hard maximum 5:00)
 
-Target **4:30–4:50**. The detailed briefing says 5 minutes or less; 3 minutes is
-accepted, over 5 minutes incurs a 10–20% penalty. Live deployment was rebuilt on
-2026-11-20; all five operations were tested. Upload real photos and record.
+Target **4:30–4:55**. The detailed briefing is stricter than the earlier
+briefing's ±10% remark: under 5 minutes is fine, over 5 minutes loses 10–20%.
+Record one continuous screen + camera take; live deployment is ready.
 
 | Time | Shot | Evidence to show |
 |---|---|---|
-| 0:00–0:20 | Camera on, title | "FrameHarbour, CW2; private event gallery; I will demonstrate the deployed solution, not the CW1 slides." |
-| 0:20–0:55 | Static site and URI table | Address bar `https://frameharbour20261120.z7.web.core.windows.net/`; show `URI-TABLE.md`; gallery loads from RAI |
-| 0:55–1:45 | Create / IUPS | Upload a real JPEG; show network/browser request `POST /assets`; 201; then Cosmos document and Blob object in portal |
-| 1:45–2:15 | Retrieve-all / RAI | Show `GET /assets?eventID=...`; returned array; card count matches |
-| 2:15–2:40 | Retrieve-individual / RIPS | Open a card; show `GET /assets/{id}` + `X-Event-ID`; returned document |
-| 2:40–3:10 | Update / UIPS | Change caption; show `PUT /assets/{id}` + `X-Event-ID`; 200; Cosmos field changes |
-| 3:10–3:35 | Delete / DIPS | Show `DELETE /assets/{id}`; 204; Blob object gone and Cosmos document gone |
-| 3:35–3:55 | Backend tour | Five Logic Apps, Cosmos `frameharbour/assets`, Blob `media`, Function App, CORS evidence; show native Blob/Cosmos connector actions |
-| 3:55–4:20 | CI/CD | Show the successful GitHub Actions run 49304806247, steps and `frameharbour-web` artifact |
-| 4:20–4:45 | Advanced features | Functions JPEG inspector (width/height) and Translator (Welsh caption), both deployed |
-| 4:45–4:55 | Differences/close | Native connectors match Lab 6/8; Functions inspect/translate; read SAS; region policy; camera on |
+| 0:00–0:20 | Camera on, title | Name/ID; FrameHarbour; "deployed solution demonstration, not a CW1 slide replay" |
+| 0:20–0:50 | What was built / Azure resources | Resource group: Storage (`$web` + private `media`), Cosmos `frameharbour/assets` `/eventID`, five native Logic Apps, two API connections, Function App, Translator, App Insights |
+| 0:50–1:25 | Code + native architecture | `js/app.js` five REST calls / `X-Event-ID` / response normalisation; native workflow JSON: IUPS Create blob (V2) → Create document (V3); RAI Get all documents (V3); RIPS Get; UIPS Get → Replace; DIPS Get → Delete blob (V2) → Delete document (V2) |
+| 1:25–2:55 | Live CRUD on real JPEGs | IUPS upload → Blob object + Cosmos document; RAI refresh; RIPS open detail; UIPS edit caption/status → 200; DIPS delete → 204; show both stores gone; keep five URIs visible (`URI-TABLE.md`) |
+| 2:55–3:35 | Advanced features (20%) | Inspect image: Function JPEG parser fills width/height/size through UIPS; Translate: Azure AI Translator via Function, Welsh caption, save through UIPS; explain value to photographer/client |
+| 3:35–4:10 | CI/CD | GitHub repo, latest successful Actions run `49305675472`, steps, real secret config, tests/build, `frameharbour-web` artifact; native Logic Apps run history + `Connected` API connections |
+| 4:10–4:40 | CW1 differences / limitations / reflection | Regions (policy); native connectors; static 30-day read SAS not identity; thumbnail/preview uses original (CW1 separate `thumbs/` not implemented — state honestly); Blob-first orphan window; focused reflection on resource boundaries |
+| 4:40–4:55 | Close, face on | Two advanced features + five CRUD operations verified; AI acknowledgment; thank you |
 
 ## Recording rules
 
-- One continuous screen recording; no CW1 slide replay.
-- Keep the five endpoint URIs readable; zoom the browser/portal if needed.
-- Show both stores for the same asset: Blob object + Cosmos document.
-- Do not show any SAS query string, account key, Translator key or connection
-  string on camera.
-- Use real JPEGs (your own or licensed); no seed/demo gallery.
-- State explicitly if a feature is incomplete; do not claim undeployed work.
-- Check total length; trim before uploading.
+- One continuous take; no CW1 slide replay; face visible at start and close.
+- Keep the five endpoint URIs readable; show one asset in both Blob and Cosmos.
+- Do not show SAS query strings, trigger signatures, account/Cosmos/Translator
+  keys, connection strings, or `.local`/`dev/tmp` files on camera.
+- Use real JPEGs (own or licensed); no seed/test fixture in the final gallery.
+- Show actual resources and actual run history; do not claim undeployed work.
+- Hard stop before **5:00**; trim before uploading.
 
 ## Pre-record checklist
 
-- [ ] Five Logic Apps tested in Postman
-- [ ] Front end `config.js` has five real trigger URLs + `mediaBase` + SAS
-- [ ] Storage CORS and Logic Apps CORS/OPTIONS tested in the browser
-- [ ] `media` container private, per-event SAS working
-- [x] Functions deployed and `inspectUrl`/`translateUrl` set
-- [x] GitHub Actions workflow connected and has a successful run (49304806247)
-- [ ] Real upload/create/update/delete rehearsal done twice (test pass already recorded)
-- [ ] `URI-TABLE.md` visible in the video
-- [ ] Camera and microphone checked
-- [ ] Timer visible; stop before 5:00
+- [ ] Real event name/date/venue set in `js/config.js`; static site redeployed
+- [ ] 2–4 real JPEGs uploaded; gallery/Blob/Cosmos contain real data
+- [ ] Native five-endpoint CRUD tested; one full browser rehearsal done twice
+- [ ] Inspect + Translate demonstrated and saved via UIPS
+- [ ] API connections `Connected`; native workflow run history to show
+- [x] GitHub Actions connected and successful (latest run `49305675472`)
+- [ ] `URI-TABLE.md` open/visible; resources names match live RG
+- [ ] Camera/microphone checked; timer visible; stop before 5:00
+- [ ] AI acknowledgment and focused reflection rehearsed
+- [ ] No secrets, SAS, trigger signatures, or test/demo data on screen

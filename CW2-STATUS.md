@@ -1,65 +1,92 @@
 # CW2 status and next actions
 
-Last updated: 2026-12-14
+As of **2026-12-22**. Deadline: **Wednesday 6 January 2027, 12:00 noon**
+(Blackboard Ultra; strict) — **about 15 days**. Only the ≤5 minute video is
+submitted; no code, PPT or documentation.
 
-## Authority
+## Where the evidence lives
 
-1. `guidance/cw2-detailed-guidance.txt` + `guidance/cw2-briefing-subtitles.txt` (latest, most authoritative)
-2. `CourseHandbook-Requirement/Coursework 2.docx` + FTUG / Handbook
-3. CW1 FrameHarbour design deck
-4. Lab 6/8 patterns + Lab 7/12 advanced features
-5. Lab 9 sample apps (pattern only); `eventlens-*` low authority
+- Requirements + highest-mark rubric: `HIGHEST-MARKS-ASSESSMENT.md`
+- Requirement → implementation matrix: `REQUIREMENTS-MATRIX.md`
+- Gaps/limitations: `GAP-REGISTER.md`
+- Native connector operations: `NATIVE-CONNECTORS.md`
+- Evidence log: `EVIDENCE.md`
+- Video: `VIDEO-PLAN.md`, `VIDEO-SCRIPT.md`, `CODE-WALKTHROUGH.md`
+- REST URIs: `URI-TABLE.md`
 
-## Deployed (live)
+## Authority (correct order)
+
+1. `guidance/cw2-detailed-guidance.txt` (latest lecturer CW2 explanation)
+2. `CourseHandbook-Requirement/Coursework 2.docx` + Handbook CW2 section/rubric
+3. `guidance/cw2-briefing-subtitles.txt` (earlier; adds face + brief code explanation)
+4. CW1 final deck + CW1 brief (design baseline)
+5. CW1 feedback from Dec 22 (strengths; improve concluding reflection)
+6. Practical Labs 6/8/7/10/11/12
+7. `cw1-build/*` internal synthesis; low-authority sample/prototype
+
+## Media scope — resolved
+
+- App media = **high-resolution JPEG** (CW1 slide 1). Blob holds the JPEG images;
+  Cosmos holds metadata.
+- The **video** is the CW2 submission recording (Blackboard), **not app media**
+  and doesn't need to be in Azure.
+- No in-app video upload is required by the CW2 brief, the two subtitles, or
+  CW1; no dual-media scope change made.
+- Still needed: 2–4 real/own/licensed JPEGs uploaded to the live gallery with
+  real event name/date/venue. Test fixture does not count as real data.
+
+## Live deployment (checked 2026-12-22)
 
 | Resource | Actual name |
 |---|---|
 | Resource group | `frameharbour-cw2-rg` |
+| Static site | `https://frameharbour20261120.z7.web.core.windows.net/` (200) |
 | Storage | `frameharbour20261120` (East Asia); `$web` + private `media` |
-| Static site | `https://frameharbour20261120.z7.web.core.windows.net/` |
 | Cosmos DB | `frameharbour-cosmos-jp-20261120` (Japan East); `frameharbour/assets`, `/eventID` |
-| API connections | `frameharbour-blob-conn`, `frameharbour-cosmos-conn` (Connected) |
-| Logic Apps | `frameharbour-native-iups`, `-native-rai`, `-native-rips`, `-native-uips`, `-native-dips` |
+| API connections | `frameharbour-blob-conn`, `frameharbour-cosmos-conn` — Connected |
+| Native Logic Apps | `frameharbour-native-iups/-rai/-rips/-uips/-dips` |
 | Function App | `frameharbour-inspect-20261120` (`inspect`, `translate` only) |
+| Application Insights | `frameharbour-inspect-20261120` |
 | Translator | `frameharbour-translator-20261120` (F0) |
+| Repo | https://github.com/CS231-Alambert/FrameHarbour-CW2 |
 
-Public CRUD now uses **native Blob/Cosmos connector actions** (not a Function
-adapter). Details: `NATIVE-CONNECTORS.md`; definitions: `infra/workflows-native/`.
+CRUD is native: IUPS Create blob (V2) → Create document (V3); RAI Get all
+documents (V3); RIPS Get document (V2); UIPS Get → Replace (V2); DIPS Get →
+Delete blob (V2) → Delete document (V2). The Function CRUD adapter is gone.
 
-## Tested 2026-12-14
+## Verified
 
-Native five-endpoint cloud CRUD through Logic Apps:
+- Native five-endpoint cloud CRUD pass; native browser flow upload → RIPS →
+  UIPS → inspect → translate → delete pass.
+- GitHub Actions successful runs: `49304677815`, `49304806247`, `49305675472`
+  (latest); artifact `frameharbour-web`.
+- API connections Connected; Functions list only inspect/translate.
 
-```text
-RAI 200
-IUPS 201
-RIPS 200
-UIPS 200
-DIPS 204
-CLOUD LOGIC APPS PASS
-```
+## CW1 feedback (provided by student, Dec 22)
 
-Native browser test on the live site: JPEG upload, RIPS detail, UIPS caption
-save, Inspect image, Translate caption, DIPS delete — all succeeded; gallery
-ended empty.
+Strengths (70–79 descriptors): problem definition, technical solution,
+limitations, scalability, referencing. Weakness: **“More focused reflections
+could have been added”** under Concluding Comments. Implication for CW2: keep
+the strong architecture/limitations narrative; add one concise, focused
+reflection in the video (resource boundaries; Blob-first orphan window; static
+SAS vs identity). Do not rewrite the core design.
 
-GitHub Actions connected and successful; native migration run `49304806247`
-succeeded (commit `0c0de0d`). Workflow: `.github/workflows/build.yml`
-(checkout v7 for the SHA-256 repository; real `FRAMEHARBOUR_CONFIG` secret).
+## Highest-mark gaps / next actions
 
-## Remaining
+| Priority | Action |
+|---|---|
+| P0 | Real JPEGs + real event data; redeploy static site; record actual counts/sizes |
+| P0 | Record 4:30–4:55 video, camera on, hard stop <5:00; include code explanation, all resources, five URIs, advanced features, CI, limitations, focused reflection, AI acknowledgment |
+| P0 | Edit generic AI acknowledgment to true use; include in video and Blackboard declaration |
+| P1 | Close or explicitly state **thumbnail/preview gap**: `thumbPath` currently points to original; CW1 described separate photographer-exported `thumbs/` preview |
+| P1 | Show API connections, native workflow run history, App Insights, GitHub Actions; strengthen “teachability” narrative |
+| P2 | Optional QnA third feature, auto-inspect, auto-deploy bonus, auth/event model — only after P0/P1 secure |
+| — | Do **not** add in-app video upload; not required by sources; would be a CW1 change/rationale |
 
-1. **Video**: not recorded. Only a ≤5 minute video is submitted.
-2. **Real photos**: gallery is currently empty; upload real event JPEGs.
-3. **Native connector evidence in video**: show the two API connections, five
-   native workflows and their run histories; show Rest URI table.
-4. **Limitations stated honestly**: static 30-day read SAS, no identity/roles;
-   `inspect`/`translate` Functions remain for advanced features only.
-5. **Optional hardening**: event entity, auth/roles, dynamic short-lived SAS,
-   richer automated E2E/coverage.
+## Hard timeline
 
-## Security
-
-`js/config.js` and `infra/00-variables.ps1` are gitignored. API connection keys
-are in `Microsoft.Web/connections`; Translator key is a Function App setting;
-no key appears in `js/config.js`.
+- Dec 22–24: real event/photos; decide G1 preview path or limitation; finalise script
+- Dec 25–31: close low-risk P1 items; upload assets; rehearse; collect portal evidence
+- Jan 1–3: record 2 takes; trim <5:00; verify no secrets; AI acknowledgment
+- Jan 4–5: submit early on Blackboard Ultra; verify receipt; buffer
+- Jan 6, 12:00 noon: deadline — do not leave submission to the last hour

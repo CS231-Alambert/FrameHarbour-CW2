@@ -1,0 +1,224 @@
+# Highest-mark assessment — what the sources actually ask for
+
+As of 2026-12-22. Deadline: **Wednesday 6 January 2027, 12:00 noon** (strict,
+Blackboard Ultra). That is **about 15 days**, not three weeks.
+
+This file separates four different things that were being mixed together:
+
+1. **CW2 formal requirements + rubric** — what is marked.
+2. **Lecturer's CW2 subtitles** — current interpretation and practical advice.
+3. **CW1 design baseline + CW1 feedback** — what the implementation must match,
+   and what to improve in the reflection.
+4. **Media/assets** — what belongs in Azure and what is only the submission video.
+
+---
+
+## 1. Authority map (use this order)
+
+| Priority | Source | Why it matters | Key points |
+|---|---|---|---|
+| 1 | `guidance/cw2-detailed-guidance.txt` (20 Nov, 19:53) | Latest lecturer CW2 explanation; most current interpretation | architecture may differ **with rationale**; CI/CD may use Git/GitHub Actions; only a ≤5 min video is submitted; under 5 is fine; over 5 loses 10–20%; show APIs, backend resources, URIs, advanced features |
+| 2 | `CourseHandbook-Requirement/Coursework 2.docx` + `handbook_dump.txt:976-1200` | Formal brief + **CW2 rubric descriptors** | core based on CW1; Blob + Cosmos; full CRUD via Logic Apps; CI/CD build; **at least two** advanced features (heading/body conflict; rubric says “multiple” for 70+); 5-min max video; face; five video content requirements; AI declaration; 50% of module |
+| 3 | `guidance/cw2-briefing-subtitles.txt` (20 Nov, 19:23) | Earlier same-day briefing; adds practical details | face visible; **brief code explanation**; resources; video only; says ±10% but later detailed guidance is stricter → follow **≤5:00** |
+| 4 | CW1 final deck `COM682_CW1_FrameHarbour_DaLiu_B01089121.pptx` + CW1 brief | Design baseline; “implement the design produced in CW1” | media = **high-resolution JPEG**; 72 h burst; `/eventID`; five endpoints; thumbnails/photographer previews; per-event read SAS; 30-day link; out-of-band access; no identity; limitations |
+| 5 | Your CW1 feedback (pasted in chat, Dec 22) | Externally marked CW1 strengths/weaknesses | Problem, technical solution, limitations, scalability, referencing strong (70–79 descriptors); **Concluding Comments: “more focused reflections could have been added.”** |
+| 6 | Practical Labs 6/8 (CRUD), 7 (Functions), 10 (CI/CD), 11 (QnA, not used), 12 (Translator) | Operation patterns | Native Blob/Cosmos actions match Lab 6/8; Functions + Translator match Lab 7/12; GitHub Actions allowed by detailed guidance even though Lab 10 shows Azure DevOps |
+| 7 | `cw1-build/*` internal plans | Useful engineering record, **not** authority | Mirror matrix G1–G6, design baseline, topic rationale; re-check against raw sources |
+| 8 | `Sample CW1.pdf`, old `eventlens-*` prototype, `课后总结` | Low authority | Do not copy; visual/reference only |
+
+The lecturer's `CW1 COM682 Video explanation Rev.mp4` is an 8:53 CW1 explanation
+video. It does not replace the written CW2 brief/subtitles; the two CW2 subtitle
+files and CW2 docx are the CW2 requirement sources. (Audio model cache had no
+weights, so it was not re-transcribed; frames/slides remain available if needed.)
+
+---
+
+## 2. Image vs video — resolved by the sources
+
+**Your question:** do project material images and videos both have to be on Azure?
+
+**Answer: no. The CW1 design is a JPEG image gallery. Only the image asset
+belongs in Azure Blob/Cosmos. The video is the CW2 submission recording, not
+application media and not an Azure resource.**
+
+Evidence:
+
+| Source | Exact point | Consequence |
+|---|---|---|
+| CW1 deck slide 1 | “MEDIA: high-resolution JPEG originals; no file-size assumption” | App media type = JPEG; not video |
+| CW1 deck slide 11 | “No server-side processing / no in-cloud transcoding or thumbnail generation; photographer exports preview derivatives to thumbs” | No in-app video processing; previews are optional/manual |
+| Handbook `:484-500` | Multimedia sharing platform; **media type(s) chosen from labs** (images, documents, audio, etc.); topic list includes photo/video topics | Pick one media type for your chosen use case; does not force all |
+| Handbook `:519` | Topic 8 = **Event photography sharing (weddings/conferences)** | Our chosen topic is photography |
+| Handbook CW2 brief `:1009-1020` | “store and retrieve **images/files** and their metadata” | Blob for image files |
+| Detailed guidance `:43-46` | “use those URIs to store **images** and metadata … show these URIs in your recorded video” | Images in Azure; video is the recording |
+| Detailed guidance `:67-71` | “submit five minutes recorded video … that's the only thing required” | Video = Blackboard submission, not Blob data |
+| CW2 brief video content | running app full CRUD; backend resources; API URIs; advanced features; differences | The recorded video must *show* the image gallery |
+
+**Conclusion:** do **not** add video upload to the app now. It would be a new
+CW1 change requiring rationale, UI/video handling, Blob/Cosmos fields, validation,
+testing, and it would not add a rubric requirement. The only “video in Azure”
+that would ever be relevant is a demo recording stored as a Blob — not required,
+and not recommended for the submission video.
+
+**What assets are actually needed:**
+
+| Asset | Format | Where | How obtained | Needed? |
+|---|---|---|---|---|
+| Gallery images | `.jpg` / `.jpeg`, `image/jpeg` | **Azure Blob `media` + Cosmos docs**, via live upload | Your own event photos preferred; otherwise licensed royalty-free real photos (not watermarked/test fixture) | **Yes — 2–4 real images for demo** |
+| Submission video | MP4/Panopto recording, ≤5:00 | **Blackboard Ultra only**, not app/Azure | Record your screen + camera with Panopto/OBS | **Yes — the only submitted item** |
+| Photographer previews (`thumbs/`) | JPEG previews | Only if implementing CW1 thumbnail path | Browser-side preview or manual photographer export | Optional gap (see §5) |
+| In-app MP4 clips | MP4 | Blob/Cosmos | Only if teacher explicitly requires app video scope change | **Not required by current sources** |
+
+If the teacher verbally said “the app itself must host both images and videos”,
+get that in writing/quote first; that would be a new CW1 change and should be
+recorded as an explicit rationale. Do not infer it from the generic word
+“multimedia”.
+
+---
+
+## 3. What “highest marks” means in the CW2 rubric
+
+The exact 80+ / 70–79 descriptors are in `Coursework 2.docx` table 1 and
+`handbook_dump.txt:1091-1200`. Highest marks are not “more services”; they are
+**expert integration + coherent synthesis + teachable clarity + flawless
+demonstration**.
+
+| Criterion | 80+ descriptor (verbatim summary) | What must be visible / demonstrated | Current evidence | Gap / action |
+|---|---|---|---|---|
+| **Implementation 35%** | “exceptional, innovative implementation with all components expertly integrated and functional, of a standard that could be used to teach others” | One asset through the whole lifecycle; native Logic Apps + Blob + Cosmos + SPA working together; no dead UI; edge cases/limitations handled; design matched or differences explained | Native five-endpoint cloud CRUD + native browser test (upload, RIPS, UIPS, inspect, translate, delete) | Real gallery images; thumbnail/preview mismatch; no video recording yet; final end-to-end rehearsal |
+| **Use of Azure Resources 35%** | “masterful use of Azure resources, flawless deployment and integration … could be used to teach others” | Show actual resource group, Storage, Cosmos, five Logic Apps, API connections, Functions, Translator, App Insights/CI; show how they interact; show run history | Live RG has all; API connections Connected; Functions inspect/translate; App Insights exists (`frameharbour-inspect-20261120`); GitHub Actions success | Show resources in video; show native connector run history; optional auto-deploy bonus not required; no dead resources |
+| **Advanced Features 20%** | “advanced features integrated at an expert level, adding significant value … teachable” | Two+ features clearly identified, working on the same asset, and explained why they add value to the use case | JPEG inspector (Functions) updates width/height/size; Translator translates caption server-side; both tested | Make inspect integration stronger if time (e.g., prompt/trigger clarity); do not claim QnA; optional third feature only if time; show both in portal + app |
+| **Video Quality 10%** | “exemplary video of a highly professional, publishable standard, clearly structured, that could be used to teach others” | Face, clear audio, strong opening, logical sections, strong closing reflection, strict ≤5:00, no secrets/test data | No recording yet; `VIDEO-SCRIPT.md` being tightened | Record at 4:30–4:55; include code, resources, URIs, advanced, differences, AI acknowledgment, focused reflection |
+
+**70–79 = detailed/highly effective, all components seamlessly integrated,
+coherent; 80+ adds exceptional/innovative/teachable.** The practical difference
+is not adding more features blindly; it is demonstrating **synthesis and
+teaching quality**: why each resource exists, how they combine, what happens on
+failure, and a focused reflection on limitations.
+
+---
+
+## 4. Required video content → script cue
+
+Formal brief (Coursework 2, “Content Requirements for the Video”):
+
+1. running app performing **full CRUD** via RESTful APIs;
+2. backend Azure resources: **Logic Apps, database(s), blob storage, CI/CD**;
+3. **URIs** referring to Azure resources used for API operations;
+4. clearly identify and demonstrate **advanced feature(s)**;
+5. if implementation differs from CW1, briefly **explain why**.
+
+Added by briefing/detailed guidance and not to lose easy marks:
+
+- **face visible** at least at start/end;
+- **brief code explanation** (first briefing; detailed guidance allows);
+- **backend resources and advanced features shown in portal and app**;
+- **≤5:00**; target 4:30–4:55; under 5 is fine; over 5 loses 10–20%;
+- do not replay CW1 slides;
+- no secrets/signature URLs/SAS/keys on screen;
+- **AI acknowledgment** (CW2 declaration; see §7);
+- **focused reflection** (CW1 feedback: concluding comments could be stronger).
+
+Mapped script sections: `VIDEO-SCRIPT.md`; production cues: `VIDEO-PLAN.md`;
+code lines: `CODE-WALKTHROUGH.md`; URIs: `URI-TABLE.md`.
+
+---
+
+## 5. CW1 design mirror — gaps that affect “all components integrated”
+
+Source: CW1 slide 7/10/11/13 + `cw1-build/DESIGN-MIRROR-MATRIX.md`; current
+implementation checked 2026-12-22.
+
+| ID | CW1 design commitment | Current implementation | Status | Action |
+|---|---|---|---|---|
+| G1 | `thumbPath` separate preview files under `thumbs/`; photographer exports previews; no cloud transcoding | `thumbPath` and `fileLocator` both point to the original Blob URL; no separate preview object | **Open gap** | Either implement actual preview path (client-side canvas thumbnail upload + delete) or explicitly state as a limitation/difference in video; do not claim separate thumbnails exist |
+| G2 | UIPS edits caption, status, fileName; UI exposes those | Detail panel edits fileName, caption, status; UIPS union preserves fields | ✅ Closed | Show in video |
+| G3 | Per-event read-only SAS with short expiry; browser gets SAS not keys | Static read-only SAS 30-day in gitignored config; no per-asset signing | **Accepted limitation** | Explain: capability link, 30-day expiry, no identity service; key stays in API connection |
+| G4 | Access request is out-of-band; no fake endpoint | Access card says out of band; contact button uses `mailto:` when `contactEmail` set, otherwise honest toast | Mostly closed | Set real `contactEmail` or leave explicit out-of-band text; never show dead/fake API |
+| G5 | Cover = first asset in RAI; no orphan `cover.jpg` | First asset used as hero cover | ✅ Closed | Mention if relevant |
+| G6 | Real measured bytes/counts, no fake estimates | Actual uploads/CRUD tested, but gallery currently empty; no real reference set recorded | **Open** | Upload 2–4 real JPEGs; record actual counts/sizes in video/evidence |
+| G7 | 72-hour delivery window / 30-day access | 30-day read SAS in config; 72 h is a business constraint, not enforced by app | **Accepted limitation** | State as commercial/operating constraint; no claim of enforcement; optional UI text only |
+| G8 | `filePath` = `media/originals/...`; `thumbPath` = path | Stored `filePath` = `/media/originals/...` (native Blob Path), `thumbPath` = full URL | Minor schema deviation | Explain as connector/native URL representation; or normalise in a future adapter; schema fields and semantics exist |
+
+**G1 is the main remaining “design says it, product doesn’t” gap.** It is not a
+CW2 rubric must-have, but closing it strengthens “all components expertly
+integrated” and “implemented the CW1 design”. With ~15 days, only do it if it
+can be tested without risking the working gallery; otherwise state it plainly.
+
+---
+
+## 6. Prioritised plan to 6 January
+
+### P0 — required to avoid losing marks (do first)
+
+| # | Action | Evidence |
+|---|---|---|
+| P0.1 | Upload **real JPEG photos** (own/licensed, not test fixture), set real event name/date/venue in `js/config.js`, redeploy static site | Gallery + Blob + Cosmos docs |
+| P0.2 | Finalise a **4:30–4:55** video script and rehearse twice; record with camera; verify duration <5:00 | Video file |
+| P0.3 | Include **AI acknowledgment** and **focused reflection** in closing; paste the same declaration on Blackboard | Video + submission |
+| P0.4 | Show all four rubric areas explicitly: one asset lifecycle, all Azure resources, five URIs, two advanced features, CI run, differences/limitations | Video |
+| P0.5 | Do not show secrets/SAS/trigger signatures; use the real deployment only; no test/demo events in final recording | Recording checklist |
+
+### P1 — highest-mark differentiators, low/medium risk
+
+| # | Action | Why it helps |
+|---|---|---|
+| P1.1 | **Thumbnail/preview gap**: implement browser-generated preview upload OR state as explicit limitation; do not leave ambiguity | Implementation / CW1 mirror |
+| P1.2 | Strengthen advanced-feature integration: clearly show inspector + translator on same asset; optionally auto-run inspector after upload | Advanced Features 20% |
+| P1.3 | Show **App Insights / run history** and API connections in portal; show how Logic Apps run directly on Blob/Cosmos | Azure Resources 35% |
+| P1.4 | Add a concise **architecture/teaching narrative**: why Blob, Cosmos, Logic Apps, native connectors, Functions, GitHub Actions; what would transfer to another archive | “teachable / synthesised” 80+ wording |
+| P1.5 | Optional: auto-deploy CI artifact to `$web` (bonus, not required); **do not risk the build** for it | Azure / CI bonus |
+
+### P2 — only after P0/P1 are secure
+
+- QnA third advanced feature (Lab 11; portal-heavy; not required for 70–79 and two features already satisfy brief).
+- Event/owner entity, auth/RBAC, dynamic per-asset SAS (would be new scope; CW1 limitations already state).
+- In-app video upload: **not required**; only if teacher gives explicit new written requirement.
+- More test automation/coverage; CI E2E.
+
+### Calendar
+
+| Dates (2026–27) | Focus |
+|---|---|
+| Dec 22–24 | Lock media scope; real event/photos; update script/docs; decide G1 thumbnail or limitation |
+| Dec 25–31 | Close P1 gaps that are low risk; upload real assets; rehearse and collect portal/run evidence |
+| Jan 1–3 | Record 2 takes; pick best; trim <5:00; add AI acknowledgment/reflection; check no secrets |
+| Jan 4–5 | Submit early on Blackboard Ultra; verify upload/receipt; buffer before Jan 6 noon |
+| Jan 6 before 12:00 | Hard deadline — do not leave submission to the final hour |
+
+---
+
+## 7. AI use and academic integrity
+
+`Coursework 2.docx` declaration: *“any contribution of Artificial Intelligence
+technology has been fully acknowledged.”* Handbook `:365-385`: AI use must be
+transparent, never submitted as your own, and acknowledged with reference to
+Ulster guidance.
+
+**Generic acknowledgment to edit and speak/record in the video (~8 seconds):**
+
+> “I acknowledge that I used generative AI assistants during development for
+> brainstorming, code review, debugging, and documentation drafting. I reviewed
+> and tested the deployed solution and take responsibility for the submitted
+> work; any AI-assisted material is acknowledged in line with Ulster’s guidance.”
+
+Put the same wording in the Blackboard declaration/comment if a box is
+available. Do not claim tools or uses you did not have; edit it before recording.
+
+Also: only your own/licensed photos; do not invent client data or fake metrics;
+CW1 already distinguishes design assumptions from measured results.
+
+---
+
+## 8. Open inputs needed from you
+
+1. **Real JPEG photos** (2–4) and real event name/date/venue; or confirm you want
+   licensed demo photos and label them honestly.
+2. **Contact email** for the Access button (or leave out-of-band text only).
+3. **AI acknowledgment wording** — user chose a generic template; edit before
+   recording.
+4. If the teacher actually said **the app must host both images and videos**,
+   provide the exact quote/time; otherwise current sources say JPEG-only app +
+   recorded submission video.
+5. Preferred G1 path: implement real `thumbs/` previews (higher risk/effort) or
+   state the current single-original preview as a limitation (safe, honest).
