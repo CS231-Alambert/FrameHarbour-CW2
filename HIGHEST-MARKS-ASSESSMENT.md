@@ -75,6 +75,25 @@ get that in writing/quote first; that would be a new CW1 change and should be
 recorded as an explicit rationale. Do not infer it from the generic word
 “multimedia”.
 
+
+### 2.1 Belfast, datasets and GitHub — don't confuse them
+
+- **Belfast dataset: does not exist.** Earlier drafts (`cw1-build/BLUEPRINT.md`,
+  QA logs) used `evt-2026-09-12-belfast` / "The Glasshouse, Belfast" as an example;
+  final CW1 removed it (QA-RESPONSE §44), and the final deck contains no Belfast.
+  No dataset file is used for Belfast.
+- **Public dataset in CW1:** only ONS "Marriages and civil partnerships in England
+  and Wales: 2023" (41.9% Saturday / 14.3% August) as demand evidence; not a
+  wedding-image dataset.
+- **GitHub:** not a data source; it is the CW2 CI/CD repository/pipeline (Lab 10
+  pattern; detailed guidance allows Git/GitHub Actions). Repo:
+  `CS231-Alambert/FrameHarbour-CW2`.
+- **CW1 deck media:** no third-party photos; author-made diagrams/wireframes/UML/
+  tables; placeholder names/dates/captions. Final refs are slide 14 (17 entries);
+  slide 15 has AI-use acknowledgment. `cw1-build/qa/*` dumps are an **older
+  EventLens draft**, not the final deck.
+- Full reading guide: `../cw1-build/CW1-SOURCES-GUIDE.md`.
+
 ---
 
 ## 3. What “highest marks” means in the CW2 rubric
