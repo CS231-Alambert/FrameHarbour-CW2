@@ -1,0 +1,26 @@
+{
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.rulers": [100],
+  "editor.formatOnSave": false,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "files.exclude": {
+    "**/dev/tmp/remote-check": true,
+    "**/node_modules": true,
+    "**/__pycache__": true,
+    "**/dist": true
+  },
+  "search.exclude": {
+    "**/dev/tmp/remote-check": true,
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/*.min.js": true
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "git.autofetch": true,
+  "npm.enableScriptExplorer": true,
+  "vim.useSystemClipboard": true
+}

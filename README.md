@@ -64,21 +64,45 @@ and the native Blob/Cosmos connector workflow design.
 - [x] GitHub Actions connected and successful (artifact `frameharbour-web`)
 - [ ] Real-data video recording
 
-## Run locally
+## Open in VS Code
+
+Open `D:\CourseWork\CloudNativeDevelopment\frameharbour.code-workspace` in VS
+Code (or open this folder). Project settings, recommended extensions, tasks and
+debug configurations are in `.vscode/`; instructions are in
+[`.vscode/README.md`](.vscode/README.md).
+
+Key tasks (`Terminal → Run Task…`):
+
+- **FH: Validate environment**
+- **FH: Run local tests (auto mock)** — starts/stops the mock for you
+- **FH: Build web artifact**
+- **FH: Cloud CRUD smoke (temporary asset only)** — creates/deletes its own
+  test asset; leaves existing gallery unchanged; do not run while recording
+- **FH: Deploy static site to Azure**
+- **FH: Open live site in browser**
+
+The `test:cloud` script now verifies the existing gallery is unchanged by ID:
+it creates one temporary asset, runs RIPS/UIPS/thumbnail checks, DIPS-deletes
+only that asset and confirms the original IDs remain. It is safe for the demo
+gallery (but adds/removes a temporary asset briefly).
+
+## Run locally (mock only — do not overwrite live config)
 
 ```bash
-# from this folder: use the local mock config first
+# back up js/config.js first if it currently points at the live Azure system
+cp js/config.js dev/tmp/config.live.js
 cp js/config.local.example.js js/config.js
 npm run dev
 # open http://localhost:7071
 
-# in another terminal (after creating a local JPEG fixture at dev/tmp/test.jpg):
-npm test
+# optional: run the whole local suite with mock auto-start (no manual server)
+npm run test:local
 ```
 
 The mock server exposes the same five operations and serves the static front end.
 It stores assets in memory only; restarting clears them. It is a development
-harness, not evidence of Azure deployment.
+harness, not evidence of Azure deployment. Restore the live `js/config.js`
+backup when finished.
 
 ## Configure for Azure
 

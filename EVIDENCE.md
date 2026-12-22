@@ -151,3 +151,16 @@ in the browser.
   `SOURCES.md` updated. Updated screenshot: `../demo-assets/gallery-preview.png`.
 - Sources are still stock (Unsplash License), not the student's own event; if
   retained, disclose in video; own photos remain preferable.
+
+## VS Code workspace configured (2026-12-22)
+
+- `.vscode/` settings, extensions, tasks and launch configs added; root
+  `frameharbour.code-workspace` links project + demo assets + requirements +
+  guidance + labs. Installed PowerShell, REST Client, Prettier and GitHub
+  Actions extensions (Azure/Python/storage/cosmos extensions already present).
+- `npm run test:local` added (`scripts/test-with-mock.mjs`): starts mock, runs
+  validation + JPEG parser + Translator guard + mock smoke, stops mock — pass.
+- `tests/cloud-logic.test.mjs` made non-destructive: creates/deletes only its
+  own temporary asset and asserts existing IDs unchanged. Live check passed:
+  `RAI 200 12` → `IUPS 201` → `THUMB` → `RIPS 200` → `UIPS 200` → `DIPS 204`
+  → `RAI after delete 200 12`, `CLOUD LOGIC APPS PASS`.

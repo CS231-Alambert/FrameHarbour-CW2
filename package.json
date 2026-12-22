@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node dev/mock-server.mjs",
     "test": "npm run validate:env && node tests/functions.test.mjs && node tests/translator.test.mjs && node tests/smoke.mjs",
-    "test:cloud": "node tests/cloud-logic.test.mjs",
+    "test:local": "node scripts/test-with-mock.mjs",
+    "test:cloud": "node --dns-result-order=ipv4first tests/cloud-logic.test.mjs",
     "build": "npm run validate:env && python scripts/ci_build.py --config js/config.js",
     "validate:env": "node scripts/validate_env.mjs --mode auto",
     "validate:env:azure": "node scripts/validate_env.mjs --mode azure",

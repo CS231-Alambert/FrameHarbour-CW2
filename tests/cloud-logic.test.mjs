@@ -55,21 +55,25 @@ async function upload(name, caption) {
 }
 
 const listUrl = CFG.endpoints.list + (CFG.endpoints.list.includes('?') ? '&' : '?') + 'eventID=' + encodeURIComponent(eventID);
-let asset;
 const listRes = await fetchRetry(listUrl, { headers });
-let list = await json(listRes);
+const list = await json(listRes);
 console.log('RAI', listRes.status, Array.isArray(list) ? list.length : list);
 if (!Array.isArray(list)) throw new Error('RAI did not return an array');
+const existingIds = new Set(list.map((item) => item.id));
 
-let firstUpload;
-if (!list.length) {
-  firstUpload = await upload('LOGIC_SEED.JPG', 'seed for cloud test');
-  console.log('IUPS seed', firstUpload.response.status, firstUpload.body && firstUpload.body.id);
-  if (firstUpload.response.status !== 201) throw new Error('IUPS seed failed');
-  asset = firstUpload.body;
-} else {
-  asset = list[0];
+// This test never edits or deletes an existing gallery asset. It creates its
+// own temporary asset, exercises RIPS/UIPS on it, then deletes only that asset.
+const createdUpload = await upload('LOGIC_TEST.JPG', 'logic upload');
+console.log('IUPS', createdUpload.response.status, createdUpload.body && createdUpload.body.id);
+if (createdUpload.response.status !== 201 || !createdUpload.body || !createdUpload.body.id) throw new Error('IUPS failed');
+const asset = createdUpload.body;
+if (!asset.thumbPath || !asset.thumbPath.includes('/media/thumbs/')) {
+  throw new Error('IUPS did not store a separate thumbs/ preview');
 }
+if (!asset.thumbFilePath || !asset.thumbFilePath.startsWith('/media/thumbs/')) {
+  throw new Error('IUPS did not record thumbFilePath');
+}
+console.log('THUMB', asset.thumbFilePath);
 
 const getUrl = CFG.endpoints.get.replace('{id}', encodeURIComponent(asset.id));
 const getRes = await fetchRetry(getUrl, { headers });
@@ -87,19 +91,16 @@ const updated = await json(updateRes);
 console.log('UIPS', updateRes.status, updated && updated.caption);
 if (updateRes.status !== 200) throw new Error('UIPS failed');
 
-const createdUpload = await upload('LOGIC_TEST.JPG', 'logic upload');
-console.log('IUPS', createdUpload.response.status, createdUpload.body && createdUpload.body.id);
-if (createdUpload.response.status !== 201 || !createdUpload.body || !createdUpload.body.id) throw new Error('IUPS failed');
-const createdBody = createdUpload.body;
-if (!createdBody.thumbPath || !createdBody.thumbPath.includes('/media/thumbs/')) {
-  throw new Error('IUPS did not store a separate thumbs/ preview');
-}
-console.log('THUMB', createdBody.thumbFilePath || '(missing thumbFilePath)');
+const deleteUrl = CFG.endpoints.delete.replace('{id}', encodeURIComponent(asset.id));
+const deleteRes = await fetchRetry(deleteUrl, { method: 'DELETE', headers });
+console.log('DIPS', asset.id, deleteRes.status);
+if (deleteRes.status !== 204) throw new Error('DIPS failed');
 
-for (const toDelete of [createdUpload.body, firstUpload && firstUpload.body].filter(Boolean)) {
-  const deleteUrl = CFG.endpoints.delete.replace('{id}', encodeURIComponent(toDelete.id));
-  const deleteRes = await fetchRetry(deleteUrl, { method: 'DELETE', headers });
-  console.log('DIPS', toDelete.id, deleteRes.status);
-  if (deleteRes.status !== 204) throw new Error('DIPS failed');
-}
+const afterRes = await fetchRetry(listUrl, { headers });
+const after = await json(afterRes);
+const remainingIds = new Set(Array.isArray(after) ? after.map((item) => item.id) : []);
+if (remainingIds.has(asset.id)) throw new Error('DIPS left the test asset in RAI');
+const missingExisting = [...existingIds].filter((id) => !remainingIds.has(id));
+if (missingExisting.length) throw new Error('Cloud test changed existing gallery assets');
+console.log('RAI after delete', afterRes.status, remainingIds.size);
 console.log('CLOUD LOGIC APPS PASS');
