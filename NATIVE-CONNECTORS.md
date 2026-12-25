@@ -45,7 +45,7 @@ Names: `frameharbour-native-iups`, `frameharbour-native-rai`,
 
 | RIPS `GET /assets/{id}` | Event-ID guard → `Get a document (V2)` → 200 with `ETag` + `Cache-Control: no-store`; `Check_get_failure` → 404 only for Cosmos `NotFound`, otherwise 502 JSON/CORS | Missing `X-Event-ID` → 400 `missing_event_id`. 200 exposes `ETag` equal to the document `_etag` (body also contains `_etag`). `Get` outputs are inspected via `actions(...)?['outputs']?['statusCode']` so a transient 500 does not masquerade as 404. |
 
-| UIPS `PUT /assets/{id}` | Event-ID guard → Get → `Validate_payload` (400) → `Check_etag` (412) → `Replace a document (V2)` with `If-Match` → 200 + new `ETag`; 409 generic replace failure; 502 lookup failure | **Allowlist**: explicit body copies immutable fields (`id`, `eventID`, `eventName`, `eventDate`, `filePath`, `fileLocator`, `thumbPath`, `thumbFilePath`, `uploadedAt`, `userID`, `userName`) from the stored document and accepts only `fileName`, `caption`, `status`, `width`, `height`, `sizeBytes`, `contentType`; protected/system fields in the request body are rejected 400 `invalid_update`. Validation: status enum, non-empty ≤120 `fileName`, ≤180 `caption`. `If-Match` optional; stale ETag → 412 `stale_etag` before Replace; Replace also receives `If-Match` for the Get→Replace race (subject to connector header handling). Adds server `updatedAt`. Legacy no-If-Match clients still work. |
+| UIPS `PUT /assets/{id}` | Event-ID guard → Get → `Validate_payload` (400) → `Check_etag` (412) → `Replace a document (V2)` with `If-Match` → 200 + new `ETag`; 409 generic replace failure; 502 lookup failure | **Allowlist**: explicit body copies immutable fields (`id`, `eventID`, `eventName`, `eventDate`, `filePath`, `fileLocator`, `thumbPath`, `thumbFilePath`, `uploadedAt`, `userID`, `userName`) from the stored document and accepts only `fileName`, `caption`, `status`, `width`, `height`, `sizeBytes`, `contentType`; protected/system fields in the request body are rejected 400 `invalid_update`. Validation: status enum, non-empty ≤120 `fileName`, ≤180 `caption`. `If-Match` optional; stale ETag → 412 `stale_etag` before Replace; Replace also receives `If-Match` for the Get→Replace race; a temporary probe confirmed the Cosmos connector enforces it (stale header → `PreconditionFailed`, ETag unchanged), so this is real optimistic concurrency, not best-effort. Adds server `updatedAt`. Legacy no-If-Match clients still work. |
 
 | DIPS `DELETE /assets/{id}` | Event-ID guard → Get → `Delete blob (V2)` original (skip missing) → `Delete blob (V2)` preview (skip missing) → `Delete a document (V2)` → 204; failure branches 502 JSON/CORS | Missing `X-Event-ID` → 400. Both blob deletes now use `SkipDeleteIfFileNotFoundOnServer: true`, so an already-missing original/preview does not block cleaning the Cosmos document; manual test: original deleted first → DIPS still 204 and document/thumbnail gone. `Response_blob_failed` / `Response_thumb_failed` / `Response_metadata_failed` explain partial state and remain retry-friendly. 404 only for Cosmos NotFound; lookup failure 502. |
 
@@ -172,10 +172,11 @@ Verified with a temporary test workflow whose Cosmos collection did not exist:
 - Blob + Cosmos remain separate services: IUPS now compensates on observed
   failures, but a process crash between actions or a cleanup failure can still
   leave an orphan; no reconciliation job/idempotency key yet.
-- `If-Match` is passed to the Cosmos connector and client-stale ETags are
-  rejected before Replace; whether the connector enforces the header on the
-  Get→Replace race is treated as best-effort. The precheck closes stale-client
-  lost updates, not every possible server-side race.
+- UIPS rejects a client-stale If-Match before Replace (verified 412), and
+  Replace sends `If-Match`; a temporary probe confirmed the Cosmos connector
+  enforces it (stale header → PreconditionFailed, ETag unchanged). This covers
+  both stale clients and the Get→Replace race. A direct scripted race was not
+  run end-to-end; the 412 replace-failure branch classifies connector 412s.
 - RAI Wave 2 adds optional continuation pagination (`limit`/`continuation`, headers);
   the current UI still calls without `limit` and receives up to 1000 docs for
   client-side search/filter/sort. Events above 1000 would need the UI to page;

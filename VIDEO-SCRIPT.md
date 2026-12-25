@@ -7,6 +7,8 @@ product, resources, URIs and briefly the code. Target **4:40**. A video under
 mentioned ±10%, but the later detailed guidance is stricter; hard-stop at
 **5:00**.
 
+> Follow `VIDEO-RUNBOOK.md` for pre-record checks, tabs, secret redaction and the cut list.
+>
 > Prerequisites before recording: the live Azure deployment is already rebuilt
 > and GitHub Actions has a successful run with the real secret. Upload real
 > photos and record; if you change event values, update `js/config.js` and
@@ -20,7 +22,7 @@ mentioned ±10%, but the later detailed guidance is stricter; hard-stop at
 
 Screen: face + title card with **FrameHarbour · COM682 CW2**.
 
-## 0:20–0:45 — What was built and where
+## 0:20–0:50 — What was built and where
 
 > "CW1 proposed private event galleries for independent photographers: JPEG
 > originals, metadata in Cosmos DB, binaries in Blob Storage, and five REST
@@ -32,9 +34,9 @@ Show the resource group/resource list:
 - Cosmos DB: `frameharbour/assets`, partition key `/eventID`
 - Logic Apps: IUPS, RAI, RIPS, UIPS, DIPS
 - API connections: `frameharbour-blob-conn`, `frameharbour-cosmos-conn` (Connected)
-- Function App: JPEG inspector and translator (advanced features only)
-- Azure AI Translator
-- Application Insights: `frameharbour-inspect-20261120`
+- Function App (`frameharbour-inspect-20261120`): inspect, translate, insights, qna (advanced features only)
+- Azure AI Translator; Azure AI Language + Azure AI Search (caption insights + Custom QnA)
+- Application Insights for the Function App; Azure Monitor action group `frameharbour-alerts` + five Logic Apps failure alerts (optional to show)
 
 Mention the region change and reason:
 
@@ -42,7 +44,7 @@ Mention the region change and reason:
 > resources use those regions; East Asia Cosmos was temporarily unavailable, so
 > Cosmos is in Japan East. This is a justified deployment change."
 
-## 0:45–1:20 — Code and architecture
+## 0:50–1:30 — Code and architecture
 
 > "The front end is adapted from the official Lab 9 Bootstrap/jQuery sample,
 > then reworked for FrameHarbour. `js/app.js` keeps the five endpoint URLs
@@ -59,7 +61,7 @@ Show `js/app.js` functions:
 - `uploadAsset` (`:542`) → multipart IUPS
 - `loadAssets` / `selectAsset` / `saveAsset` / `removeAsset` → RAI/RIPS/UIPS/DIPS
 - `infra/workflows-native/*.json` → native Blob/Cosmos connector actions
-- `functions/inspect/index.js:41` `jpegSize`; `functions/translate/index.js:22` handler
+- `functions/inspect/index.js` (`jpegSize`); `functions/translate/index.js`, `insights/index.js`, `qna/index.js` handlers
 
 Keep this to one sentence per function; full details and exact line references
 are in `CODE-WALKTHROUGH.md`. Do not read line-by-line.
@@ -73,7 +75,7 @@ State the native implementation:
 > uses Get a document (V2); UIPS uses Get then Replace; DIPS uses Get then
 > Delete original blob, Delete preview blob, then Delete a document (V2)."
 
-## 1:20–2:55 — Live CRUD demonstration (show the URI table)
+## 1:30–2:55 — Live CRUD demonstration (show the URI table)
 
 Use the live gallery (currently 51 licensed Unsplash demo photos; 4×1400 px +
 47×2400 px; captions `Demo · ...`; replace with your own if available and say so).
@@ -86,7 +88,7 @@ Keep the five URIs visible.
 5. **DIPS**: delete from the lightbox; show `DELETE /assets/{id}` with `X-Event-ID`, `204`; modal closes, card disappears. Mention both blob deletes skip missing files so a retry converges.
 6. Show the same asset in Cosmos DB (document with `filePath`/`fileLocator`, `thumbPath`/`thumbFilePath`) and both Blob objects (original and preview); after delete show all three gone.
 
-## 2:55–3:35 — Advanced features
+## 2:55–3:50 — Advanced features
 
 **JPEG inspector** (Function):
 
@@ -100,15 +102,14 @@ Show the inspect response: `width: 320`, `height: 200`, `image/jpeg`.
 
 > "The caption can be translated server-side; the key never reaches the browser."
 
-Show translation (e.g. Welsh) and saving it through UIPS.
+Show translation (e.g. Welsh) and saving it through UIPS. Keep it to one short example.
 
 **Azure AI Language caption insights** (third advanced feature):
 
 > "The Azure AI Language Function extracts key phrases and sentiment from the
 > caption. The chips are interactive: clicking one filters the gallery."
 
-Click `Analyze caption`; show sentiment + chips; click a chip and show filtered result.
-Then clear search / return to All.
+Click `Analyze caption` (use `51-aisle-lights.jpg`: caption `Demo · golden aisle lights glowing at dusk`); show sentiment + chips such as `golden aisle lights`, `Demo`, `dusk`; click `golden aisle lights` and show the filtered result. Then clear search / return to All. (Sentiment for this caption is neutral; do not claim it is positive.)
 
 **Custom QnA — Gallery help** (fourth advanced feature, Lab 11):
 
@@ -121,9 +122,9 @@ several photos at once?"; show answer + `FAQ match · confidence …`; then ask
 something off-topic (e.g. "What is the weather today?") to show the default
 no-match answer.
 
-## 3:35–4:10 — CI/CD
+## 3:50–4:15 — CI/CD, auto-deploy and health
 
-Show the GitHub repository + a successful GitHub Actions run (build + deploy + smoke + read-only cloud health; e.g. `51802029840`) + published `frameharbour-web` artifact. Explain:
+Show the GitHub repository + the latest green GitHub Actions run (build + deploy + static smoke + read-only cloud health, e.g. `51803298605`; check the actual latest) + published `frameharbour-web` artifact. Optionally show Azure Monitor action group/alerts. Explain:
 
 > "The GitHub Actions workflow validates the static front end, materialises the
 > runtime config from the FRAMEHARBOUR_CONFIG secret, runs the tests, archives
@@ -134,12 +135,11 @@ Show the GitHub repository + a successful GitHub Actions run (build + deploy + s
 
 Do not say the workflow is unrun: it has a successful run using the real secret.
 
-## 4:10–4:40 — Changes from CW1 and limitations
+## 4:15–4:40 — Changes from CW1 and limitations
 
 - Regions changed because of the student subscription policy (East Asia / Japan East).
 - Native Logic Apps connector actions own the public REST path; no Function CRUD adapter remains.
-- Private media uses a static read-only 30-day SAS; no identity service is in the CW1
-  Labs 1–6 scope, so access is a time-limited capability, not authentication.
+- Private media uses a static read-only SAS valid to 21 Jan 2027; no identity service is in the CW1 Labs 1–6 scope, so access is a time-limited capability, not authentication.
 - DIPS Blob-first order is preserved; both blob deletes skip missing objects, so a retry after partial failure can still remove the document.
 - Wave 1 hardening: IUPS validates required/safe fields before writing and compensates on later failure; UIPS uses a field allowlist and ETag/If-Match (stale → 412); RAI/RIPS return 400/404/502 with a JSON error contract; still not one transaction across Blob + Cosmos.
 - Preview: CW1 described photographer-exported previews; this implementation
@@ -172,12 +172,14 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
 
 - [ ] Face visible at start and end.
 - [ ] 4:30–4:55 total; hard stop before **5:00** (no ±10% assumption).
-- [ ] Real photos; no mock, no seed gallery.
-- [ ] Five Logic Apps URIs readable; API connections and native workflow run history shown.
+- [ ] Real licensed photos (currently 51 Unsplash demo photos, `Demo ·` captions — disclose if retained); no mock/fixture/test image in the gallery.
+- [ ] Five Logic Apps URIs readable; API connections and native workflow run history shown; current counts 51 docs / 51 originals / 51 previews.
 - [ ] Blob object + Cosmos document for the same asset.
 - [ ] Four advanced features shown (auto/manual inspector, translator, Azure AI Language insights, Custom QnA), clearly labelled.
-- [ ] CI/CD shown only if actually connected/run.
+- [ ] CI/CD shown only with a real current green run; auto-deploy + static smoke + read-only cloud health visible (optional Azure Monitor alerts).
 - [ ] No keys, SAS, trigger signatures, or passwords on screen.
 - [ ] No CW1 slide replay; focused reflection and AI acknowledgment included.
 - [ ] Detail lightbox open/close (X/Escape/backdrop) and upload modal shown cleanly.
-- [ ] One Wave 1 hardening point explained: IUPS validation/compensation, UIPS allowlist/ETag 412, or DIPS skip-missing retry.
+- [ ] One Wave 1 hardening point explained: IUPS validation/compensation, UIPS allowlist/ETag 412 (connector If-Match verified), or DIPS skip-missing retry.
+- [ ] Optional: RAI pagination one-liner (limit/continuation 5 pages = 51 unique; UI fetches all 51 for search) or Azure Monitor alert mention — only if time stays under 5:00.
+- [ ] Follow `VIDEO-RUNBOOK.md` for exact pre-record checks and the cut list.

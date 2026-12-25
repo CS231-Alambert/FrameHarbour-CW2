@@ -70,7 +70,7 @@ limitations / post-submission roadmap; do not fake them in the demo.
 | Gap | Status | Evidence |
 |---|---|---|
 | UIPS field mass-assignment (protected paths/IDs could be overwritten) | ✅ Closed | Explicit allowlist body; protected/system fields rejected 400; cloud test asserts `filePath`/caption/ETag unchanged after attempt. |
-| Lost updates / no concurrency token | ✅ Mostly closed | RIPS ETag; UIPS optional `If-Match`; stale → 412 `stale_etag`; new ETag on 200; client reloads latest on 412/409; browser conflict test passed. Connector-level `If-Match` race guard remains best-effort; full atomicity still open. |
+| Lost updates / no concurrency token | ✅ Mostly closed | RIPS ETag; UIPS optional `If-Match`; stale → 412 `stale_etag`; new ETag on 200; client reloads latest on 412/409; browser conflict test passed. Connector-level If-Match race guard **verified** with a temporary stale-ETag probe (`PreconditionFailed`, ETag unchanged); full multi-store atomicity still open. |
 | IUPS orphan blobs on partial failure | ✅ Mitigated | Compensation branches: preview fail → delete original; document fail → delete thumb + original; tested with a temporary invalid-Cosmos test workflow: 502 JSON, object count 102→102, test workflow deleted. Process-crash window/reconciliation job still open. |
 | IUPS untrusted fields/paths | ✅ Closed for structure | Required fields; safe eventID (≤64, no `/`, `\`, `..`); fileName ≤120; missing/traversal/overlong/empty cases → 400 before any write. No JPEG magic-byte check (L3 partial). |
 | DIPS cannot delete after original missing | ✅ Closed | Both blob deletes skip missing files; tested with original manually removed → 204, thumbnail/doc gone. Failure codes added; retries now converge. |

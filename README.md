@@ -68,7 +68,7 @@ and the native Blob/Cosmos connector workflow design.
 - [x] RAI optional continuation pagination (`limit`, `continuation`, `X-Continuation-Token`, `X-Page-Count`); UI remains full-list for 51
 - [x] Azure Monitor action group + five failure-spike alerts (`RunsFailed > 4 / 15m`); see `MONITORING.md`
 - [x] Wave 1 workflow hardening (2026-12-25): IUPS validation + compensation; UIPS allowlist + ETag/412; DIPS skip-missing retries; RAI/RIPS 400/502 JSON+CORS; cloud contract test + browser conflict reload verified
-- [ ] Real-data video recording
+- [ ] Real-data video recording — follow `VIDEO-RUNBOOK.md` (current 51 docs, four advanced features, auto-deploy, monitoring, cut list)
 
 ## Open in VS Code
 

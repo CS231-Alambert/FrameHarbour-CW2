@@ -410,11 +410,11 @@ Probe workflow `frameharbour-probe-expr` deleted.
 
 ### Honest remaining limits (not claimed as fixed)
 
-- `If-Match` is passed to the Cosmos connector and client-stale ETags are
-  rejected by UIPS precheck before Replace (verified 412). Connector enforcement
-  of `If-Match` on the tiny Get→Replace race is best-effort; not separately
-  proven with a concurrent race. Blob+Cosmos remain non-transactional; no
-  reconciliation job/idempotency key yet.
+- UIPS rejects client-stale ETags before Replace (verified 412). Replace sends
+  `If-Match`; a follow-up probe verified the Cosmos connector enforces it
+  (stale header → `PreconditionFailed`, ETag unchanged) — see ETag probe below.
+  A full scripted concurrent race was not run; Blob+Cosmos remain
+  non-transactional, no reconciliation job/idempotency key yet.
 - No JPEG magic-byte/binary validation or malware scan in native IUPS; required
   fields/path safety are validated, MIME/size remain browser-side.
 - No identity/roles: trigger URLs remain capabilities; ETag is concurrency
@@ -531,3 +531,36 @@ Probe workflow `frameharbour-probe-expr` deleted.
 - `../demo-assets/photos/DATA-MANIFEST.csv` and `SOURCES.md` captions updated
   for all 51 rows; gallery screenshot refreshed.
 - Still licensed Unsplash demo photos, not client work; `Demo ·` prefix kept.
+
+## ETag connector enforcement probe (2026-12-25)
+
+- Temporary workflow `frameharbour-probe-etag` (deleted afterwards): GET temp
+  asset, then Replace with deliberately stale `If-Match: "00000000-..."`.
+- Probe response: `500 {"replace":"failed","status":"Failed","code":"PreconditionFailed"}`.
+  RIPS ETag before = after (`"02007c0d-..."` unchanged); temp asset then DIPS-deleted
+  (204). This proves the Cosmos connector enforces If-Match on Replace, not just
+  UIPS's precheck. Combined with UIPS's precheck, both stale-client and
+  Get→Replace race are guarded by real optimistic concurrency.
+- Only five production workflows remain; probe workflow deleted.
+
+## Final live regression after all changes (2026-12-25)
+
+- `node tests/cloud-logic.test.mjs` PASS: RAI 200/51; missing eventID 400; 8 IUPS
+  guards 400; IUPS 201 + Location/ETag; RIPS 200 + ETag + missing-header 400;
+  UIPS protected field 400, invalid values 400, valid conditional 200 + rotated
+  ETag, stale 412, legacy 200; DIPS missing header 400, delete 204; RAI back to
+  51; 404 contract RIPS/UIPS/DIPS PASS. (One transient DIPS connect timeout was
+  retried by the test's fetchRetry.)
+- `node --dns-result-order=ipv4first scripts/cloud-health.mjs` PASS: RAI 200 51;
+  RAI pagination 5 pages, 51 unique; RIPS 200+ETag; RIPS 404; RIPS missing-
+  header 400; RAI guard 400.
+- Live captions enriched (51/51 200 via ETag-safe UIPS updates); 0 mojibake;
+  `rings` search 3/3; AI insights on enriched caption returns
+  `["golden aisle lights","Demo","dusk"]`; no temp assets; RAI 51 docs.
+- Added `VIDEO-RUNBOOK.md` (pre-record checks, tabs, exact sequence, cut list,
+  redaction, post-record); `VIDEO-SCRIPT.md`/`VIDEO-PLAN.md` refreshed for 51
+  docs, four advanced features, auto-deploy, monitoring, RAI pagination and
+  the enriched caption example.
+- Probe workflows (`frameharbour-probe-etag`, `frameharbour-probe-rai`,
+  `frameharbour-probe-expr`, `frameharbour-native-iups-test`) all deleted;
+  only five production Logic Apps remain.
