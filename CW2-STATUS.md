@@ -152,6 +152,11 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - **Code/temp:** removed unused `escapeHtml`, `.asset-actions`, `.side-rail`,
   stale `evidence/` screenshots; cleaned `dev/tmp` logs/backups/local key copies
   (kept `dev/tmp/remote-check` push mirror); updated stale run IDs/runbooks.
+- **Remote/mirror:** also removed stale files still present in GitHub remote
+  (old `functions/crud/`, proxy `infra/workflows/`, old `evidence/`, `LICENSE`,
+  `tests/cosmos-rest.cjs`, `bootstrap.bundle.min.js`) that the archive-based
+  mirror sync never deleted; pushed `2e8c141`; clean CI run `51814607711`;
+  `$web` stayed 6. Post-cleanup browser smoke: 0 broken resources, 0 exceptions.
 - Full report: `ORPHAN-AUDIT.md`.
 
 ## Live deployment (checked 2026-12-22)

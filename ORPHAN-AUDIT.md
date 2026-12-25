@@ -140,6 +140,29 @@ Removed from `dev/tmp` (all gitignored, never deployed):
   referenced (gallery, detail/upload/access-help/photo-help previews); dataset
   has 51 + 51 + SOURCES + manifest with no extras.
 
+## 6b. Remote/mirror orphans (found late, fixed)
+
+The git push mirror is updated with `git archive | tar -x`, which overwrites/adds
+but does **not delete** files removed locally. Comparing file lists exposed stale
+files still present in the **GitHub remote** (and therefore checked out by CI):
+
+- `functions/crud/` (old Function CRUD adapter)
+- `infra/workflows/frameharbour-*.json` and `infra/build_workflows.py` (old proxy design)
+- `evidence/live-gallery-card.png`, `evidence/live-gallery-empty.png`
+- `LICENSE`
+- `tests/cosmos-rest.cjs`
+- `js/bootstrap.bundle.min.js`
+
+They were removed from the mirror with `git rm`, committed and pushed
+(`2e8c141`). The next CI run (`51814607711`) built from the clean repo; its
+artifact uploaded no bootstrap bundle and `$web` remained at 6 objects after
+deploy. The previous auto-deploy `51814223344` had re-uploaded the bootstrap
+bundle; it was deleted again from `$web` before this clean run.
+
+Lesson: when a push mirror is updated by extraction, explicitly prune files that
+no longer exist in the source tree (or use a fresh clone) — otherwise the
+remote/CI artifact keeps orphans even though the local repo is clean.
+
 ## 7. Remaining "orphans" that are intentional / not removed
 
 | Item | Why not an orphan / status |
@@ -160,4 +183,4 @@ Removed from `dev/tmp` (all gitignored, never deployed):
   404, RIPS missing-header 400, RAI guard 400 — PASS.
 - All five live workflows action/trigger definitions equal local generator.
 - `$web` object count = 6; `media` object count = 102; Cosmos docs = 51.
-- Final live/CI run recorded in `EVIDENCE.md` and `AUTO-DEPLOY.md`.
+- Final live/CI run recorded in `EVIDENCE.md` and `AUTO-DEPLOY.md` (`51814607711`, remote `2e8c141`; post-cleanup browser smoke: 0 broken resources, 0 exceptions, Photo help works without Bootstrap JS).

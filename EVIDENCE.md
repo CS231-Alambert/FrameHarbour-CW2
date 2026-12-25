@@ -645,3 +645,16 @@ Probe workflow `frameharbour-probe-expr` deleted.
   EVIDENCE/BRIEFING notes; design `.puml` snapshots; old run history/artifacts
   under platform retention.
 - Report: `ORPHAN-AUDIT.md`.
+
+### Remote/mirror orphan cleanup (follow-up)
+
+- File-list comparison found stale files still in the GitHub remote because the
+  push mirror used archive extraction without pruning: `functions/crud/`,
+  `infra/workflows/*` (old proxy), `infra/build_workflows.py`, `evidence/*`,
+  `LICENSE`, `tests/cosmos-rest.cjs`, `js/bootstrap.bundle.min.js`.
+- Removed via `git rm` in the mirror; pushed `2e8c141`; CI run `51814607711`
+  green. Previous auto-deploy `51814223344` had re-uploaded the bootstrap bundle
+  from the dirty remote; deleted it from `$web`; clean run kept `$web` at 6.
+- Post-cleanup browser smoke (Edge/CDP): page loads with 0 broken resources and
+  0 JS exceptions; Photo help `How do I download this photo?` → `Answered using
+  this photo.` + `Download original`; counts 51/51 inspected.
