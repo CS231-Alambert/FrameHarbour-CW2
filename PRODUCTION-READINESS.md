@@ -35,8 +35,17 @@ guard + compensation cleanup + 201 Location/ETag; RAI eventID 400 + CORS JSON
 errors. `tests/cloud-logic.test.mjs` now asserts these contracts live; browser
 regression covered 412→reload→Inspect→Delete. Remaining gaps are L1 identity,
 L2 static SAS, L3 binary validation, L4 events model, L5 monitoring, L6
-auto-deploy, L7 full atomicity, L9 E2E automation, L10 contact config, L11 demo
-data, L12 rotation. See `NATIVE-CONNECTORS.md` and `EVIDENCE.md`.
+staging/rollback and SAS rotation, L7 full atomicity, L9 E2E automation, L10
+contact config, L11 demo data, L12 rotation. See `NATIVE-CONNECTORS.md` and `EVIDENCE.md`.
+
+## Auto-deploy completed (2026-12-25)
+
+`.github/workflows/build.yml` now has a `deploy` job after `build` (main only):
+downloads the built artifact, uploads it to `$web` with the `AZURE_WEB_DEPLOY_SAS`
+container SAS secret (`rwlc`, https-only, expires 2027-06-30), checks live
+markers and runs read-only `scripts/cloud-health.mjs`. Runs `51801687484`
+(first), `51802029840` (full success with health). OIDC was attempted first but
+blocked by tenant app-registration policy; runbook/rotation: `AUTO-DEPLOY.md`.
 
 ## 2. Real launch blockers (honest)
 
@@ -47,7 +56,7 @@ data, L12 rotation. See `NATIVE-CONNECTORS.md` and `EVIDENCE.md`.
 | L3 | **Input trust: structure validated, bytes still client-trusted** | **Wave 1 (2026-12-25):** IUPS now validates required fields, safe `eventID` (≤64, no `/` `\` `..`), `fileName` (≤120), and requires both `File` and `Thumb` before writing, returning structured 400. **Still:** browser checks JPEG MIME/extension and ≤20 MB; API does not inspect JPEG magic bytes/decoded content or scan malware. | Remaining: validation Function/APIM with JPEG magic bytes/decoded image checks, size at API edge, quarantine, audit; front-end size check stays. | Wave 1 closes structural/path validation natively (using `string(triggerFormDataValue(...))` in a Compose guard after a probe showed raw multipart scalars are objects). Do not claim binary validation; state limitation in video. |
 | L4 | **Single-event demo model, no events entity / retention / erasure** | Event metadata is denormalised/config; no owner, consent, retention, deletion/export workflow | `events` container + owner/roles; retention/erasure job; audit log; privacy notice/consent | CW1 schema has one event; keep design; state limitations. |
 | L5 | **No monitoring alerts / SLOs / dashboards** | App Insights + run history exist but no alert rules, availability tests, dashboards or on-call ownership | Alert on failure rate/latency, availability tests, budget alerts, dashboard | Can show App Insights/run history in video as Azure usage depth; alerts optional. |
-| L6 | **CI/CD builds artifact but does not auto-deploy** | Successful build/test/artifact, but `$web` is uploaded manually; no separate dev/prod environments | Optional GitHub Actions deploy job using OIDC/SP or deployment token; staging slot/env; rollback | Automatic deployment is a **bonus**, not required for full marks (CW2 brief). Don't destabilize CI before recording. |
+| L6 | **CI/CD auto-deploy achieved via scoped SAS fallback** | **Done 2026-12-25:** main push → build/test/artifact → deploy job uploads to `$web` → static smoke + read-only cloud health. OIDC/Entra app registration was blocked by the student tenant (`Insufficient privileges`), so deployment uses a `$web`-only `rwlc` container SAS (secret, expires 2027-06-30); no account key in workflow. **Still:** no staging/rollback, no approval gate, stale files not deleted, SAS must be rotated/removed after deadline. | Remaining: OIDC if tenant permits, staging slot, deployment approval, sync/cleanup. | Auto-deploy bonus achieved with least-privilege fallback; run `51802029840` green; see `AUTO-DEPLOY.md`. |
 | L7 | **Multi-store consistency: reduced but not transactional** | **Wave 1 (2026-12-25):** IUPS failure compensation deletes already-written blobs (verified 102→102 objects when Cosmos target failed); DIPS skips missing blobs on both objects and can retry; UIPS allowlist prevents cross-asset path tampering; RIPS exposes ETag and UIPS rejects stale client ETags with 412 (and passes `If-Match` to Replace best-effort). **Still:** Blob + Cosmos are not one transaction; a crash/cleanup failure can orphan objects; no reconciliation job/idempotency key; connector enforcement of `If-Match` on the Get→Replace race is best-effort. | Remaining: scheduled reconciliation/orphan sweep, idempotency key, APIM/Function validation, stronger concurrency proof (Cosmos stored procedure if needed). | Wave 1 closes the practical orphan/lost-update paths for the demo and is documented honestly; do not claim fully atomic. |
 | L8 | **Advanced features coverage / limitations** | Four live features: inspector (auto + manual), Translator, Azure AI Language insights, and Custom QnA FAQ (14 pairs, `language=en`, confidence/default answer). Limitations: no batch translate; insights/QnA English only; QnA is a curated FAQ, not a generative chatbot; Functions are anonymous. | Batch translate; multilingual QnA; QnA follow-up prompts; auth on Functions. | Four features exceed "multiple"; QnA adds real Lab 11 coverage and is integrated in Gallery help. |
 | L9 | **No automated browser E2E in CI** | Interaction audit was manual Edge/CDP; local unit/mock/cloud smoke automated | Playwright/Puppeteer E2E in CI against staging; accessibility audit | Manual interaction audit documented in `INTERACTION-SPEC.md`; acceptable for CW2. |

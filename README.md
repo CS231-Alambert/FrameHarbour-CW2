@@ -62,6 +62,8 @@ and the native Blob/Cosmos connector workflow design.
 - [x] Deployed UI upload/detail/update/inspect/delete tested
 - [x] Native Blob/Cosmos connector Logic Apps migrated and verified (2026-12-14; CI run 49304806247)
 - [x] GitHub Actions connected and successful (artifact `frameharbour-web`)
+- [x] **Auto-deploy to Azure `$web` on main push** (scoped container SAS secret) + post-deploy static smoke + read-only cloud health (2026-12-25; run `51802029840`)
+- [x] Read-only health check `npm run test:health`
 - [x] Wave 1 workflow hardening (2026-12-25): IUPS validation + compensation; UIPS allowlist + ETag/412; DIPS skip-missing retries; RAI/RIPS 400/502 JSON+CORS; cloud contract test + browser conflict reload verified
 - [ ] Real-data video recording
 
@@ -79,8 +81,12 @@ Key tasks (`Terminal → Run Task…`):
 - **FH: Build web artifact**
 - **FH: Cloud CRUD smoke (temporary asset only)** — creates/deletes its own
   test asset; leaves existing gallery unchanged; do not run while recording
+- **FH: Cloud health (read-only)** — RAI/RIPS/guards only; no temp assets
 - **FH: Deploy static site to Azure**
 - **FH: Open live site in browser**
+
+Pushing to `main` triggers the automatic build → deploy → static smoke →
+read-only cloud health pipeline; see `AUTO-DEPLOY.md`.
 
 The `test:cloud` script now verifies the existing gallery is unchanged by ID:
 it creates one temporary asset, runs RIPS/UIPS/thumbnail checks, DIPS-deletes

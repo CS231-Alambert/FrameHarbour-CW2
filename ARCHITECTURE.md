@@ -88,3 +88,12 @@ failure compensation + 201 Location/ETag, and 404-vs-502 classification. The
 client preserves `_etag`, sends `If-Match` on Save/Inspect and reloads the
 latest asset on 409/412. Details and limits: `NATIVE-CONNECTORS.md`,
 `URI-TABLE.md`, `EVIDENCE.md`. Native connectors still own the data path.
+
+## CI/CD and auto-deploy (2026-12-25)
+
+GitHub Actions `build` validates env (config from `FRAMEHARBOUR_CONFIG`
+secret), runs unit/mock tests, builds `dist/frameharbour-web.zip`. On `main`,
+`deploy` downloads the artifact, uploads to Azure `$web` using a scoped
+`$web` container SAS secret (rwlc, expires 2027-06-30; OIDC/app registration
+blocked by student tenant), smoke-checks static markers and runs the read-only
+`scripts/cloud-health.mjs`. See `AUTO-DEPLOY.md`; verified run `51802029840`.

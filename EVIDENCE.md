@@ -420,3 +420,32 @@ Probe workflow `frameharbour-probe-expr` deleted.
 - No identity/roles: trigger URLs remain capabilities; ETag is concurrency
   control, not authorisation.
 - RAI still reads all docs per event; server continuation pagination is Wave 2.
+
+## Auto-deploy, static smoke and read-only cloud health (2026-12-25)
+
+- `.github/workflows/build.yml`: added `deploy` job after `build`, main only.
+  Artifact `frameharbour-web` → `$web` via `AZURE_WEB_DEPLOY_SAS` secret
+  (`rwlc`, https-only, expires 2027-06-30) → static markers smoke → read-only
+  cloud health. No account key in workflow. `FRAMEHARBOUR_CONFIG` secret synced
+  to current 2103-byte live config (including qnaUrl/insightsUrl/2016-06-01).
+- OIDC attempt: `az ad app create --display-name frameharbour-github-deploy`
+  failed with "Directory permission is needed for the current user to register
+  the application... Insufficient privileges"; no app/SP created. Fallback
+  `$web` container SAS; runbook `AUTO-DEPLOY.md`.
+- Local test: built `dist/frameharbour-web.zip` (100,553 bytes), extracted,
+  uploaded with SAS via `az storage blob upload-batch` → exit 0; live config
+  sha256 matched local exactly.
+- Run `51801687484` (`b8e338c`): build success; deploy job success (Upload,
+  static smoke). Run `51801869069` (`11d0532`): static upload + smoke success,
+  health failed because checkout after extraction cleaned `deploy-site`
+  (ENOENT config); fixed by moving checkout/setup-node before download/extract.
+  Run `51802029840` (`e89a1df`): build success; deploy success including
+  `Cloud API health (read-only, no temp assets)`.
+- Live `index.html` contains marker
+  `<meta name="frameharbour-build" content="wave2-ci-auto-deploy">`, proving
+  CI-deployed bytes, not the manual upload.
+- `scripts/cloud-health.mjs` local run: RAI 200/51, RIPS 200+ETag, RIPS 404,
+  RIPS missing-header 400, RAI guard 400, PASS. `npm run test:health` added.
+- Remaining: OIDC blocked, SAS must be rotated/removed after deadline, no
+  staging/rollback/approval, no stale-file pruning, health is read-only (not a
+  substitute for `npm run test:cloud`).

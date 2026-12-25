@@ -123,12 +123,14 @@ no-match answer.
 
 ## 3:35–4:10 — CI/CD
 
-Show the GitHub repository + latest successful GitHub Actions run `49305675472` (real secret) + published `frameharbour-web` artifact. Explain:
+Show the GitHub repository + a successful GitHub Actions run (build + deploy + smoke + read-only cloud health; e.g. `51802029840`) + published `frameharbour-web` artifact. Explain:
 
 > "The GitHub Actions workflow validates the static front end, materialises the
-> runtime config from the FRAMEHARBOUR_CONFIG secret, archives the site and
-> uploads the artifact. `js/config.js` is not committed because it contains
-> trigger signatures and a read SAS."
+> runtime config from the FRAMEHARBOUR_CONFIG secret, runs the tests, archives
+> the site, then on main auto-deploys the artifact to Azure `$web`, smoke-checks
+> the live HTML and runs a read-only cloud health check. OIDC app registration
+> was blocked by the student tenant, so deployment uses a scoped, expiring
+> `$web` SAS secret — not an account key. `js/config.js` is never committed."
 
 Do not say the workflow is unrun: it has a successful run using the real secret.
 

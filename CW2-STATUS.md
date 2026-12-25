@@ -54,6 +54,23 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - Tests: `tests/cloud-logic.test.mjs` expanded and passing live; browser conflict reload + inspect + delete passed; 51 docs/102 blobs restored. Generator `infra/build_native_workflows.py`; contracts `NATIVE-CONNECTORS.md` / `URI-TABLE.md`; evidence `EVIDENCE.md`.
 - Temporary probe/test workflows (`frameharbour-probe-expr`, `frameharbour-native-iups-test`) deleted; only the five production workflows remain.
 
+## Auto-deploy + cloud health (2026-12-25)
+
+- GitHub Actions `build.yml` now has a `deploy` job after `build` for `main`:
+  artifact `frameharbour-web` → `$web` via `AZURE_WEB_DEPLOY_SAS` (container
+  `rwlc`, https-only, expires 2027-06-30; no account key) → static marker smoke
+  → `scripts/cloud-health.mjs` read-only RAI/RIPS/guards.
+- OIDC attempted first but blocked by student tenant (`az ad app create` →
+  Insufficient privileges); no app/SP created. Fallback documented in
+  `AUTO-DEPLOY.md`; `FRAMEHARBOUR_CONFIG` secret synced to current config.
+- Runs: `51801687484` build+deploy success; `51801869069` exposed checkout-after-
+  extract cleanup bug and fixed; `51802029840` full success incl health. Live
+  `index.html` carries `<meta name="frameharbour-build" content="wave2-ci-auto-deploy">`
+  proving CI-deployed bytes; live config sha256 matched local after deploy.
+- Added `npm run test:health` (read-only; no temp assets) and `package.json`.
+- Remaining: no staging/rollback; SAS rotation/removal after deadline; no
+  delete permission so stale `$web` files are not pruned.
+
 ## Live deployment (checked 2026-12-22)
 
 | Resource | Actual name |

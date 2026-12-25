@@ -78,10 +78,23 @@ limitations / post-submission roadmap; do not fake them in the demo.
 | Native 404 vs transient failure / missing CORS | ✅ Closed | `Check_get_failure` uses action statusCode: 404 only for Cosmos NotFound; other Get failures 502 JSON/CORS; RAI 502 branch. Verified bogus partition → 502. |
 | Multipart validation gotcha | ✅ Documented | Probe workflow showed raw `triggerFormDataValue` is an object; `string(...)` unwraps. IUPS uses Compose guard. Probe deleted. |
 
+## Auto-deploy / CI health (2026-12-25)
+
+- **Auto-deploy:** ✅ done for `main` pushes — build → test → artifact → Azure
+  `$web` upload with scoped `$web` SAS secret (`rwlc`, expires 2027-06-30) →
+  static smoke → read-only `scripts/cloud-health.mjs`. OIDC was blocked by the
+  student tenant's app-registration policy; fallback documented in
+  `AUTO-DEPLOY.md`. Verified green run `51802029840`; live marker
+  `wave2-ci-auto-deploy`; config hash matched after deploy.
+- **Not closed:** staging/rollback/approval, stale-file deletion (SAS has no
+  delete), SAS rotation after deadline, browser E2E in CI.
+- **Cloud health:** read-only RAI/RIPS/guards; full `test:cloud` remains manual
+  (temporary asset) and was green on 2026-12-25.
+
 ## E. Recommended order now
 
 1. Replace demo event with real photos/event values if available; otherwise keep/labelled 51 licensed demo photos.
 2. C4 closed (real preview path implemented/tested). Decide whether to keep licensed demo photos or replace with own photos.
 3. Rehearse and record ≤5:00 video using `VIDEO-PLAN.md`/`VIDEO-SCRIPT.md`; include AI acknowledgment + focused reflection.
 4. Submit early (deadline 6 Jan 2027, 12:00 noon; ~15 days from 22 Dec). SAS valid to 2027-01-21.
-5. Optional only after the above: auto-deploy bonus, auth/event model, batch translate, QnA follow-up prompts.
+5. Auto-deploy bonus is now done; remaining optional: auth/event model, monitoring alerts, RAI server pagination, batch translate, QnA follow-up prompts.
