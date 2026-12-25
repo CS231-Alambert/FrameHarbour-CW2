@@ -124,3 +124,14 @@ jobs:
           curl -fsS "https://frameharbour20261120.z7.web.core.windows.net/js/app.js?deploy=${{ github.run_id }}" | grep -q 'If-Match'
           curl -fsS "https://frameharbour20261120.z7.web.core.windows.net/js/config.js?deploy=${{ github.run_id }}" | grep -q 'qnaUrl'
           echo "Live site smoke check passed"
+
+      - name: Checkout repository for read-only health check
+        uses: actions/checkout@v7
+
+      - name: Set up Node 22 for health check
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cloud API health (read-only, no temp assets)
+        run: node scripts/cloud-health.mjs --config deploy-site/js/config.js
