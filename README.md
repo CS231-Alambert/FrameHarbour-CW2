@@ -64,6 +64,7 @@ and the native Blob/Cosmos connector workflow design.
 - [x] GitHub Actions connected and successful (artifact `frameharbour-web`)
 - [x] **Auto-deploy to Azure `$web` on main push** (scoped container SAS secret) + post-deploy static smoke + read-only cloud health (2026-12-25; run `51802029840`)
 - [x] Read-only health check `npm run test:health` (RAI pagination, RIPS guards/ETag)
+- [x] 51 captions enriched through ETag-safe UIPS updates (mangled `01` caption fixed; `rings` search still 3; AI insights chips meaningful)
 - [x] RAI optional continuation pagination (`limit`, `continuation`, `X-Continuation-Token`, `X-Page-Count`); UI remains full-list for 51
 - [x] Azure Monitor action group + five failure-spike alerts (`RunsFailed > 4 / 15m`); see `MONITORING.md`
 - [x] Wave 1 workflow hardening (2026-12-25): IUPS validation + compensation; UIPS allowlist + ETag/412; DIPS skip-missing retries; RAI/RIPS 400/502 JSON+CORS; cloud contract test + browser conflict reload verified

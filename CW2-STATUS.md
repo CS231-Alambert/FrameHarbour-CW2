@@ -106,6 +106,16 @@ All five Logic Apps iterated and redeployed without changing URIs:
   read-only on every deploy.
 - Not yet: UI server paging for >1000-event events; server-side search/filter.
 
+## Caption enrichment + mojibake fix (2026-12-25)
+
+- All 51 captions enriched (≤57 chars, `Demo · ` prefix) via 51 ETag-safe UIPS
+  updates (51/51 200, 0 failed); fixed `01-bouquet-portrait.jpg` mojibake
+  `Demo 路 ...` → `Demo · sunlit bouquet portrait with soft ivory roses`.
+- `rings` search still 3/3; `51-aisle-lights.jpg` → `Demo · golden aisle lights
+  glowing at dusk`; AI insights now returns `["golden aisle lights","Demo","dusk"]`.
+- `DATA-MANIFEST.csv` + `SOURCES.md` captions synced; gallery screenshot refreshed.
+- Still demo stock photos; captions remain honestly prefixed `Demo ·`.
+
 ## Live deployment (checked 2026-12-22)
 
 | Resource | Actual name |

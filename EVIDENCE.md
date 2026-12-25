@@ -514,3 +514,20 @@ Probe workflow `frameharbour-probe-expr` deleted.
   search/filter/sort remains; server-paged UI for >1000 docs is future work.
 - Docs updated: `NATIVE-CONNECTORS.md`, `URI-TABLE.md`, `PRODUCTION-READINESS.md`,
   `GAP-REGISTER.md`, `HIGHEST-MARKS-ASSESSMENT.md`, `CW2-STATUS.md`.
+
+## Caption enrichment and mojibake fix (2026-12-25)
+
+- All 51 docs had terse captions (`Demo · aisle lights`); `01-bouquet-portrait.jpg`
+  also showed mojibake `Demo 路 bouquet portrait` (stored from an early upload).
+- Replaced all 51 captions through UIPS with ETag + `If-Match` (51/51 200, 0
+  failed; no forced writes/412 retries needed): natural, honest descriptions
+  beginning `Demo · `, lengths ≤57 chars. Kept 3 `rings` captions for search;
+  fixed 01 to `Demo · sunlit bouquet portrait with soft ivory roses`.
+- Live verification: RAI 51 docs; 0 captions containing `路`; search `rings` →
+  `Showing 3 of 3 matching assets`; `51-aisle-lights.jpg` caption
+  `Demo · golden aisle lights glowing at dusk`; AI Language insights returned
+  key phrases `["golden aisle lights","Demo","dusk"]` (sentiment neutral 0.93;
+  key phrases now meaningful, not just `aisle lights`/`Demo`).
+- `../demo-assets/photos/DATA-MANIFEST.csv` and `SOURCES.md` captions updated
+  for all 51 rows; gallery screenshot refreshed.
+- Still licensed Unsplash demo photos, not client work; `Demo ·` prefix kept.
