@@ -17,7 +17,7 @@
       </a>
       <nav class="main-nav" aria-label="Main navigation">
         <a class="active" href="#gallerySection">Gallery</a>
-        <a href="#uploadModal" data-open-upload>Upload</a>
+        <a class="admin-only" href="#uploadModal" data-open-upload>Upload</a>
         <a href="#accessCard">Access</a>
         <a href="#helpCard">Help</a>
       </nav>
@@ -45,9 +45,10 @@
         <p id="eventMeta" class="hero-meta">Loading event metadata…</p>
         <p id="eventCounts" class="hero-counts">0 photos</p>
         <p class="link-state"><span class="link-dot" aria-hidden="true"></span> <span id="linkStateText">Read-only link · 30-day expiry</span></p>
+        <p class="small muted client-only client-mode-note"><strong>Read-only client view</strong> · photographer tools are hidden in this presentation. Server-side roles remain a production roadmap item.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#gallerySection">Browse gallery</a>
-          <a class="btn btn-outline-dark" href="#uploadModal" data-open-upload>Upload photos</a>
+          <a class="btn btn-outline-dark admin-only" href="#uploadModal" data-open-upload>Upload photos</a>
           <a id="accessLink" class="btn btn-link" href="#accessCard">Request access</a>
         </div>
       </div>
@@ -59,8 +60,8 @@
         <div class="tabs" role="tablist" aria-label="Filter by status">
           <button class="tab active" data-filter="all" type="button" role="tab" aria-selected="true">All <span class="tab-count" data-count="all"></span></button>
           <button class="tab" data-filter="published" type="button" role="tab" aria-selected="false">Published <span class="tab-count" data-count="published"></span></button>
-          <button class="tab" data-filter="draft" type="button" role="tab" aria-selected="false">Draft <span class="tab-count" data-count="draft"></span></button>
-          <button class="tab" data-filter="archived" type="button" role="tab" aria-selected="false">Archived <span class="tab-count" data-count="archived"></span></button>
+          <button class="tab admin-only" data-filter="draft" type="button" role="tab" aria-selected="false">Draft <span class="tab-count" data-count="draft"></span></button>
+          <button class="tab admin-only" data-filter="archived" type="button" role="tab" aria-selected="false">Archived <span class="tab-count" data-count="archived"></span></button>
         </div>
         <div class="toolbar-controls">
           <label class="sort-label" for="sortSelect">Sort</label>
@@ -126,11 +127,13 @@
             </div>
           </div>
           <div class="access-actions">
-            <button id="copyLinkBtn" class="btn btn-outline-dark btn-sm" type="button">Copy gallery link</button>
+            <button id="copyLinkBtn" class="btn btn-outline-dark btn-sm admin-only" type="button">Copy client link</button>
+            <a id="previewClientLink" class="btn btn-outline-dark btn-sm admin-only" href="?view=client">Preview client view</a>
             <a id="contactPhotographer" class="btn btn-outline-dark btn-sm" href="#accessCard" hidden>Email the photographer</a>
             <span id="accessContactNote" class="small muted">Access requests are handled out of band; contact your photographer directly.</span>
           </div>
-          <p class="small muted access-note"><strong>Photographer controls:</strong> this implementation has no separate login or client/photographer roles; anyone with the link can view and use the gallery controls. Do not share it publicly. Production roadmap: identity/roles and short-lived per-asset links.</p>
+          <p class="small muted access-note admin-only"><strong>Photographer controls:</strong> this implementation has no server-side login or client/photographer roles; anyone with the API link can still call the gallery API. The client view hides editing controls as a presentation mode only — do not treat it as authorisation. Production roadmap: identity/roles and short-lived per-asset links.</p>
+          <p class="small muted access-note client-only"><strong>Read-only client view:</strong> upload, edit, delete and AI-editing controls are hidden in this presentation. This is a UI view, not server-side authorisation; API trigger URLs remain capability credentials. Identity/roles are a production roadmap item.</p>
         </section>
 
         <section id="helpCard" class="panel help-panel" aria-labelledby="helpHeading">
@@ -146,10 +149,11 @@
           </form>
           <div class="faq-examples" aria-label="Example questions">
             <button type="button" class="insight-chip" data-question="How do I download my photos?">Downloading photos</button>
-            <button type="button" class="insight-chip" data-question="How do I edit a caption or file name?">Editing a caption</button>
-            <button type="button" class="insight-chip" data-question="How do I translate a caption?">Translating a caption</button>
-            <button type="button" class="insight-chip" data-question="What happens when I delete a photo?">Deleting a photo</button>
-            <button type="button" class="insight-chip" data-question="Can I upload several photos at once?">Batch upload</button>
+            <button type="button" class="insight-chip admin-only" data-question="How do I edit a caption or file name?">Editing a caption</button>
+            <button type="button" class="insight-chip admin-only" data-question="How do I translate a caption?">Translating a caption</button>
+            <button type="button" class="insight-chip admin-only" data-question="What happens when I delete a photo?">Deleting a photo</button>
+            <button type="button" class="insight-chip admin-only" data-question="Can I upload several photos at once?">Batch upload</button>
+            <button type="button" class="insight-chip client-only" data-question="How long does my gallery link last?">Link expiry</button>
             <button type="button" class="insight-chip" data-question="Who can see my gallery?">Privacy</button>
           </div>
           <p id="qnaStatus" class="form-status" role="status"></p>
@@ -187,8 +191,13 @@
               <strong id="detailName">—</strong>
               <div id="detailMeta" class="muted small">—</div>
             </div>
+            <div class="client-fields client-only">
+              <div><span class="access-label">File name</span><strong id="clientFileName">—</strong></div>
+              <div><span class="access-label">Caption</span><span id="clientCaption">—</span></div>
+              <div><span class="access-label">Status</span><span id="clientStatus">—</span></div>
+            </div>
           </div>
-          <div class="detail-form">
+          <div class="detail-form admin-only">
             <div class="mb-2">
               <label class="form-label" for="editFileName">File name</label>
               <input id="editFileName" class="form-control form-control-sm" type="text">
@@ -240,10 +249,11 @@
           <p class="small muted mb-2">Answers use this photo's saved metadata and can trigger the matching task. Delete help never deletes automatically.</p>
           <div class="faq-examples" id="assetFaqExamples">
             <button type="button" class="insight-chip" data-question="How do I download this photo?">Download this photo</button>
-            <button type="button" class="insight-chip" data-question="How do I edit this photo's caption?">Edit caption</button>
-            <button type="button" class="insight-chip" data-question="How do I translate this photo's caption?">Translate caption</button>
-            <button type="button" class="insight-chip" data-question="What does Inspect image say about this photo?">Inspect details</button>
-            <button type="button" class="insight-chip" data-question="What happens if I delete this photo?">Delete impact</button>
+            <button type="button" class="insight-chip admin-only" data-question="How do I edit this photo's caption?">Edit caption</button>
+            <button type="button" class="insight-chip admin-only" data-question="How do I translate this photo's caption?">Translate caption</button>
+            <button type="button" class="insight-chip admin-only" data-question="What does Inspect image say about this photo?">Inspect details</button>
+            <button type="button" class="insight-chip admin-only" data-question="What happens if I delete this photo?">Delete impact</button>
+            <button type="button" class="insight-chip client-only" data-question="What is the difference between the preview and original for this photo?">Preview vs original</button>
           </div>
           <form id="assetFaqForm" class="qna-row">
             <label class="sr-only" for="assetFaqQuestion">Ask about this photo</label>

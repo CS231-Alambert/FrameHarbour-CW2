@@ -32,6 +32,16 @@
 
   var $el = {};
 
+  function isClientView() {
+    try { return new URLSearchParams(location.search).get('view') === 'client'; } catch (error) { return false; }
+  }
+
+  function applyViewMode() {
+    var client = isClientView();
+    document.body.classList.toggle('client-view', client);
+    if (client) state.filter = 'all';
+  }
+
   function cacheEls() {
     $el.gallery = $('#gallery');
     $el.emptyState = $('#emptyState');
@@ -61,6 +71,9 @@
     $el.detailThumb = $('#detailThumb');
     $el.detailName = $('#detailName');
     $el.detailMeta = $('#detailMeta');
+    $el.clientFileName = $('#clientFileName');
+    $el.clientCaption = $('#clientCaption');
+    $el.clientStatus = $('#clientStatus');
     $el.editFileName = $('#editFileName');
     $el.editCaption = $('#editCaption');
     $el.editStatus = $('#editStatus');
@@ -550,6 +563,9 @@
         asset.status || 'published'
       ].filter(Boolean).join(' · '));
     }
+    if ($el.clientFileName) $el.clientFileName.text(asset.fileName || '—');
+    if ($el.clientCaption) $el.clientCaption.text(asset.caption || '(empty caption)');
+    if ($el.clientStatus) $el.clientStatus.text(asset.status || 'published');
     $el.editFileName.val(asset.fileName || '');
     $el.editCaption.val(asset.caption || '');
     $el.editStatus.val(asset.status || 'published');
@@ -640,6 +656,9 @@
     state.loading = true;
     $el.galleryStatus.text('Loading assets from RAI…');
     listAssets().then(function (assets) {
+      if (isClientView()) {
+        assets = assets.filter(function (a) { return String(a.status || 'published').toLowerCase() === 'published'; });
+      }
       state.assets = assets;
       state.visibleCount = PAGE_SIZE;
       state.selectedIds.clear();
@@ -1111,7 +1130,25 @@
   function qnaActionFor(payload, asset, scope) {
     if (!payload || !payload.matched) return null;
     var id = Number(payload.id);
+    var client = isClientView();
     if (scope === 'asset' && asset) {
+      if (client) {
+        // Client view: read/download/navigation only. Edit, translate, inspect,
+        // delete-review and analyze actions are hidden; the API is unchanged.
+        if ([15, 20, 1, 11].indexOf(id) !== -1) {
+          return { label: 'Download original', run: function () {
+            downloadAsset(asset).then(function () {
+              showToast('Download started for ' + (asset.fileName || 'this photo'));
+            }).catch(function (error) {
+              showToast('Download failed: ' + error.message, true);
+            });
+          }};
+        }
+        if ([2, 12, 13].indexOf(id) !== -1) {
+          return { label: 'Open Access & privacy', run: function () { leaveModalAndGo('accessCard'); } };
+        }
+        return null;
+      }
       switch (id) {
         case 15:
         case 20:
@@ -1151,7 +1188,7 @@
     if ([2, 12, 13].indexOf(id) !== -1) {
       return { label: 'Open Access & privacy', run: function () { leaveModalAndGo('accessCard'); } };
     }
-    if ([7, 8].indexOf(id) !== -1) {
+    if (!client && [7, 8].indexOf(id) !== -1) {
       return { label: 'Open upload', run: function () { leaveModalAndGo('gallerySection'); openModal('uploadModal'); } };
     }
     return null;
@@ -1176,6 +1213,10 @@
         .on('click', action.run)
         .appendTo($actions);
       $actions.appendTo($answer);
+    } else if (isClientView() && scope === 'asset' && [3, 4, 5, 6, 9, 16, 17, 18, 19].indexOf(Number(payload.id)) !== -1) {
+      $('<div class="qna-readonly-note"></div>')
+        .text('Read-only client view: this action is available to the photographer.')
+        .appendTo($answer);
     }
     $answer.prop('hidden', false);
   }
@@ -1237,7 +1278,7 @@
   }
 
   function copyGalleryLink() {
-    var url = location.origin + location.pathname;
+    var url = location.origin + location.pathname + '?view=client';
     function fallback() {
       var area = document.createElement('textarea');
       area.value = url;
@@ -1254,7 +1295,7 @@
       return ok;
     }
     function done(ok) {
-      showToast(ok ? 'Gallery link copied' : 'Could not copy link — copy the address bar URL', !ok);
+      showToast(ok ? 'Client gallery link copied' : 'Could not copy client link — copy the address bar URL', !ok);
     }
     if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
       navigator.clipboard.writeText(url).then(function () { done(true); }).catch(function () { done(fallback()); });
@@ -1432,6 +1473,7 @@
   // ---------------------------------------------------------------- boot
   $(function () {
     cacheEls();
+    applyViewMode();
     if (!CFG.event || !CFG.event.id) {
       showToast('Set event.id in js/config.js before uploading.', true);
     }

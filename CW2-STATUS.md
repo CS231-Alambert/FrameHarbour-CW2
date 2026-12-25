@@ -159,6 +159,24 @@ All five Logic Apps iterated and redeployed without changing URIs:
   `$web` stayed 6. Post-cleanup browser smoke: 0 broken resources, 0 exceptions.
 - Full report: `ORPHAN-AUDIT.md`.
 
+## Client view — read-only presentation mode (2026-12-26)
+
+- Access now has `Copy client link` (admin only; copies `?view=client`) and
+  `Preview client view`; default URL remains photographer/admin view.
+- `?view=client` hides Upload, Draft/Archived tabs, copy/preview admin controls,
+  the whole detail edit form, admin Photo-help chips, and upload actions; clients
+  see read-only File name/Caption/Status, large preview, Download original,
+  Select/Download selected, read-only Photo help (`Download this photo`,
+  `Preview vs original`) and Gallery help (`Downloading photos`, `Link expiry`,
+  `Privacy`); RAI list is client-filtered to published.
+- QnA client view offers only Download original / Access actions; mutating
+  questions get italic note `Read-only client view: this action is available to
+  the photographer.`; no Edit/Delete buttons.
+- Honest: UI presentation mode only, not server-side auth; API trigger URLs
+  still allow writes if called directly; Access says so; identity/roles remain
+  roadmap. 0 JS exceptions; browser verified admin ↔ client; screenshots
+  `../demo-assets/client-view-preview.png` and refreshed `gallery-preview.png`.
+
 ## Live deployment (checked 2026-12-22)
 
 | Resource | Actual name |

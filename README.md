@@ -208,6 +208,7 @@ formats.
 - [ ] Blob object + Cosmos document both shown
 - [ ] Five Logic Apps, Cosmos, Blob, CI/CD pipeline shown
 - [x] Four advanced features live: inspector, translator, Language insights, Custom QnA
+- [x] **Client view** (`?view=client`) read-only presentation mode + `Copy client link`/`Preview client view`; admin view keeps photographer tools; clearly UI-only (not server auth)
 - [x] Contextual **Photo help** QnA inside the asset lightbox: metadata-filled answers + action buttons (Download original, Edit caption, Translate, Inspect, Review delete — never auto-delete); 20 FAQ pairs
 - [ ] Differences from CW1 explained
 - [ ] ≤5:00, on camera

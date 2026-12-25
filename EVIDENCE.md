@@ -658,3 +658,30 @@ Probe workflow `frameharbour-probe-expr` deleted.
 - Post-cleanup browser smoke (Edge/CDP): page loads with 0 broken resources and
   0 JS exceptions; Photo help `How do I download this photo?` → `Answered using
   this photo.` + `Download original`; counts 51/51 inspected.
+
+## Client view / read-only presentation (2026-12-26)
+
+- Added `?view=client` presentation mode, `Copy client link` (admin only; copies
+  `origin+pathname?view=client`) and `Preview client view` (admin only).
+- Client view hides via `.admin-only`: nav Upload, hero Upload, Draft/Archived
+  tabs, Copy/Preview, full detail edit form, admin Photo-help chips, upload
+  action; client RAI list filtered to published. Client sees read-only File
+  name/Caption/Status in lightbox, preview, Download, Select/Download selected,
+  read-only Photo help (`Download this photo`, `Preview vs original`) and
+  Gallery help (`Downloading photos`, `Link expiry`, `Privacy`), Access client note.
+- QnA client view: only Download original / Access actions; mutating questions
+  show italic `Read-only client view: this action is available to the
+  photographer.`; no Edit/Delete buttons.
+- Edge/CDP verified admin view: Upload nav/hero display block, Preview block,
+  Copy label `Copy client link`, toast `Client gallery link copied`. Client view:
+  body.client-view; upload nav/hero none; Draft/Archived none; Copy/Preview none;
+  client note block; main chips [Downloading photos, Link expiry, Privacy];
+  detail edit form none; client fields grid with 51-aisle-lights.jpg/caption/
+  published; Photo-help chips [Download this photo, Preview vs original];
+  download answer action Download original; edit free-text actions [] + read-only
+  note; back to admin restores controls; 0 JS exceptions.
+- Honest boundary: UI presentation mode only; API trigger URLs still allow
+  writes if called directly; not server-side authorisation. Access notes and
+  PRODUCTION-READINESS L1 say so; identity/roles remain roadmap.
+- Screenshots: `../demo-assets/client-view-preview.png` (read-only lightbox) and
+  updated `gallery-preview.png` (`Copy client link`, new toast).

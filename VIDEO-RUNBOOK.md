@@ -82,6 +82,18 @@ If upload test asset is already present from another take, delete it first so
 the gallery starts at 51. Do not run `npm run test:cloud` immediately before or
 during a take; it temporarily creates and deletes an asset.
 
+## 3b. Optional client-view proof (only if time remains; otherwise cut)
+
+- Admin: Access → `Copy client link` → toast `Client gallery link copied`;
+  `Preview client view` loads `?view=client`.
+- Client view: Upload/Draft/Archived/Copy/Preview hidden; open a photo → no edit
+  form, read-only File/Caption/Status, Photo help chips only Download this photo /
+  Preview vs original; `How do I edit this photo's caption?` → no action + italic
+  `Read-only client view: this action is available to the photographer.`
+- **Say clearly:** "This is a UI presentation mode, not server-side
+  authorisation; API auth/roles remain production roadmap." Do not claim secure
+  read-only enforcement. Return to admin by removing `?view=client`/Back.
+
 ## 4. Optional proof points (only if time remains; otherwise cut)
 
 - **Stale ETag / 412**: needs a second terminal/API call between RIPS and Save;

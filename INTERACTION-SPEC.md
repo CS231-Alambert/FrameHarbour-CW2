@@ -142,6 +142,39 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
   → toast `Gallery link copied`, clipboard `https://frameharbour20261120.z7.web.core.windows.net/`.
   Screenshot updated: `../demo-assets/gallery-preview.png`.
 
+## F6. Client view / photographer view (presentation mode, 2026-12-26)
+
+- URL: default = photographer/admin view; `?view=client` = read-only client presentation.
+  `Copy client link` (Access, admin only) copies `origin + pathname + ?view=client`;
+  `Preview client view` (admin only) opens `?view=client` in the same tab.
+- Client view hides (CSS `.admin-only`): nav Upload, hero Upload photos, Draft/Archived
+  tabs, Copy client link / Preview client view, the whole detail edit form (file
+  name/caption/translate/insights/status/Save/Inspect/Delete), admin Photo-help
+  chips (Edit/Translate/Inspect/Delete impact), upload-requiring Gallery-help
+  actions; RAI client-side list is filtered to `status=published` for clients.
+- Client view shows read-only File name / Caption / Status in the lightbox, the
+  large preview, Download original / Select / Download selected, read-only Photo
+  help (`Download this photo`, `Preview vs original`), Gallery help
+  (`Downloading photos`, `Link expiry`, `Privacy`), Access & privacy client note.
+- QnA action buttons in client view: only Download original and Open Access &
+  privacy (plus Browse gallery) are offered; mutating actions (Edit/Translate/
+  Inspect/Review delete/Analyze) are omitted. Asking an edit/delete question
+  free-text shows the answer plus italic note: `Read-only client view: this
+  action is available to the photographer.`
+- Honest boundary: this is a **UI presentation mode**, not server-side
+  authorisation. The API trigger URLs still permit writes if called directly;
+  client view filtering/hiding is not a security control. Access copy/notes say
+  so; identity/roles/APIM remain production roadmap.
+- Verified (Edge/CDP): admin view shows Upload/Copy client link/Preview; client
+  view `body.client-view`, Upload nav/hero `display:none`, Draft/Archived tabs
+  none, Copy/Preview none, client note shown; main help chips only Downloading
+  photos/Link expiry/Privacy; lightbox edit form `display:none`, client fields
+  `display:grid` with file/caption/status; Photo-help chips only Download this
+  photo/Preview vs original; download answer `Download original`; edit free-text
+  actions `[]` + read-only note; back to admin restores controls; 0 JS exceptions.
+- Screenshots: `../demo-assets/client-view-preview.png`, updated
+  `gallery-preview.png`.
+
 ## G. Toast / feedback
 
 - All non-blocking success/error feedback uses `showToast`.

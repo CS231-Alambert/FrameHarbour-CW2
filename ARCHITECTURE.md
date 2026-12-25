@@ -105,3 +105,12 @@ Azure Monitor action group `frameharbour-alerts` (email owner) and five
 (>4 in 15m, severity 2). Handled 4xx still count as failed runs, so the
 threshold is a failure-spike signal; see `MONITORING.md` for response and
 limits. Read-only `scripts/cloud-health.mjs` runs after every auto-deploy.
+
+## Client view presentation mode (2026-12-26)
+
+`?view=client` hides upload/edit/delete/admin AI controls and shows read-only
+metadata, download, selective Photo/Gallery help; admin view keeps all tools;
+Access offers Copy client link / Preview client view. This is UI presentation
+only — API trigger URLs remain capability credentials, and server-side
+identity/roles are the production roadmap item documented in
+`PRODUCTION-READINESS.md` (L1) and `INTERACTION-SPEC.md` (F6).

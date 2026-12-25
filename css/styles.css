@@ -370,6 +370,7 @@ main.container-xl {
   line-height: 1.45;
 }
 .qna-meta { margin-top: 6px; color: var(--muted); font-size: 11px; }
+.qna-readonly-note { margin-top: 7px; color: var(--muted); font-size: 11px; font-style: italic; }
 .qna-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .qna-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .asset-faq {
@@ -424,6 +425,25 @@ main.container-xl {
 
 /* modal workspaces */
 body.modal-open { overflow: hidden; }
+.client-only { display: none !important; }
+body.client-view .admin-only { display: none !important; }
+body.client-view .client-only { display: block !important; }
+body.client-view .insight-chip.client-only { display: inline-flex !important; }
+body.client-view .client-fields { display: grid !important; }
+body.client-view .detail-layout { grid-template-columns: minmax(0, 1fr); }
+body.client-view .detail-modal { width: min(900px, 100%); }
+.client-mode-note { margin: 0 0 10px; }
+.client-fields {
+  display: none;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 9px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+}
+.client-fields > div { display: flex; gap: 8px; align-items: baseline; }
+.client-fields .access-label { flex: 0 0 72px; }
+.client-fields strong, .client-fields span:not(.access-label) { color: var(--body); overflow-wrap: anywhere; }
 .modal {
   position: fixed;
   inset: 0;
