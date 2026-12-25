@@ -15,7 +15,7 @@ video evidence.
 | Native logic | `infra/workflows-native/frameharbour-native-iups.json`, `-rai.json`, `-rips.json`, `-uips.json`, `-dips.json` | Generated/deployed definitions; live workflows are `frameharbour-native-*` |
 | Functions | `functions/host.json`, `functions/package.json`, `functions/{inspect,translate,insights,qna}/...` | inspector, translator, Language insights, Custom QnA; no CRUD Function |
 | QnA source | `faq/frameharbour-faq.json`, `QNA-SETUP.md` | 14 curated FAQ pairs; project `frameharbour` / deployment `production`; docs for Search/Language setup |
-| CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py`, `scripts/cloud-health.mjs`, `AUTO-DEPLOY.md` | GitHub Actions builds/tests/artifact; main push auto-deploys to `$web` via scoped SAS secret, static smoke + read-only cloud health; runbook in `AUTO-DEPLOY.md` |
+| CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py`, `scripts/cloud-health.mjs`, `AUTO-DEPLOY.md`, `MONITORING.md`, `scripts/cloud-health.mjs` | GitHub Actions builds/tests/artifact; main push auto-deploys to `$web` via scoped SAS secret, static smoke + read-only cloud health; Azure Monitor action group + five failure alerts documented in `MONITORING.md` |
 
 ## B. Reproduction / deployment files — needed to rebuild the live system
 

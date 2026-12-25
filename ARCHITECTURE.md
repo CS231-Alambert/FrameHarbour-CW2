@@ -97,3 +97,11 @@ secret), runs unit/mock tests, builds `dist/frameharbour-web.zip`. On `main`,
 `$web` container SAS secret (rwlc, expires 2027-06-30; OIDC/app registration
 blocked by student tenant), smoke-checks static markers and runs the read-only
 `scripts/cloud-health.mjs`. See `AUTO-DEPLOY.md`; verified run `51802029840`.
+
+## Monitoring and alerting (2026-12-25)
+
+Azure Monitor action group `frameharbour-alerts` (email owner) and five
+`frameharbour-<w>-failed-runs` metric alerts on Logic Apps `RunsFailed`
+(>4 in 15m, severity 2). Handled 4xx still count as failed runs, so the
+threshold is a failure-spike signal; see `MONITORING.md` for response and
+limits. Read-only `scripts/cloud-health.mjs` runs after every auto-deploy.

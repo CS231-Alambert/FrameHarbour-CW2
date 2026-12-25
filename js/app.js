@@ -399,7 +399,8 @@
     var totalBytes = state.assets.reduce(function (sum, asset) { return sum + (Number(asset.sizeBytes) || 0); }, 0);
     $el.eventCounts.text(
       state.assets.length + (state.assets.length === 1 ? ' photo' : ' photos') +
-      (totalBytes ? ' · ' + formatBytes(totalBytes) + ' originals' : '')
+      (totalBytes ? ' · ' + formatBytes(totalBytes) + ' originals' : '') +
+      (state.assets.length ? ' · ' + state.assets.filter(function (a) { return Number(a.width) > 0 && Number(a.height) > 0; }).length + '/' + state.assets.length + ' inspected' : '')
     );
     var expiry = mediaExpiryDate();
     if (expiry) {
@@ -422,10 +423,24 @@
     }
   }
 
+  function updateTabCounts() {
+    var counts = { all: state.assets.length, published: 0, draft: 0, archived: 0 };
+    state.assets.forEach(function (asset) {
+      var status = String(asset.status || 'published').toLowerCase();
+      if (status !== 'published' && status !== 'draft' && status !== 'archived') status = 'published';
+      counts[status] += 1;
+    });
+    $('.tab-count').each(function () {
+      var key = String($(this).attr('data-count') || '');
+      if (Object.prototype.hasOwnProperty.call(counts, key)) $(this).text(counts[key]);
+    });
+  }
+
   function renderGallery() {
     var all = filteredAssets();
     var assets = all.slice(0, state.visibleCount);
     $el.gallery.empty();
+    updateTabCounts();
 
     if (!all.length) {
       $el.emptyState.show();
@@ -456,6 +471,8 @@
         .attr('src', thumb)
         .attr('alt', asset.caption || displayName(asset))
         .attr('data-open', asset.id)
+        .attr('loading', 'lazy')
+        .attr('decoding', 'async')
         .on('error', function () {
           var full = mediaUrl(asset, false);
           if (full && full !== thumb) {
@@ -1067,9 +1084,35 @@
       .always(function () { $el.qnaBtn.prop('disabled', false); });
   }
 
+  function copyGalleryLink() {
+    var url = location.origin + location.pathname;
+    function fallback() {
+      var area = document.createElement('textarea');
+      area.value = url;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.left = '-9999px';
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+      document.body.removeChild(area);
+      return ok;
+    }
+    function done(ok) {
+      showToast(ok ? 'Gallery link copied' : 'Could not copy link — copy the address bar URL', !ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }).catch(function () { done(fallback()); });
+    } else {
+      done(fallback());
+    }
+  }
+
   // ---------------------------------------------------------------- events
   function bindEvents() {
     $('#refreshBtn').on('click', loadAssets);
+    $('#copyLinkBtn').on('click', copyGalleryLink);
     $('[data-open-upload]').on('click', function (event) {
       event.preventDefault();
       openModal('uploadModal');

@@ -91,10 +91,23 @@ limitations / post-submission roadmap; do not fake them in the demo.
 - **Cloud health:** read-only RAI/RIPS/guards; full `test:cloud` remains manual
   (temporary asset) and was green on 2026-12-25.
 
+
+### Monitoring / alerts (2026-12-25)
+
+- **Done:** action group `frameharbour-alerts` (email owner `Liu-D5@ulster.ac.uk`)
+  and five Azure Monitor metric alerts on Logic Apps `RunsFailed` (>4 in 15 min,
+  eval 5m, severity 2), one per workflow. Verified enabled; no test email sent.
+- **Noise note:** handled 400/404/412 runs still count as failed runs, so the
+  alert is a spike threshold (5+ in 15m), not a 5xx-only alert. A log-based KQL
+  alert would remove the ambiguity.
+- **Not covered:** Functions/QnA/insights/translate failures, static availability,
+  storage/Cosmos throttling/cost, SLOs/dashboard/on-call.
+- Runbook/commands: `MONITORING.md`.
+
 ## E. Recommended order now
 
 1. Replace demo event with real photos/event values if available; otherwise keep/labelled 51 licensed demo photos.
 2. C4 closed (real preview path implemented/tested). Decide whether to keep licensed demo photos or replace with own photos.
 3. Rehearse and record ≤5:00 video using `VIDEO-PLAN.md`/`VIDEO-SCRIPT.md`; include AI acknowledgment + focused reflection.
 4. Submit early (deadline 6 Jan 2027, 12:00 noon; ~15 days from 22 Dec). SAS valid to 2027-01-21.
-5. Auto-deploy bonus is now done; remaining optional: auth/event model, monitoring alerts, RAI server pagination, batch translate, QnA follow-up prompts.
+5. Auto-deploy bonus is now done; monitoring alerts are now done; remaining optional: auth/event model, RAI server pagination, batch translate, QnA follow-up prompts, log-based 5xx alert.

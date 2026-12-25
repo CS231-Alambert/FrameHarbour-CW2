@@ -449,3 +449,23 @@ Probe workflow `frameharbour-probe-expr` deleted.
 - Remaining: OIDC blocked, SAS must be rotated/removed after deadline, no
   staging/rollback/approval, no stale-file pruning, health is read-only (not a
   substitute for `npm run test:cloud`).
+
+## Monitoring and alerting (2026-12-25)
+
+- Azure Monitor action group `frameharbour-alerts` (short `fh-alerts`) created
+  with email receiver `owner` → `Liu-D5@ulster.ac.uk`.
+- Logic Apps metric definitions confirmed (`RunsFailed`, `RunFailurePercentage`,
+  `RunLatency`, `RunThrottledEvents`, `ActionsFailed`, ...).
+- Initial one-alert multi-scope attempt rejected: "Alerts are currently not
+  supported with multi resource level for Microsoft.Logic/workflows". Created
+  five per-workflow metric alerts `frameharbour-{iups,rai,rips,uips,dips}-failed-runs`:
+  condition `total RunsFailed > 4`, window 15m, evaluation 5m, severity 2,
+  action group `frameharbour-alerts`, description explains handled-4xx noise.
+- Verified via `az monitor metrics alert list`: 5 enabled alerts, threshold 4.0,
+  window PT15M; action group exists with the email receiver. No test email sent.
+- Why threshold: RIPS run inspection showed a handled 404 run is still overall
+  `Failed` (Get_document Failed NotFound, Response_not_found Succeeded,
+  Check_event_id Failed ActionFailed); alerting at >0 would fire on every 404/
+  health check. >4/15m is a spike indicator. Runbook/limits: `MONITORING.md`.
+- Not covered: Functions/QnA/Language/Translator, static availability, storage/
+  Cosmos thresholds/cost, dashboards/SLO/on-call; future log-based KQL alert.

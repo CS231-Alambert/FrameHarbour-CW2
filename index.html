@@ -57,10 +57,10 @@
       <h2 id="galleryHeading" class="sr-only">Gallery</h2>
       <div class="toolbar">
         <div class="tabs" role="tablist" aria-label="Filter by status">
-          <button class="tab active" data-filter="all" type="button" role="tab" aria-selected="true">All</button>
-          <button class="tab" data-filter="published" type="button" role="tab" aria-selected="false">Published</button>
-          <button class="tab" data-filter="draft" type="button" role="tab" aria-selected="false">Draft</button>
-          <button class="tab" data-filter="archived" type="button" role="tab" aria-selected="false">Archived</button>
+          <button class="tab active" data-filter="all" type="button" role="tab" aria-selected="true">All <span class="tab-count" data-count="all"></span></button>
+          <button class="tab" data-filter="published" type="button" role="tab" aria-selected="false">Published <span class="tab-count" data-count="published"></span></button>
+          <button class="tab" data-filter="draft" type="button" role="tab" aria-selected="false">Draft <span class="tab-count" data-count="draft"></span></button>
+          <button class="tab" data-filter="archived" type="button" role="tab" aria-selected="false">Archived <span class="tab-count" data-count="archived"></span></button>
         </div>
         <div class="toolbar-controls">
           <label class="sort-label" for="sortSelect">Sort</label>
@@ -126,6 +126,7 @@
             </div>
           </div>
           <div class="access-actions">
+            <button id="copyLinkBtn" class="btn btn-outline-dark btn-sm" type="button">Copy gallery link</button>
             <a id="contactPhotographer" class="btn btn-outline-dark btn-sm" href="#accessCard" hidden>Email the photographer</a>
             <span id="accessContactNote" class="small muted">Access requests are handled out of band; contact your photographer directly.</span>
           </div>

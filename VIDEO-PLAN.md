@@ -45,3 +45,10 @@ Record one continuous screen + camera take; live deployment is ready.
 - In DIPS, mention both blob deletes skip missing files, so retry converges.
 - In reflection, mention IUPS compensation (deletes written blobs) and UIPS
   allowlist/ETag; still not one transaction.
+
+## Azure Monitor (optional, only if time allows)
+
+In the Azure Resources section, optionally show the action group
+`frameharbour-alerts` and the five failure alerts (`RunsFailed > 4 / 15m`);
+say they alert the owner on a failure spike, with the handled-4xx caveat.
+See `MONITORING.md`. Do not let it push the video over 5:00.

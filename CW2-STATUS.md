@@ -71,6 +71,19 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - Remaining: no staging/rollback; SAS rotation/removal after deadline; no
   delete permission so stale `$web` files are not pruned.
 
+## Monitoring / alerts (2026-12-25)
+
+- Action group `frameharbour-alerts` (short name `fh-alerts`), email receiver
+  `owner` → `Liu-D5@ulster.ac.uk`.
+- Five enabled Azure Monitor metric alerts (`frameharbour-<w>-failed-runs`) on
+  Logic Apps `RunsFailed`: >4 failed runs in 15m, evaluated 5m, severity 2,
+  each scoped to one workflow + linked to the action group.
+- Multi-resource alert rejected for `Microsoft.Logic/workflows`, hence 5 rules.
+- Handled 400/404/412 still count as failed runs → threshold is a failure-spike
+  alert, not 5xx-only; no test email sent. Runbook/limits `MONITORING.md`.
+- `scripts/cloud-health.mjs` / `npm run test:health` adds read-only post-deploy
+  API verification (RAI/RIPS/guards; no temp assets).
+
 ## Live deployment (checked 2026-12-22)
 
 | Resource | Actual name |
