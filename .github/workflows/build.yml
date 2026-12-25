@@ -71,3 +71,56 @@ jobs:
           name: frameharbour-web
           path: dist/frameharbour-web.zip
           if-no-files-found: error
+
+  deploy:
+    name: Deploy static site to Azure $web
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: frameharbour-web
+          path: deploy-artifact
+
+      - name: Extract static site
+        run: |
+          mkdir -p deploy-site
+          python3 -m zipfile -e deploy-artifact/frameharbour-web.zip deploy-site
+          test -f deploy-site/index.html
+          test -f deploy-site/js/app.js
+          test -f deploy-site/js/config.js
+          echo "Extracted $(find deploy-site -type f | wc -l) files"
+
+      # The student tenant blocks Entra app registration (OIDC), so this uses a
+      # scoped $web container SAS (rwlc, expires 2027-06-30) stored as a GitHub
+      # secret. No storage account key or long-lived account-wide credential is
+      # in the workflow. Rotate/delete the SAS after the coursework deadline.
+      - name: Upload to Azure Blob static website ($web)
+        env:
+          AZURE_WEB_DEPLOY_SAS: ${{ secrets.AZURE_WEB_DEPLOY_SAS }}
+        run: |
+          if [ -z "$AZURE_WEB_DEPLOY_SAS" ]; then
+            echo "::error::AZURE_WEB_DEPLOY_SAS secret is missing"
+            exit 1
+          fi
+          az storage blob upload-batch \
+            --account-name frameharbour20261120 \
+            --destination '$web' \
+            --source deploy-site \
+            --overwrite \
+            --sas-token "$AZURE_WEB_DEPLOY_SAS" \
+            --no-progress
+
+      - name: Smoke check deployed site
+        run: |
+          ok=0
+          for i in $(seq 1 8); do
+            if curl -fsS "https://frameharbour20261120.z7.web.core.windows.net/index.html?deploy=${{ github.run_id }}" | grep -q 'info-section'; then ok=1; break; fi
+            sleep 5
+          done
+          test "$ok" = "1"
+          curl -fsS "https://frameharbour20261120.z7.web.core.windows.net/js/app.js?deploy=${{ github.run_id }}" | grep -q 'If-Match'
+          curl -fsS "https://frameharbour20261120.z7.web.core.windows.net/js/config.js?deploy=${{ github.run_id }}" | grep -q 'qnaUrl'
+          echo "Live site smoke check passed"
