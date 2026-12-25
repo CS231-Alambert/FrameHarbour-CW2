@@ -53,6 +53,31 @@ assert(listRes.status === 200 && Array.isArray(list) && list.length > 0, 'RAI he
 assert(!!list[0].id, 'RAI health: first document has no id');
 console.log('PASS health RAI', listRes.status, list.length, 'docs');
 
+// Wave 2: read-only continuation pagination (12 per page) must reproduce the
+// same full set with no duplicates and matching X-Page-Count headers.
+{
+  const add = (url, key, value) => url + (url.includes('?') ? '&' : '?') + key + '=' + encodeURIComponent(value);
+  let token = '';
+  let pages = 0;
+  const paged = [];
+  do {
+    let pageUrl = add(add(CFG.endpoints.list, 'eventID', eventID), 'limit', '12');
+    if (token) pageUrl = add(pageUrl, 'continuation', token);
+    const pageRes = await fetchRetry(pageUrl, { headers });
+    const page = await bodyOf(pageRes);
+    assert(pageRes.status === 200 && Array.isArray(page), 'RAI page health failed: status ' + pageRes.status);
+    const headerCount = pageRes.headers.get('x-page-count');
+    assert(headerCount === String(page.length), 'RAI page health: X-Page-Count ' + headerCount + ' != docs ' + page.length);
+    paged.push(...page);
+    pages += 1;
+    token = pageRes.headers.get('x-continuation-token') || '';
+    assert(pages < 20, 'RAI page health: too many pages / runaway continuation');
+  } while (token);
+  const unique = new Set(paged.map((item) => item.id));
+  assert(paged.length === list.length && unique.size === list.length, 'RAI page health: pages did not reproduce the full set (' + paged.length + ' vs ' + list.length + ')');
+  console.log('PASS health RAI pagination', pages, 'pages,', paged.length, 'unique docs');
+}
+
 const first = list[0];
 const getUrl = CFG.endpoints.get.replace('{id}', encodeURIComponent(first.id));
 const getRes = await fetchRetry(getUrl, { headers });

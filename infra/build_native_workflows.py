@@ -40,7 +40,7 @@ CORS = {
     "Access-Control-Allow-Origin": ORIGIN,
     "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
     "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-    "Access-Control-Expose-Headers": "ETag, Location",
+    "Access-Control-Expose-Headers": "ETag, Location, X-Continuation-Token, X-Page-Count",
 }
 JSON_HEADERS = dict(CORS, **{
     "Content-Type": "application/json",
@@ -360,11 +360,26 @@ def iups_actions():
 def rai_actions():
     get = api(
         "documentdb", "get", COSMOS_DOCS,
-        headers={"x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['queries']?['eventID'], '\"')"},
+        headers={
+            "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['queries']?['eventID'], '\"')",
+            # Wave 2: optional server-side pagination. With no limit (the UI's
+            # current call) request up to the connector maximum (1000), which
+            # returns the current 51 docs in one page. Callers can pass
+            # limit=1..100 and continuation=<previous X-Continuation-Token>.
+            "x-ms-max-item-count": "@if(empty(triggerOutputs()?['queries']?['limit']), 1000, triggerOutputs()?['queries']?['limit'])",
+            "x-ms-continuation": "@coalesce(triggerOutputs()?['queries']?['continuation'], '')",
+        },
     )
     actions = {
         "Get_all_documents": get,
-        "Response": with_after(response(200, "@body('Get_all_documents')?['Documents']"), "Get_all_documents"),
+        "Response": with_after(response(
+            200,
+            "@body('Get_all_documents')?['Documents']",
+            dict(JSON_HEADERS, **{
+                "X-Continuation-Token": "@coalesce(outputs('Get_all_documents')?['headers']?['x-ms-continuation'], '')",
+                "X-Page-Count": "@length(coalesce(body('Get_all_documents')?['Documents'], createArray()))",
+            }),
+        ), "Get_all_documents"),
         "Response_error": with_after(
             error_response(502, "asset listing failed", "asset_list_failed"),
             "Get_all_documents", ["Failed", "TimedOut"],

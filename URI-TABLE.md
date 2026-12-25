@@ -10,7 +10,7 @@ Base conceptual path: `https://<logic-app-host>/.../assets`
 | Operation | Method | Path | Required header | Request | Success |
 |---|---|---|---|---|---|
 | IUPS — create | `POST` | `/assets` | — | `multipart/form-data`: `File` (JPEG original), `Thumb` (browser-generated JPEG preview), `fileName`, `eventID`, `eventName`, `eventDate`, `userID`, `userName`, `contentType`, `sizeBytes`, `caption` | `201` + document + `Location` (deep link) + `ETag`; `400` invalid upload; `502` upload/compensation failure |
-| RAI — retrieve all | `GET` | `/assets?eventID={eventID}` | — | query `eventID` | `200` + array; `400` missing/invalid eventID; `502` listing failure |
+| RAI — retrieve all | `GET` | `/assets?eventID={eventID}&limit={1..100}&continuation={token}` | — | query `eventID` required; optional `limit` (1..100; default up to 1000), optional `continuation` from previous `X-Continuation-Token` | `200` + array + `X-Continuation-Token` + `X-Page-Count`; `400` missing/invalid eventID; `502` listing failure |
 | RIPS — retrieve one | `GET` | `/assets/{id}` | `X-Event-ID: {eventID}` | path `id` | `200` + document + `ETag`; `400` missing header; `404` not found; `502` lookup failure |
 | UIPS — update | `PUT` | `/assets/{id}` | `X-Event-ID: {eventID}`; optional `If-Match: {etag}` | JSON allowlist: `fileName`, `caption`, `status` (UI) or `width`, `height`, `sizeBytes`, `contentType` (inspector) | `200` + updated document + new `ETag`; `400` invalid update/protected field; `404` not found; `409` replace failed; `412` stale ETag (`stale_etag`) |
 | DIPS — delete | `DELETE` | `/assets/{id}` | `X-Event-ID: {eventID}` | path `id` | `204`; `400` missing header; `404` not found; `502` partial-failure message |
@@ -68,6 +68,7 @@ ETag, Location`, `Cache-Control: no-store` (JSON responses also
 | Not found vs failure | `404 {"error":"asset not found"}` only for Cosmos `NotFound`; other Get/connector failures → `502 {"error":"asset lookup failed","code":"asset_lookup_failed"}` |
 | DIPS retry | Original and preview delete skip missing objects; Cosmos delete last; partial failures return explicit 502 codes and can be retried |
 | Updated timestamp | UIPS writes server-side `updatedAt` on successful replace |
+| RAI pagination (Wave 2) | Optional `limit`/`continuation`; response headers `X-Continuation-Token`, `X-Page-Count`; default no `limit` requests up to 1000 docs so current 51-item UI is unchanged. Live: 12+12+12+12+3 = 51 unique; `limit=5` gives 5 + token. UI still uses one full-list call for client search/filter/sort; server paging is for API consumers/large events pending UI integration. |
 
 `tests/cloud-logic.test.mjs` asserts these contracts against the live workflows
 using a temporary asset only; baseline 51 docs/102 blobs remain unchanged.

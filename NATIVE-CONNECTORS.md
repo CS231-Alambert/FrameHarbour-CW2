@@ -41,7 +41,7 @@ Names: `frameharbour-native-iups`, `frameharbour-native-rai`,
 |---|---|---|
 | IUPS `POST /assets` | `Validate_upload` Compose → `Create blob (V2)` original → `Create blob (V2)` preview → `Create or update document (V3)` → 201 with `Location` + `ETag`; failure branches clean up written blobs and return 502 JSON/CORS | `Validate_upload` unwraps multipart scalars with `string(triggerFormDataValue(...))`, rejecting missing/overlong/traversal `eventID`, missing/overlong `fileName`, and missing `File`/`Thumb` (400 `invalid_upload`) before any write. Original + preview are `/media/originals/{eventID}/{guid}.jpg` and `/media/thumbs/{eventID}/{guid}.jpg`. If preview creation fails, original is deleted; if Cosmos creation fails, thumb then original are deleted. |
 
-| RAI `GET /assets?eventID=...` | Event-ID guard → `Get all documents (V3)` → 200; error branch 502 JSON/CORS | Missing/empty `eventID` returns **400** `missing_event_id` before Cosmos. Query is partition-scoped with quoted `eventID`; success returns `.Documents`; connector failure → 502 `asset_list_failed`. No server pagination yet (client-side 12/page at 51 docs). |
+| RAI `GET /assets?eventID=...` | Event-ID guard → `Get all documents (V3)` (optional `limit`/`continuation`) → 200 + `X-Continuation-Token` + `X-Page-Count`; error branch 502 JSON/CORS | Missing/empty `eventID` → **400** `missing_event_id`. Partition-scoped query; success body remains `.Documents` array. **Wave 2 optional pagination:** `limit` 1..100; no `limit` → request up to connector max 1000 (current 51 in one page); `continuation` = previous `X-Continuation-Token`; headers exposed via CORS. UI still fetches all 51 for client-side search/filter/sort; API consumers can page (tested 5 pages of 12+12+12+12+3 = 51 unique). |
 
 | RIPS `GET /assets/{id}` | Event-ID guard → `Get a document (V2)` → 200 with `ETag` + `Cache-Control: no-store`; `Check_get_failure` → 404 only for Cosmos `NotFound`, otherwise 502 JSON/CORS | Missing `X-Event-ID` → 400 `missing_event_id`. 200 exposes `ETag` equal to the document `_etag` (body also contains `_etag`). `Get` outputs are inspected via `actions(...)?['outputs']?['statusCode']` so a transient 500 does not masquerade as 404. |
 
@@ -176,10 +176,31 @@ Verified with a temporary test workflow whose Cosmos collection did not exist:
   rejected before Replace; whether the connector enforces the header on the
   Get→Replace race is treated as best-effort. The precheck closes stale-client
   lost updates, not every possible server-side race.
-- RAI still reads all documents for the event; server continuation/pagination
-  is Wave 2.
+- RAI Wave 2 adds optional continuation pagination (`limit`/`continuation`, headers);
+  the current UI still calls without `limit` and receives up to 1000 docs for
+  client-side search/filter/sort. Events above 1000 would need the UI to page;
+  no automatic UI pagination yet.
 - Native `eventID` validation is applied at IUPS and at RIPS/UIPS/DIPS/RAI
   guards, but there is no separate events entity/ownership model.
+
+### Wave 2 — RAI continuation pagination (2026-12-25)
+
+`Get all documents (V3)` accepts `x-ms-max-item-count` and `x-ms-continuation`.
+A temporary probe workflow (deleted) showed the continuation token is in the
+action output **headers** (`outputs('Get_all_documents')?['headers']?['x-ms-continuation']`),
+not in the body; `limit=5` paged 15 unique docs across 3 calls. RAI now:
+
+- accepts optional `limit` (1..100; absent → connector max 1000; current 51 in
+  one page so the existing UI and tests are unchanged);
+- accepts optional `continuation` → `x-ms-continuation` (empty string when absent);
+- exposes `X-Continuation-Token` and `X-Page-Count` response headers (CORS
+  exposed alongside `ETag, Location`);
+- retains `400 missing_event_id` guard and `502 asset_list_failed` branch.
+
+Live test: default 200 / 51 docs / `X-Page-Count: 51` / empty token; `limit=12`
+pages = 12+12+12+12+3 = 51 unique docs, each header count matches, final token
+empty; `limit=5` → 5 + token; missing eventID still 400. `scripts/cloud-health.mjs`
+runs this read-only pagination check after every auto-deploy.
 
 Production-readiness gaps and launch roadmap: `PRODUCTION-READINESS.md`.
 

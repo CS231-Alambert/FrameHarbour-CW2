@@ -469,3 +469,48 @@ Probe workflow `frameharbour-probe-expr` deleted.
   health check. >4/15m is a spike indicator. Runbook/limits: `MONITORING.md`.
 - Not covered: Functions/QnA/Language/Translator, static availability, storage/
   Cosmos thresholds/cost, dashboards/SLO/on-call; future log-based KQL alert.
+
+## UI polish (2026-12-25)
+
+- Tabs now show real counts: `All 51`, `Published 51`, `Draft 0`, `Archived 0`
+  (computed from `state.assets`; updated on upload/save/delete). Filtering Draft:
+  0 cards, empty state `No matching photos`, status `Showing 0 of 0 matching assets`;
+  All restores 12 cards / `Showing 12 of 51 matching assets`.
+- Hero: `51 photos · 43.9 MB originals · 51/51 inspected` (inspected = width>0 &&
+  height>0); updates after upload/auto-inspect.
+- Gallery card `<img>` has `loading="lazy"` and `decoding="async"`; cover is
+  eager. Verified first 3 card images attributes.
+- Access `Copy gallery link` button: copies origin+pathname (no `#asset`), toast
+  `Gallery link copied`; falls back to textarea copy; explicit failure toast.
+  CDP browser-level clipboard grant (`clipboardReadWrite`,
+  `clipboardSanitizedWrite`) → readText returned
+  `https://frameharbour20261120.z7.web.core.windows.net/`. Without permission,
+  headless test showed fallback error toast (expected; real secure browser
+  Clipboard API used).
+- Screenshot `../demo-assets/gallery-preview.png` refreshed (live UI from the
+  auto-deployed artifact; includes `27d` dynamic expiry and copy toast).
+- Auto-deploy run `51802854776` (`a067704`) succeeded through build + deploy +
+  static smoke + read-only cloud health, so the UI change reached `$web` via CI.
+
+## RAI Wave 2 — optional continuation pagination (2026-12-25)
+
+- Probe workflow `frameharbour-probe-rai` (deleted afterwards): adding
+  `x-ms-max-item-count: 5` returned 5 docs; continuation token is in
+  `outputs('Get_all_documents')?['headers']?['x-ms-continuation']` (not in the
+  body). 3 pages × 5 = 15 unique docs. Relative path had to be `probe_rai`
+  (hyphen rejected in Request trigger `relativePath`).
+- Implemented in RAI: optional query `limit` (1..100) → `x-ms-max-item-count`;
+  absent → 1000 (connector max; current 51 in one page); optional `continuation`
+  → `x-ms-continuation` (empty when absent); response headers
+  `X-Continuation-Token`, `X-Page-Count`; CORS expose `ETag, Location,
+  X-Continuation-Token, X-Page-Count`; 400/502 branches preserved.
+- Live test: default 200 / 51 docs / `X-Page-Count: 51` / empty token; pages
+  `limit=12` = 12,12,12,12,3 (5 pages) = 51 unique (all equal to default IDs);
+  `limit=5` = 5 docs + token; missing eventID = 400 `missing_event_id`.
+- `scripts/cloud-health.mjs` now also reads all pages with `limit=12` and
+  asserts unique count equals default list (51) and X-Page-Count matches each
+  page; local run PASS: `PASS health RAI pagination 5 pages, 51 unique docs`.
+- UI unchanged: default no-limit list still returns 51 (≤1000); client-side
+  search/filter/sort remains; server-paged UI for >1000 docs is future work.
+- Docs updated: `NATIVE-CONNECTORS.md`, `URI-TABLE.md`, `PRODUCTION-READINESS.md`,
+  `GAP-REGISTER.md`, `HIGHEST-MARKS-ASSESSMENT.md`, `CW2-STATUS.md`.

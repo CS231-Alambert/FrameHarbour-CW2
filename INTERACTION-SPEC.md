@@ -124,6 +124,24 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 - Upload validation failures (missing/safe eventID, fileName length, missing
   File/Thumb) surface the 400 JSON error; uploads use the same origin/CORS.
 
+## F5. UI polish (2026-12-25)
+
+- Tabs show real counts: All 51 / Published 51 / Draft 0 / Archived 0; counts
+  are derived from RAI assets and update after upload/save/delete; filtering
+  Draft shows `No matching photos` and `Showing 0 of 0 matching assets`.
+- Hero shows `51 photos · 43.9 MB originals · 51/51 inspected`; inspected count
+  is derived from width>0 && height>0 and updates when a new asset is
+  auto-inspected (52/52 etc).
+- Gallery thumbnails use `loading="lazy"` + `decoding="async"`; cover stays
+  eager.
+- Access has a real `Copy gallery link` button: copies origin+pathname (no
+  asset hash), shows `Gallery link copied` toast; falls back to textarea copy
+  when Clipboard API is unavailable, with an explicit error toast if both fail.
+- Edge/CDP verification: counts/labels correct; lazy attrs present; Draft filter
+  0 cards + empty message; All restores 12 of 51; clipboard permission granted
+  → toast `Gallery link copied`, clipboard `https://frameharbour20261120.z7.web.core.windows.net/`.
+  Screenshot updated: `../demo-assets/gallery-preview.png`.
+
 ## G. Toast / feedback
 
 - All non-blocking success/error feedback uses `showToast`.

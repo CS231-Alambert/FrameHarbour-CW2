@@ -34,9 +34,10 @@ DIPS skip-missing original + partial-failure codes; IUPS required/safe-field
 guard + compensation cleanup + 201 Location/ETag; RAI eventID 400 + CORS JSON
 errors. `tests/cloud-logic.test.mjs` now asserts these contracts live; browser
 regression covered 412→reload→Inspect→Delete. Remaining gaps are L1 identity,
-L2 static SAS, L3 binary validation, L4 events model, L5 monitoring, L6
-staging/rollback and SAS rotation, L7 full atomicity, L9 E2E automation, L10
-contact config, L11 demo data, L12 rotation. See `NATIVE-CONNECTORS.md` and `EVIDENCE.md`.
+L2 static SAS, L3 binary validation, L4 events model, L5 Function/availability/
+cost/SLO coverage (Logic App failure alerts are done), L6 staging/rollback and
+SAS rotation, L7 full atomicity, L9 E2E automation, L10 contact config, L11 demo
+data, L12 rotation (RAI server pagination and auto-deploy are now done). See `NATIVE-CONNECTORS.md` and `EVIDENCE.md`.
 
 ## Auto-deploy completed (2026-12-25)
 
@@ -55,6 +56,15 @@ evaluated 5m, severity 2), one per Logic App because multi-resource alerts are
 not supported for `Microsoft.Logic/workflows`. Handled 4xx runs count as failed
 runs, so the threshold is a failure-spike indicator, not a 5xx-only alert.
 Runbook/limits: `MONITORING.md`.
+
+## RAI Wave 2 pagination (2026-12-25)
+
+Optional `limit`/`continuation` on RAI with `X-Continuation-Token` and
+`X-Page-Count` headers; default no-limit remains a single up-to-1000-doc call so
+the current 51-item UI and client-side search/filter/sort are unchanged. Live
+pages 12+12+12+12+3 = 51 unique; `limit=5` works; read-only pagination is now
+in `scripts/cloud-health.mjs` on every auto-deploy. UI is not yet server-paged;
+events >1000 would need that next step. Details: `NATIVE-CONNECTORS.md`.
 
 ## 2. Real launch blockers (honest)
 

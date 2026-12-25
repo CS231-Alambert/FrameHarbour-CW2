@@ -104,10 +104,20 @@ limitations / post-submission roadmap; do not fake them in the demo.
   storage/Cosmos throttling/cost, SLOs/dashboard/on-call.
 - Runbook/commands: `MONITORING.md`.
 
+## RAI Wave 2 pagination (2026-12-25)
+
+- ✅ Optional `limit` (1..100) / `continuation` on RAI; `X-Continuation-Token` +
+  `X-Page-Count` response headers exposed; default no-limit up to 1000 docs so
+  the 51-item UI remains unchanged. Live: 5 pages of 12+12+12+12+3 = 51 unique;
+  `limit=5` returns 5 + token. Probe confirmed continuation token is in action
+  output headers. `scripts/cloud-health.mjs` validates pagination after deploy.
+- Still open: UI is client-side full-list (not server-paged); event >1000 docs
+  would need UI integration; no server-side search/filter/sort.
+
 ## E. Recommended order now
 
 1. Replace demo event with real photos/event values if available; otherwise keep/labelled 51 licensed demo photos.
 2. C4 closed (real preview path implemented/tested). Decide whether to keep licensed demo photos or replace with own photos.
 3. Rehearse and record ≤5:00 video using `VIDEO-PLAN.md`/`VIDEO-SCRIPT.md`; include AI acknowledgment + focused reflection.
 4. Submit early (deadline 6 Jan 2027, 12:00 noon; ~15 days from 22 Dec). SAS valid to 2027-01-21.
-5. Auto-deploy bonus is now done; monitoring alerts are now done; remaining optional: auth/event model, RAI server pagination, batch translate, QnA follow-up prompts, log-based 5xx alert.
+5. Auto-deploy bonus is now done; monitoring alerts are now done; remaining optional: auth/event model, server-paged UI, batch translate, QnA follow-up prompts, log-based 5xx alert.

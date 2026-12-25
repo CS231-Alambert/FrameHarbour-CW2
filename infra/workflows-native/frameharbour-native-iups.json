@@ -42,7 +42,7 @@
                 "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
                 "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
                 "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                "Access-Control-Expose-Headers": "ETag, Location"
+                "Access-Control-Expose-Headers": "ETag, Location, X-Continuation-Token, X-Page-Count"
               },
               "body": ""
             }
@@ -72,7 +72,7 @@
                       "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
                       "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
                       "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                      "Access-Control-Expose-Headers": "ETag, Location",
+                      "Access-Control-Expose-Headers": "ETag, Location, X-Continuation-Token, X-Page-Count",
                       "Content-Type": "application/json",
                       "Cache-Control": "no-store"
                     },
@@ -187,7 +187,7 @@
                         "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
                         "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
                         "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Access-Control-Expose-Headers": "ETag, Location, X-Continuation-Token, X-Page-Count",
                         "Content-Type": "application/json",
                         "Cache-Control": "no-store",
                         "Location": "@concat('https://frameharbour20261120.z7.web.core.windows.net/index.html#asset=', outputs('Asset_id'))",
@@ -210,7 +210,7 @@
                         "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
                         "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
                         "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Access-Control-Expose-Headers": "ETag, Location, X-Continuation-Token, X-Page-Count",
                         "Content-Type": "application/json",
                         "Cache-Control": "no-store"
                       },
@@ -256,7 +256,7 @@
                         "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
                         "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
                         "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Access-Control-Expose-Headers": "ETag, Location, X-Continuation-Token, X-Page-Count",
                         "Content-Type": "application/json",
                         "Cache-Control": "no-store"
                       },
@@ -325,7 +325,7 @@
                         "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
                         "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
                         "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Access-Control-Expose-Headers": "ETag, Location, X-Continuation-Token, X-Page-Count",
                         "Content-Type": "application/json",
                         "Cache-Control": "no-store"
                       },

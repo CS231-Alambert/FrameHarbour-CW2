@@ -84,6 +84,28 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - `scripts/cloud-health.mjs` / `npm run test:health` adds read-only post-deploy
   API verification (RAI/RIPS/guards; no temp assets).
 
+## UI polish (2026-12-25)
+
+- Tab counts (All 51 / Published 51 / Draft 0 / Archived 0) from RAI state;
+  hero inspected completeness `51/51 inspected`; lazy + async gallery images;
+  `Copy gallery link` button in Access with toast and fallback.
+- Edge/CDP verified counts/filters/lazy attrs/copy-link (clipboard permission
+  granted → exact URL); screenshot `../demo-assets/gallery-preview.png` updated.
+- Auto-deploy run `51802854776` deployed the UI; screenshot shows dynamic
+  expiry badge (`27d`) and copy toast.
+
+## RAI Wave 2 pagination (2026-12-25)
+
+- RAI now accepts optional `limit` (1..100) + `continuation` and exposes
+  `X-Continuation-Token` / `X-Page-Count`; default no-limit requests up to 1000
+  docs, so the current 51-item UI and client-side search/filter/sort are
+  unchanged. Probe confirmed continuation is in action output headers.
+- Live: default 51 docs/`X-Page-Count: 51`; `limit=12` → 12+12+12+12+3 = 51
+  unique, every header count matches, final token empty; `limit=5` → 5 + token;
+  missing eventID still 400. `scripts/cloud-health.mjs` now validates this
+  read-only on every deploy.
+- Not yet: UI server paging for >1000-event events; server-side search/filter.
+
 ## Live deployment (checked 2026-12-22)
 
 | Resource | Actual name |

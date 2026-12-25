@@ -1093,7 +1093,9 @@
       area.style.position = 'fixed';
       area.style.left = '-9999px';
       document.body.appendChild(area);
+      area.focus();
       area.select();
+      try { area.setSelectionRange(0, area.value.length); } catch (error) { /* noop */ }
       var ok = false;
       try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
       document.body.removeChild(area);

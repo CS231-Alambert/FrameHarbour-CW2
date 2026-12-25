@@ -42,7 +42,7 @@
                 "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
                 "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
                 "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                "Access-Control-Expose-Headers": "ETag, Location"
+                "Access-Control-Expose-Headers": "ETag, Location, X-Continuation-Token, X-Page-Count"
               },
               "body": ""
             }
@@ -72,7 +72,7 @@
                       "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
                       "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
                       "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                      "Access-Control-Expose-Headers": "ETag, Location",
+                      "Access-Control-Expose-Headers": "ETag, Location, X-Continuation-Token, X-Page-Count",
                       "Content-Type": "application/json",
                       "Cache-Control": "no-store"
                     },
@@ -96,7 +96,9 @@
                       "method": "get",
                       "path": "/v2/cosmosdb/@{encodeURIComponent('frameharbour-cosmos-jp-20261120')}/dbs/@{encodeURIComponent('frameharbour')}/colls/@{encodeURIComponent('assets')}/docs",
                       "headers": {
-                        "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['queries']?['eventID'], '\"')"
+                        "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['queries']?['eventID'], '\"')",
+                        "x-ms-max-item-count": "@if(empty(triggerOutputs()?['queries']?['limit']), 1000, triggerOutputs()?['queries']?['limit'])",
+                        "x-ms-continuation": "@coalesce(triggerOutputs()?['queries']?['continuation'], '')"
                       }
                     }
                   },
@@ -109,9 +111,11 @@
                         "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
                         "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
                         "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Access-Control-Expose-Headers": "ETag, Location, X-Continuation-Token, X-Page-Count",
                         "Content-Type": "application/json",
-                        "Cache-Control": "no-store"
+                        "Cache-Control": "no-store",
+                        "X-Continuation-Token": "@coalesce(outputs('Get_all_documents')?['headers']?['x-ms-continuation'], '')",
+                        "X-Page-Count": "@length(coalesce(body('Get_all_documents')?['Documents'], createArray()))"
                       },
                       "body": "@body('Get_all_documents')?['Documents']"
                     },
@@ -130,7 +134,7 @@
                         "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
                         "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
                         "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Access-Control-Expose-Headers": "ETag, Location, X-Continuation-Token, X-Page-Count",
                         "Content-Type": "application/json",
                         "Cache-Control": "no-store"
                       },
