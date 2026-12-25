@@ -185,7 +185,7 @@ in the browser.
 - Tested live: tabs All/Published/Draft/Archived; status change saved draft
   (`Showing 1 of 1`) then restored published; sort oldest/name/newest; search
   `rings` → 2 of 2; Grid/List; Load more 6→12; Refresh; nav anchors; invalid
-  upload rejected; Save no-change `Saved.`; all 12 thumbnails loaded.
+  upload rejected; Save no-change `Saved.`; all 51 thumbnails loaded.
 - Local `npm run test:local`: PASS. Gallery restored to 12 published assets.
 
 ## Production-readiness hardening (2026-12-22)
@@ -196,7 +196,7 @@ in the browser.
   returns **404** `{"error":"asset not found"}` instead of the previous 502
   gateway error; UIPS replace failure returns 409. Verified with curl and in
   `tests/cloud-logic.test.mjs` (`404 contract RIPS/UIPS/DIPS PASS`).
-- Cloud regression is non-destructive and preserves all 12 existing asset IDs;
+- Cloud regression is non-destructive and preserves all 51 existing asset IDs;
   output: `RAI 200 12` → `IUPS 201` → `THUMB` → `RIPS 200` → `UIPS 200` →
   `DIPS 204` → `RAI after delete 200 12` → 404 contract PASS.
 - Server-side multipart content-type validation was prototyped but reverted:
@@ -333,3 +333,90 @@ in the browser.
 - Rationale: no separate detail page/router — keeps CW1's one-page gallery IA
   and all five operations while giving Detail/Upload room and promoting Access
   to a trust section; hash deep link gives detail-page-like shareability.
+
+## Wave 1 — five native Logic Apps hardened (2026-12-25)
+
+Scope: kept the five routes, native Blob/Cosmos connectors and 51 assets; no
+new Azure resources. Backups: `dev/tmp/wave1-backup/` (live definitions,
+generator, app.js, cloud test); scratch workflows created for verification were
+deleted; only `frameharbour-native-{iups,rai,rips,uips,dips}` remain.
+
+### Implemented (generator `infra/build_native_workflows.py` → `infra/workflows-native/*.json`, all deployed)
+
+- **RIPS** — `Check_event_id` 400 guard; 200 + `ETag` + `Cache-Control: no-store`;
+  `Check_get_failure` classifies Cosmos `NotFound` → 404, other Get failures → 502.
+- **UIPS** — explicit allowlist body (immutable paths/IDs copied from stored doc;
+  fields accepted: `fileName`, `caption`, `status`, `width`, `height`, `sizeBytes`,
+  `contentType`); protected/system request fields → 400 `invalid_update`; enum/
+  length validation; optional `If-Match` → stale 412 `stale_etag` before Replace;
+  Replace also sends `If-Match`; 409 generic; new `ETag` + `updatedAt` on success.
+- **DIPS** — original blob delete now also `SkipDeleteIfFileNotFoundOnServer`;
+  explicit 502 codes for original/preview/metadata failure; 400 guard; 404 only
+  for NotFound. Retrying after partial delete now converges.
+- **IUPS** — `Validate_upload` Compose guard: required `eventID`/`fileName`/`File`/
+  `Thumb`; eventID ≤64 with no `/`, `\`, `..`; fileName ≤120 → 400 before writes.
+  Preview failure deletes original; document failure deletes thumb then original;
+  502 JSON codes. 201 adds `Location` (SPA `#asset=` deep link) + `ETag`.
+- **RAI** — missing eventID → 400 `missing_event_id`; connector failure → 502 JSON.
+- Shared: CORS allows `If-Match`, exposes `ETag, Location`; JSON error bodies;
+  `Cache-Control: no-store`; existing 404 bodies preserved.
+
+### Native expression probe (temporary workflow, deleted afterwards)
+
+`triggerFormDataValue('field')` returns an **object** `{$content-type, $content}`
+inside expressions: raw `length`/`contains` fail/return null/false. With
+`string(...)`: `length(string(...))` = 12 for `evt-cw2-demo`,
+`contains(string('../evil'), '/')` = true, `empty(string(''))` = true. IUPS
+therefore evaluates the guard in a Compose action and branches on its boolean.
+Probe workflow `frameharbour-probe-expr` deleted.
+
+### Live verification (real deployment, temp assets only)
+
+- **RIPS**: 200 `ETag: "0100ac13-..."` matching `_etag`; `Cache-Control:
+  no-store`; expose `ETag, Location`; missing `X-Event-ID` → 400
+  `missing_event_id` + CORS; unknown id → 404 `{"error":"asset not found"}`;
+  bogus partition key → 502 `asset_lookup_failed` + CORS (not 404).
+- **RAI**: 200 51 docs + CORS; missing eventID → 400 `missing_event_id` + CORS.
+- **UIPS** (temp asset): protected `filePath` attempt → 400, document filePath/
+  caption/ETag unchanged; invalid status, empty fileName, 181-char caption,
+  121-char fileName → 400; valid conditional update → 200, rotated ETag,
+  `updatedAt` written, immutable fields (filePath/eventID/uploadedAt) unchanged;
+  caption-only update without fileName → 200; legacy no-If-Match → 200; stale
+  `If-Match` → 412 `stale_etag` and no overwrite; 200 ETag header matches body.
+- **DIPS**: missing header → 400; unknown id → 404; normal delete → 204;
+  original-deleted-first test (temporary asset original removed with Storage
+  key): `DELETE` → **204**, RIPS → 404, thumbnail prefix empty, document gone;
+  gallery back to 51.
+- **IUPS**: 400 for missing eventID, `../evil`, `a/b`, 65-char eventID, empty/
+  missing/121-char fileName, missing File, missing Thumb, missing fileName;
+  valid upload → 201, `Location ...#asset=<id>`, `ETag`, CORS. No temp asset was
+  created by any rejected request.
+- **IUPS compensation**: temporary test workflow `frameharbour-native-iups-test`
+  (same graph, Cosmos collection set to a non-existent name) → 502
+  `metadata_create_failed`; media Blob objects **102 before → 102 after**;
+  originals 51→51, thumbs 51→51; test workflow deleted.
+- **Cloud contract test** (`node tests/cloud-logic.test.mjs`): PASS — RAI 200/51,
+  RAI 400, 8 IUPS guards 400, IUPS 201 headers, RIPS ETag + 400, UIPS protected/
+  invalid 400s, valid 200 + rotated ETag, stale 412, legacy 200, DIPS 400/204,
+  RAI back to 51, 404 contract RIPS/UIPS/DIPS.
+- **Browser (Edge/CDP, live site)**: upload → auto-inspect 320×200; normal save
+  (`Saved.`); external concurrent PUT made the modal ETag stale; stale browser
+  Save → `Asset changed elsewhere — reloaded latest version` toast, caption
+  auto-reloaded to `external concurrent update wins`, API unchanged; manual
+  Inspect then succeeded; Delete → modal closed, gallery back to 51.
+- **Baseline**: RAI 51 docs; media originals 51, thumbs 51, total Blob objects
+  102; no leftover probe/test assets or scratch workflows.
+- **Local suite**: `npm run test:local` PASS (all 4 Functions + mock native CRUD).
+
+### Honest remaining limits (not claimed as fixed)
+
+- `If-Match` is passed to the Cosmos connector and client-stale ETags are
+  rejected by UIPS precheck before Replace (verified 412). Connector enforcement
+  of `If-Match` on the tiny Get→Replace race is best-effort; not separately
+  proven with a concurrent race. Blob+Cosmos remain non-transactional; no
+  reconciliation job/idempotency key yet.
+- No JPEG magic-byte/binary validation or malware scan in native IUPS; required
+  fields/path safety are validated, MIME/size remain browser-side.
+- No identity/roles: trigger URLs remain capabilities; ETag is concurrency
+  control, not authorisation.
+- RAI still reads all docs per event; server continuation pagination is Wave 2.

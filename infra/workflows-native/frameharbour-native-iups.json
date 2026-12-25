@@ -40,8 +40,9 @@
               "statusCode": 204,
               "headers": {
                 "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
-                "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
-                "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
+                "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                "Access-Control-Expose-Headers": "ETag, Location"
               },
               "body": ""
             }
@@ -49,114 +50,302 @@
         },
         "else": {
           "actions": {
-            "Asset_id": {
+            "Validate_upload": {
               "type": "Compose",
-              "inputs": "@guid()"
+              "inputs": "@or(empty(string(triggerFormDataValue('eventID'))), less(64, length(string(triggerFormDataValue('eventID')))), contains(string(triggerFormDataValue('eventID')), '/'), contains(string(triggerFormDataValue('eventID')), '\\\\'), contains(string(triggerFormDataValue('eventID')), '..'), empty(string(triggerFormDataValue('fileName'))), less(120, length(string(triggerFormDataValue('fileName')))), empty(string(triggerFormDataValue('File'))), empty(string(triggerFormDataValue('Thumb'))))"
             },
-            "Create_blob": {
-              "type": "ApiConnection",
-              "inputs": {
-                "host": {
-                  "connection": {
-                    "name": "@parameters('$connections')['azureblob']['connectionId']"
-                  }
-                },
-                "method": "post",
-                "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('frameharbour20261120'))}/files",
-                "queries": {
-                  "folderPath": "@concat('/media/originals/', triggerFormDataValue('eventID'))",
-                  "name": "@concat(outputs('Asset_id'), '.jpg')"
-                },
-                "headers": {
-                  "Content-Type": "image/jpeg",
-                  "ReadFileMetadataFromServer": true
-                },
-                "body": "@triggerFormDataValue('File')"
-              },
-              "runAfter": {
-                "Asset_id": [
-                  "Succeeded"
+            "Check_upload": {
+              "type": "If",
+              "expression": {
+                "equals": [
+                  "@outputs('Validate_upload')",
+                  true
                 ]
-              }
-            },
-            "Create_thumb_blob": {
-              "type": "ApiConnection",
-              "inputs": {
-                "host": {
-                  "connection": {
-                    "name": "@parameters('$connections')['azureblob']['connectionId']"
-                  }
-                },
-                "method": "post",
-                "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('frameharbour20261120'))}/files",
-                "queries": {
-                  "folderPath": "@concat('/media/thumbs/', triggerFormDataValue('eventID'))",
-                  "name": "@concat(outputs('Asset_id'), '.jpg')"
-                },
-                "headers": {
-                  "Content-Type": "image/jpeg",
-                  "ReadFileMetadataFromServer": true
-                },
-                "body": "@triggerFormDataValue('Thumb')"
               },
-              "runAfter": {
-                "Create_blob": [
-                  "Succeeded"
-                ]
-              }
-            },
-            "Create_document": {
-              "type": "ApiConnection",
-              "inputs": {
-                "host": {
-                  "connection": {
-                    "name": "@parameters('$connections')['documentdb']['connectionId']"
+              "actions": {
+                "Response_invalid_upload": {
+                  "type": "Response",
+                  "kind": "Http",
+                  "inputs": {
+                    "statusCode": 400,
+                    "headers": {
+                      "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                      "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                      "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                      "Access-Control-Expose-Headers": "ETag, Location",
+                      "Content-Type": "application/json",
+                      "Cache-Control": "no-store"
+                    },
+                    "body": {
+                      "error": "eventID, fileName, File and Thumb are required; eventID <=64 safe chars, fileName <=120 chars",
+                      "code": "invalid_upload"
+                    }
                   }
-                },
-                "method": "post",
-                "path": "/v2/cosmosdb/@{encodeURIComponent('frameharbour-cosmos-jp-20261120')}/dbs/@{encodeURIComponent('frameharbour')}/colls/@{encodeURIComponent('assets')}/docs",
-                "body": {
-                  "id": "@{outputs('Asset_id')}",
-                  "eventID": "@{triggerFormDataValue('eventID')}",
-                  "eventName": "@{triggerFormDataValue('eventName')}",
-                  "eventDate": "@{triggerFormDataValue('eventDate')}",
-                  "fileName": "@{triggerFormDataValue('fileName')}",
-                  "filePath": "@{body('Create_blob')?['Path']}",
-                  "fileLocator": "@{concat('https://frameharbour20261120.blob.core.windows.net', body('Create_blob')?['Path'])}",
-                  "thumbPath": "@{concat('https://frameharbour20261120.blob.core.windows.net', body('Create_thumb_blob')?['Path'])}",
-                  "thumbFilePath": "@{body('Create_thumb_blob')?['Path']}",
-                  "sizeBytes": "@{body('Create_blob')?['Size']}",
-                  "contentType": "image/jpeg",
-                  "width": 0,
-                  "height": 0,
-                  "userID": "@{triggerFormDataValue('userID')}",
-                  "userName": "@{triggerFormDataValue('userName')}",
-                  "uploadedAt": "@{utcNow()}",
-                  "caption": "@{triggerFormDataValue('caption')}",
-                  "status": "published"
+                }
+              },
+              "else": {
+                "actions": {
+                  "Asset_id": {
+                    "type": "Compose",
+                    "inputs": "@guid()"
+                  },
+                  "Create_blob": {
+                    "type": "ApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connection": {
+                          "name": "@parameters('$connections')['azureblob']['connectionId']"
+                        }
+                      },
+                      "method": "post",
+                      "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('frameharbour20261120'))}/files",
+                      "queries": {
+                        "folderPath": "@concat('/media/originals/', triggerFormDataValue('eventID'))",
+                        "name": "@concat(outputs('Asset_id'), '.jpg')"
+                      },
+                      "headers": {
+                        "Content-Type": "image/jpeg",
+                        "ReadFileMetadataFromServer": true
+                      },
+                      "body": "@triggerFormDataValue('File')"
+                    },
+                    "runAfter": {
+                      "Asset_id": [
+                        "Succeeded"
+                      ]
+                    }
+                  },
+                  "Create_thumb_blob": {
+                    "type": "ApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connection": {
+                          "name": "@parameters('$connections')['azureblob']['connectionId']"
+                        }
+                      },
+                      "method": "post",
+                      "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('frameharbour20261120'))}/files",
+                      "queries": {
+                        "folderPath": "@concat('/media/thumbs/', triggerFormDataValue('eventID'))",
+                        "name": "@concat(outputs('Asset_id'), '.jpg')"
+                      },
+                      "headers": {
+                        "Content-Type": "image/jpeg",
+                        "ReadFileMetadataFromServer": true
+                      },
+                      "body": "@triggerFormDataValue('Thumb')"
+                    },
+                    "runAfter": {
+                      "Create_blob": [
+                        "Succeeded"
+                      ]
+                    }
+                  },
+                  "Create_document": {
+                    "type": "ApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connection": {
+                          "name": "@parameters('$connections')['documentdb']['connectionId']"
+                        }
+                      },
+                      "method": "post",
+                      "path": "/v2/cosmosdb/@{encodeURIComponent('frameharbour-cosmos-jp-20261120')}/dbs/@{encodeURIComponent('frameharbour')}/colls/@{encodeURIComponent('assets')}/docs",
+                      "body": {
+                        "id": "@{outputs('Asset_id')}",
+                        "eventID": "@{triggerFormDataValue('eventID')}",
+                        "eventName": "@{triggerFormDataValue('eventName')}",
+                        "eventDate": "@{triggerFormDataValue('eventDate')}",
+                        "fileName": "@{triggerFormDataValue('fileName')}",
+                        "filePath": "@{body('Create_blob')?['Path']}",
+                        "fileLocator": "@{concat('https://frameharbour20261120.blob.core.windows.net', body('Create_blob')?['Path'])}",
+                        "thumbPath": "@{concat('https://frameharbour20261120.blob.core.windows.net', body('Create_thumb_blob')?['Path'])}",
+                        "thumbFilePath": "@{body('Create_thumb_blob')?['Path']}",
+                        "sizeBytes": "@{body('Create_blob')?['Size']}",
+                        "contentType": "image/jpeg",
+                        "width": 0,
+                        "height": 0,
+                        "userID": "@{triggerFormDataValue('userID')}",
+                        "userName": "@{triggerFormDataValue('userName')}",
+                        "uploadedAt": "@{utcNow()}",
+                        "caption": "@{triggerFormDataValue('caption')}",
+                        "status": "published"
+                      }
+                    },
+                    "runAfter": {
+                      "Create_thumb_blob": [
+                        "Succeeded"
+                      ]
+                    }
+                  },
+                  "Response": {
+                    "type": "Response",
+                    "kind": "Http",
+                    "inputs": {
+                      "statusCode": 201,
+                      "headers": {
+                        "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                        "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                        "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Content-Type": "application/json",
+                        "Cache-Control": "no-store",
+                        "Location": "@concat('https://frameharbour20261120.z7.web.core.windows.net/index.html#asset=', outputs('Asset_id'))",
+                        "ETag": "@body('Create_document')?['_etag']"
+                      },
+                      "body": "@body('Create_document')"
+                    },
+                    "runAfter": {
+                      "Create_document": [
+                        "Succeeded"
+                      ]
+                    }
+                  },
+                  "Response_original_failed": {
+                    "type": "Response",
+                    "kind": "Http",
+                    "inputs": {
+                      "statusCode": 502,
+                      "headers": {
+                        "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                        "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                        "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Content-Type": "application/json",
+                        "Cache-Control": "no-store"
+                      },
+                      "body": {
+                        "error": "original upload failed; no metadata was written",
+                        "code": "upload_failed"
+                      }
+                    },
+                    "runAfter": {
+                      "Create_blob": [
+                        "Failed",
+                        "TimedOut"
+                      ]
+                    }
+                  },
+                  "Delete_original_on_thumb_failure": {
+                    "type": "ApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connection": {
+                          "name": "@parameters('$connections')['azureblob']['connectionId']"
+                        }
+                      },
+                      "method": "delete",
+                      "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('frameharbour20261120'))}/files/@{encodeURIComponent(encodeURIComponent(body('Create_blob')?['Path']))}",
+                      "headers": {
+                        "SkipDeleteIfFileNotFoundOnServer": true
+                      }
+                    },
+                    "runAfter": {
+                      "Create_thumb_blob": [
+                        "Failed",
+                        "TimedOut"
+                      ]
+                    }
+                  },
+                  "Response_preview_failed": {
+                    "type": "Response",
+                    "kind": "Http",
+                    "inputs": {
+                      "statusCode": 502,
+                      "headers": {
+                        "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                        "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                        "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Content-Type": "application/json",
+                        "Cache-Control": "no-store"
+                      },
+                      "body": {
+                        "error": "preview upload failed; original cleanup attempted",
+                        "code": "preview_upload_failed"
+                      }
+                    },
+                    "runAfter": {
+                      "Delete_original_on_thumb_failure": [
+                        "Succeeded",
+                        "Failed",
+                        "TimedOut"
+                      ]
+                    }
+                  },
+                  "Delete_thumb_on_document_failure": {
+                    "type": "ApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connection": {
+                          "name": "@parameters('$connections')['azureblob']['connectionId']"
+                        }
+                      },
+                      "method": "delete",
+                      "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('frameharbour20261120'))}/files/@{encodeURIComponent(encodeURIComponent(body('Create_thumb_blob')?['Path']))}",
+                      "headers": {
+                        "SkipDeleteIfFileNotFoundOnServer": true
+                      }
+                    },
+                    "runAfter": {
+                      "Create_document": [
+                        "Failed",
+                        "TimedOut"
+                      ]
+                    }
+                  },
+                  "Delete_original_on_document_failure": {
+                    "type": "ApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connection": {
+                          "name": "@parameters('$connections')['azureblob']['connectionId']"
+                        }
+                      },
+                      "method": "delete",
+                      "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('frameharbour20261120'))}/files/@{encodeURIComponent(encodeURIComponent(body('Create_blob')?['Path']))}",
+                      "headers": {
+                        "SkipDeleteIfFileNotFoundOnServer": true
+                      }
+                    },
+                    "runAfter": {
+                      "Delete_thumb_on_document_failure": [
+                        "Succeeded",
+                        "Failed",
+                        "TimedOut"
+                      ]
+                    }
+                  },
+                  "Response_metadata_failed": {
+                    "type": "Response",
+                    "kind": "Http",
+                    "inputs": {
+                      "statusCode": 502,
+                      "headers": {
+                        "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                        "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                        "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Content-Type": "application/json",
+                        "Cache-Control": "no-store"
+                      },
+                      "body": {
+                        "error": "metadata creation failed; cleanup attempted",
+                        "code": "metadata_create_failed"
+                      }
+                    },
+                    "runAfter": {
+                      "Delete_original_on_document_failure": [
+                        "Succeeded",
+                        "Failed",
+                        "TimedOut"
+                      ]
+                    }
+                  }
                 }
               },
               "runAfter": {
-                "Create_thumb_blob": [
-                  "Succeeded"
-                ]
-              }
-            },
-            "Response": {
-              "type": "Response",
-              "kind": "Http",
-              "inputs": {
-                "statusCode": 201,
-                "headers": {
-                  "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
-                  "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
-                  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                  "Content-Type": "application/json"
-                },
-                "body": "@body('Create_document')"
-              },
-              "runAfter": {
-                "Create_document": [
+                "Validate_upload": [
                   "Succeeded"
                 ]
               }

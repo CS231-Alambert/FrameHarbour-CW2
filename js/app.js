@@ -188,7 +188,9 @@
       userName: String(pick(src, ['userName', 'UserName', 'username']) || ''),
       uploadedAt: String(pick(src, ['uploadedAt', 'UploadedAt']) || ''),
       caption: String(pick(src, ['caption', 'Caption']) || ''),
-      status: String(pick(src, ['status', 'Status']) || 'published')
+      status: String(pick(src, ['status', 'Status']) || 'published'),
+      _etag: String(pick(src, ['_etag', 'etag']) || ''),
+      updatedAt: String(pick(src, ['updatedAt', 'UpdatedAt']) || '')
     };
   }
 
@@ -345,8 +347,10 @@
     });
   }
 
-  function updateAsset(id, values) {
-    return apiRequest('update', { id: id, method: 'PUT', body: values }).then(function (res) {
+  function updateAsset(id, values, expectedEtag) {
+    var headers = {};
+    if (expectedEtag) headers['If-Match'] = expectedEtag;
+    return apiRequest('update', { id: id, method: 'PUT', body: values, headers: headers }).then(function (res) {
       return asDocument(res.data);
     });
   }
@@ -684,7 +688,7 @@
             height: payload.height,
             sizeBytes: payload.sizeBytes || asset.sizeBytes,
             contentType: payload.contentType || asset.contentType
-          }).then(function (updated) {
+          }, asset._etag).then(function (updated) {
             resolve($.extend({}, asset, updated || {}));
           }).catch(reject);
         })
@@ -788,6 +792,7 @@
 
   function saveAsset() {
     if (!state.activeId) return;
+    var current = state.assets.filter(function (a) { return a.id === state.activeId; })[0] || {};
     var values = {
       fileName: String($el.editFileName.val() || '').trim(),
       caption: String($el.editCaption.val() || '').trim(),
@@ -799,11 +804,19 @@
     }
     $el.saveAssetBtn.prop('disabled', true);
     setStatus($el.detailStatus, 'Saving…');
-    updateAsset(state.activeId, values).then(function () {
+    updateAsset(state.activeId, values, current._etag).then(function (updated) {
+      var index = state.assets.findIndex(function (a) { return a.id === state.activeId; });
+      if (index >= 0) state.assets[index] = $.extend({}, state.assets[index], updated || {}, values);
       setStatus($el.detailStatus, 'Saved.', 'success');
       showToast('Metadata updated');
       loadAssets();
     }).catch(function (error) {
+      if (/HTTP (409|412)/.test(error.message)) {
+        setStatus($el.detailStatus, 'This asset changed elsewhere. Reloading the latest version…', 'error');
+        showToast('Asset changed elsewhere — reloaded latest version', true);
+        selectAsset(state.activeId);
+        return;
+      }
       setStatus($el.detailStatus, error.message, 'error');
       showToast(error.message, true);
     }).finally(function () {
@@ -1007,6 +1020,12 @@
       showToast('Image metadata inspected');
       loadAssets();
     }).catch(function (error) {
+      if (/HTTP (409|412)/.test(error && error.message ? error.message : '')) {
+        setStatus($el.detailStatus, 'This asset changed elsewhere. Reloading the latest version…', 'error');
+        showToast('Asset changed elsewhere — reloaded latest version', true);
+        selectAsset(state.activeId);
+        return;
+      }
       setStatus($el.detailStatus, 'Inspect failed: ' + (error && error.message ? error.message : 'request failed'), 'error');
     }).finally(function () {
       $el.inspectBtn.prop('disabled', false);

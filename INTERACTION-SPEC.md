@@ -66,9 +66,9 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 | Caption | Editable; `Save` persists through UIPS | ✅ |
 | Translate language + `Translate` | Calls Function → Translator server-side; fills caption with translation; requires Save to persist | ✅ Welsh (and French/Chinese options wired) |
 | Status select | draft/published/archived; `Save` persists; tabs reflect change | ✅ |
-| `Save` | UIPS `PUT /assets/{id}` + `X-Event-ID`; toast/`Saved.`; gallery refresh | ✅ |
-| `Inspect image` | Same `inspectAndPersist` helper as auto-inspect: JPEG Function → UIPS metadata; keeps unsaved form drafts | ✅ auto and manual both 320×200 on test; draft "Draft stays" preserved |
-| `Delete` | Confirms; DIPS deletes original Blob → preview Blob → Cosmos document; toast; closes modal; reloads | ✅ 204 and gallery count restored |
+| `Save` | UIPS `PUT /assets/{id}` + `X-Event-ID` + `If-Match` (current RIPS `_etag`); toast/`Saved.`; gallery refresh. On 409/412: toast + reload latest asset, do not keep stale draft | ✅ normal save; concurrent external update → stale Save → 412 → UI reloaded `external concurrent update wins`; API unchanged |
+| `Inspect image` | Same `inspectAndPersist` helper as auto-inspect: JPEG Function → UIPS metadata with `If-Match`; keeps unsaved form drafts; 409/412 reloads latest | ✅ auto and manual both 320×200; draft "Draft stays" preserved; inspect after conflict reload succeeded |
+| `Delete` | Confirms; DIPS deletes original → preview (both skip missing) → Cosmos doc; toast; closes modal; reloads | ✅ 204; original-missing path tested 204 + thumbnail/doc gone |
 | Close (X, backdrop, Escape) | Closes lightbox, clears `#asset=` hash, restores body scroll/focus | ✅ |
 | Deep link `#asset=<id>` | Reload opens RIPS detail for that asset | ✅ |
 | `AI caption insights` | Calls Language Function; chip filters gallery search; results reset per asset | ✅ |
@@ -110,6 +110,19 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 - Rationale: keeps CW1's one-page gallery IA and all five operations, but gives
   Detail/Upload enough room and turns Access from a tiny card into a trust
   section; no separate router/full page needed (deep link via hash).
+
+## F4. Wave 1 API hardening in the UI
+
+- RIPS `_etag` is preserved in normalized asset state; Save/Inspect send it as `If-Match`.
+- A stale Save/Inspect gets 412 `stale_etag`; `apiRequest` surfaces the JSON message,
+  the UI shows `Asset changed elsewhere — reloaded latest version` and calls
+  RIPS again instead of silently overwriting.
+- Successful UIPS returns a new `_etag`; state is updated before refresh so a
+  second save in the same modal uses the fresh token.
+- Legacy clients that omit `If-Match` still update (the workflow reads the
+  current document and passes its read ETag to Replace as best effort).
+- Upload validation failures (missing/safe eventID, fileName length, missing
+  File/Thumb) surface the 400 JSON error; uploads use the same origin/CORS.
 
 ## G. Toast / feedback
 

@@ -1,7 +1,7 @@
 # CW2 status and next actions
 
-As of **2026-12-22**. Deadline: **Wednesday 6 January 2027, 12:00 noon**
-(Blackboard Ultra; strict) — **about 15 days**. Only the ≤5 minute video is
+As of **2026-12-25**. Deadline: **Wednesday 6 January 2027, 12:00 noon**
+(Blackboard Ultra; strict) — **about 12 days**. Only the ≤5 minute video is
 submitted; no code, PPT or documentation.
 
 ## Where the evidence lives
@@ -41,6 +41,18 @@ submitted; no code, PPT or documentation.
   Prefer replacing with own 2–4 JPEGs + real event name/date/venue; if retaining,
   disclose licensed demo photos in the video. Read SAS renewed to
   **2027-01-21T08:27Z** (the earlier SAS expired 2026-12-20; fixed).
+
+## Wave 1 native workflow hardening (2026-12-25)
+
+All five Logic Apps iterated and redeployed without changing URIs:
+- IUPS: required/safe field guard (400) + failure compensation (deletes written blobs) + 201 Location/ETag.
+- RAI: missing eventID → 400 + 502 error branch; server pagination still Wave 2.
+- RIPS: missing header → 400; ETag/no-store; 404 only for NotFound, other Get failures 502.
+- UIPS: allowlist body (protected fields rejected 400) + status/fileName/caption validation + If-Match → 412/409 + new ETag + server `updatedAt`.
+- DIPS: both blob deletes skip missing files; failure codes; retries converge; original-missing path tested 204.
+- Client: `_etag` preserved from RIPS; Save/Inspect send `If-Match`; on 409/412 the UI reloads latest and shows a toast.
+- Tests: `tests/cloud-logic.test.mjs` expanded and passing live; browser conflict reload + inspect + delete passed; 51 docs/102 blobs restored. Generator `infra/build_native_workflows.py`; contracts `NATIVE-CONNECTORS.md` / `URI-TABLE.md`; evidence `EVIDENCE.md`.
+- Temporary probe/test workflows (`frameharbour-probe-expr`, `frameharbour-native-iups-test`) deleted; only the five production workflows remain.
 
 ## Live deployment (checked 2026-12-22)
 

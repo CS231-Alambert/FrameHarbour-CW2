@@ -40,8 +40,9 @@
               "statusCode": 204,
               "headers": {
                 "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
-                "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
-                "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
+                "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                "Access-Control-Expose-Headers": "ETag, Location"
               },
               "body": ""
             }
@@ -49,38 +50,103 @@
         },
         "else": {
           "actions": {
-            "Get_all_documents": {
-              "type": "ApiConnection",
-              "inputs": {
-                "host": {
-                  "connection": {
-                    "name": "@parameters('$connections')['documentdb']['connectionId']"
+            "Check_event_id": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@empty(triggerOutputs()?['queries']?['eventID'])",
+                      true
+                    ]
                   }
-                },
-                "method": "get",
-                "path": "/v2/cosmosdb/@{encodeURIComponent('frameharbour-cosmos-jp-20261120')}/dbs/@{encodeURIComponent('frameharbour')}/colls/@{encodeURIComponent('assets')}/docs",
-                "headers": {
-                  "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['queries']?['eventID'], '\"')"
-                }
-              }
-            },
-            "Response": {
-              "type": "Response",
-              "kind": "Http",
-              "inputs": {
-                "statusCode": 200,
-                "headers": {
-                  "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
-                  "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
-                  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                  "Content-Type": "application/json"
-                },
-                "body": "@body('Get_all_documents')?['Documents']"
-              },
-              "runAfter": {
-                "Get_all_documents": [
-                  "Succeeded"
                 ]
+              },
+              "actions": {
+                "Response_missing_event_id": {
+                  "type": "Response",
+                  "kind": "Http",
+                  "inputs": {
+                    "statusCode": 400,
+                    "headers": {
+                      "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                      "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                      "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                      "Access-Control-Expose-Headers": "ETag, Location",
+                      "Content-Type": "application/json",
+                      "Cache-Control": "no-store"
+                    },
+                    "body": {
+                      "error": "eventID query parameter is required",
+                      "code": "missing_event_id"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Get_all_documents": {
+                    "type": "ApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connection": {
+                          "name": "@parameters('$connections')['documentdb']['connectionId']"
+                        }
+                      },
+                      "method": "get",
+                      "path": "/v2/cosmosdb/@{encodeURIComponent('frameharbour-cosmos-jp-20261120')}/dbs/@{encodeURIComponent('frameharbour')}/colls/@{encodeURIComponent('assets')}/docs",
+                      "headers": {
+                        "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['queries']?['eventID'], '\"')"
+                      }
+                    }
+                  },
+                  "Response": {
+                    "type": "Response",
+                    "kind": "Http",
+                    "inputs": {
+                      "statusCode": 200,
+                      "headers": {
+                        "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                        "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                        "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Content-Type": "application/json",
+                        "Cache-Control": "no-store"
+                      },
+                      "body": "@body('Get_all_documents')?['Documents']"
+                    },
+                    "runAfter": {
+                      "Get_all_documents": [
+                        "Succeeded"
+                      ]
+                    }
+                  },
+                  "Response_error": {
+                    "type": "Response",
+                    "kind": "Http",
+                    "inputs": {
+                      "statusCode": 502,
+                      "headers": {
+                        "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                        "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                        "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                        "Access-Control-Expose-Headers": "ETag, Location",
+                        "Content-Type": "application/json",
+                        "Cache-Control": "no-store"
+                      },
+                      "body": {
+                        "error": "asset listing failed",
+                        "code": "asset_list_failed"
+                      }
+                    },
+                    "runAfter": {
+                      "Get_all_documents": [
+                        "Failed",
+                        "TimedOut"
+                      ]
+                    }
+                  }
+                }
               }
             }
           }

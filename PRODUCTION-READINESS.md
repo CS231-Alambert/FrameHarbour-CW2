@@ -1,4 +1,4 @@
-# Production-readiness assessment — FrameHarbour
+# Production-readiness assessment — FrameHarbour — updated 2026-12-25 (Wave 1 hardening recorded)
 
 As of 2026-12-22. Deadline: 6 Jan 2027, 12:00 noon (≈14–15 days).
 
@@ -26,17 +26,29 @@ services.
 | Advanced features | Functions JPEG inspector (auto + manual), Translator, Azure AI Language caption insights | 51 inspected; Welsh translation tested; insights key phrases/sentiment + chip search tested |
 | Observability foundation | App Insights resource exists; Logic Apps run history; structured error responses | resource list; runs |
 
+## Wave 1 hardening completed (2026-12-25)
+
+Five native workflows were iterated without changing URIs or data:
+RIPS ETag/400/502 separation; UIPS allowlist + validation + If-Match/412;
+DIPS skip-missing original + partial-failure codes; IUPS required/safe-field
+guard + compensation cleanup + 201 Location/ETag; RAI eventID 400 + CORS JSON
+errors. `tests/cloud-logic.test.mjs` now asserts these contracts live; browser
+regression covered 412→reload→Inspect→Delete. Remaining gaps are L1 identity,
+L2 static SAS, L3 binary validation, L4 events model, L5 monitoring, L6
+auto-deploy, L7 full atomicity, L9 E2E automation, L10 contact config, L11 demo
+data, L12 rotation. See `NATIVE-CONNECTORS.md` and `EVIDENCE.md`.
+
 ## 2. Real launch blockers (honest)
 
 | # | Gap | Impact | Minimum launch-grade fix | CW2 impact / approach |
 |---|---|---|---|---|
 | L1 | **No identity / roles / ownership** | Any holder of a Logic Apps trigger URL can create/update/delete; any holder of read SAS can read gallery; no admin/client distinction | Entra ID Easy Auth or APIM/JWT validation in front of Logic Apps; auth on Functions; role claims; owner checks; per-event access grants | CW1 explicitly limited to Labs 1–6 (no identity); **state as limitation**. Do not fake login UI. Post-submission work. |
 | L2 | **Static 30-day read SAS in browser config** | Anyone with link can read until expiry; manual rotation; not per-event/per-asset | Function-issued short-lived SAS (e.g. 5–15 min) tied to authenticated event membership; remove static SAS from config | Accepted limitation in CW1; static SAS renewed to 2027-01-21. Dynamic SAS is a good post-submission hardening; risky before video. |
-| L3 | **Input trust mostly client-side** | Browser restricts JPEG ≤20 MB and generates previews, but API trigger accepts other content types directly; no malware scanning; no magic-byte check in native IUPS | Add a validation Function/APIM policy or native pre-check; JPEG magic bytes; size limits; quarantine; audit | CW2 requires JPEG design; front end enforces; mention limitation. A server-side validation attempt was reverted after unreliable multipart condition evaluation; don't ship unverified validation. |
+| L3 | **Input trust: structure validated, bytes still client-trusted** | **Wave 1 (2026-12-25):** IUPS now validates required fields, safe `eventID` (≤64, no `/` `\` `..`), `fileName` (≤120), and requires both `File` and `Thumb` before writing, returning structured 400. **Still:** browser checks JPEG MIME/extension and ≤20 MB; API does not inspect JPEG magic bytes/decoded content or scan malware. | Remaining: validation Function/APIM with JPEG magic bytes/decoded image checks, size at API edge, quarantine, audit; front-end size check stays. | Wave 1 closes structural/path validation natively (using `string(triggerFormDataValue(...))` in a Compose guard after a probe showed raw multipart scalars are objects). Do not claim binary validation; state limitation in video. |
 | L4 | **Single-event demo model, no events entity / retention / erasure** | Event metadata is denormalised/config; no owner, consent, retention, deletion/export workflow | `events` container + owner/roles; retention/erasure job; audit log; privacy notice/consent | CW1 schema has one event; keep design; state limitations. |
 | L5 | **No monitoring alerts / SLOs / dashboards** | App Insights + run history exist but no alert rules, availability tests, dashboards or on-call ownership | Alert on failure rate/latency, availability tests, budget alerts, dashboard | Can show App Insights/run history in video as Azure usage depth; alerts optional. |
 | L6 | **CI/CD builds artifact but does not auto-deploy** | Successful build/test/artifact, but `$web` is uploaded manually; no separate dev/prod environments | Optional GitHub Actions deploy job using OIDC/SP or deployment token; staging slot/env; rollback | Automatic deployment is a **bonus**, not required for full marks (CW2 brief). Don't destabilize CI before recording. |
-| L7 | **Native create is not atomic across two Blob writes + Cosmos** | Failure after Blob uploads can orphan blobs; no reconciliation job; no ETag on UIPS (last-write-wins) | Compensation/reconcile job; idempotency keys; ETag/If-Match; expired orphan cleanup | CW1 acknowledges non-atomic stores/manual reconciliation; state honestly. 404/409 error branches now added. |
+| L7 | **Multi-store consistency: reduced but not transactional** | **Wave 1 (2026-12-25):** IUPS failure compensation deletes already-written blobs (verified 102→102 objects when Cosmos target failed); DIPS skips missing blobs on both objects and can retry; UIPS allowlist prevents cross-asset path tampering; RIPS exposes ETag and UIPS rejects stale client ETags with 412 (and passes `If-Match` to Replace best-effort). **Still:** Blob + Cosmos are not one transaction; a crash/cleanup failure can orphan objects; no reconciliation job/idempotency key; connector enforcement of `If-Match` on the Get→Replace race is best-effort. | Remaining: scheduled reconciliation/orphan sweep, idempotency key, APIM/Function validation, stronger concurrency proof (Cosmos stored procedure if needed). | Wave 1 closes the practical orphan/lost-update paths for the demo and is documented honestly; do not claim fully atomic. |
 | L8 | **Advanced features coverage / limitations** | Four live features: inspector (auto + manual), Translator, Azure AI Language insights, and Custom QnA FAQ (14 pairs, `language=en`, confidence/default answer). Limitations: no batch translate; insights/QnA English only; QnA is a curated FAQ, not a generative chatbot; Functions are anonymous. | Batch translate; multilingual QnA; QnA follow-up prompts; auth on Functions. | Four features exceed "multiple"; QnA adds real Lab 11 coverage and is integrated in Gallery help. |
 | L9 | **No automated browser E2E in CI** | Interaction audit was manual Edge/CDP; local unit/mock/cloud smoke automated | Playwright/Puppeteer E2E in CI against staging; accessibility audit | Manual interaction audit documented in `INTERACTION-SPEC.md`; acceptable for CW2. |
 | L10 | **Access contact requires config** | `contactEmail` empty → email/contact controls hidden; out-of-band only | Set real contact; real access-request workflow with approval/expiry | Hidden until real email configured; no fake control. |

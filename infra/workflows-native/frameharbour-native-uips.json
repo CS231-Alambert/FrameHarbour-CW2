@@ -40,8 +40,9 @@
               "statusCode": 204,
               "headers": {
                 "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
-                "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
-                "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
+                "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                "Access-Control-Expose-Headers": "ETag, Location"
               },
               "body": ""
             }
@@ -49,101 +50,435 @@
         },
         "else": {
           "actions": {
-            "Get_document": {
-              "type": "ApiConnection",
-              "inputs": {
-                "host": {
-                  "connection": {
-                    "name": "@parameters('$connections')['documentdb']['connectionId']"
+            "Check_event_id": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@empty(triggerOutputs()?['headers']?['X-Event-ID'])",
+                      true
+                    ]
                   }
-                },
-                "method": "get",
-                "path": "/v2/cosmosdb/@{encodeURIComponent('frameharbour-cosmos-jp-20261120')}/dbs/@{encodeURIComponent('frameharbour')}/colls/@{encodeURIComponent('assets')}/docs/@{encodeURIComponent(triggerOutputs()?['relativePathParameters']?['id'])}",
-                "headers": {
-                  "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['headers']?['X-Event-ID'], '\"')"
-                }
-              }
-            },
-            "Replace_document": {
-              "type": "ApiConnection",
-              "inputs": {
-                "host": {
-                  "connection": {
-                    "name": "@parameters('$connections')['documentdb']['connectionId']"
+                ]
+              },
+              "actions": {
+                "Response_missing_event_id": {
+                  "type": "Response",
+                  "kind": "Http",
+                  "inputs": {
+                    "statusCode": 400,
+                    "headers": {
+                      "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                      "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                      "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                      "Access-Control-Expose-Headers": "ETag, Location",
+                      "Content-Type": "application/json",
+                      "Cache-Control": "no-store"
+                    },
+                    "body": {
+                      "error": "X-Event-ID header is required",
+                      "code": "missing_event_id"
+                    }
                   }
-                },
-                "method": "put",
-                "path": "/v2/cosmosdb/@{encodeURIComponent('frameharbour-cosmos-jp-20261120')}/dbs/@{encodeURIComponent('frameharbour')}/colls/@{encodeURIComponent('assets')}/docs/@{encodeURIComponent(triggerOutputs()?['relativePathParameters']?['id'])}",
-                "headers": {
-                  "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['headers']?['X-Event-ID'], '\"')"
-                },
-                "body": "@union(body('Get_document'), triggerBody())"
-              },
-              "runAfter": {
-                "Get_document": [
-                  "Succeeded"
-                ]
-              }
-            },
-            "Response": {
-              "type": "Response",
-              "kind": "Http",
-              "inputs": {
-                "statusCode": 200,
-                "headers": {
-                  "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
-                  "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
-                  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                  "Content-Type": "application/json"
-                },
-                "body": "@body('Replace_document')"
-              },
-              "runAfter": {
-                "Replace_document": [
-                  "Succeeded"
-                ]
-              }
-            },
-            "Response_not_found": {
-              "type": "Response",
-              "kind": "Http",
-              "inputs": {
-                "statusCode": 404,
-                "headers": {
-                  "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
-                  "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
-                  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                  "Content-Type": "application/json"
-                },
-                "body": {
-                  "error": "asset not found"
                 }
               },
-              "runAfter": {
-                "Get_document": [
-                  "Failed"
-                ]
-              }
-            },
-            "Response_update_failed": {
-              "type": "Response",
-              "kind": "Http",
-              "inputs": {
-                "statusCode": 409,
-                "headers": {
-                  "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
-                  "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID",
-                  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-                  "Content-Type": "application/json"
-                },
-                "body": {
-                  "error": "asset update failed"
+              "else": {
+                "actions": {
+                  "Get_document": {
+                    "type": "ApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connection": {
+                          "name": "@parameters('$connections')['documentdb']['connectionId']"
+                        }
+                      },
+                      "method": "get",
+                      "path": "/v2/cosmosdb/@{encodeURIComponent('frameharbour-cosmos-jp-20261120')}/dbs/@{encodeURIComponent('frameharbour')}/colls/@{encodeURIComponent('assets')}/docs/@{encodeURIComponent(triggerOutputs()?['relativePathParameters']?['id'])}",
+                      "headers": {
+                        "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['headers']?['X-Event-ID'], '\"')"
+                      }
+                    }
+                  },
+                  "Validate_payload": {
+                    "type": "If",
+                    "expression": {
+                      "and": [
+                        {
+                          "equals": [
+                            "@or(empty(triggerBody()?['status']), equals(triggerBody()?['status'], 'draft'), equals(triggerBody()?['status'], 'published'), equals(triggerBody()?['status'], 'archived'))",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@and(not(equals(triggerBody()?['fileName'], '')), less(length(coalesce(triggerBody()?['fileName'], '')), 121))",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@less(length(coalesce(triggerBody()?['caption'], '')), 181)",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['id'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['eventID'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['eventName'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['eventDate'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['filePath'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['fileLocator'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['thumbPath'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['thumbFilePath'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['uploadedAt'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['userID'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['userName'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['_etag'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['_rid'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['_self'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['_attachments'])",
+                            true
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@empty(triggerBody()?['_ts'])",
+                            true
+                          ]
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "Check_etag": {
+                        "type": "If",
+                        "expression": {
+                          "or": [
+                            {
+                              "equals": [
+                                "@empty(coalesce(triggerOutputs()?['headers']?['If-Match'], triggerOutputs()?['headers']?['if-match']))",
+                                true
+                              ]
+                            },
+                            {
+                              "equals": [
+                                "@equals(coalesce(triggerOutputs()?['headers']?['If-Match'], triggerOutputs()?['headers']?['if-match']), body('Get_document')?['_etag'])",
+                                true
+                              ]
+                            }
+                          ]
+                        },
+                        "actions": {
+                          "Replace_document": {
+                            "type": "ApiConnection",
+                            "inputs": {
+                              "host": {
+                                "connection": {
+                                  "name": "@parameters('$connections')['documentdb']['connectionId']"
+                                }
+                              },
+                              "method": "put",
+                              "path": "/v2/cosmosdb/@{encodeURIComponent('frameharbour-cosmos-jp-20261120')}/dbs/@{encodeURIComponent('frameharbour')}/colls/@{encodeURIComponent('assets')}/docs/@{encodeURIComponent(triggerOutputs()?['relativePathParameters']?['id'])}",
+                              "headers": {
+                                "x-ms-documentdb-raw-partitionkey": "@concat('\"', triggerOutputs()?['headers']?['X-Event-ID'], '\"')",
+                                "If-Match": "@coalesce(coalesce(triggerOutputs()?['headers']?['If-Match'], triggerOutputs()?['headers']?['if-match']), body('Get_document')?['_etag'])"
+                              },
+                              "body": {
+                                "id": "@body('Get_document')?['id']",
+                                "eventID": "@body('Get_document')?['eventID']",
+                                "eventName": "@body('Get_document')?['eventName']",
+                                "eventDate": "@body('Get_document')?['eventDate']",
+                                "fileName": "@coalesce(triggerBody()?['fileName'], body('Get_document')?['fileName'])",
+                                "filePath": "@body('Get_document')?['filePath']",
+                                "fileLocator": "@body('Get_document')?['fileLocator']",
+                                "thumbPath": "@body('Get_document')?['thumbPath']",
+                                "thumbFilePath": "@body('Get_document')?['thumbFilePath']",
+                                "sizeBytes": "@coalesce(triggerBody()?['sizeBytes'], body('Get_document')?['sizeBytes'])",
+                                "contentType": "@coalesce(triggerBody()?['contentType'], body('Get_document')?['contentType'])",
+                                "width": "@coalesce(triggerBody()?['width'], body('Get_document')?['width'])",
+                                "height": "@coalesce(triggerBody()?['height'], body('Get_document')?['height'])",
+                                "userID": "@body('Get_document')?['userID']",
+                                "userName": "@body('Get_document')?['userName']",
+                                "uploadedAt": "@body('Get_document')?['uploadedAt']",
+                                "caption": "@coalesce(triggerBody()?['caption'], body('Get_document')?['caption'])",
+                                "status": "@coalesce(triggerBody()?['status'], body('Get_document')?['status'])",
+                                "updatedAt": "@utcNow()"
+                              }
+                            }
+                          },
+                          "Response": {
+                            "type": "Response",
+                            "kind": "Http",
+                            "inputs": {
+                              "statusCode": 200,
+                              "headers": {
+                                "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                                "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                                "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                                "Access-Control-Expose-Headers": "ETag, Location",
+                                "Content-Type": "application/json",
+                                "Cache-Control": "no-store",
+                                "ETag": "@body('Replace_document')?['_etag']"
+                              },
+                              "body": "@body('Replace_document')"
+                            },
+                            "runAfter": {
+                              "Replace_document": [
+                                "Succeeded"
+                              ]
+                            }
+                          },
+                          "Check_replace_failure": {
+                            "type": "If",
+                            "expression": {
+                              "and": [
+                                {
+                                  "equals": [
+                                    "@equals(actions('Replace_document')?['outputs']?['statusCode'], 412)",
+                                    true
+                                  ]
+                                }
+                              ]
+                            },
+                            "actions": {
+                              "Response_conflict_replace": {
+                                "type": "Response",
+                                "kind": "Http",
+                                "inputs": {
+                                  "statusCode": 412,
+                                  "headers": {
+                                    "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                                    "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                                    "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                                    "Access-Control-Expose-Headers": "ETag, Location",
+                                    "Content-Type": "application/json",
+                                    "Cache-Control": "no-store"
+                                  },
+                                  "body": {
+                                    "error": "asset changed elsewhere; reload and retry",
+                                    "code": "stale_etag"
+                                  }
+                                }
+                              }
+                            },
+                            "else": {
+                              "actions": {
+                                "Response_update_failed": {
+                                  "type": "Response",
+                                  "kind": "Http",
+                                  "inputs": {
+                                    "statusCode": 409,
+                                    "headers": {
+                                      "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                                      "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                                      "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                                      "Access-Control-Expose-Headers": "ETag, Location",
+                                      "Content-Type": "application/json",
+                                      "Cache-Control": "no-store"
+                                    },
+                                    "body": {
+                                      "error": "asset update failed"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "runAfter": {
+                              "Replace_document": [
+                                "Failed",
+                                "TimedOut"
+                              ]
+                            }
+                          }
+                        },
+                        "else": {
+                          "actions": {
+                            "Response_conflict": {
+                              "type": "Response",
+                              "kind": "Http",
+                              "inputs": {
+                                "statusCode": 412,
+                                "headers": {
+                                  "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                                  "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                                  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                                  "Access-Control-Expose-Headers": "ETag, Location",
+                                  "Content-Type": "application/json",
+                                  "Cache-Control": "no-store"
+                                },
+                                "body": {
+                                  "error": "asset changed elsewhere; reload and retry",
+                                  "code": "stale_etag"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {
+                        "Response_invalid": {
+                          "type": "Response",
+                          "kind": "Http",
+                          "inputs": {
+                            "statusCode": 400,
+                            "headers": {
+                              "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                              "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                              "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                              "Access-Control-Expose-Headers": "ETag, Location",
+                              "Content-Type": "application/json",
+                              "Cache-Control": "no-store"
+                            },
+                            "body": {
+                              "error": "invalid asset update: only fileName/caption/status/width/height/sizeBytes/contentType are editable; bounded values required",
+                              "code": "invalid_update"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "runAfter": {
+                      "Get_document": [
+                        "Succeeded"
+                      ]
+                    }
+                  },
+                  "Check_get_failure": {
+                    "type": "If",
+                    "expression": {
+                      "and": [
+                        {
+                          "equals": [
+                            "@equals(actions('Get_document')?['outputs']?['statusCode'], 404)",
+                            true
+                          ]
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "Response_not_found": {
+                        "type": "Response",
+                        "kind": "Http",
+                        "inputs": {
+                          "statusCode": 404,
+                          "headers": {
+                            "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                            "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                            "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                            "Access-Control-Expose-Headers": "ETag, Location",
+                            "Content-Type": "application/json",
+                            "Cache-Control": "no-store"
+                          },
+                          "body": {
+                            "error": "asset not found"
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {
+                        "Response_get_error": {
+                          "type": "Response",
+                          "kind": "Http",
+                          "inputs": {
+                            "statusCode": 502,
+                            "headers": {
+                              "Access-Control-Allow-Origin": "https://frameharbour20261120.z7.web.core.windows.net",
+                              "Access-Control-Allow-Headers": "Content-Type,Accept,X-Event-ID,If-Match",
+                              "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+                              "Access-Control-Expose-Headers": "ETag, Location",
+                              "Content-Type": "application/json",
+                              "Cache-Control": "no-store"
+                            },
+                            "body": {
+                              "error": "asset lookup failed",
+                              "code": "asset_lookup_failed"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "runAfter": {
+                      "Get_document": [
+                        "Failed",
+                        "TimedOut"
+                      ]
+                    }
+                  }
                 }
-              },
-              "runAfter": {
-                "Replace_document": [
-                  "Failed"
-                ]
               }
             }
           }

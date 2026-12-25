@@ -58,15 +58,24 @@ Show the corresponding `*.json` definitions:
 - RAI: `Get all documents (V3)`, partition key = quoted `eventID`, response body
   is `.Documents`.
 - RIPS: `Get a document (V2)` with the `{id}` path and partition key header.
-- UIPS: `Get a document (V2)` -> `Replace a document (V2)` with
-  `@union(body('Get_document'), triggerBody())`.
-- DIPS: `Get a document (V2)` -> `Delete blob (V2)` original -> `Delete blob (V2)` preview -> `Delete a document (V2)`.
+- UIPS: guard → `Get a document (V2)` → `Validate_payload` If → `Check_etag` If →
+  `Replace a document (V2)` with an **explicit allowlist body** (immutable
+  fields copied from the stored doc; only fileName/caption/status/width/height/
+  sizeBytes/contentType coalesced from the trigger) and `If-Match`; 400/412/409
+  branches. Generator: `infra/build_native_workflows.py` → `uips_actions()`.
+- IUPS: `Validate_upload` Compose guard (400 before writes) then Create original →
+  Create thumb → Create document → 201 Location/ETag; failure branches delete
+  already-written blobs (compensation). `iups_actions()` in the generator.
+- DIPS: guard → `Get a document (V2)` -> `Delete blob (V2)` original (skip missing) -> `Delete blob (V2)` preview (skip missing) -> `Delete a document (V2)` → 204; explicit 502 partial-failure branches.
+- RIPS/RAI: event guards; RIPS ETag; 404 only for Cosmos NotFound, other Get failures 502.
 
 Say:
 
 > "DIPS follows CW1's order: delete the original Blob and its preview first,
-> then delete the Cosmos document. RAI and point reads pass the eventID
-> partition key. The five workflows answer OPTIONS with CORS."
+> then delete the Cosmos document, skipping already-missing blobs so a retry
+> converges. UIPS only accepts an allowlist and rejects stale ETags. IUPS
+> compensates by deleting written blobs if the next step fails. The five
+> workflows answer OPTIONS with CORS and share a JSON error contract."
 
 ## Segment D — advanced functions
 

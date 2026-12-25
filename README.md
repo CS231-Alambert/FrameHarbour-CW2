@@ -62,6 +62,7 @@ and the native Blob/Cosmos connector workflow design.
 - [x] Deployed UI upload/detail/update/inspect/delete tested
 - [x] Native Blob/Cosmos connector Logic Apps migrated and verified (2026-12-14; CI run 49304806247)
 - [x] GitHub Actions connected and successful (artifact `frameharbour-web`)
+- [x] Wave 1 workflow hardening (2026-12-25): IUPS validation + compensation; UIPS allowlist + ETag/412; DIPS skip-missing retries; RAI/RIPS 400/502 JSON+CORS; cloud contract test + browser conflict reload verified
 - [ ] Real-data video recording
 
 ## Open in VS Code
@@ -84,7 +85,9 @@ Key tasks (`Terminal → Run Task…`):
 The `test:cloud` script now verifies the existing gallery is unchanged by ID:
 it creates one temporary asset, runs RIPS/UIPS/thumbnail checks, DIPS-deletes
 only that asset and confirms the original IDs remain. It is safe for the demo
-gallery (but adds/removes a temporary asset briefly).
+gallery (but adds/removes a temporary asset briefly). Since Wave 1 it also
+asserts 400 guards, UIPS allowlist/validation, ETag/412, 201 Location/ETag and
+404 contracts; the live suite ends at 51 docs and 102 media Blob objects.
 
 ## Run locally (mock only — do not overwrite live config)
 

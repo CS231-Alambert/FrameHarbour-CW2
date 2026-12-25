@@ -82,8 +82,8 @@ Keep the five URIs visible.
 1. **IUPS**: open `Upload photos` modal; upload a JPEG; show `POST /assets`, `201`, modal closes and the new asset detail lightbox opens.
 2. **RAI**: close lightbox; refresh/show `GET /assets?eventID=...`, returned array; show `12 of 51`, Load more → `24 → 36 → 48 → 51`; Published filter returns all; search `rings` → 3 matches (optional).
 3. **RIPS**: open a card (image or title) → full-size detail lightbox with large preview/fields; show `GET /assets/{id}` with `X-Event-ID`; note `#asset=...` deep link.
-4. **UIPS**: edit caption/status in the lightbox; Save; show `PUT /assets/{id}` with `X-Event-ID`, `200`; close and show updated card.
-5. **DIPS**: delete from the lightbox; show `DELETE /assets/{id}` with `X-Event-ID`, `204`; modal closes, card disappears.
+4. **UIPS**: edit caption/status in the lightbox; Save; show `PUT /assets/{id}` with `X-Event-ID`, `If-Match`, `200`; close and show updated card. *(If time, one sentence: a stale `If-Match` gets `412` and the UI reloads the latest version.)*
+5. **DIPS**: delete from the lightbox; show `DELETE /assets/{id}` with `X-Event-ID`, `204`; modal closes, card disappears. Mention both blob deletes skip missing files so a retry converges.
 6. Show the same asset in Cosmos DB (document with `filePath`/`fileLocator`, `thumbPath`/`thumbFilePath`) and both Blob objects (original and preview); after delete show all three gone.
 
 ## 2:55–3:35 — Advanced features
@@ -138,30 +138,33 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
 - Native Logic Apps connector actions own the public REST path; no Function CRUD adapter remains.
 - Private media uses a static read-only 30-day SAS; no identity service is in the CW1
   Labs 1–6 scope, so access is a time-limited capability, not authentication.
-- DIPS Blob-first order is preserved; a failed document delete remains retryable.
+- DIPS Blob-first order is preserved; both blob deletes skip missing objects, so a retry after partial failure can still remove the document.
+- Wave 1 hardening: IUPS validates required/safe fields before writing and compensates on later failure; UIPS uses a field allowlist and ETag/If-Match (stale → 412); RAI/RIPS return 400/404/502 with a JSON error contract; still not one transaction across Blob + Cosmos.
 - Preview: CW1 described photographer-exported previews; this implementation
   generates a max-720 px JPEG preview in the browser and uploads it as `Thumb`
   to `media/thumbs/`. No server-side transcoding is performed. The gallery uses
   the real preview URL, not the original.
-- If retaining the current gallery: state that the four photos are **licensed
+- If retaining the current gallery: state that the 51 photos are **licensed
   Unsplash demo photographs**, not client work (captions say `Demo · ...`);
   current set has 51 originals + 51 previews: 46.0 MB originals, 3.0 MB previews.
 
 ## 4:40–4:55 — Close (face visible)
 
-> "A focused reflection: splitting the burst across Blob, Cosmos, Logic Apps and
-> static hosting kept each resource on its own scaling axis. Blob-first writes
-> preserve a retryable record, but leave a small orphan window; a static SAS
-> gives time-boxed access, but not identity. A production version would add
-> identity and short-lived per-asset URLs.
+> "A focused reflection: Blob, Cosmos and Logic Apps scale separately, but they
+> are not one transaction. I reduced that gap: IUPS compensates by deleting
+> already-written blobs if the next step fails; UIPS accepts only editable
+> fields and uses ETag/If-Match so a stale edit gets 412; DIPS skips missing
+> blobs so a partial delete can be retried. A crash window and the lack of a
+> reconciliation job remain, and a static SAS gives time-boxed access, not
+> identity. Production would add identity and short-lived per-asset URLs.
 >
 > I acknowledge that I used generative AI assistants during development for
 > brainstorming, code review, debugging and documentation drafting. I reviewed
 > and tested the deployed solution and take responsibility for the submitted
 > work; any AI-assisted material is acknowledged in line with Ulster's guidance.
 >
-> All five operations and both advanced features were demonstrated on the live
-> Azure resources. Thank you."
+> All five operations and all four advanced features were demonstrated on the
+> live Azure resources. Thank you."
 
 ## Recording checklist
 
@@ -175,3 +178,4 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
 - [ ] No keys, SAS, trigger signatures, or passwords on screen.
 - [ ] No CW1 slide replay; focused reflection and AI acknowledgment included.
 - [ ] Detail lightbox open/close (X/Escape/backdrop) and upload modal shown cleanly.
+- [ ] One Wave 1 hardening point explained: IUPS validation/compensation, UIPS allowlist/ETag 412, or DIPS skip-missing retry.

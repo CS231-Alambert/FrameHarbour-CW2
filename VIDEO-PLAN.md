@@ -38,3 +38,10 @@ Record one continuous screen + camera take; live deployment is ready.
 - [ ] Camera/microphone checked; timer visible; stop before 5:00
 - [ ] AI acknowledgment and focused reflection rehearsed
 - [ ] No secrets, SAS, trigger signatures, test fixture, or undisclosed stock data on screen; demo photos labelled
+
+## Optional Wave 1 proof points (only if time allows)
+
+- In the UIPS step, mention Save sends `If-Match`; stale ETag → `412` reload.
+- In DIPS, mention both blob deletes skip missing files, so retry converges.
+- In reflection, mention IUPS compensation (deletes written blobs) and UIPS
+  allowlist/ETag; still not one transaction.

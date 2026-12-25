@@ -39,11 +39,16 @@ Names: `frameharbour-native-iups`, `frameharbour-native-rai`,
 
 | Endpoint | Native actions | Connector paths / details |
 |---|---|---|
-| IUPS `POST /assets` | Compose `guid()` → `Create blob (V2)` (original) → `Create blob (V2)` (preview) → `Create or update document (V3)` → Response 201 | Original Blob: `/media/originals/{eventID}`, `name={guid}.jpg`, body `triggerFormDataValue('File')`. Preview Blob: `/media/thumbs/{eventID}`, `name={guid}.jpg`, body `triggerFormDataValue('Thumb')`. Both `Content-Type: image/jpeg`. Cosmos: POST `/v2/cosmosdb/{account}/dbs/{db}/colls/{collection}/docs`; stores `filePath`, `fileLocator`, `thumbPath`, `thumbFilePath`. |
-| RAI `GET /assets?eventID=...` | `Get all documents (V3)` → Response 200 | GET same Cosmos docs path with `x-ms-documentdb-raw-partitionkey` set to the quoted `eventID`; body returns `.Documents` array. |
-| RIPS `GET /assets/{id}` | `Get a document (V2)` → Response 200 / 404 | GET `/v2/cosmosdb/.../docs/{documentId}`, header `x-ms-documentdb-raw-partitionkey` from `X-Event-ID`. `Response_not_found` runs when Get fails with 404. |
-| UIPS `PUT /assets/{id}` | `Get a document (V2)` → `Replace a document (V2)` → Response 200 / 404 / 409 | PUT same docs path; body `@union(body('Get_document'), triggerBody())`; partition header from `X-Event-ID`. Missing get → 404; replace failure → 409 branch. |
-| DIPS `DELETE /assets/{id}` | `Get a document (V2)` → `Delete blob (V2)` (original) → `Delete blob (V2)` (preview) → `Delete a document (V2)` → Response 204 / 404 | Original DELETE using `filePath`; preview DELETE using `thumbFilePath` with `SkipDeleteIfFileNotFoundOnServer: true`; then Cosmos DELETE. Missing get → 404. Blob-first order from CW1. |
+| IUPS `POST /assets` | `Validate_upload` Compose → `Create blob (V2)` original → `Create blob (V2)` preview → `Create or update document (V3)` → 201 with `Location` + `ETag`; failure branches clean up written blobs and return 502 JSON/CORS | `Validate_upload` unwraps multipart scalars with `string(triggerFormDataValue(...))`, rejecting missing/overlong/traversal `eventID`, missing/overlong `fileName`, and missing `File`/`Thumb` (400 `invalid_upload`) before any write. Original + preview are `/media/originals/{eventID}/{guid}.jpg` and `/media/thumbs/{eventID}/{guid}.jpg`. If preview creation fails, original is deleted; if Cosmos creation fails, thumb then original are deleted. |
+
+| RAI `GET /assets?eventID=...` | Event-ID guard → `Get all documents (V3)` → 200; error branch 502 JSON/CORS | Missing/empty `eventID` returns **400** `missing_event_id` before Cosmos. Query is partition-scoped with quoted `eventID`; success returns `.Documents`; connector failure → 502 `asset_list_failed`. No server pagination yet (client-side 12/page at 51 docs). |
+
+| RIPS `GET /assets/{id}` | Event-ID guard → `Get a document (V2)` → 200 with `ETag` + `Cache-Control: no-store`; `Check_get_failure` → 404 only for Cosmos `NotFound`, otherwise 502 JSON/CORS | Missing `X-Event-ID` → 400 `missing_event_id`. 200 exposes `ETag` equal to the document `_etag` (body also contains `_etag`). `Get` outputs are inspected via `actions(...)?['outputs']?['statusCode']` so a transient 500 does not masquerade as 404. |
+
+| UIPS `PUT /assets/{id}` | Event-ID guard → Get → `Validate_payload` (400) → `Check_etag` (412) → `Replace a document (V2)` with `If-Match` → 200 + new `ETag`; 409 generic replace failure; 502 lookup failure | **Allowlist**: explicit body copies immutable fields (`id`, `eventID`, `eventName`, `eventDate`, `filePath`, `fileLocator`, `thumbPath`, `thumbFilePath`, `uploadedAt`, `userID`, `userName`) from the stored document and accepts only `fileName`, `caption`, `status`, `width`, `height`, `sizeBytes`, `contentType`; protected/system fields in the request body are rejected 400 `invalid_update`. Validation: status enum, non-empty ≤120 `fileName`, ≤180 `caption`. `If-Match` optional; stale ETag → 412 `stale_etag` before Replace; Replace also receives `If-Match` for the Get→Replace race (subject to connector header handling). Adds server `updatedAt`. Legacy no-If-Match clients still work. |
+
+| DIPS `DELETE /assets/{id}` | Event-ID guard → Get → `Delete blob (V2)` original (skip missing) → `Delete blob (V2)` preview (skip missing) → `Delete a document (V2)` → 204; failure branches 502 JSON/CORS | Missing `X-Event-ID` → 400. Both blob deletes now use `SkipDeleteIfFileNotFoundOnServer: true`, so an already-missing original/preview does not block cleaning the Cosmos document; manual test: original deleted first → DIPS still 204 and document/thumbnail gone. `Response_blob_failed` / `Response_thumb_failed` / `Response_metadata_failed` explain partial state and remain retry-friendly. 404 only for Cosmos NotFound; lookup failure 502. |
+
 
 All five workflows answer `OPTIONS` with a 204 CORS response; normal responses
 include the static-site origin and allow `Content-Type,Accept,X-Event-ID`.
@@ -89,6 +94,56 @@ for each file in infra\workflows-native\*.json:
    and `/assets/{id}` before the query string) and run
    `infra/03-static-site.ps1`.
 
+## Wave 1 hardening (2026-12-25)
+
+The five routes and the native connector data path are unchanged. All shared
+responses now carry CORS (including `If-Match` in allowed headers and
+`ETag, Location` in exposed headers), JSON error bodies and `Cache-Control:
+no-store`. The common error contract is:
+
+| Status | Meaning |
+|---|---|
+| `400` | Missing/invalid `eventID` (query for RAI, header for RIPS/UIPS/DIPS), or IUPS/UIPS field validation failed; JSON `{error, code}` |
+| `404` | Cosmos `NotFound` only (`{"error":"asset not found"}`); transient lookup failures are 502 |
+| `409` | Generic UIPS replace failure (`{"error":"asset update failed"}`) |
+| `412` | UIPS stale `If-Match` / precondition failure (`code: stale_etag`); client reloads latest |
+| `502` | Connector/lookup failure or IUPS compensation path (`{error, code}`); never a fake 404 |
+
+**Native multipart gotcha (verified with a temporary probe workflow, deleted
+after the test):** `triggerFormDataValue('field')` returns an object
+`{$content-type, $content}` inside expressions; raw `length()`/`contains()`
+fail or return null/false. `string(triggerFormDataValue('field'))` unwraps it.
+IUPS computes its guard in a `Validate_upload` Compose action (`@or(...)`) and
+branches on that boolean; the earlier contentType condition failed for the same
+reason. Do not use raw multipart values in a native `If`.
+
+**IUPS compensation:** if `Create_document` fails, `Delete_thumb_on_document_failure`
+then `Delete_original_on_document_failure` run and the response is 502
+`metadata_create_failed`; if `Create_thumb_blob` fails, the original is deleted
+and response is 502 `preview_upload_failed`. Cleanup branches also run if the
+cleanup action itself fails (`runAfter` covers `Succeeded/Failed/TimedOut`).
+Verified with a temporary test workflow whose Cosmos collection did not exist:
+`502 {"error":"metadata creation failed; cleanup attempted"}`, Blob object count
+102 → 102, originals 51 → 51, thumbs 51 → 51. The test workflow was deleted.
+
+### Wave 1 verification (2026-12-25)
+
+- `tests/cloud-logic.test.mjs` (real deployment) passes:
+  RAI 200 51; RAI missing eventID 400; 8 IUPS guards 400; IUPS 201 with
+  `Location` + `ETag`; RIPS ETag/no-store; RIPS missing header 400; UIPS
+  protected `filePath` 400; 4 invalid updates 400; valid conditional update 200
+  with rotated ETag; stale ETag 412; legacy no-If-Match update 200; DIPS missing
+  header 400; DIPS 204; RAI back to 51; 404 contract RIPS/UIPS/DIPS.
+- Live browser (Edge/CDP): upload → auto-inspect 320×200 → normal save;
+  external concurrent update then stale browser save → `412` → UI reloads latest
+  caption, shows `Asset changed elsewhere — reloaded latest version`; manual
+  Inspect then succeeds; delete restores 51.
+- DIPS original-missing path: deleted the original blob of a temporary asset,
+  then `DELETE` → 204, RIPS → 404, thumbnail and document gone.
+- Counts restored: 51 docs, 51 originals, 51 previews, 102 media blobs.
+- Prior 404/409 contract preserved; new classification: bogus partition key on
+  RIPS → 502 `asset_lookup_failed` (not 404).
+
 ## Verification (2026-12-14)
 
 - Native five-endpoint regression: `RAI 200`, `IUPS 201`, `RIPS 200`,
@@ -107,7 +162,24 @@ for each file in infra\workflows-native\*.json:
   max edge 720 px, JPEG quality 0.78): no server-side transcoding, matching CW1's
   stated limitation. The browser sends `File` + `Thumb`; IUPS writes both to Blob.
 
-## Still limitations
+## Still limitations after Wave 1
+
+- No identity/roles/ownership: anyone holding trigger URLs can call these
+  endpoints; `If-Match` is a concurrency control, not an authorisation control.
+- No JPEG magic-byte/content inspection in native IUPS; browser checks type/size
+  (≤20 MB) and the API checks required fields, eventID safety and filename
+  length. A validation Function/APIM would be needed for binary governance.
+- Blob + Cosmos remain separate services: IUPS now compensates on observed
+  failures, but a process crash between actions or a cleanup failure can still
+  leave an orphan; no reconciliation job/idempotency key yet.
+- `If-Match` is passed to the Cosmos connector and client-stale ETags are
+  rejected before Replace; whether the connector enforces the header on the
+  Get→Replace race is treated as best-effort. The precheck closes stale-client
+  lost updates, not every possible server-side race.
+- RAI still reads all documents for the event; server continuation/pagination
+  is Wave 2.
+- Native `eventID` validation is applied at IUPS and at RIPS/UIPS/DIPS/RAI
+  guards, but there is no separate events entity/ownership model.
 
 Production-readiness gaps and launch roadmap: `PRODUCTION-READINESS.md`.
 

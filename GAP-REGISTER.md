@@ -65,6 +65,19 @@ limitations / post-submission roadmap; do not fake them in the demo.
 - App Insights resource exists (`frameharbour-inspect-20261120`) + Logic Apps run history.
 - `URI-TABLE.md`, `NATIVE-CONNECTORS.md`, `REQUIREMENTS-MATRIX.md`, `HIGHEST-MARKS-ASSESSMENT.md`, evidence.
 
+## Wave 1 native workflow hardening (2026-12-25)
+
+| Gap | Status | Evidence |
+|---|---|---|
+| UIPS field mass-assignment (protected paths/IDs could be overwritten) | ✅ Closed | Explicit allowlist body; protected/system fields rejected 400; cloud test asserts `filePath`/caption/ETag unchanged after attempt. |
+| Lost updates / no concurrency token | ✅ Mostly closed | RIPS ETag; UIPS optional `If-Match`; stale → 412 `stale_etag`; new ETag on 200; client reloads latest on 412/409; browser conflict test passed. Connector-level `If-Match` race guard remains best-effort; full atomicity still open. |
+| IUPS orphan blobs on partial failure | ✅ Mitigated | Compensation branches: preview fail → delete original; document fail → delete thumb + original; tested with a temporary invalid-Cosmos test workflow: 502 JSON, object count 102→102, test workflow deleted. Process-crash window/reconciliation job still open. |
+| IUPS untrusted fields/paths | ✅ Closed for structure | Required fields; safe eventID (≤64, no `/`, `\`, `..`); fileName ≤120; missing/traversal/overlong/empty cases → 400 before any write. No JPEG magic-byte check (L3 partial). |
+| DIPS cannot delete after original missing | ✅ Closed | Both blob deletes skip missing files; tested with original manually removed → 204, thumbnail/doc gone. Failure codes added; retries now converge. |
+| RAI missing eventID returned 200 [] | ✅ Closed | Returns 400 `missing_event_id` + CORS. Server pagination still Wave 2. |
+| Native 404 vs transient failure / missing CORS | ✅ Closed | `Check_get_failure` uses action statusCode: 404 only for Cosmos NotFound; other Get failures 502 JSON/CORS; RAI 502 branch. Verified bogus partition → 502. |
+| Multipart validation gotcha | ✅ Documented | Probe workflow showed raw `triggerFormDataValue` is an object; `string(...)` unwraps. IUPS uses Compose guard. Probe deleted. |
+
 ## E. Recommended order now
 
 1. Replace demo event with real photos/event values if available; otherwise keep/labelled 51 licensed demo photos.
