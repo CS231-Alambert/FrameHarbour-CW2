@@ -374,6 +374,32 @@ main.container-xl {
 }
 .qna-meta { margin-top: 6px; color: var(--muted); font-size: 11px; }
 .qna-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.qna-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.asset-faq {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.asset-faq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.asset-faq .eyebrow { margin-bottom: 2px; }
+.asset-faq h3 { margin: 0; color: var(--ink); font-size: 18px; }
+.asset-faq-context {
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 2px 8px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.attention { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* access & help sections */
 .access-panel .eyebrow, .help-panel .eyebrow { margin-bottom: 4px; }

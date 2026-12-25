@@ -1,9 +1,11 @@
 # Custom QnA setup and operation notes
 
-Status: **live and verified 2026-12-22**. The fourth advanced feature is a real
-Azure AI Language Custom Question Answering project, surfaced as the Gallery help
-panel. QnA is integrated into the same static site and uses a server-side
-Function so the Language key never reaches the browser.
+Status: **live and verified 2026-12-25 (contextual Photo help added)**. The fourth
+advanced feature is a real Azure AI Language Custom Question Answering project,
+surfaced as Gallery help and as **Photo help inside the asset lightbox**. QnA is
+integrated into the same static site and uses a server-side Function so the
+Language key never reaches the browser. The six contextual FAQ pairs are filled
+from the selected photo's metadata and can trigger the matching core task.
 
 ## Resources
 
@@ -11,10 +13,10 @@ Function so the Language key never reaches the browser.
 |---|---|---|
 | Azure AI Search (Foundry IQ) | `frameharbour-search-20261222` | Free tier, East Asia; linked to the Language resource for QnA |
 | Azure AI Language | `frameharbour-language-20261222` | TextAnalytics F0, East Asia; supports both caption insights and Custom QnA |
-| QnA project | `frameharbour` | Language `en`, default answer set; 14 FAQ pairs |
-| QnA deployment | `production` | Deployed 2026-12-22; lastDeployedDateTime `2026-12-22T12:17:54Z` |
-| QnA FAQ source | `faq/frameharbour-faq.json` | 14 QnA records; client-facing help topics |
-| Function | `functions/qna/` → `/api/qna?question=...` | Server-side runtime query + CORS; key in Function App settings |
+| QnA project | `frameharbour` | Language `en`, default answer set; **20 FAQ pairs** (14 platform FAQ + 6 contextual Photo help) |
+| QnA deployment | `production` | Deployed 2026-12-22, extended/republished 2026-12-25 with IDs 15–20 |
+| QnA FAQ source | `faq/frameharbour-faq.json` | 20 QnA records; 14 platform help + 6 contextual Photo help with `{{placeholders}}` |
+| Function | `functions/qna/` → `/api/qna?question=...&context=<url-encoded JSON>` | Server-side runtime query + CORS; fills `{{placeholders}}` from the browser's selected-photo context; key in Function App settings |
 
 The same Language resource also serves the third advanced feature
 (`functions/insights`, key phrases + sentiment). Linking Search through
@@ -50,7 +52,8 @@ subscription; no new paid resource was created).
 
    {"description":"FrameHarbour client FAQ","language":"en","settings":{"defaultAnswer":"I could not find an answer in the FrameHarbour FAQ. Please contact the photographer."}}
    ```
-4. Add the 14 QnA pairs from `faq/frameharbour-faq.json`:
+4. Add the 20 QnA pairs from `faq/frameharbour-faq.json` (IDs 15–20 were added
+   2026-12-25 via another `op:add` PATCH, then redeployed):
    ```http
    PATCH {LANGUAGE_ENDPOINT}/language/query-knowledgebases/projects/frameharbour/qnas?api-version=2021-10-01
    ```
@@ -90,15 +93,67 @@ contains `inspect`, `translate`, `insights`, `qna`).
 
 ## Browser integration
 
-- Dedicated **Gallery help** section (`#helpCard`) below the gallery, linked from the `Help` nav item.
-- Form input `#qnaQuestion` + `Ask` button (`#qnaForm` submit), example chips
-  for downloading, link expiry, batch upload and privacy.
-- `#qnaAnswer` shows the returned answer plus `FAQ match · confidence N% ·
-  FrameHarbour FAQ`, or the default no-match message.
-- Empty question shows an inline error; missing config shows a clear error; no
-  keys are present in the page.
+### Gallery help (platform tasks)
 
-## Verified (2026-12-22)
+- Dedicated **Gallery help** section (`#helpCard`) below the gallery, linked from the `Help` nav item.
+- Form input `#qnaQuestion` + `Ask` button (`#qnaForm` submit); example chips now
+  target core tasks: Downloading photos, Editing a caption, Translating a caption,
+  Deleting a photo, Batch upload, Privacy.
+- `#qnaAnswer` shows the returned answer plus `FAQ match · confidence N% ·
+  FrameHarbour FAQ`, or the default no-match message; matched answers also show
+  one action button mapped to the task (`Browse gallery`, `Open upload`,
+  `Open Access & privacy`). Delete/browse actions never mutate data automatically.
+
+### Photo help inside the asset lightbox (contextual, core-task linked)
+
+- `#assetFaqForm` / `#assetFaqQuestion` / `#assetFaqBtn` / `#assetFaqAnswer` in
+  `#detailModal`; context chip `#assetFaqContext` shows
+  `51-aisle-lights.jpg · 2400×3600 px · 2.4 MB · published`.
+- Chips: `Download this photo`, `Edit caption`, `Translate caption`,
+  `Inspect details`, `Delete impact`; free-text input also accepted.
+- The browser sends `context` JSON (selected asset id, current editor
+  fileName/caption/status, stored width/height/sizeBytes/contentType) with the
+  question. The Function fills `{{fileName}}`, `{{caption}}`, `{{dimensions}}`,
+  `{{size}}`, `{{status}}`, `{{contentType}}`; fallbacks are used when context is
+  absent/invalid. The asset context is a client-supplied display snapshot, not
+  an authorisation/validation source.
+- Answers are task-linked with action buttons:
+  | Matched FAQ | Action button | Behaviour |
+  |---|---|---|
+  | 15/20/1/11 | `Download original` | calls the same `downloadAsset` as card Save; toast `Download started for <file>` |
+  | 16/3 | `Edit caption` | focuses and selects `#editCaption` |
+  | 17/4 | `Translate caption` | calls the existing server-side Translator path; user reviews/Save |
+  | 18/9 | `Inspect image now` | calls the existing JPEG inspector + UIPS save |
+  | 19/6 | `Review delete` | highlights/focuses `#deleteAssetBtn`; **never deletes automatically**; toast says so |
+  | 5 | `Analyze caption now` | calls the existing Azure AI Language insights path |
+- Empty question shows inline error; missing config shows clear error; no keys in page.
+
+## Verified (2026-12-25)
+
+- QnA runtime for new contextual questions (project deployment `production`):
+  `How do I download this photo?` → score 1.0 id 15; `How do I edit this photo's
+  caption?` → 1.0 id 16; `How do I translate this photo's caption?` → 1.0 id 17;
+  `What does Inspect image say about this photo?` → 1.0 id 18; `What happens if I
+  delete this photo?` → 1.0 id 19; preview vs original → 1.0 id 20.
+- Function live with context for `51-aisle-lights.jpg` (2400×3600, 2,450,000 B,
+  published): filled answers include `Download 51-aisle-lights.jpg … (2400×3600 px,
+  2.3 MB)`, current caption/status, stored metadata, and the no-auto-delete
+  wording; response `contextual: true`, `id` 15/17/19. Without context it falls
+  back to `Download the selected photo …`.
+- Browser (Edge/CDP): opened `51-aisle-lights.jpg`; Photo help chip → status
+  `Answered using this photo.`, meta `Photo help · confidence 100% · FrameHarbour
+  Photo Help · uses 51-aisle-lights.jpg`; actions verified:
+  - `Edit caption` → focus `editCaption`;
+  - `Inspect image now` → `Inspected and saved metadata.`, meta/context unchanged;
+  - `Review delete` → focus `deleteAssetBtn` + attention outline + toast `Review
+    the Delete button — nothing was deleted`; asset still 51;
+  - `Download original` → toast `Download started for 51-aisle-lights.jpg`.
+  - Main Gallery help `Deleting a photo` → `Answered from the FAQ.` + action
+    `Browse gallery`.
+- `tests/qna.test.mjs`: placeholder fill test added (`51-aisle-lights.jpg`, 2400×3600,
+  2.3 MB, published; raw `{{...}}` not leaked); included in local/CI tests.
+
+## Earlier verification (2026-12-22)
 
 - Direct runtime: "How do I download my photos?" → score `1.0`, id 1,
   "Open an asset and click Save…"; "When does my gallery access expire?" →
@@ -113,12 +168,17 @@ contains `inspect`, `translate`, `insights`, `qna`).
 - Note: QnA confidence is the service's semantic match score; example chips are
   direct FAQ matches and show 100% — it is not a calibrated probability.
 
+Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help inside the lightbox; answer filled from `51-aisle-lights.jpg` + `Download original` action).
+
 ## Limits
 
-- FAQ answers come only from `faq/frameharbour-faq.json` (14 pairs); no
-  generative answers, no external web retrieval.
+- FAQ answers come only from `faq/frameharbour-faq.json` (20 pairs: 14 platform +
+  6 contextual); no generative answers, no external web retrieval. Context values
+  are supplied by the browser snapshot and rendered as plain text; they are not
+  re-fetched from Cosmos by the Function and are not an authorisation check.
 - `language=en` only; not multilingual. Custom QnA remains a FAQ assistant, not
-  an unrestricted chatbot.
+  an unrestricted chatbot. Contextual answers describe the selected photo but
+  do not autonomously change data; Delete help only highlights the button.
 - Function `/api/qna` is anonymous like the other advanced Functions; it is not
   an authenticated admin endpoint. Keys stay server-side.
 - Azure AI Search free tier + Language F0 are adequate for demo; for production

@@ -26,7 +26,8 @@
     view: 'grid',
     selectMode: false,
     loading: false,
-    visibleCount: PAGE_SIZE
+    visibleCount: PAGE_SIZE,
+    currentDetail: null
   };
 
   var $el = {};
@@ -81,7 +82,14 @@
     $el.qnaBtn = $('#qnaBtn');
     $el.qnaStatus = $('#qnaStatus');
     $el.qnaAnswer = $('#qnaAnswer');
-    $el.faqExamples = $('#faqExamples, .faq-examples');
+    $el.faqExamples = $('#helpCard .faq-examples');
+    $el.assetFaqForm = $('#assetFaqForm');
+    $el.assetFaqQuestion = $('#assetFaqQuestion');
+    $el.assetFaqBtn = $('#assetFaqBtn');
+    $el.assetFaqStatus = $('#assetFaqStatus');
+    $el.assetFaqAnswer = $('#assetFaqAnswer');
+    $el.assetFaqExamples = $('#assetFaqExamples');
+    $el.assetFaqContext = $('#assetFaqContext');
     $el.toastArea = $('#toastArea');
   }
 
@@ -527,9 +535,11 @@
   }
 
   function renderDetail(asset) {
+    state.currentDetail = asset || null;
     if (!asset) {
       $el.detailEmpty.show();
       $el.detailPanel.prop('hidden', true);
+      if ($el.assetFaqContext) $el.assetFaqContext.text('');
       return;
     }
     $el.detailEmpty.hide();
@@ -541,6 +551,14 @@
       asset.width && asset.height ? asset.width + '×' + asset.height : '',
       asset.status
     ].filter(Boolean).join(' · '));
+    if ($el.assetFaqContext) {
+      $el.assetFaqContext.text([
+        displayName(asset),
+        asset.width && asset.height ? asset.width + '×' + asset.height + ' px' : 'not inspected',
+        formatBytes(asset.sizeBytes),
+        asset.status || 'published'
+      ].filter(Boolean).join(' · '));
+    }
     $el.editFileName.val(asset.fileName || '');
     $el.editCaption.val(asset.caption || '');
     $el.editStatus.val(asset.status || 'published');
@@ -602,6 +620,9 @@
     setStatus($el.insightsStatus, '');
     $el.insightsResult.empty().prop('hidden', true);
     setStatus($el.detailStatus, '');
+    setStatus($el.assetFaqStatus, '');
+    $el.assetFaqQuestion.val('');
+    $el.assetFaqAnswer.empty().prop('hidden', true);
     var local = state.assets.filter(function (a) { return a.id === id; })[0];
     if (local) {
       renderDetail(local);
@@ -1049,39 +1070,179 @@
     });
   }
 
-  function askQuestion(event) {
-    if (event) event.preventDefault();
-    var question = String($el.qnaQuestion.val() || '').trim();
+  function activeAsset() {
+    return state.assets.filter(function (a) { return a.id === state.activeId; })[0] || state.currentDetail || null;
+  }
+
+  function qnaContextFor(asset) {
+    // Use the editor's current (possibly unsaved) caption/name/status so the
+    // answer describes what the user is looking at; dimensions/size still come
+    // from the stored inspector metadata.
+    return {
+      id: asset.id,
+      fileName: String($el.editFileName.val() || asset.fileName || ''),
+      caption: String($el.editCaption.val() || ''),
+      status: String($el.editStatus.val() || asset.status || ''),
+      width: Number(asset.width) || 0,
+      height: Number(asset.height) || 0,
+      sizeBytes: Number(asset.sizeBytes) || 0,
+      contentType: asset.contentType || 'image/jpeg'
+    };
+  }
+
+  function focusField(selector, selectText) {
+    var node = document.querySelector(selector);
+    if (!node) return;
+    if (node.scrollIntoView) node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    try {
+      node.focus();
+      if (selectText && typeof node.select === 'function') node.select();
+    } catch (error) { /* noop */ }
+  }
+
+  function focusDeleteButton() {
+    var button = document.getElementById('deleteAssetBtn');
+    if (!button) return;
+    if (button.scrollIntoView) button.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    button.classList.add('attention');
+    try { button.focus(); } catch (error) { /* noop */ }
+    setTimeout(function () { button.classList.remove('attention'); }, 2600);
+    showToast('Review the Delete button — nothing was deleted');
+  }
+
+  function leaveModalAndGo(id) {
+    var detail = document.getElementById('detailModal');
+    if (detail && !detail.hidden) closeModal('detailModal');
+    var target = document.getElementById(id);
+    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function qnaActionFor(payload, asset, scope) {
+    if (!payload || !payload.matched) return null;
+    var id = Number(payload.id);
+    if (scope === 'asset' && asset) {
+      switch (id) {
+        case 15:
+        case 20:
+        case 1:
+        case 11:
+          return { label: 'Download original', run: function () {
+            downloadAsset(asset).then(function () {
+              showToast('Download started for ' + (asset.fileName || 'this photo'));
+            }).catch(function (error) {
+              showToast('Download failed: ' + error.message, true);
+            });
+          }};
+        case 16:
+        case 3:
+          return { label: 'Edit caption', run: function () { focusField('#editCaption', true); } };
+        case 17:
+        case 4:
+          return { label: 'Translate caption', run: function () { translateCaption(); } };
+        case 18:
+        case 9:
+          return { label: 'Inspect image now', run: function () { inspectAsset(); } };
+        case 19:
+        case 6:
+          return { label: 'Review delete', run: focusDeleteButton };
+        case 5:
+          return { label: 'Analyze caption now', run: function () { analyzeCaption(); } };
+        case 2:
+        case 12:
+        case 13:
+          return { label: 'Open Access & privacy', run: function () { leaveModalAndGo('accessCard'); } };
+      }
+    }
+    // Gallery-help tasks (also sensible fallbacks when opened inside the lightbox).
+    if ([1, 3, 4, 5, 6, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20].indexOf(id) !== -1) {
+      return { label: 'Browse gallery', run: function () { leaveModalAndGo('gallerySection'); } };
+    }
+    if ([2, 12, 13].indexOf(id) !== -1) {
+      return { label: 'Open Access & privacy', run: function () { leaveModalAndGo('accessCard'); } };
+    }
+    if ([7, 8].indexOf(id) !== -1) {
+      return { label: 'Open upload', run: function () { leaveModalAndGo('gallerySection'); openModal('uploadModal'); } };
+    }
+    return null;
+  }
+
+  function renderQnaAnswer($answer, payload, asset, scope) {
+    $answer.empty();
+    $('<div class="qna-answer-text"></div>').text(payload.answer).appendTo($answer);
+    var score = Math.round((Number(payload.confidenceScore) || 0) * 100);
+    var meta = payload.matched
+      ? (scope === 'asset'
+        ? 'Photo help · confidence ' + score + '% · ' + (payload.source || 'FrameHarbour Photo Help')
+        : 'FAQ match · confidence ' + score + '% · ' + (payload.source || 'FrameHarbour FAQ'))
+      : 'No strong FAQ match — showing the default answer';
+    if (payload.contextual) meta += ' · uses ' + ((asset && asset.fileName) || 'selected photo');
+    $('<div class="qna-meta"></div>').text(meta).appendTo($answer);
+    var action = qnaActionFor(payload, asset, scope);
+    if (action) {
+      var $actions = $('<div class="qna-actions"></div>');
+      $('<button type="button" class="btn btn-primary btn-sm"></button>')
+        .text(action.label)
+        .on('click', action.run)
+        .appendTo($actions);
+      $actions.appendTo($answer);
+    }
+    $answer.prop('hidden', false);
+  }
+
+  function submitQna(question, ui, asset, scope) {
     if (!question) {
-      setStatus($el.qnaStatus, 'Type a question first.', 'error');
+      setStatus(ui.status, 'Type a question first.', 'error');
       return;
     }
     if (!String(CFG.qnaUrl || '').trim()) {
-      setStatus($el.qnaStatus, 'Set qnaUrl in js/config.js first.', 'error');
+      setStatus(ui.status, 'Set qnaUrl in js/config.js first.', 'error');
       return;
     }
     var url = String(CFG.qnaUrl).replace(/\/+$/, '') + '?question=' + encodeURIComponent(question);
-    $el.qnaBtn.prop('disabled', true);
-    setStatus($el.qnaStatus, 'Searching the FrameHarbour FAQ…');
+    if (asset) url += '&context=' + encodeURIComponent(JSON.stringify(qnaContextFor(asset)));
+    ui.btn.prop('disabled', true);
+    setStatus(ui.status, scope === 'asset' ? 'Looking for help with this photo…' : 'Searching the FrameHarbour FAQ…');
     $.ajax({ url: url, method: 'GET', headers: { Accept: 'application/json' }, timeout: 30000 })
       .done(function (data) {
-        var payload = unwrap(data);
-        if (!payload || !payload.answer) throw new Error('FAQ returned no answer');
-        $el.qnaAnswer.empty();
-        $('<div class="qna-answer-text"></div>').text(payload.answer).appendTo($el.qnaAnswer);
-        var score = Math.round((Number(payload.confidenceScore) || 0) * 100);
-        var meta = payload.matched
-          ? 'FAQ match · confidence ' + score + '% · ' + (payload.source || 'FrameHarbour FAQ')
-          : 'No strong FAQ match — showing the default answer';
-        $('<div class="qna-meta"></div>').text(meta).appendTo($el.qnaAnswer);
-        $el.qnaAnswer.prop('hidden', false);
-        setStatus($el.qnaStatus, payload.matched ? 'Answered from the FAQ.' : 'No strong match; contact the photographer for help.', payload.matched ? 'success' : 'error');
+        try {
+          var payload = unwrap(data);
+          if (!payload || !payload.answer) throw new Error('FAQ returned no answer');
+          renderQnaAnswer(ui.answer, payload, asset, scope);
+          setStatus(ui.status,
+            payload.matched ? (scope === 'asset' ? 'Answered using this photo.' : 'Answered from the FAQ.') : 'No strong match; contact the photographer for help.',
+            payload.matched ? 'success' : 'error');
+        } catch (error) {
+          setStatus(ui.status, 'Question failed: ' + error.message, 'error');
+        }
       })
       .fail(function (xhr, status, error) {
         var payload = unwrap(xhr.responseText || '');
-        setStatus($el.qnaStatus, 'Question failed: ' + ((payload && payload.error) || error || status), 'error');
+        setStatus(ui.status, 'Question failed: ' + ((payload && payload.error) || error || status), 'error');
       })
-      .always(function () { $el.qnaBtn.prop('disabled', false); });
+      .always(function () { ui.btn.prop('disabled', false); });
+  }
+
+  function askQuestion(event) {
+    if (event) event.preventDefault();
+    submitQna(String($el.qnaQuestion.val() || '').trim(), {
+      btn: $el.qnaBtn,
+      status: $el.qnaStatus,
+      answer: $el.qnaAnswer
+    }, null, 'gallery');
+  }
+
+  function askPhotoQuestion(event) {
+    if (event) event.preventDefault();
+    var asset = activeAsset();
+    if (!asset) {
+      setStatus($el.assetFaqStatus, 'Select a photo first.', 'error');
+      return;
+    }
+    submitQna(String($el.assetFaqQuestion.val() || '').trim(), {
+      btn: $el.assetFaqBtn,
+      status: $el.assetFaqStatus,
+      answer: $el.assetFaqAnswer
+    }, asset, 'asset');
   }
 
   function copyGalleryLink() {
@@ -1223,6 +1384,11 @@
     $el.faqExamples.on('click', '[data-question]', function () {
       $el.qnaQuestion.val(String($(this).attr('data-question') || ''));
       $el.qnaForm.trigger('submit');
+    });
+    $el.assetFaqForm.on('submit', askPhotoQuestion);
+    $el.assetFaqExamples.on('click', '[data-question]', function () {
+      $el.assetFaqQuestion.val(String($(this).attr('data-question') || ''));
+      $el.assetFaqForm.trigger('submit');
     });
 
     var contact = String(CFG.contactEmail || '').trim();

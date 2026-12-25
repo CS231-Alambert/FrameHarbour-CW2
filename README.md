@@ -164,7 +164,7 @@ functions/inspect/         advanced feature: JPEG metadata inspector (auto + man
 functions/translate/       advanced feature: caption translator
 functions/insights/        advanced feature: Azure AI Language key phrases + sentiment
 functions/qna/             advanced feature: Custom QnA FAQ (Search + Language project)
-faq/frameharbour-faq.json  14 curated QnA pairs (source of truth)
+faq/frameharbour-faq.json  20 curated QnA pairs (source of truth)
 infra/workflows-native/    five native Blob/Cosmos Logic Apps definitions
 infra/build_native_workflows.py  generator for those definitions
 NATIVE-CONNECTORS.md       source mapping + operation instructions for native connectors
@@ -208,5 +208,6 @@ formats.
 - [ ] Blob object + Cosmos document both shown
 - [ ] Five Logic Apps, Cosmos, Blob, CI/CD pipeline shown
 - [x] Four advanced features live: inspector, translator, Language insights, Custom QnA
+- [x] Contextual **Photo help** QnA inside the asset lightbox: metadata-filled answers + action buttons (Download original, Edit caption, Translate, Inspect, Review delete — never auto-delete); 20 FAQ pairs
 - [ ] Differences from CW1 explained
 - [ ] ≤5:00, on camera

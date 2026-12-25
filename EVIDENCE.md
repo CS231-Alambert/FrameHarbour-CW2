@@ -564,3 +564,47 @@ Probe workflow `frameharbour-probe-expr` deleted.
 - Probe workflows (`frameharbour-probe-etag`, `frameharbour-probe-rai`,
   `frameharbour-probe-expr`, `frameharbour-native-iups-test`) all deleted;
   only five production Logic Apps remain.
+
+## Contextual Photo help — QnA tied to core user tasks (2026-12-25)
+
+- QnA project `frameharbour` extended from 14 to **20 pairs** (IDs 15–20,
+  source `FrameHarbour Photo Help`): download this photo, edit this photo's
+  caption/status, translate this caption, Inspect stored metadata, delete
+  impact/no-auto-delete, preview vs original. Added via authoring PATCH; job
+  succeeded; `production` redeployed; runtime questions all score 1.0 with ids
+  15/16/17/18/19/20. Placeholders `{{fileName}}`, `{{caption}}`,
+  `{{dimensions}}`, `{{size}}`, `{{status}}`, `{{contentType}}` in answers.
+- `functions/qna/index.js`: optional `context` query JSON; validates/clamps the
+  selected-photo snapshot; fills placeholders (`formatBytes`, dimensions,
+  fallbacks when absent/invalid); returns `contextual` bool and safe context
+  summary. Live tests for `51-aisle-lights.jpg` (2400×3600, 2,450,000 B,
+  published): answer `Download 51-aisle-lights.jpg … (2400×3600 px, 2.3 MB)`;
+  delete answer includes no-auto-delete wording; translate answer includes
+  current caption; `contextual:true`; no context → `contextual:false` and
+  `Download the selected photo … (not yet inspected, unknown size)`.
+- `tests/qna.test.mjs`: added contextual placeholder test (2400×3600 px, 2.3 MB,
+  published, no raw `{{...}}`); PASS.
+- UI: Photo help in detail lightbox (`#assetFaqForm`, `#assetFaqAnswer`,
+  context chip `51-aisle-lights.jpg · 2400×3600 px · 2.4 MB · published`);
+  chips Download this photo / Edit caption / Translate caption / Inspect
+  details / Delete impact; client sends current editor caption/name/status plus
+  stored metadata as `context`. Main Gallery help chips changed to core tasks
+  (Downloading photos, Editing a caption, Translating a caption, Deleting a
+  photo, Batch upload, Privacy).
+- Action buttons are task-linked: Download original (same `downloadAsset` as
+  card Save; toast `Download started for 51-aisle-lights.jpg`); Edit caption →
+  focus/select `editCaption`; Translate caption → existing Translator path;
+  Inspect image now → inspector + UIPS (`Inspected and saved metadata.`);
+  Review delete → focus + attention outline + toast `Review the Delete button —
+  nothing was deleted` (asset still 51); Analyze caption now; Gallery help actions
+  Browse gallery / Open upload / Open Access & privacy.
+- Browser (Edge/CDP) verified: opened `51-aisle-lights.jpg`; answer meta
+  `Photo help · confidence 100% · FrameHarbour Photo Help · uses
+  51-aisle-lights.jpg`; edit action active element `editCaption`; Inspect
+  action success; Review delete focus `deleteAssetBtn`, attention class true,
+  modal open, counts 51; main Gallery help `Deleting a photo` → answer +
+  `Browse gallery`.
+- Limits: contextual values are client-supplied display snapshots (not re-read
+  from Cosmos by the Function; not authorisation); QnA remains curated FAQ, no
+  generative answers; delete action is review-only.
+- Screenshot: `../demo-assets/photo-help-preview.png` (Photo help inside the lightbox: context chip `51-aisle-lights.jpg · 2400×3600 px · 2.4 MB · published`, filled answer + `Photo help · confidence 100% · FrameHarbour Photo Help · uses 51-aisle-lights.jpg`, `Download original` action).

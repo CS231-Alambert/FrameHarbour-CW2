@@ -138,5 +138,68 @@
       "Why are the photos marked Demo?",
       "Can I use my own wedding photos?"
     ]
+  },
+  {
+    "id": 15,
+    "source": "FrameHarbour Photo Help",
+    "answer": "Download {{fileName}}: click Download original in the detail lightbox to save the original JPEG ({{dimensions}}, {{size}}). To download several photos, close the lightbox, use Select, tick the photos, then choose Download selected.",
+    "questions": [
+      "How do I download this photo?",
+      "How can I save this selected photo?",
+      "Download this photo",
+      "Can I save the original of this photo?"
+    ]
+  },
+  {
+    "id": 16,
+    "source": "FrameHarbour Photo Help",
+    "answer": "Edit {{fileName}}: in the detail lightbox change Caption or File name, then click Save. Current caption: \"{{caption}}\". Current status: {{status}}. Changes are saved through UIPS.",
+    "questions": [
+      "How do I edit this photo's caption?",
+      "How can I rename this photo?",
+      "Edit the caption of this photo",
+      "How do I change this photo's status?"
+    ]
+  },
+  {
+    "id": 17,
+    "source": "FrameHarbour Photo Help",
+    "answer": "Translate {{fileName}}: choose Welsh, French or Chinese under Translate caption, click Translate, then click Save to persist the translated caption. Current caption: \"{{caption}}\". Translation is done server-side by Azure AI Translator.",
+    "questions": [
+      "How do I translate this photo's caption?",
+      "Can I translate this caption into Welsh?",
+      "Translate this photo's caption"
+    ]
+  },
+  {
+    "id": 18,
+    "source": "FrameHarbour Photo Help",
+    "answer": "Inspect {{fileName}} reports width, height, size and content type from the JPEG header. Stored values: {{dimensions}}, {{size}}, {{contentType}}, status {{status}}. Uploads auto-run this; click Inspect image to re-check and synchronise the numbers.",
+    "questions": [
+      "What does Inspect image say about this photo?",
+      "What are the dimensions of this photo?",
+      "How large is this photo?",
+      "What does Inspect image do for this photo?"
+    ]
+  },
+  {
+    "id": 19,
+    "source": "FrameHarbour Photo Help",
+    "answer": "Deleting {{fileName}} removes its original Blob, its 720px preview and its Cosmos metadata record. This cannot be undone. Current status: {{status}}. Download a copy first if you might need it. This help answer will not delete the photo automatically — use the Delete button and confirm.",
+    "questions": [
+      "What happens if I delete this photo?",
+      "Can I undo deleting this photo?",
+      "What will be removed if I delete this photo?"
+    ]
+  },
+  {
+    "id": 20,
+    "source": "FrameHarbour Photo Help",
+    "answer": "For {{fileName}}, the gallery shows a 720px preview thumbnail, while Download original saves the full original {{dimensions}} JPEG ({{size}}, {{contentType}}). Preview and original sizes may differ; use Inspect image to re-check the stored numbers.",
+    "questions": [
+      "What is the difference between the preview and original for this photo?",
+      "Why is this photo's preview smaller than the original?",
+      "What resolution is this photo?"
+    ]
   }
 ]

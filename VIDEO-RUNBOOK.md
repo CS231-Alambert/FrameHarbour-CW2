@@ -73,7 +73,7 @@ and close. Keep face visible.
 | 2:25–2:55 | Open an **existing** card; RIPS → UIPS → DIPS | Large preview + fields; `X-Event-ID`; `#asset=<id>`; edit caption (e.g. add ` / rehearsal`), Save (If-Match → 200), restore original; optional sentence stale ETag → 412 reload; delete the **uploaded test asset** → DIPS 204, lightbox closes, count back to 51. Show one original + preview + Cosmos doc before deleting an asset; after delete show all three gone for the **test** asset. Never delete a gallery asset. |
 | 2:55–3:15 | Detail lightbox → Inspect + Translate | `Inspect image` → metadata saved (same numbers as auto-inspect); Translate caption → Welsh → Save. Keep concise. |
 | 3:15–3:35 | `Analyze caption` on `51-aisle-lights.jpg` | Caption `Demo · golden aisle lights glowing at dusk`; chips `golden aisle lights`, `Demo`, `dusk`; click chip filters; clear. Sentiment is **neutral** — do not say positive. |
-| 3:35–3:55 | Gallery help | Example `Downloading photos` → answer + `FAQ match · confidence 100% · FrameHarbour FAQ`; ask `What is the weather today?` → default no-match answer. Mention Language + Search backing and 14 curated pairs. |
+| 3:35–3:55 | **Photo help inside the lightbox** (contextual QnA) | With `51-aisle-lights.jpg` still open: click `Download this photo` → answer includes `51-aisle-lights.jpg`, `2400×3600 px`, `2.4 MB`, meta `Photo help · confidence 100% · FrameHarbour Photo Help · uses …`; click `Download original` → toast `Download started for 51-aisle-lights.jpg`. Click `Edit caption` → action focuses the caption field. Optionally `Delete impact` → `Review delete` highlights Delete only (never auto-deletes). Close lightbox; optionally Gallery help `Deleting a photo` → answer + `Browse gallery`. Mention 20 pairs / Language + Search. |
 | 3:55–4:15 | GitHub Actions latest green run | Build → artifact → deploy to `$web` → static smoke → read-only cloud health. Mention OIDC blocked, scoped expiring `$web` SAS secret; optionally Azure Monitor action group + five failure alerts (handled-4xx caveat). |
 | 4:15–4:40 | Portal/reflection | CW1 differences: regions policy; native connectors; browser 720px preview (no server transcoding); captions enriched/licensed demo; static read SAS ≠ identity; Wave 1 (validation/compensation/allowlist/ETag/412/DIPS retry); residual crash window/no reconciliation. Note Access honest no-login limitation. |
 | 4:40–4:55 | Face, close | Focused reflection + AI acknowledgment (use the script; edit to true use) + "all five operations and four advanced features demonstrated"; thank you. |
@@ -117,7 +117,7 @@ reflection, AI acknowledgment, final "under 5:00" check.
   instead or blur/redact. Portal "Keys" blades: do not open.
 - Do not claim the 51 photos are the photographer's/client's own; they are
   licensed Unsplash demo photos with `Demo ·` captions. State this if retaining.
-- Do not claim QnA is generative; it is a curated 14-pair Custom QnA project
+- Do not claim QnA is generative; it is a curated 20-pair Custom QnA project (14 platform + 6 contextual Photo help). Answers use a browser-supplied selected-photo snapshot for placeholders and actions; delete help never deletes automatically
   with confidence/default answer.
 - Do not claim Blob+Cosmos are one transaction; say compensation + ETag + retry
   reduce the gap; a crash window/no reconciliation job remains.

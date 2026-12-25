@@ -14,7 +14,7 @@ video evidence.
 | Config templates | `js/config.example.js`, `js/config.local.example.js` | Examples only |
 | Native logic | `infra/workflows-native/frameharbour-native-iups.json`, `-rai.json`, `-rips.json`, `-uips.json`, `-dips.json` | Generated/deployed definitions; live workflows are `frameharbour-native-*` |
 | Functions | `functions/host.json`, `functions/package.json`, `functions/{inspect,translate,insights,qna}/...` | inspector, translator, Language insights, Custom QnA; no CRUD Function |
-| QnA source | `faq/frameharbour-faq.json`, `QNA-SETUP.md` | 14 curated FAQ pairs; project `frameharbour` / deployment `production`; docs for Search/Language setup |
+| QnA source | `faq/frameharbour-faq.json`, `QNA-SETUP.md` | 20 curated FAQ pairs (14 platform + 6 contextual Photo help); project `frameharbour` / deployment `production`; docs for Search/Language setup |
 | Recording runbook | `VIDEO-RUNBOOK.md` | pre-record checks, tab setup, exact click sequence, cut list, secret redaction, post-record checklist |
 | CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py`, `scripts/cloud-health.mjs`, `AUTO-DEPLOY.md`, `MONITORING.md`, `scripts/cloud-health.mjs` | GitHub Actions builds/tests/artifact; main push auto-deploys to `$web` via scoped SAS secret, static smoke + read-only cloud health; Azure Monitor action group + five failure alerts documented in `MONITORING.md` |
 

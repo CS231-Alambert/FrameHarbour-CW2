@@ -146,7 +146,9 @@
           </form>
           <div class="faq-examples" aria-label="Example questions">
             <button type="button" class="insight-chip" data-question="How do I download my photos?">Downloading photos</button>
-            <button type="button" class="insight-chip" data-question="How long does my gallery link last?">Link expiry</button>
+            <button type="button" class="insight-chip" data-question="How do I edit a caption or file name?">Editing a caption</button>
+            <button type="button" class="insight-chip" data-question="How do I translate a caption?">Translating a caption</button>
+            <button type="button" class="insight-chip" data-question="What happens when I delete a photo?">Deleting a photo</button>
             <button type="button" class="insight-chip" data-question="Can I upload several photos at once?">Batch upload</button>
             <button type="button" class="insight-chip" data-question="Who can see my gallery?">Privacy</button>
           </div>
@@ -226,6 +228,30 @@
             </div>
             <p id="detailStatus" class="form-status" role="status"></p>
           </div>
+        </div>
+        <div class="asset-faq" aria-labelledby="assetFaqHeading">
+          <div class="asset-faq-head">
+            <div>
+              <p class="eyebrow">PHOTO HELP · CONTEXTUAL QNA</p>
+              <h3 id="assetFaqHeading">Ask about this photo</h3>
+            </div>
+            <span id="assetFaqContext" class="asset-faq-context"></span>
+          </div>
+          <p class="small muted mb-2">Answers use this photo's saved metadata and can trigger the matching task. Delete help never deletes automatically.</p>
+          <div class="faq-examples" id="assetFaqExamples">
+            <button type="button" class="insight-chip" data-question="How do I download this photo?">Download this photo</button>
+            <button type="button" class="insight-chip" data-question="How do I edit this photo's caption?">Edit caption</button>
+            <button type="button" class="insight-chip" data-question="How do I translate this photo's caption?">Translate caption</button>
+            <button type="button" class="insight-chip" data-question="What does Inspect image say about this photo?">Inspect details</button>
+            <button type="button" class="insight-chip" data-question="What happens if I delete this photo?">Delete impact</button>
+          </div>
+          <form id="assetFaqForm" class="qna-row">
+            <label class="sr-only" for="assetFaqQuestion">Ask about this photo</label>
+            <input id="assetFaqQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="Ask about this photo…" autocomplete="off">
+            <button id="assetFaqBtn" class="btn btn-outline-dark btn-sm" type="submit">Ask</button>
+          </form>
+          <p id="assetFaqStatus" class="form-status" role="status"></p>
+          <div id="assetFaqAnswer" class="qna-answer" hidden></div>
         </div>
       </div>
     </div>

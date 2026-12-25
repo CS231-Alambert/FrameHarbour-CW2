@@ -111,16 +111,22 @@ Show translation (e.g. Welsh) and saving it through UIPS. Keep it to one short e
 
 Click `Analyze caption` (use `51-aisle-lights.jpg`: caption `Demo · golden aisle lights glowing at dusk`); show sentiment + chips such as `golden aisle lights`, `Demo`, `dusk`; click `golden aisle lights` and show the filtered result. Then clear search / return to All. (Sentiment for this caption is neutral; do not claim it is positive.)
 
-**Custom QnA — Gallery help** (fourth advanced feature, Lab 11):
+**Custom QnA — Photo help inside the asset lightbox** (fourth advanced feature, Lab 11; tied to the selected photo and core tasks):
 
-> "The Gallery help panel answers client questions from a curated Custom QnA
-> project deployed on Azure AI Language and Azure AI Search. It returns a
-> confidence score and falls back safely when there is no match."
+> "Photo help uses a 20-pair Custom QnA project on Azure AI Language and Azure
+> AI Search. Six answers are filled from the selected photo's actual metadata
+> and linked to the matching task: download the original, edit the caption,
+> translate it, re-run Inspect, or review delete — delete help never deletes
+> automatically."
 
-Click an example question (e.g. Downloading photos) or type "Can I upload
-several photos at once?"; show answer + `FAQ match · confidence …`; then ask
-something off-topic (e.g. "What is the weather today?") to show the default
-no-match answer.
+With `51-aisle-lights.jpg` open, click `Download this photo` → show the filled
+answer (`Download 51-aisle-lights.jpg … 2400×3600 px, 2.4 MB`) and action
+`Download original` (click; toast `Download started…`). Then click `Edit caption`
+→ action focuses the caption field. Optionally click `Delete impact` → `Review
+delete` only highlights the Delete button (do not click Delete). Close the
+lightbox; optionally show Gallery help `Deleting a photo` → answer + `Browse
+gallery`; ask something off-topic (e.g. "What is the weather today?") to show
+the default no-match answer.
 
 ## 3:50–4:15 — CI/CD, auto-deploy and health
 

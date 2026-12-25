@@ -27,7 +27,7 @@ Project: `D:\CourseWork\CloudNativeDevelopment\cw2-frameharbour`
 - Four advanced features deployed and tested:
   JPEG inspector (`width/height/size/contentType`, auto after upload + manual),
   caption translator, Azure AI Language caption insights (key phrases + sentiment),
-  and Custom QnA (Gallery help; 14 FAQ pairs, confidence/default answer).
+  and Custom QnA (Gallery help; 20 FAQ pairs (14 platform + 6 contextual Photo help), confidence/default answer).
 - CI/CD: GitHub Actions workflow `.github/workflows/build.yml`; successful run 49304806247 on CS231-Alambert/FrameHarbour-CW2 with real secret; local build script too.
 - Evidence: `EVIDENCE.md`, `ARCHITECTURE.md`, `NATIVE-CONNECTORS.md`, `REQUIREMENTS-MATRIX.md`, `TRACEABILITY.md`, `VIDEO-PLAN.md`.
 

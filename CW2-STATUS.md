@@ -116,6 +116,27 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - `DATA-MANIFEST.csv` + `SOURCES.md` captions synced; gallery screenshot refreshed.
 - Still demo stock photos; captions remain honestly prefixed `Demo ·`.
 
+## Contextual Photo help — QnA tied to core tasks (2026-12-25)
+
+- QnA project extended from 14 → **20 pairs**: IDs 15–20 answer questions about the
+  selected photo using `{{fileName}}`, `{{caption}}`, `{{dimensions}}`, `{{size}}`,
+  `{{status}}`, `{{contentType}}`; runtime tests score 1.0 for all six.
+- Function `/api/qna` accepts optional `context` JSON (selected asset snapshot),
+  fills placeholders server-side, returns `contextual` + context summary; falls
+  back to generic wording without context; local test covers 2400×3600 / 2.3 MB /
+  published and no raw `{{}}` leakage.
+- Detail lightbox now has **Photo help** (`#assetFaqForm`, chips for Download this
+  photo / Edit caption / Translate caption / Inspect details / Delete impact)
+  with context chip `51-aisle-lights.jpg · 2400×3600 px · 2.4 MB · published`.
+- Action buttons mapped to real tasks: Download original (toast `Download started
+  for …`), Edit caption (focus/select `editCaption`), Translate caption (calls
+  Translator path), Inspect image now (calls inspector + UIPS), Review delete
+  (focus + attention outline + toast `Review the Delete button — nothing was
+  deleted`; no automatic delete), Analyze caption now; Gallery help maps to
+  Browse gallery / Open upload / Open Access & privacy.
+- Browser verified all above; main Gallery help `Deleting a photo` → answer +
+  `Browse gallery` action. 20-pair FAQ synced in `QNA-SETUP.md`; docs updated.
+
 ## Live deployment (checked 2026-12-22)
 
 | Resource | Actual name |
