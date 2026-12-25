@@ -1,8 +1,8 @@
-> Status: Functions host the advanced features (JPEG inspector, Translator, Azure AI Language insights). The CRUD Function adapter was removed in the native connector migration. See `../NATIVE-CONNECTORS.md`.
+> Status (updated 2026-12-25): Function App `frameharbour-inspect-20261120` hosts **four** advanced-feature endpoints: `inspect`, `translate`, `insights`, `qna`. The CRUD Function adapter was removed in the native connector migration; see `../NATIVE-CONNECTORS.md`. Current resource group is `frameharbour-cw2-rg` (East Asia); old `frameharbour-rg`/UK South references below are historical.
 
 # Functions and advanced features runbook
 
-Two advanced features are implemented in `functions/`:
+Four advanced-feature handlers are implemented in `functions/` (the list below may predate insights/qna; see `QNA-SETUP.md` and `../EVIDENCE.md`):
 
 1. **JPEG inspector** — `GET /api/inspect?url=<blob-url>`
    - HEAD for size/content-type

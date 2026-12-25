@@ -1,53 +1,54 @@
 # CI/CD setup
 
-> Status 2026-12-14: **connected and successful**. Run 49304806247 on `CS231-Alambert/FrameHarbour-CW2` used the real `FRAMEHARBOUR_CONFIG` secret and uploaded `frameharbour-web`. The steps below remain the setup reference.
+> **Current status 2026-12-25:** GitHub Actions is connected and green. On every
+> push to `main`, `build` validates/tests/builds the artifact, then `deploy`
+> uploads it to Azure `$web`, checks static markers and runs the read-only cloud
+> health check. Latest run at time of writing: `51811835760` (also `51804095155`,
+> `51803298605`). Full runbook, secrets, OIDC-block note, rotation and limits:
+> `AUTO-DEPLOY.md`.
 
 The detailed CW2 guidance accepts **Git / GitHub Actions** (the earlier video
-mentioned Azure DevOps; both are represented here). The primary pipeline is now
-`.github/workflows/build.yml`.
+mentioned Azure DevOps; both are represented here). The primary pipeline is
+`.github/workflows/build.yml`; auto-deploy was added after the initial build
+pipeline was verified on 2026-12-14.
 
 ## GitHub Actions (primary)
 
-1. Create a GitHub repository and push this project (private is fine):
+1. Create a GitHub repository and push this project:
+   ```bash
+   git remote add origin https://github.com/<account>/<repo>.git
+   git branch -M main
+   git push -u origin main
+   ```
+2. Repository secrets (Settings → Secrets and variables → Actions):
+   - `FRAMEHARBOUR_CONFIG` — complete live `js/config.js` (trigger URLs, read SAS,
+     AI Function URLs, event/user values). **Required** for a deployable artifact;
+     without it CI builds a placeholder-config artifact and deploy is unsafe.
+   - `AZURE_WEB_DEPLOY_SAS` — scoped `$web` container SAS (`rwlc`, https-only,
+     expires 2027-06-30) used by the deploy job. No account key in the workflow.
+     See `AUTO-DEPLOY.md` for why OIDC was not possible (tenant app-registration
+     policy) and how to generate/rotate this secret.
+3. Push to `main` (or Actions → Run workflow). Jobs:
+   - **Validate and build static site**: env validation → unit/mock tests →
+     `dist/frameharbour-web.zip` → artifact `frameharbour-web`;
+   - **Deploy static site to Azure $web** (main only): download artifact →
+     extract → `az storage blob upload-batch --destination '$web' ... --sas-token`
+     → static marker smoke → read-only `scripts/cloud-health.mjs`.
+4. Confirm the run is green and the live site serves the new build. A failed
+   deploy leaves the previous `$web` version in place; re-run or revert.
 
-```bash
-git remote add origin https://github.com/<account>/<repo>.git
-git branch -M main
-git push -u origin main
-```
-
-2. In the repository: **Settings → Secrets and variables → Actions → New
-   repository secret**.
-   - Name: `FRAMEHARBOUR_CONFIG`
-   - Value: the complete content of the local `js/config.js` (real Logic App
-     trigger URLs, read-only SAS, event/user values).
-
-   Do not commit `js/config.js`; it is gitignored.
-
-3. Open **Actions → FrameHarbour CI → Run workflow**.
-4. Confirm:
-   - environment validation passes;
-   - `frameharbour-web` artifact is uploaded;
-   - the workflow log shows the real config was used, not the placeholder.
-
-If `FRAMEHARBOUR_CONFIG` is not set, the workflow still builds but warns that the
-artifact uses placeholder config. That artifact is not deployable.
+If `FRAMEHARBOUR_CONFIG` is not set, the build warns and uses placeholder config;
+that artifact is not deployable.
 
 ## Azure DevOps (optional, older brief wording)
 
-`azure-pipelines.yml` contains an equivalent Azure DevOps pipeline. It is
-optional; the detailed guidance accepts GitHub Actions. If used, add the same
-`FRAMEHARBOUR_CONFIG` secret variable and run it.
+`azure-pipelines.yml` is an equivalent optional alternative; the detailed
+guidance accepts GitHub Actions. It does not implement the scoped-SAS auto-deploy
+job. If used, add the same `FRAMEHARBOUR_CONFIG` secret variable.
 
 ## Video evidence
 
-Show:
-
-- repository with `.github/workflows/build.yml` (and optionally
-  `azure-pipelines.yml`);
-- successful GitHub Actions run;
-- uploaded `frameharbour-web` artifact;
-- deployed static site URL.
-
-The connected repository has successful runs (for example 49304806247); show
-the green run and `frameharbour-web` artifact in the video.
+Show the repository, the **latest green** Actions run (build + deploy + static
+smoke + read-only cloud health), the `frameharbour-web` artifact, and the live
+site URL. Do not quote only an old run ID; use the current run visible in the
+browser. `AUTO-DEPLOY.md` lists the current runs and limits.

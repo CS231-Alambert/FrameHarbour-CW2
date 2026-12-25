@@ -137,6 +137,23 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - Browser verified all above; main Gallery help `Deleting a photo` → answer +
   `Browse gallery` action. 20-pair FAQ synced in `QNA-SETUP.md`; docs updated.
 
+## Orphan audit (2026-12-25/26)
+
+- **Data:** 51 docs ↔ 102 blobs closed graph; 0 unreferenced blobs, 0 missing,
+  sizes/paths/manifest/local all match; only `evt-cw2-demo` partition; QnA 20
+  deployed = local; only `production` deployment.
+- **Resources:** no orphan user workloads; 5 workflows, 4 Functions, 2
+  connections, 1 QnA project, 5 alerts/1 action group, App Insights linked via
+  Function setting; all 5 live workflow definitions now equal local generator
+  (fixed CORS `Access-Control-Expose-Headers` drift on IUPS/RIPS/UIPS/DIPS).
+- **Static:** removed unused `js/bootstrap.bundle.min.js` (was loaded, no
+  Bootstrap JS usage) + two example configs from `$web`/artifact; `$web` now
+  exactly 6 build files; artifact 6 files / 78,888 B.
+- **Code/temp:** removed unused `escapeHtml`, `.asset-actions`, `.side-rail`,
+  stale `evidence/` screenshots; cleaned `dev/tmp` logs/backups/local key copies
+  (kept `dev/tmp/remote-check` push mirror); updated stale run IDs/runbooks.
+- Full report: `ORPHAN-AUDIT.md`.
+
 ## Live deployment (checked 2026-12-22)
 
 | Resource | Actual name |
@@ -179,7 +196,7 @@ inspect sync, delete, QnA and Access expiry. Details: `INTERACTION-SPEC.md` §F3
 - Upload UX: `multiple` file input, drag & drop, batch progress, per-file naming;
   **auto-inspect** after each upload writes real width/height via UIPS. Bulk and
   drag-drop tested (test assets deleted; gallery 51, all inspected).
-- GitHub Actions successful runs: `49304677815`, `49304806247`, `49305675472`
+- GitHub Actions successful build runs: `49304677815`, `49304806247`, `49305675472`; auto-deploy/health runs: `51801687484`, `51802029840`, `51802854776`, `51803298605`, `51811835760`
   (latest); artifact `frameharbour-web`.
 - API connections Connected; Functions list only inspect/translate.
 

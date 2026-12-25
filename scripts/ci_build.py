@@ -27,7 +27,7 @@ def add_tree(zf, path):
         for filename in filenames:
             full = os.path.join(dirpath, filename)
             rel = os.path.relpath(full, ROOT)
-            if rel.replace("\\", "/") == "js/config.js":
+            if rel.replace("\\", "/") in ("js/config.js", "js/config.example.js", "js/config.local.example.js"):
                 continue
             zf.write(full, rel)
 

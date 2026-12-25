@@ -28,7 +28,7 @@ Project: `D:\CourseWork\CloudNativeDevelopment\cw2-frameharbour`
   JPEG inspector (`width/height/size/contentType`, auto after upload + manual),
   caption translator, Azure AI Language caption insights (key phrases + sentiment),
   and Custom QnA (Gallery help; 20 FAQ pairs (14 platform + 6 contextual Photo help), confidence/default answer).
-- CI/CD: GitHub Actions workflow `.github/workflows/build.yml`; successful run 49304806247 on CS231-Alambert/FrameHarbour-CW2 with real secret; local build script too.
+- CI/CD: GitHub Actions workflow `.github/workflows/build.yml`; build + test + artifact, then **auto-deploy to `$web` + static smoke + read-only cloud health** on `main` (latest runs e.g. `51811835760`, `51804095155`; OIDC blocked → scoped `$web` SAS fallback). See `AUTO-DEPLOY.md`.
 - Evidence: `EVIDENCE.md`, `ARCHITECTURE.md`, `NATIVE-CONNECTORS.md`, `REQUIREMENTS-MATRIX.md`, `TRACEABILITY.md`, `VIDEO-PLAN.md`.
 
 ## Verified on the live deployment

@@ -94,15 +94,6 @@
   }
 
   // ---------------------------------------------------------------- helpers
-  function escapeHtml(value) {
-    return String(value == null ? '' : value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
   function pick(obj, names) {
     if (!obj || typeof obj !== 'object') return '';
     for (var i = 0; i < names.length; i += 1) {

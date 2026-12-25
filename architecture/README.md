@@ -49,3 +49,7 @@ If you later want "model once, view many" with a proper architecture workspace
 [Structurizr](https://structurizr.com/) DSL and `docker run -p 8080:8080 structurizr/lite`.
 It was not used here because `github.com` is unreachable from this network, so the
 Structurizr CLI could not be fetched, while PlantUML is on Maven Central.
+
+> Note (2026-12-25): these `.puml`/`out` diagrams are the CW1/CW2 design snapshot.
+> The live system has since added QnA (Language + Search), Azure Monitor alerts,
+> auto-deploy and RAI pagination; `../ARCHITECTURE.md` is the current architecture.

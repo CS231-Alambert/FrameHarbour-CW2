@@ -608,3 +608,40 @@ Probe workflow `frameharbour-probe-expr` deleted.
   from Cosmos by the Function; not authorisation); QnA remains curated FAQ, no
   generative answers; delete action is review-only.
 - Screenshot: `../demo-assets/photo-help-preview.png` (Photo help inside the lightbox: context chip `51-aisle-lights.jpg · 2400×3600 px · 2.4 MB · published`, filled answer + `Photo help · confidence 100% · FrameHarbour Photo Help · uses 51-aisle-lights.jpg`, `Download original` action).
+
+## Orphan audit + cleanup (2026-12-25/26)
+
+- **Data graph closed:** cross-partition Cosmos query via SDK = 51 docs, all
+  `evt-cw2-demo`, 51 unique ids. Storage media = 102 blobs: 51 originals + 51
+  thumbs. 0 missing, 0 unreferenced, 0 other prefixes; original sizes = sum
+  sizeBytes 46,005,453 B; thumbs 3,002,431 B; total 49,007,884 B. Paths,
+  fileLocator/thumbPath, same-id file names, width/height>0, contentType,
+  status, non-empty captions all clean (0 issues). Manifest 51 rows matches
+  docs on caption/size/width/height and local 51 JPG + 51 previews.
+- **QnA/Function/workflow inventory:** deployed QnA 20 pairs (ids 1–20) content
+  == local FAQ, one deployment `production`; Function handlers 4 == local dirs
+  (inspect/translate/insights/qna); live workflows 5 == generator. Found and
+  fixed **definition drift**: IUPS/RIPS/UIPS/DIPS live still exposed only
+  `ETag, Location` while generator/RAI exposed pagination headers too; only
+  that header differed. Redeployed four; all five action/trigger definitions
+  now equal local. Health after sync: PASS.
+- **Static `$web`:** had 9 objects = local 9, no stale versions; removed 3
+  unused deployed files: `js/bootstrap.bundle.min.js` (loaded but no Bootstrap
+  JS API usage), `js/config.example.js`, `js/config.local.example.js` (never
+  loaded). Removed bootstrap script from `index.html` and deleted bundle from
+  repo; `ci_build.py` excludes example configs from artifacts. `$web` → 6
+  objects; artifact 6 files / 78,888 B. 
+- **Code/repo:** removed unused `escapeHtml` (JS), `.asset-actions`/`.side-rail`
+  (CSS); HTML ids without JS/anchor refs are semantic headings/anchors only.
+  Deleted `evidence/` stale screenshots and refs; updated `CI-CD-SETUP.md`,
+  `infra/functions-runbook.md`, `architecture/README.md` (design snapshot note),
+  current run IDs in README/GAP/CW2-SUBMISSION/REQUIREMENTS/CW2-STATUS.
+- **Temp/credentials:** removed `dev/tmp` logs, probe reports, `cosmos-keys.json`
+  (local master-key copy), config/SAS backups, wave1-backup, zip/deploy-site,
+  captions temp; kept only `dev/tmp/remote-check` push mirror. GitHub secrets
+  exactly two, both used. No unused app registration/SP (OIDC creation failed).
+- **Non-orphans noted:** `Application Insights Smart Detection` auto action
+  group (platform default, email 0); optional `azure-pipelines.yml`; historical
+  EVIDENCE/BRIEFING notes; design `.puml` snapshots; old run history/artifacts
+  under platform retention.
+- Report: `ORPHAN-AUDIT.md`.

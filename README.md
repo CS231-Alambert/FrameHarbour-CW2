@@ -60,12 +60,13 @@ and the native Blob/Cosmos connector workflow design.
 - [x] Storage CORS + Logic Apps CORS/preflight verified in the browser
 - [x] Functions/Translator deployed and tested (JPEG metadata, Welsh translation)
 - [x] Deployed UI upload/detail/update/inspect/delete tested
-- [x] Native Blob/Cosmos connector Logic Apps migrated and verified (2026-12-14; CI run 49304806247)
+- [x] Native Blob/Cosmos connector Logic Apps migrated and verified; latest auto-deploy/health runs tracked in `AUTO-DEPLOY.md` / `EVIDENCE.md`
 - [x] GitHub Actions connected and successful (artifact `frameharbour-web`)
 - [x] **Auto-deploy to Azure `$web` on main push** (scoped container SAS secret) + post-deploy static smoke + read-only cloud health (2026-12-25; run `51802029840`)
 - [x] Read-only health check `npm run test:health` (RAI pagination, RIPS guards/ETag)
 - [x] 51 captions enriched through ETag-safe UIPS updates (mangled `01` caption fixed; `rings` search still 3; AI insights chips meaningful)
 - [x] RAI optional continuation pagination (`limit`, `continuation`, `X-Continuation-Token`, `X-Page-Count`); UI remains full-list for 51
+- [x] Orphan audit: 0 data orphans (51↔102), 0 unreferenced Blobs, 0 workflow drift; removed unused Bootstrap JS/example configs from `$web`, dead CSS/JS, stale evidence/temp files — `ORPHAN-AUDIT.md`
 - [x] Azure Monitor action group + five failure-spike alerts (`RunsFailed > 4 / 15m`); see `MONITORING.md`
 - [x] Wave 1 workflow hardening (2026-12-25): IUPS validation + compensation; UIPS allowlist + ETag/412; DIPS skip-missing retries; RAI/RIPS 400/502 JSON+CORS; cloud contract test + browser conflict reload verified
 - [ ] Real-data video recording — follow `VIDEO-RUNBOOK.md` (current 51 docs, four advanced features, auto-deploy, monitoring, cut list)
@@ -155,7 +156,7 @@ css/styles.css             FrameHarbour tokens/layout
 js/config.js               deployment configuration (only file to edit)
 js/app.js                  UI + five REST calls
 js/jquery-3.6.0.min.js     Lab 9 stack
-js/bootstrap.bundle.min.js Lab 9 stack
+js/jquery-3.6.0.min.js + Bootstrap CSS only (Bootstrap JS is not loaded)
 dev/mock-server.mjs        local CRUD harness
 infra/                     Azure CLI, native connector workflow generator and runbooks
                             01-storage.ps1, 02-cosmos.ps1, 03-static-site.ps1
@@ -188,7 +189,6 @@ URI-TABLE.md               Week-8-style REST URI table for the video
 BRIEFING-NOTES.md          requirements from the lecturer's briefing
 EVIDENCE.md                deployed test/evidence log
 Hardening: eventID/JPEG/size validation, partition-scoped RAI, ETag, Blob cleanup
-evidence/                  screenshots used as evidence
 scripts/ci_build.py       local equivalent of the pipeline build
 TRACEABILITY.md            CW1→CW2 requirement mapping
 ```

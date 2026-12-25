@@ -9,12 +9,13 @@ video evidence.
 
 | Area | Files | Notes |
 |---|---|---|
-| Front end | `index.html`, `css/styles.css`, `css/bootstrap.min.css`, `js/app.js`, `js/jquery-3.6.0.min.js`, `js/bootstrap.bundle.min.js` | Lab 9 Bootstrap 5 + jQuery; static `$web` |
+| Front end | `index.html`, `css/styles.css`, `css/bootstrap.min.css`, `js/app.js`, `js/jquery-3.6.0.min.js` | Lab 9 Bootstrap CSS + jQuery; Bootstrap JS bundle removed as unused (2026-12-25 audit); static `$web` |
 | Runtime config | `js/config.js` **gitignored** | Five native trigger URLs + read SAS + event/user/inspect/translate; never commit/show SAS/signatures |
 | Config templates | `js/config.example.js`, `js/config.local.example.js` | Examples only |
 | Native logic | `infra/workflows-native/frameharbour-native-iups.json`, `-rai.json`, `-rips.json`, `-uips.json`, `-dips.json` | Generated/deployed definitions; live workflows are `frameharbour-native-*` |
 | Functions | `functions/host.json`, `functions/package.json`, `functions/{inspect,translate,insights,qna}/...` | inspector, translator, Language insights, Custom QnA; no CRUD Function |
 | QnA source | `faq/frameharbour-faq.json`, `QNA-SETUP.md` | 20 curated FAQ pairs (14 platform + 6 contextual Photo help); project `frameharbour` / deployment `production`; docs for Search/Language setup |
+| Orphan audit | `ORPHAN-AUDIT.md` | data/resource/static/definition/code/temp orphans; findings and cleanup evidence (2026-12-25/26) |
 | Recording runbook | `VIDEO-RUNBOOK.md` | pre-record checks, tab setup, exact click sequence, cut list, secret redaction, post-record checklist |
 | CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py`, `scripts/cloud-health.mjs`, `AUTO-DEPLOY.md`, `MONITORING.md`, `scripts/cloud-health.mjs` | GitHub Actions builds/tests/artifact; main push auto-deploys to `$web` via scoped SAS secret, static smoke + read-only cloud health; Azure Monitor action group + five failure alerts documented in `MONITORING.md` |
 
@@ -76,7 +77,6 @@ photos.
 - `infra/workflows/` old proxy definitions, `infra/build_workflows.py` — deleted
 - `tests/cosmos-rest.cjs` — raw Cosmos adapter test; deleted
 - `dev/tmp/remote-check/` — local SHA-256 GitHub mirror; ignored; not project source
-- `evidence/live-gallery-card.png`, `live-gallery-empty.png` — earlier evidence screenshots; optional/stale, ignore if inconsistent
 - `infra/logic-apps-runbook.md`, `infra/functions-runbook.md` — legacy/status notes; current native setup is `NATIVE-CONNECTORS.md`
 
 ## Minimum set to open the live system
