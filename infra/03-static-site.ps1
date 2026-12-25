@@ -28,6 +28,13 @@ Copy-Item "$PSScriptRoot\..\index.html" $stage
 Copy-Item "$PSScriptRoot\..\css" $stage -Recurse
 Copy-Item "$PSScriptRoot\..\js" $stage -Recurse
 
+# Keep the manual fallback in line with the CI artifact: example configs are
+# repository templates, not runtime files. Bootstrap JS was removed as unused
+# (2026-12-25 orphan audit).
+Remove-Item (Join-Path $stage "js\config.example.js") -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $stage "js\config.local.example.js") -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $stage "js\bootstrap.bundle.min.js") -Force -ErrorAction SilentlyContinue
+
 # Do not upload development or infrastructure files to the public static site.
 $key = az storage account keys list `
   --resource-group $ResourceGroup `
