@@ -94,7 +94,7 @@ npm run test:health
 | 3:14–3:23 | Analyze caption | chips `golden aisle lights`, `Demo`, `dusk`; click filter; clear; sentiment neutral |
 | 3:23–3:43 | Photo help: Download this photo; Edit caption; then Access → Preview client view; client read-only QnA | filled 2400×3600, 2.4 MB; action Download original; edit focus; client hides mutation; read-only note; 48 photos; 20 curated pairs, context browser-supplied, not generative |
 | 3:43–4:10 | GitHub Actions latest run | build → deploy → smoke → health → E2E 14 (axe) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
-| 4:10–4:40 | Camera/Access; CW1 differences + limitations | regions; browser previews; Functions/Key Vault/Log Analytics beyond CW1; 59 licensed demo photos; no Entra/RBAC/owner; client view UI-only; backend manual; validation structural; events/retention/staging open; focused lesson + next steps |
+| 4:10–4:40 | Camera/Access; CW1 differences + limitations | regions; browser previews; Functions/Key Vault/Log Analytics beyond CW1; added second event, statuses, client view, contact mailto; 59 licensed demo photos; no Entra/RBAC/owner; client view UI-only; backend manual; validation structural; events/retention/staging open; focused lesson + next steps |
 | 4:40–4:55 | Face close; AI acknowledgment | 5 CRUD, 4 advanced, 2 events, Key Vault, 8 alerts, limits stated; true AI use; thank you; timer ≤4:55 |
 
 ## 4. What to cut first if running long

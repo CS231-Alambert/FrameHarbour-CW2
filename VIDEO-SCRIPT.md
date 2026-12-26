@@ -206,8 +206,9 @@ honesty, backend manual boundary.
 
 **[SAY]**
 > “Differences: regions were restricted; previews are browser-generated;
-> Functions, Key Vault and Log Analytics go beyond Labs 1–6; the photos are 59
-> licensed Unsplash demos, not client work. What I did not hide: no Entra login,
+> Functions, Key Vault and Log Analytics go beyond Labs 1–6; I added a second
+> event, seeded statuses, a read-only client view and real contact mailto; the
+> photos are 59 licensed Unsplash demos, not client work. What I did not hide: no Entra login,
 > RBAC or owner; the read-only link is a capability plus UI client view, not
 > server authorisation. Backend deployment is manual, validation structural,
 > events and staging open. Biggest lesson: calling a link ‘read-only’ without

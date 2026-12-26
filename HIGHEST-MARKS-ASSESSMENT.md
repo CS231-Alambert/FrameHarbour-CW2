@@ -270,3 +270,49 @@ CW1 already distinguishes design assumptions from measured results.
    recorded submission video.
 5. G1 is implemented (browser-generated previews, `thumbs/`, delete both);
    remaining choice is own photos vs licensed demo set and venue wording.
+
+
+## 80+ deviation audit — 2026-12-26
+
+Question: **where does the current project/plan deviate from the 80+ descriptors?**
+Direct answer: the system does not fail the formal CW2 minimums, but it is not
+automatically “80+ achieved”. The following are the genuine deviation risks.
+
+| Criterion | 80+ wording | Where we currently deviate / can be judged below 80+ | Severity | Mitigation / honest position |
+|---|---|---|---|---|
+| **Video 10%** | exemplary/publishable/teachable video | **Not recorded yet**; video is the only submission, so all other criteria currently have zero evidence to the marker. Over 5:00 = 10–20% penalty. Cramming B-round/Azure extras risks rushed delivery or missing core demos. | **Critical (current state)** | Use 4:50 script; two timed rehearsals; cut list; face at open/close; hard stop 5:00. No more feature work before recording. |
+| **Use of Azure Resources 35%** | masterful use; **flawless deployment and integration**; teachable | Front-end is auto-deployed, but Functions are a manual host-first zip; Logic Apps, Key Vault, MI, alerts, Log Analytics and budget are manual bootstrap (no full IaC); no staging/approval/rollback; OIDC blocked → scoped SAS fallback; read SAS is static 30-day. A strict marker could read “flawless” as not met and place us in 70–79 (“excellent, synthesised”). | **High (for 80+)** | Video: make the causal chains explicit and frame failures as documented deployment constraints; show Key Vault/MI + Logs/KQL/8 alerts/budget + CI E2E/reconcile. Docs: `PRODUCTION-ROADMAP.md` B-round; do not claim flawless/industrial. |
+| **Implementation 35%** | exceptional, innovative; all components expertly integrated/functional; teachable | No user identity/RBAC/owner; client view UI-only; no server-side binary/malware validation; no events/retention; demo data (59 stock Unsplash photos, 8 conference authors unresolved); backend CI/manual; no full transaction/idempotency. These do not fail the CW2 list, but weaken “exceptional/innovative” and “all components expertly integrated” if judged as a production system. | **Medium–High** | Frame as CW1 scope + explicit limitations; highlight real synthesis: native Logic Apps, ETag/allowlist/compensation, multi-event, contextual QnA actions, client gating, 14-check E2E/reconcile. Do not present client view as security or stock photos as client work. |
+| **Advanced Features 20%** | multiple advanced features **integrated at an expert level**, adding significant value | Four features are live and integrated, but each is a lab-level primitive (JPEG parser, Translator, Language insights, curated QnA). Breadth is strong; depth/novelty is modest. QnA is 20 curated pairs with browser-supplied context (not generative/server-verified); Translator 3 languages/no batch; insights English; Functions anonymous. If video shows them as four separate demos rather than integration, could be 70–79 (“good integration”) instead of 80+. | **Medium (demonstration/depth)** | Show Inspector auto after upload, Translator/Insights on same caption, QnA filled from selected photo + task action + client gating. Say why each adds value; do not call QnA generative. No need for a fifth feature. |
+| **Implementation / Azure fidelity** | masterful / synthesised; transfer to related use cases | CW1 target was 72-hour burst, ~3,000 assets, ~120 clients; current 59 assets, 2 events. Only a bounded read probe exists: warm c3/36 36/36 (5.4 req/s, p50 510ms, p95 753ms); cold c6/60 58/60 with two RAI timeouts (10.6s, 45s). UI still loads full event list for client-side search; RAI pagination exists but UI doesn’t use it. Claiming scale would be a deviation. | **Medium** | State the probe honestly, including cold timeouts; position 3,000/120 as CW1 design target, not measured capacity. Do not claim “industrial scale”. |
+| **CW1 differences** | handbook: briefly explain differences from CW1 | Originally script mentioned regions, previews, Functions/Key Vault/Log Analytics and demo data but did not explicitly list **second event, seeded statuses, client view, real contact mailto** as CW1 deviations. Now added to reflection in `VIDEO-SCRIPT.md`. | **Low (fixed in script)** | Say the added extensions and why; do not hide multi-event/client view as if CW1. |
+| **Teachable / docs** | could be used to teach others | `architecture/*.puml` remain the early design snapshot and omit Functions/QnA/Key Vault/MI/Log Analytics/B-round; huge docs mix history/current; some old run IDs/counts appear in dated sections. Video is the only submission, but if the marker/reviewer inspects repo, drift weakens “teachable”. | **Low–Medium** | Use current `ARCHITECTURE.md`, `AZURE-EVIDENCE-MAP.md`, `EVIDENCE.md`; do not show old `.puml` in video. Update/ignore old diagrams; current numbers in script/runbook. |
+| **B-round overclaim / feature-creep risk** | exceptional/innovative integration, not a checklist | B-round adds 8 alerts, Log Analytics, KQL, latency, budget, uptime, reconciliation, axe, load probe, Key Vault/MI, manual Functions deploy. These are **production hardening**, not extra rubric criteria; showing them at the expense of core CRUD/advanced/URIs or claiming “production complete” would hurt. Some B items (identity, backend CI, binary validation, events/retention, staging, CDN/DR) are not done. | **Medium (presentation risk)** | Follow 4:50 script: B-round only in Azure block (~25s), CI (~10s) and limitations (~one clause). State blockers honestly; no fake claims. |
+
+### What is NOT a deviation from highest marks
+
+- No login/Entra/RBAC/owner: CW1 explicitly excluded identity (Labs 1–6);
+  rubric has no auth criterion. It is a limitation, not a missing required component.
+- GitHub Actions instead of Azure DevOps: detailed guidance explicitly accepts
+  GitHub Actions; front-end CI/CD is met and auto-deploy is a bonus.
+- Four advanced features instead of two: exceeds “at least two”.
+- QnA curated rather than generative: rubric asks for Custom QnA Lab 11 pattern;
+  disclosure is the correct boundary.
+- Licensed Unsplash demo photos: allowed as demo if disclosed; not client work;
+  own/client photos would strengthen authenticity but are not a formal rubric item.
+- Production roadmap gaps (APIM, Defender, events entity, retention, CDN, DR,
+  dynamic SAS, staging): not explicit CW2 requirements; mention as limitations,
+  don’t let them dominate.
+
+### Bottom line
+
+- **Formal CW2 requirements:** met (subject to video submission and demo disclosure).
+- **80+ highest band:** **not secured**. Biggest detractor is **video not yet
+  recorded**; the strongest rubric-word risk is **“flawless deployment and
+  integration”** (manual backend/no IaC/staging/static SAS), followed by
+  **identity/owner/demo-data/scale/depth** limitations and **B-round
+  overclaim/overpacking**.
+- With the current script executed cleanly: calibrated estimate **~78–84**,
+  80+ plausible; strict marker on “flawless/masterful” or a rushed/missing-
+  evidence video → **~72–79**. No more features will reliably change this;
+  execution of evidence + honest framing is the lever.
