@@ -246,3 +246,25 @@ against `VIDEO-CAPTION-PLAN.md`, submit with AI declaration.
 4. Not needed for rubric/80+: backend CI, IaC, staging/rollback, identity/RBAC,
    own photos — production extras; skip before recording (see authority check).
    Only consider after an excellent video if time genuinely remains.
+
+## 6. Indicative score with the video included (2026-12-26)
+
+Assumption: the planned 4:55 video is recorded cleanly with face, all required
+demos, Advanced 62s, honest boundaries and no overrun. Marks are subjective;
+ranges reflect marker variance, not a promise.
+
+| Criterion | Weight | Central | Range | Main drivers |
+|---|---:|---:|---:|---|
+| Implementation 35% | 35% | **79** | 76–83 | Full lifecycle + 4 advanced integrations + RIPS verification, Review dialog, Ask/download/contact, race fix, 24-check E2E + 23-check walkthrough, teachable docs. “Exceptional/innovative” is subjective; demo photos, UI-only client view and manual Functions deploy are caveats (not hard requirements). |
+| Use of Azure Resources 35% | 35% | **79** | 77–83 | Broad live integrated stack: Blob/Cosmos/5 Logic Apps/4 Functions/Translator/Language/Search/Key Vault+MI/Logs/8 alerts/budget/GitHub Actions auto-deploy+E2E+reconciliation; auto-deploy bonus earned. “Flawless/masterful” subjective; Functions manual, no IaC/staging/rollback (not required), alert test/budget currency unverified. |
+| Advanced Features 20% | 20% | **82** | 78–86 | Four advanced features integrated on one asset, RIPS canonical verification/forged-context rejection, actions, Ask/Review/download polish, E2E/unit; teacher says multiple advanced → high rubric. Curated not generative, insights English, Translator no batch, Functions anonymous. Must be demonstrated in video. |
+| Video Quality 10% | 10% | **80** | 74–86 | Script 4:55/740 words, Advanced 62s, Review dialog, 24-check E2E, captions/labels, runbook, visual review ready. Execution/audio/face/timing decide 74–86; over 5:00 risks 10–20% reduction; no video = 0/unsubmitted. |
+| **Weighted total** | **100%** | **~80** | **~76–84** | Mid-band **~80** (79.7): right at the 80 boundary. With an exemplary video **82–86**; strict marker on “exceptional/flawless/exemplary” or rushed/overlong video **75–79**. |
+
+Scenarios:
+- **No video submitted / missed deadline:** not submitted — **0 / no mark**.
+- **Working app, rushed or weak video (missing resources/URIs/CI/advanced depth, or over 5:00):** **70–76**; overrun penalty can push lower.
+- **Clean, rehearsed 4:55 video following script/runbook (most likely intended path):** **~78–84, central ~80** — 80+ plausible but not secure; marker’s “exceptional/flawless/exemplary” judgement decides.
+- **Exemplary, publishable video with strong Advanced integration narrative + honest boundaries:** **82–86** — strongest realistic upside; 80+ likely but still not guaranteed.
+
+**Bottom line:** including the video, the honest current estimate is **around 80/100 (roughly 78–84; central ~80)**, assuming a clean 4:55 take. It is **not currently 80+ secured**; the difference between ~78 and ~85 is almost entirely video execution, not more engineering. Record 2–3 takes, aim 4:40–4:50 to leave safety margin, show every required element and the Advanced integration, and do not overclaim.
