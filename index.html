@@ -257,7 +257,7 @@
           <p class="small muted mb-2">Answers use this photo's stored metadata, verified through RIPS, and can trigger the matching task. Delete help never deletes automatically.</p>
           <p class="qna-suggest-label">Suggested questions</p>
           <div class="faq-examples" id="assetFaqExamples" aria-label="Suggested questions about this photo">
-            <button type="button" class="insight-chip" data-question="How do I download this photo?">Download this photo</button>
+            <button type="button" class="insight-chip" data-question="How do I download this photo?">How do I download?</button>
             <button type="button" class="insight-chip admin-only" data-question="How do I edit this photo's caption?">Edit caption</button>
             <button type="button" class="insight-chip admin-only" data-question="How do I translate this photo's caption?">Translate caption</button>
             <button type="button" class="insight-chip admin-only" data-question="What does Inspect image say about this photo?">Inspect details</button>
@@ -344,6 +344,7 @@
     </div>
   </div>
 
+  <div id="downloadCenter" class="download-center" aria-live="polite" aria-label="Download feedback" hidden></div>
   <div id="toastArea" class="toast-area" aria-live="polite" aria-atomic="true"></div>
 
   <script src="js/jquery-3.6.0.min.js"></script>

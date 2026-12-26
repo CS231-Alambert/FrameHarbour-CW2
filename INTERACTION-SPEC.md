@@ -132,7 +132,7 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 - Gallery thumbnails use `loading="lazy"` + `decoding="async"`; cover stays
   eager.
 - Access has `Copy client link` (admin only): copies `origin + pathname + ?event=<current>&view=client` (no asset hash), toast `Client gallery link copied`; falls back to explicit error toast `Could not copy client link — copy the address bar URL` if clipboard unavailable (headless Linux CI); `Preview client view` opens same event `?event=…&view=client`.
-- Edge/CDP + **CI Chrome E2E**: counts/labels correct; lazy attrs; Draft 2, Archived 1; All 51; search rings 3; event switch; clipboard on Windows asserts exact URL, CI Linux verifies explicit fallback + preview href; E2E 20 checks PASS. Screenshots updated: `../demo-assets/gallery-preview.png`, `conference-preview.png`, `client-view-preview.png`.
+- Edge/CDP + **CI Chrome E2E**: counts/labels correct; lazy attrs; Draft 2, Archived 1; All 51; search rings 3; event switch; clipboard on Windows asserts exact URL, CI Linux verifies explicit fallback + preview href; E2E 21 checks PASS. Screenshots updated: `../demo-assets/gallery-preview.png`, `conference-preview.png`, `client-view-preview.png`.
 
 ## F6. Client view / photographer view (presentation mode, 2026-12-26)
 
@@ -146,7 +146,7 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
   actions; RAI client-side list is filtered to `status=published` for clients.
 - Client view shows read-only File name / Caption / Status in the lightbox, the
   large preview, Download original / Select / Download selected, read-only Photo
-  help (`Download this photo`, `Preview vs original`), Gallery help
+  help (`How do I download?`, `Preview vs original`), Gallery help
   (`Downloading photos`, `Link expiry`, `Privacy`), Access & privacy client note.
 - QnA action buttons in client view: only Download original and Open Access &
   privacy (plus Browse gallery) are offered; mutating actions (Edit/Translate/

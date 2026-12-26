@@ -957,3 +957,30 @@ letter spacing in detail words; improve Ask; explain Review.
   - `Open email app` sets status `Opening your email app…` before navigation attempt.
 - E2E extended within `Ask no-match UX` (still 20 checks): opens dialog from `.qna-contact` and `#contactPhotographer`, checks email value + prefilled subjects, copy feedback, close button returns to lightbox; PASS live/local. Screenshot `demo-assets/contact-dialog-v2.png`.
 - No claim of server-side email sending: actual send still uses user's mail client or manual copy; access request remains out-of-band (documented).
+
+## Download feedback fix (2026-12-26)
+
+- User feedback: Download appeared to give only text feedback, no real download feedback.
+- Verified with real-mouse CDP: clicking QnA **Download original** fires
+  `Page.downloadWillBegin`, progress reaches 100%, saves `51-aisle-lights.jpg`
+  **2,508,008 bytes** (matching server total). The browser download itself worked
+  with a real user gesture; the missing feedback was:
+  1. `Download this photo` is a **question chip** (not a download action) — it asks
+     QnA and returns the answer + `Download original`; renamed to **`How do I download?`**.
+  2. `.toast-area` z-index 50 < `.modal` z-index 100, so toast feedback inside the
+     lightbox could be hidden behind the modal; raised to 210.
+- Added persistent download cards (`#downloadCenter`, z-index 220):
+  - streamed fetch progress (`Preparing…` → `Downloading x / total MB` → done),
+    actual bytes from `Response.body.getReader()` + Content-Length/asset size;
+  - automatically triggers blob anchor download with filename; blob URL retained
+    120s; manual **Download file** link (guaranteed user-gesture fallback),
+    **Dismiss**, failure state with **Open original** link;
+  - used by QnA Download original (admin/client), grid Save and Download selected;
+    toasts now say "Download triggered" not "Saved"; note JS reports fetched bytes
+    and "Download triggered", cannot know OS save result.
+- E2E new `Download original feedback` (card + done + manual blob link + dismiss);
+  client chip assertion updated to `How do I download?`; **E2E 21 checks PASS**
+  live/local. Real-mouse download test verified file bytes + download events.
+  Screenshot `demo-assets/download-card-v1.png`.
+- Docs/runbook/script chip label updated; QNA-SETUP/ADVANCED-FEATURES/CW2-STATUS
+  record UX + limits.

@@ -960,12 +960,88 @@
     return String(asset.fileName || ('frameharbour-' + asset.id + '.jpg')).replace(/[\\/:*?"<>|]+/g, '_');
   }
 
-  function fetchBlobDownload(asset) {
+  function createDownloadCard(asset) {
+    var $center = $('#downloadCenter');
+    if (!$center.length) return null;
+    while ($center.children('.download-card').length >= 3) $center.children('.download-card').first().remove();
+    var fileName = downloadName(asset);
+    var $card = $('<section class="download-card" role="status" aria-live="polite"></section>');
+    var $title = $('<strong class="download-title"></strong>').text(fileName);
+    var $state = $('<p class="download-state"></p>').text('Preparing download…');
+    var $progress = $('<progress class="download-progress" max="100" value="0" hidden></progress>');
+    var $actions = $('<div class="download-actions"></div>');
+    var $dismiss = $('<button type="button" class="btn btn-outline-dark btn-sm" data-dismiss>Dismiss</button>');
+    $dismiss.on('click', function () {
+      $card.remove();
+      if (!$center.children('.download-card').length) $center.prop('hidden', true);
+    });
+    $actions.append($dismiss);
+    $card.append($title, $state, $progress, $actions);
+    $center.append($card).prop('hidden', false);
+    return {
+      update: function (received, total) {
+        $progress.prop('hidden', false);
+        if (total > 0) {
+          $progress.val(Math.min(100, Math.round((received / total) * 100)));
+          $state.text('Downloading ' + fileName + '… ' + formatBytes(received) + ' / ' + formatBytes(total));
+        } else {
+          $state.text('Downloading ' + fileName + '… ' + formatBytes(received));
+        }
+      },
+      complete: function (result) {
+        $card.addClass('done');
+        $progress.prop('hidden', false).val(100);
+        $state.text('Download triggered — ' + formatBytes(result.size) + ' ready. Check your browser Downloads; if no file appears, use Download file.');
+        $actions.prepend(
+          $('<a class="btn btn-primary btn-sm"></a>')
+            .attr({ href: result.objectUrl, download: result.fileName })
+            .text('Download file')
+        );
+      },
+      fail: function (error, url) {
+        $card.addClass('failed');
+        $progress.prop('hidden', true);
+        $state.text('Automatic download failed: ' + (error && error.message ? error.message : 'request failed') + '. Use the fallback link.');
+        if (url) {
+          $actions.prepend(
+            $('<a class="btn btn-outline-dark btn-sm"></a>')
+              .attr({ href: url, target: '_blank', rel: 'noopener' })
+              .text('Open original')
+          );
+        }
+      }
+    };
+  }
+
+  function fetchBlobDownload(asset, onProgress) {
     var url = mediaUrl(asset, false);
     if (!url) return Promise.reject(new Error('This asset has no media URL'));
     return fetch(url, { mode: 'cors', credentials: 'omit' }).then(function (response) {
       if (!response.ok) throw new Error('Download HTTP ' + response.status);
-      return response.blob();
+      var headerTotal = Number(response.headers.get('Content-Length')) || Number(asset.sizeBytes) || 0;
+      var type = response.headers.get('Content-Type') || asset.contentType || 'application/octet-stream';
+      if (response.body && typeof response.body.getReader === 'function') {
+        var reader = response.body.getReader();
+        var chunks = [];
+        var received = 0;
+        function pump() {
+          return reader.read().then(function (step) {
+            if (step.done) return new Blob(chunks, { type: type });
+            chunks.push(step.value);
+            received += step.value.byteLength || step.value.length || 0;
+            if (onProgress) onProgress(received, headerTotal);
+            return pump();
+          });
+        }
+        return pump().then(function (blob) {
+          if (onProgress) onProgress(blob.size, headerTotal || blob.size);
+          return blob;
+        });
+      }
+      return response.blob().then(function (blob) {
+        if (onProgress) onProgress(blob.size, headerTotal || blob.size);
+        return blob;
+      });
     }).then(function (blob) {
       var objectUrl = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -974,14 +1050,26 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 4000);
+      // Keep the object URL alive for the manual "Download file" fallback
+      // (browser download policy can block the automatic anchor click).
+      setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 120000);
+      return { objectUrl: objectUrl, fileName: downloadName(asset), size: blob.size };
     });
   }
 
   function downloadAsset(asset) {
-    return fetchBlobDownload(asset).catch(function (error) {
+    var card = createDownloadCard(asset);
+    return fetchBlobDownload(asset, function (received, total) {
+      if (card) card.update(received, total);
+    }).then(function (result) {
+      if (card) card.complete(result);
+      return result;
+    }).catch(function (error) {
       var url = mediaUrl(asset, false);
-      if (url) window.open(url, '_blank', 'noopener');
+      if (url) {
+        try { window.open(url, '_blank', 'noopener'); } catch (openError) { /* noop */ }
+      }
+      if (card) card.fail(error, url);
       throw error;
     });
   }
@@ -1007,9 +1095,9 @@
       });
     });
     chain.then(function () {
-      if (downloaded && !fallback) showToast('Downloaded ' + downloaded + ' original' + (downloaded === 1 ? '' : 's'));
-      else if (downloaded) showToast('Downloaded ' + downloaded + '; opened ' + fallback + ' in new tab(s)');
-      else showToast('Could not download; opened the original in a new tab', true);
+      if (downloaded && !fallback) showToast('Download triggered for ' + downloaded + ' original' + (downloaded === 1 ? '' : 's') + ' — see download cards');
+      else if (downloaded) showToast('Download triggered for ' + downloaded + '; ' + fallback + ' fallback link' + (fallback === 1 ? '' : 's') + ' shown');
+      else showToast('Could not auto-download; fallback link shown', true);
     });
   }
 
@@ -1203,7 +1291,7 @@
         if ([15, 20, 1, 11].indexOf(id) !== -1) {
           return { label: 'Download original', run: function () {
             downloadAsset(asset).then(function () {
-              showToast('Download started for ' + (asset.fileName || 'this photo'));
+              showToast('Download triggered for ' + (asset.fileName || 'this photo') + ' — see download card');
             }).catch(function (error) {
               showToast('Download failed: ' + error.message, true);
             });
@@ -1221,7 +1309,7 @@
         case 11:
           return { label: 'Download original', run: function () {
             downloadAsset(asset).then(function () {
-              showToast('Download started for ' + (asset.fileName || 'this photo'));
+              showToast('Download triggered for ' + (asset.fileName || 'this photo') + ' — see download card');
             }).catch(function (error) {
               showToast('Download failed: ' + error.message, true);
             });
@@ -1591,9 +1679,9 @@
       var asset = state.assets.filter(function (a) { return a.id === id; })[0];
       if (!asset) return;
       downloadAsset(asset).then(function () {
-        showToast('Saved ' + (asset.fileName || 'original'));
+        showToast('Download triggered for ' + (asset.fileName || 'original') + ' — see download card');
       }).catch(function () {
-        showToast('Opened original in a new tab', true);
+        showToast('Download failed — see the download card for a fallback link', true);
       });
     });
     $('#clearSelection').on('click', function () {

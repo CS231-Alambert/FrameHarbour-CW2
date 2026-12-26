@@ -525,6 +525,21 @@ async function run() {
   assert(qDownload.meta.includes('asset verified via RIPS'), 'QnA context server-verified via RIPS, meta=' + qDownload.meta);
   assert(JSON.stringify(qDownload.actions) === JSON.stringify(['Download original']), 'download action offered');
   assert(qDownload.related.length >= 1, 'related questions offered after answer, got ' + JSON.stringify(qDownload.related));
+
+  // 4b. Real download feedback: persistent card with bytes + manual blob link.
+  await cdp.evaluate(`document.querySelector('#assetFaqAnswer .qna-actions button').click()`);
+  await cdp.waitFor(`document.querySelector('#downloadCenter .download-card.done a[download]') || document.querySelector('#downloadCenter .download-card.failed')`, 'download feedback card completes', 45000);
+  const downloadCard = await cdp.evaluate(`({
+    text: document.querySelector('#downloadCenter .download-card').textContent.replace(/\\s+/g, ' ').trim(),
+    manual: [...document.querySelectorAll('#downloadCenter .download-card a[download]')].map(a => ({ name: a.getAttribute('download'), href: (a.getAttribute('href') || '').slice(0, 5) })),
+    done: document.querySelector('#downloadCenter .download-card').classList.contains('done')
+  })`);
+  assert(downloadCard.text.includes('51-aisle-lights.jpg'), 'download card names the file');
+  assert(downloadCard.done && downloadCard.manual.length === 1 && downloadCard.manual[0].name === '51-aisle-lights.jpg' && downloadCard.manual[0].href === 'blob:', 'download card has manual blob fallback, got ' + JSON.stringify(downloadCard));
+  pass('Download original feedback', 'persistent card + bytes + manual blob link for ' + detail.name);
+  await cdp.evaluate(`document.querySelector('#downloadCenter .download-card button[data-dismiss]').click()`);
+  await cdp.waitFor(`!document.querySelector('#downloadCenter .download-card')`, 'download card dismissed');
+
   await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="How do I edit this photo\\'s caption?"]').click()`);
   await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelector('#assetFaqAnswer').textContent.includes('Edit ')`, 'contextual edit answer', 45000);
   const qEdit = await cdp.evaluate(`({ actions: [...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent), text: document.querySelector('#assetFaqAnswer .qna-answer-text').textContent })`);
@@ -642,7 +657,7 @@ async function run() {
   assert(clientDetail.formDisplay === 'none', 'client detail edit form hidden');
   assert(clientDetail.fieldsDisplay === 'grid', 'client read-only fields shown');
   assert(clientDetail.clientFile === clientDetail.name && clientDetail.clientCaption && clientDetail.clientStatus === 'published', 'client read-only metadata populated');
-  assert(JSON.stringify(clientDetail.chips) === JSON.stringify(['Download this photo', 'Preview vs original']), 'client Photo help chips, got ' + clientDetail.chips);
+  assert(JSON.stringify(clientDetail.chips) === JSON.stringify(['How do I download?', 'Preview vs original']), 'client Photo help chips, got ' + clientDetail.chips);
   await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="How do I download this photo?"]').click()`);
   await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelectorAll('#assetFaqAnswer .qna-actions button').length === 1`, 'client download answer', 45000);
   const clientQ = await cdp.evaluate(`({

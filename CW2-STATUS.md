@@ -228,7 +228,7 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - **Reconciliation**: `scripts/reconcile.mjs` + CI step using read+list `MEDIA_AUDIT_SAS` secret; 59 docs ↔ 118 blobs; 0 missing/unreferenced; no writes.
 - **Load probe**: warmed c3/36 → 36/36, 5.4 req/s, p50 510ms, p95 753ms; cold c6/60 → 58/60, 2 RAI timeouts (10.6s, 45s) → real finding, not capacity certification; no 3,000-asset soak.
 - **Backend deploy**: CI Functions action failed (Kudu 401 / publish creds REDACTED); job/secret removed. Manual `infra/deploy-functions.ps1` + `scripts/pack_functions.py` (host-first zip) works and verified all handlers 200; Compress-Archive folder-first zip caused host-no-functions; fixed/documented. Logic Apps/Key Vault/MI/alerts/budget remain manual.
-- **A11y**: axe-core 4.10.2 in E2E (admin + client) → 0 WCAG A/AA violations after `.tab-count` contrast fix; **E2E 20 checks**.
+- **A11y**: axe-core 4.10.2 in E2E (admin + client) → 0 WCAG A/AA violations after `.tab-count` contrast fix; **E2E 21 checks**.
 - **Not done/blocked**: Entra/RBAC/owner (tenant refused), server-side binary validation (native probe 502, deleted), events/retention/consent, staging/rollback, CDN/DR, KQL strict 5xx/availability/SLO. See `PRODUCTION-ROADMAP.md` B-round.
 - **Final CI**: post-B-round run in `EVIDENCE` / latest Actions; `51938795698` was pre-B-round.
 
@@ -239,9 +239,9 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - RIPS URL is a Key Vault secret `rips-url` + Function setting `RIPS_GET_URL=@Microsoft.KeyVault(...)`; KV secrets now `translator-key`, `language-key`, `qna-key`, `rips-url`; app settings 19 with 4 KV refs; MI get/list.
 - Live spoof test: forged name/caption/status/size/type for 51-aisle-lights → canonical context `51-aisle-lights.jpg / 2400×3600 / 2.4 MB / published`; forged values ignored; `verified:true`.
 - UI meta: `asset verified via RIPS`; client `qnaContextFor` sends eventID.
-- **E2E now 20 checks** (adds Language insights, Translator, forged-context rejection; asserts canonical dimensions/meta); local `E2E PASS — 20 checks`; unit `qna.test.mjs` verified-context mock added; local tests PASS.
-- Video map/script: advanced block is the scoring focus; QnA RIPS verification line added; CI mentions 20 checks; CW1 differences include second event, statuses, client view, contact.
-- **CI-discovered race fixed**: slow RIPS response could overwrite a caption already changed by Translator/insights/user; `detailFormEdited()` keeps edited form values while still adopting RIPS metadata/ETag; static redeployed; E2E 20 PASS locally.
+- **E2E now 21 checks** (adds Language insights, Translator, forged-context rejection; asserts canonical dimensions/meta); local `E2E PASS — 21 checks`; unit `qna.test.mjs` verified-context mock added; local tests PASS.
+- Video map/script: advanced block is the scoring focus; QnA RIPS verification line added; CI mentions 21 checks; CW1 differences include second event, statuses, client view, contact.
+- **CI-discovered race fixed**: slow RIPS response could overwrite a caption already changed by Translator/insights/user; `detailFormEdited()` keeps edited form values while still adopting RIPS metadata/ETag; static redeployed; E2E 21 PASS locally.
 - **Video quality-tier focus**: Advanced block expanded to 62s (2:46–3:48) in `VIDEO-SCRIPT.md`; `ADVANCED-FEATURES.md` documents per-feature Azure service/integration/value/defense/tests/talk track; 4 features labelled Advanced #1–#4 + integration sentence; 728 spoken words / 4:55; runbook/map aligned.
 - Still curated 20-pair QnA (not generative), no batch translate, English insights, anonymous Functions; RIPS fallback unverified; no user identity.
 
@@ -326,7 +326,7 @@ SAS vs identity). Do not rewrite the core design.
 - **No Chinese prompts/logs**: runtime CJK scan zero; `tests/ui-language.test.mjs` in `npm test`/`test:local`; E2E `UI language hygiene` checks visible UI; no CJK in QnA answers/meta/no-match. Only planning docs/chat are Chinese.
 - **Translate languages**: options now Welsh (`cy`), Irish (`ga`), French (`fr`), Spanish (`es`); Chinese removed. Live translations for cy/ga/fr/es verified; Irish: `Taispeántas · Soilse an aisle órga ag lonrú ag luí na gréine`. FAQ pairs 4/17 answers/questions updated; authoring `PATCH replace` + `PUT deployments/production`; count exactly 20 (IDs 1–20; duplicate 21/22 deleted after first malformed authoring call); runtime QnA pair 4/17 verified.
 - **Detail typography**: eyebrow letter-spacing 2px → 0.6px; event-switch 0.5px; access-label 0.03em; live computed verified; v2 screenshots in `demo-assets`.
-- **Ask UX**: related questions from QnA `questions`; no-match amber notice + default answer + 3 visible suggestions + `Email the photographer` mailto; `Asking…`/duplicate guard; aria-live/aria-busy; suggestions label; placeholders; Gallery help 20 pairs; Photo help RIPS-verified note. E2E: related questions, Ask no-match, Review delete, UI language; **E2E 20 checks** (`E2E PASS — 20 checks` live/local); local suite PASS.
+- **Ask UX**: related questions from QnA `questions`; no-match amber notice + default answer + 3 visible suggestions + `Email the photographer` mailto; `Asking…`/duplicate guard; aria-live/aria-busy; suggestions label; placeholders; Gallery help 20 pairs; Photo help RIPS-verified note. E2E: related questions, Ask no-match, Review delete, UI language; **E2E 21 checks** (`E2E PASS — 21 checks` live/local); local suite PASS.
 - **Review delete**: safety preview only — focus/highlight Delete, toast `Review the Delete button — nothing was deleted`, no DIPS, modal open, 51 photos; new E2E pass; no moderation/approval workflow exists or is claimed.
 
 
@@ -334,4 +334,14 @@ SAS vs identity). Do not rewrite the core design.
 
 - "Email the photographer" appeared unresponsive: plain `mailto:` depends on an OS default mail app; no mail app → silent no-op. Also no JS handler existed.
 - Kept real mailto hrefs; added `#contactModal` contact dialog for QnA no-match, Access button and footer: selectable email, Copy (Clipboard API → fallback selects field + Ctrl+C hint + status/toast), Open email app, Close; photo-help prefills typed question + photo, Access prefills access subject; closes back to lightbox; Esc closes contact first.
-- E2E within Ask no-match pass verifies dialog, email, prefilled mailto, copy feedback, close; **20 checks PASS**; screenshots `demo-assets/contact-dialog-v2.png`, `contact-dialog-copied-v2.png`.
+- E2E within Ask no-match pass verifies dialog, email, prefilled mailto, copy feedback, close; **21 checks PASS**; screenshots `demo-assets/contact-dialog-v2.png`, `contact-dialog-copied-v2.png`.
+
+
+## Download feedback fix (2026-12-26, later)
+
+- Real mouse CDP verified Download original actually saves `51-aisle-lights.jpg` (2,508,008 B; downloadWillBegin + progress completed). Fixes were about feedback/clarity:
+  - `Download this photo` was a question chip → renamed `How do I download?`;
+  - toast z-index 50 < modal 100 → raised `.toast-area` to 210;
+  - persistent download cards: progress (streamed bytes), done state, manual blob `Download file` fallback, failure `Open original`, Dismiss; used by QnA actions, grid Save, Download selected;
+  - `Saved`/`Downloaded` toasts changed to `Download triggered`; JS doesn't claim OS saved status.
+- E2E adds `Download original feedback`, client chip label updated → **21 checks PASS**; screenshot `demo-assets/download-card-v1.png`; docs updated.

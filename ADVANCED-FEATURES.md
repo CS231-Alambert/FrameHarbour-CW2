@@ -44,7 +44,7 @@ for the 62-second Advanced block in `VIDEO-SCRIPT.md` and the answer to
 | Language insights | caption → `["golden aisle lights","Demo","dusk"]`, sentiment neutral | E2E chips; live runtime; `insights.test` |
 | QnA | 20 pairs, confidence 1.0; `51-aisle-lights` answer 2400×3600, 2.4 MB; forged context → canonical RIPS; meta `asset verified via RIPS`; related questions; no-match suggestions + contact; actions; client read-only | E2E contextual QnA + forged-context rejection + Review delete + Ask no-match UX + client gating; `qna.test` incl. server-verification mock; runtime deployment |
 
-E2E is currently **20 checks** (`E2E PASS — 20 checks`); it covers all four
+E2E is currently **21 checks** (`E2E PASS — 21 checks`); it covers all four
 advanced features at the UI/API boundary, plus axe (0 WCAG A/AA), Ask related /
 no-match / contact UX, Review delete safety, UI-language hygiene, temp CRUD
 cleanup and browser hygiene. Local tests now include `tests/ui-language.test.mjs`.
@@ -162,3 +162,37 @@ There is **no content-moderation/approval workflow** in FrameHarbour. The
 5. Client view suppresses this mutating action (UI-only presentation boundary).
 6. E2E now asserts focus/highlight, toast, modal open, count unchanged; unit
    guards and action mapping remain. It is not an undo/recycle-bin feature.
+
+
+## 8. Download feedback & question-chip clarity (2026-12-26)
+
+User reported "Download only gives text feedback, no real download feedback".
+Diagnosis:
+1. `Download this photo` was a **question chip**, not a download action; it only
+   asked QnA and returned instructions + the real `Download original` action.
+   Renamed to **`How do I download?`** so it is visibly a question.
+2. Inside the lightbox, `.toast-area` had z-index 50 while `.modal` had z-index
+   100, so toast feedback could render behind the modal. Raised to 210.
+3. Added a persistent **download card** (`#downloadCenter`):
+   - on click: `Preparing download…` → streamed progress `Downloading … 1.2 / 2.4 MB`
+     via `Response.body.getReader()` (Content-Length/asset size) → card stays
+     `done`: `Download triggered — 2.4 MB ready. Check your browser Downloads; if
+     no file appears, use Download file.`;
+   - auto-triggered blob download (anchor with `download=filename`), blob URL
+     kept alive 120s;
+   - manual **`Download file`** fallback link (user-gesture download), plus
+     **`Dismiss`**; max 3 cards; `role=status` live region;
+   - failure: card shows error + `Open original` fallback; `.catch` toast visible
+     above modal;
+   - used by QnA `Download original` (admin + client), grid `Save`, and
+     `Download selected`; summary toasts say "Download triggered", not "Saved".
+4. Real-mouse CDP verification: `Page.downloadWillBegin` +
+   `downloadProgress completed`; file `51-aisle-lights.jpg` saved at
+   **2,508,008 bytes**; card visible with manual blob link. E2E adds
+   `Download original feedback` check → **21 checks**; card/links/dismiss
+   verified. Screenshot `demo-assets/download-card-v1.png`.
+
+Limits: browser download policy can still block automatic downloads (multiple
+files); the persistent card + manual `Download file` link is the guarantee, and
+JS cannot know whether the OS saved the file — the card reports fetched bytes and
+"Download triggered", not a fabricated "saved to disk".

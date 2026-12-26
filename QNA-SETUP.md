@@ -109,7 +109,7 @@ contains `inspect`, `translate`, `insights`, `qna`).
 - `#assetFaqForm` / `#assetFaqQuestion` / `#assetFaqBtn` / `#assetFaqAnswer` in
   `#detailModal`; context chip `#assetFaqContext` shows
   `51-aisle-lights.jpg · 2400×3600 px · 2.4 MB · published`.
-- Chips: `Download this photo`, `Edit caption`, `Translate caption`,
+- Chips: `How do I download?`, `Edit caption`, `Translate caption`,
   `Inspect details`, `Delete impact`; free-text input also accepted.
 - The browser sends `context` JSON (selected asset id + eventID, current editor
   fileName/caption/status, stored width/height/sizeBytes/contentType) with the
@@ -178,7 +178,7 @@ Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help insid
 - QnA is platform-level (same 20 pairs for both events), but Photo help context
   uses the currently selected asset from either `evt-cw2-demo` or
   `evt-cw2-conference`; switching event clears the detail/FAQ state.
-- In client view (`?event=<id>&view=client`) only `Download this photo` and
+- In client view (`?event=<id>&view=client`) only `How do I download?` and
   `Preview vs original` chips are shown; the answer may only offer `Download
   original` / `Open Access & privacy` (or no action for edit/translate/inspect/
   delete/analyze questions). Mutating questions show the italic note
@@ -202,7 +202,7 @@ Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help insid
 - No-match `.qna-contact` still has real `mailto:` href, but JS opens `#contactModal` (email in selectable readonly input, `Copy email address`, `Open email app` real mailto with `subject=FrameHarbour photo help request` and body with typed question + photo, `Close`).
 - Access `Email the photographer` and footer `Contact` use the same dialog (`FrameHarbour access request`); dialog closes back to the lightbox; Esc closes contact first.
 - Copy feedback: Clipboard API → fallback → selects email input with `press Ctrl+C` message + toast; copy failure in headless test is now explicit/selectable rather than silent.
-- E2E: contact dialog opens from no-match and Access; value matches; prefilled subjects; copy feedback; closes; PASS within 20 checks. Screenshot `demo-assets/contact-dialog-v2.png`.
+- E2E: contact dialog opens from no-match and Access; value matches; prefilled subjects; copy feedback; closes; PASS within 21 checks. Screenshot `demo-assets/contact-dialog-v2.png`.
 
 ## Server-side context verification (2026-12-26)
 
@@ -219,7 +219,7 @@ Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help insid
 - No-match: amber status, default answer, up to 3 visible suggested questions, and `Email the photographer` mailto; no task action; old answer cleared on error.
 - `Asking…` disabled button, duplicate-submit guard, `aria-live` answer regions, `aria-busy`, input focus on empty submit; suggestions label; placeholders.
 - Gallery help says 20 pairs; Photo help explains RIPS-verified metadata.
-- E2E 20 checks includes Ask no-match (suggestions + contact), Review delete safety, UI-language hygiene; local `ui-language.test.mjs` scans runtime UI/Function copy/FAQ/logs for CJK.
+- E2E 21 checks includes Ask no-match (suggestions + contact), Review delete safety, UI-language hygiene; local `ui-language.test.mjs` scans runtime UI/Function copy/FAQ/logs for CJK.
 - Languages now **Welsh (cy), Irish (ga), French (fr), Spanish (es)**; FAQ pairs 4/17 updated to match, QnA authoring patched and production redeployed; project remains **20 pairs, IDs 1–20** (duplicate IDs 21/22 created during a failed authoring attempt were deleted; verified count 20).
 - E2E Translator now runs Irish; live values: `Taispeántas · Soilse an aisle órga ag lonrú ag luí na gréine`.
 

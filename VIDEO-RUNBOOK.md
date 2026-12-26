@@ -18,7 +18,7 @@ Master narration/timing: `VIDEO-SCRIPT.md` (4:50 target). Azure proof map:
   Function diagnostic setting `frameharbour-fn-logs`.
 - Key Vault `frameharbour-kv-20261226`; Function MI `de9b04ca-3ce3-410f-b79c-69446d9040ff`;
   secrets `translator-key`, `language-key`, `qna-key`, `rips-url`; app settings are Key Vault refs.
-- CI: build + auto-deploy + static smoke + two-event health + **20-check E2E**
+- CI: build + auto-deploy + static smoke + two-event health + **21-check E2E**
   (axe admin/client) + **read-only reconciliation**; latest pre-recording green
   **`51943541876`** (`7672b30`); uptime dispatch `51943717706`.
 - Demo photos are **licensed Unsplash**, not Da Liu’s/client’s; 8 conference
@@ -41,7 +41,7 @@ npm run test:health
 - [ ] Search `rings` = 3; `04-holding-hands.jpg`/`20-confetti-dance.jpg` draft;
       `42-hall-gathering.jpg` archived; `conf-08-conference-dinner.jpg` draft.
 - [ ] Latest GitHub Actions run on `main` green: **build → deploy → smoke →
-      health → E2E 20 checks → reconciliation** (`RECONCILE PASS`); open the run page.
+      health → E2E 21 checks → reconciliation** (`RECONCILE PASS`); open the run page.
 - [ ] Key Vault refs: `az functionapp config appsettings list` shows four
       `@Microsoft.KeyVault(...)` settings (`TRANSLATOR_KEY`, `LANGUAGE_KEY`,
       `QNA_KEY`, `RIPS_GET_URL`); translate/insights/qna respond 200.
@@ -93,9 +93,9 @@ npm run test:health
 | 2:46–2:56 | Open `51-aisle-lights.jpg`; inspector (Advanced #1) | width/height from Function; auto after upload; optional Inspect |
 | 2:56–3:07 | Translator → Irish (Advanced #2; E2E-tested) | server-side Function; key never in browser; optional Save |
 | 3:07–3:19 | Language insights (Advanced #3; E2E-tested) | chips `golden aisle lights`, `Demo`, `dusk`; click filter; clear; sentiment neutral |
-| 3:19–3:44 | Photo help: Download this photo; Edit caption; then Access → Preview client view; client read-only QnA | filled 2400×3600, 2.4 MB; meta includes `asset verified via RIPS`; related-question chips; action Download original; edit focus; client hides mutation; read-only note; 48 photos; 20 curated pairs; context server-verified through RIPS (forged browser context ignored), curated not generative. **[OPTIONAL if ahead ~3s]** Delete impact → Review delete (highlights only, no delete). |
+| 3:19–3:44 | Photo help: How do I download?; Edit caption; then Access → Preview client view; client read-only QnA | filled 2400×3600, 2.4 MB; meta includes `asset verified via RIPS`; related-question chips; action Download original; edit focus; client hides mutation; read-only note; 48 photos; 20 curated pairs; context server-verified through RIPS (forged browser context ignored), curated not generative. **[OPTIONAL if ahead ~3s]** Delete impact → Review delete (highlights only, no delete). |
 | 3:44–3:48 | Integration sentence | “Not four demos: inspector feeds metadata, insights feed search, QnA uses canonical metadata + triggers real tasks.” |
-| 3:48–4:10 | GitHub Actions latest run | build → deploy → smoke → health → E2E 20 (Inspector/Translator/insights/QnA/axe/temp CRUD) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
+| 3:48–4:10 | GitHub Actions latest run | build → deploy → smoke → health → E2E 21 (Inspector/Translator/insights/QnA/axe/temp CRUD) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
 | 4:10–4:38 | Camera/Access; CW1 differences + limitations | regions; browser previews; Functions/Key Vault/Log Analytics beyond CW1; added second event, statuses, client view, contact mailto; 59 licensed demo photos; no Entra/RBAC/owner; client view UI-only; backend manual; validation structural; events/retention/staging open; focused lesson + next steps |
 | 4:38–4:55 | Face close; AI acknowledgment | 5 CRUD, 4 advanced, 2 events, Key Vault, 8 alerts, limits stated; true AI use; thank you; timer ≤4:55 |
 

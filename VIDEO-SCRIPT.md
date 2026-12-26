@@ -7,7 +7,7 @@ Optimised for 80+ descriptors: **Implementation 35% + Azure Resources 35% +
 Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
 `AZURE-EVIDENCE-MAP.md`. Click setup: `VIDEO-RUNBOOK.md`. Current numbers:
 **59 docs / 2 events / 118 blobs / 55 published + 3 draft + 1 archived; 7 metric
-+ 1 KQL alerts; budget 20; 20-check E2E; 20 QnA pairs; latest green CI
++ 1 KQL alerts; budget 20; 21-check E2E; 20 QnA pairs; latest green CI
 `51943541876`.**
 
 Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
@@ -168,7 +168,7 @@ click one; filtered result; clear.
 > sentiment is neutral here.” [CUT] click detail.
 
 ### 3:19–3:44 — Contextual Photo help QnA + client view — Advanced #4 (25s)
-**[SCREEN]** Scroll to Photo help; click **Download this photo** → filled answer
+**[SCREEN]** Scroll to Photo help; click **How do I download?** → filled answer
 (`51-aisle-lights.jpg`, `2400×3600 px`, `2.4 MB`); action **Download original**
 visible (don’t click). Click **Edit caption** → action focuses `editCaption`.
 Then Access → **Preview client view** (`?event=…&view=client`): upload/edit/delete
@@ -205,11 +205,11 @@ context boundary; role-aware UI; teachable.
 
 **[SCREEN]** GitHub Actions latest green run (`51943541876` or current latest):
 build → deploy static → smoke → health → E2E step → reconciliation step green.
-Optional 3s `E2E PASS — 20 checks` / `RECONCILE PASS`. No secrets/URLs.
+Optional 3s `E2E PASS — 21 checks` / `RECONCILE PASS`. No secrets/URLs.
 
 **[SAY]**
 > “A push validates, tests and builds; on main it auto-deploys to `$web` with a
-> scoped SAS, runs per-event health, twenty Chrome checks — Inspector,
+> scoped SAS, runs per-event health, twenty-one Chrome checks — Inspector,
 > Translator, insights, QnA, axe, and a temporary upload/edit/delete that cleans
 > up — then reconciles 59
 > docs against 118 Blobs. SAS fallback because the tenant blocks OIDC; Functions
