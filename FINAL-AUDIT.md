@@ -96,7 +96,7 @@ dialog, download/contact/Ask, race), 24-check E2E + 23-check walkthrough,
 teachable docs. “Exceptional/innovative” is a subjective judgement; our honest
 position is strong 70–79 with a credible 80+ case, especially with a great video.
 
-### Use of Azure Resources 35% — **70–79 strong; 80+ NOT fully met**
+### Use of Azure Resources 35% — **80+ competitive; production caveats are not rubric failures**
 
 Met: Storage `$web` + private media; Cosmos `/eventID` (59 docs/2 partitions);
 5 native Logic Apps + Blob/Cosmos connections + run evidence; Function App with
@@ -268,3 +268,21 @@ Scenarios:
 - **Exemplary, publishable video with strong Advanced integration narrative + honest boundaries:** **82–86** — strongest realistic upside; 80+ likely but still not guaranteed.
 
 **Bottom line:** including the video, the honest current estimate is **around 80/100 (roughly 78–84; central ~80)**, assuming a clean 4:55 take. It is **not currently 80+ secured**; the difference between ~78 and ~85 is almost entirely video execution, not more engineering. Record 2–3 takes, aim 4:40–4:50 to leave safety margin, show every required element and the Advanced integration, and do not overclaim.
+
+
+## 7. Citation index for optimization decisions (verified 2026-12-26)
+
+| Claim / optimization decision | Authority citation | Project evidence / gap citation |
+|---|---|---|
+| Front-end build pipeline required; auto-deploy is bonus; no backend CI/IaC/staging requirement | `Coursework 2.docx` paras 32–35; `handbook_dump.txt:1023-1029`; `guidance/cw2-detailed-guidance.txt:49-50` | `CW2-SUBMISSION.md:63-69`; `.github/workflows/build.yml:1-156` (tests/build/deploy/health/E2E/reconcile); `PRODUCTION-ROADMAP.md:68-69` (B1/B2 blocked/partial) |
+| GitHub Actions accepted | `guidance/cw2-detailed-guidance.txt:49-50` | `.github/workflows/build.yml`; `GAP-REGISTER.md:24,35`; latest CI `51968191511` |
+| At least two advanced; multiple → high rubric; demonstrate in video | `Coursework 2.docx` paras 36–41, 50–55; `handbook_dump.txt:1031-1041,1052-1061`; `guidance/cw2-detailed-guidance.txt:136,163-166` | `ADVANCED-FEATURES.md:8-16` (4 features); `CW2-SUBMISSION.md:31-53`; `faq/frameharbour-faq.json` (20 pairs: 14+6); `functions/{inspect,translate,insights,qna}/index.js`; `js/app.js:961-1004,1146-1240,1476-1640` |
+| Only a ≤5 min video submitted; show CRUD/resources/URIs/advanced/differences | `Coursework 2.docx` paras 44–55; `handbook_dump.txt:1052-1061`; `guidance/cw2-detailed-guidance.txt:67-73,130-136` | `FINAL-AUDIT.md:24,161-173,175-223`; `CW2-SUBMISSION.md:8-10,107-113`; `VIDEO-SCRIPT.md:1-17,143-227,247-273`; no video file in repo |
+| “flawless” is holistic, not IaC/staging audit | rubric table 1 (`Coursework 2.docx`); `guidance/cw2-detailed-guidance.txt:160-166` | `FINAL-AUDIT.md:48-69,99-129,200-223`; `PRODUCTION-ROADMAP.md:68-78` (B1–B11) |
+| Identity/RBAC not CW2 requirement; CW1 out-of-band/no identity | `Coursework 2.docx` requirements; CW1 design; guidance | `GAP-REGISTER.md:38` (C5); `PRODUCTION-ROADMAP.md:68` (B1); `SYSTEM-REVIEW.md:67-72`; `CW2-SUBMISSION.md:92-107` |
+| Demo photos acceptable if licensed/disclosed; own preferred | Brief/rubric no own-photo requirement; guidance | `GAP-REGISTER.md:15,39` (A3/C6); `HIGHEST-MARKS-ASSESSMENT.md:268-271`; `CW2-SUBMISSION.md:25-28,92-107` |
+| Do not add a 5th advanced now; video time is full | `guidance/cw2-detailed-guidance.txt:55-64,163-166`; rubric Advanced row | `ADVANCED-FEATURES.md:94-100` (“do not add 5th advanced”); `VIDEO-SCRIPT.md:143-204` (62s full; 4 features); `CW2-SUBMISSION.md:31-53` |
+| Production hardening gaps exist but are roadmap/blocked | Not in CW2 requirements; guidance focuses resource–use-case link | `PRODUCTION-ROADMAP.md:68-78` (B1–B11); `GAP-REGISTER.md:47-52`; `SYSTEM-REVIEW.md:65-98`; `FINAL-AUDIT.md:48-69,225-247` |
+| A11y residual/observations | — | `VISUAL-REVIEW.md:39-56`; `SYSTEM-REVIEW.md:102-135`; `PRODUCTION-ROADMAP.md:75` |
+| Architecture diagrams are a CW1-era snapshot | — | `architecture/README.md:3-8,60`; `PRODUCTION-ROADMAP.md:77` |
+| Current implementation proof | — | `WALKTHROUGH-REPORT.md` (23 checks); `EVIDENCE.md`; `scripts/e2e-live.mjs` (24 checks); `tests/*.mjs`; `CW2-SUBMISSION.md:71-82` |

@@ -276,7 +276,7 @@ focused reflection; AI acknowledgment; face at open/close; ≤5:00.
 
 - [ ] No `E2E-*`/temp assets; wedding 51 (48/2/1), conference 8 (7/1/0);
       59 docs, 118 blobs, `$web` 6.
-- [ ] Latest CI green; E2E 14; reconciliation PASS; Key Vault refs + MI;
+- [ ] Latest CI green; E2E 24; reconciliation PASS; Key Vault refs + MI;
       translate/insights/qna 200; 8 alerts; budget; Log Analytics logs.
 - [ ] Face, mic, 1080p, timer; clean browser; Portal tabs pre-opened; no
       `js/config.js`, `dev/tmp`, secrets or signed URLs.
