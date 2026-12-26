@@ -121,3 +121,20 @@ identity/roles are the production roadmap item documented in
 - Client link is event-aware: `?event=<current>&view=client`; client view hides write/admin controls and filters to published (48 / 7); UI-only, not server auth.
 - Deploy job: build → auto-deploy `$web` → static smoke → per-event health → zero-dependency Chrome-CDP E2E (12 checks incl. temporary UI upload→inspect→edit→delete cleanup) → failure artifact. Latest green run `51936874857`.
 - Data: 59 docs / 118 blobs / 2 partitions; all referenced, 0 missing; statuses 55/3/1; manifest/local exact; QnA remains platform-level (20 pairs) and Photo help fills per selected asset. See `EVIDENCE.md`, `ORPHAN-AUDIT.md §10`.
+
+
+## Production hardening additions (2026-12-26)
+
+- **Key Vault + Managed Identity:** `frameharbour-kv-20261226` stores Translator,
+  Language and QnA keys; Function App system-assigned identity has `get/list`
+  access policy; Function app settings for those three keys are Key Vault
+  references. See `MONITORING.md` / `PRODUCTION-ROADMAP.md`.
+- **Observability & cost:** 6 metric alerts (five Logic Apps failure-spike +
+  Function App `Http5xx > 2 / 15m`) and a monthly cost budget 20 (80% actual /
+  100% forecasted → owner email + action group).
+- **CI gate:** deploy job runs per-event health then zero-dependency Chrome-CDP
+  browser E2E (12 checks incl. temp CRUD cleanup).
+- **Not present / blocked:** Entra ID/app registration/OIDC (tenant refused),
+  APIM, dynamic short-lived SAS, staging/rollback, events entity/retention,
+  server-side binary validation, reconciliation job. Authoritative status matrix:
+  `PRODUCTION-ROADMAP.md`.

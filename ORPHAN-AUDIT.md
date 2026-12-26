@@ -208,3 +208,20 @@ was audited again with the same method:
 `ORPHAN-AUDIT.md` earlier numbers describe the first-event snapshot, not the
 current total; use this section for current counts. New second-event rows have
 manifest/local/live matches and two Blob objects each (original + preview).
+
+
+## 11. Production-roadmap resources (2026-12-26)
+
+Added and verified used; not orphans:
+
+- Key Vault `frameharbour-kv-20261226` (East Asia) — stores `translator-key`,
+  `language-key`, `qna-key`; Function App MI has get/list; self policy used only
+  for setup. Both policies are required for operation/administration.
+- Function App system-assigned Managed Identity `de9b04ca-3ce3-410f-b79c-69446d9040ff`
+  — required by the three Key Vault references.
+- Metric alert `frameharbour-fn-5xx` — scoped Function App, linked to
+  `frameharbour-alerts`; 6 alerts total, all enabled/used.
+- Cost budget `frameharbour-monthly-budget` — subscription scope; notifications
+  to owner email + `frameharbour-alerts`. Not a resource in the RG listing.
+- No new orphan data: final baseline 59 docs / 2 partitions / 118 blobs, statuses
+  55/3/1; `$web` 6; no `E2E-*`.

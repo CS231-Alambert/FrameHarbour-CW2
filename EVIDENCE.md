@@ -792,3 +792,40 @@ Probe workflow `frameharbour-probe-expr` deleted.
   Re-deployed; Edge load now has `toasts=[]`; `gallery-preview.png` refreshed.
 - E2E now asserts **no boot toast** on live initial load (would catch this
   regression), alongside existing hygiene checks.
+
+## Production-hardening round (2026-12-26, after four feature additions)
+
+- **Key Vault + Managed Identity:** created `frameharbour-kv-20261226` (East
+  Asia, access-policy mode) after registering `Microsoft.KeyVault`; stored
+  `translator-key`, `language-key`, `qna-key`; enabled Function App
+  system-assigned identity (`principalId de9b04ca-3ce3-410f-b79c-69446d9040ff`);
+  granted MI Key Vault `get/list` policy and self `get/list/set/delete`; changed
+  Function app settings `TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY` to
+  `@Microsoft.KeyVault(SecretUri=https://frameharbour-kv-20261226.vault.azure.net/secrets/<name>/)`;
+  raw values backed up only in gitignored temp then deleted. Verified settings
+  are KV references and **translate HTTP 200**, **insights HTTP 200** (key
+  phrases/sentiment), **QnA HTTP 200** (context-filled 51-aisle-lights answer).
+  Function App remains 18 settings; `APPLICATIONINSIGHTS_CONNECTION_STRING`
+  still present; identity SystemAssigned.
+- **Function 5xx alert:** `az monitor metrics alert create` rejected the
+  Function App scope (`Scope must be a valid resource id`), so created via ARM
+  REST `PUT microsoft.insights/metricAlerts/frameharbour-fn-5xx?api-version=2018-03-01`:
+  scope Function App, `Http5xx` Total > 2 / PT15M, eval PT5M, severity 2,
+  action group `frameharbour-alerts`. Verified enabled via `az monitor metrics
+  alert show`; list now **6 alerts**.
+- **Monthly cost budget:** ARM REST `PUT Microsoft.Consumption/budgets/
+  frameharbour-monthly-budget?api-version=2023-05-01`: amount 20 (billing
+  currency), monthly, 2026-12-01→2027-12-31, notifications `actual_80`
+  (80% Actual) + `forecast_100` (100% Forecasted) → `Liu-D5@ulster.ac.uk` +
+  `frameharbour-alerts`; verified via ARM GET. No test email/threshold breach.
+- **Regression after hardening:** `npm run test:health` PASS both events;
+  `npm run test:e2e` local PASS 12 checks (admin/status/search, multi-event,
+  Photo help + Edit focus, client view, copy client link, temp UI upload →
+  inspect 320×200 → UIPS caption → DIPS delete → RIPS 404 → 51 restored,
+  hygiene, no boot toast). No data changes to seeded gallery from hardening.
+- **Still blocked/not done:** Entra app registration/OIDC (tenant
+  `Insufficient privileges` — no app registration exists), APIM/roles/ownership,
+  dynamic short-lived SAS (needs trustworthy identity), server-side JPEG/
+  malware validation, scheduled reconciliation/idempotency key, staging/
+  rollback/approval, events entity/retention/consent/audit, log-based KQL 5xx/
+  availability/SLO dashboard. Full matrix: `PRODUCTION-ROADMAP.md`.

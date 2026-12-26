@@ -71,7 +71,9 @@ and the native Blob/Cosmos connector workflow design.
 - [x] **Automated browser E2E in CI**: zero-dependency Chrome-CDP `scripts/e2e-live.mjs` (12 checks) runs in the deploy job after health: admin/status/search, multi-event switch, contextual Photo help + action, client view, copy client link, temporary UI upload → auto-inspect → edit → delete, cleanup, 0 JS exceptions; latest green run `51936874857`
 - [x] RAI optional continuation pagination (`limit`, `continuation`, `X-Continuation-Token`, `X-Page-Count`); UI remains full-list for 51
 - [x] Orphan audit: data graph closed (now 59 docs ↔ 118 blobs), 0 unreferenced Blobs, 0 workflow drift; removed unused Bootstrap JS/example configs from `$web`, dead CSS/JS, stale evidence/temp files — `ORPHAN-AUDIT.md`
-- [x] Azure Monitor action group + five failure-spike alerts (`RunsFailed > 4 / 15m`); see `MONITORING.md`
+- [x] Azure Monitor action group + five failure-spike alerts (`RunsFailed > 4 / 15m`) + **Function App `Http5xx > 2 / 15m` alert** (6 alerts) + **monthly cost budget** (80% Actual / 100% Forecast); see `MONITORING.md`
+- [x] **Key Vault + system-assigned Managed Identity**: Function secrets `translator-key`, `language-key`, `qna-key` moved to Key Vault references (`frameharbour-kv-20261226`); translate/insights/qna verified 200; raw keys removed from app settings
+- [x] Production-roadmap matrix (`PRODUCTION-ROADMAP.md`): done vs partial vs tenant-blocked (Entra/OIDC, dynamic SAS, APIM, binary validation, reconciliation, staging, retention) — no faked identity
 - [x] Wave 1 workflow hardening (2026-12-25): IUPS validation + compensation; UIPS allowlist + ETag/412; DIPS skip-missing retries; RAI/RIPS 400/502 JSON+CORS; cloud contract test + browser conflict reload verified
 - [ ] Real-data video recording — follow `VIDEO-RUNBOOK.md` (now 59 docs across 2 events, statuses 55/3/1, four advanced features, client view, auto-deploy + browser E2E, monitoring, cut list)
 

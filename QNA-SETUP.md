@@ -183,6 +183,16 @@ Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help insid
 - Copy client link is event-aware: `…/?event=evt-cw2-demo&view=client`.
 - E2E asserts both contextual Photo help (admin) and client read-only QnA.
 
+## Function secrets (2026-12-26)
+
+- `QNA_KEY`, `LANGUAGE_KEY`, `TRANSLATOR_KEY` are Function App settings that
+  reference Key Vault `frameharbour-kv-20261226` (`@Microsoft.KeyVault(SecretUri=…)`);
+  the Function App uses its system-assigned Managed Identity with Key Vault
+  `get/list` access policy. The raw keys are no longer plain app settings.
+- QnA endpoint/project/deployment names remain non-secret app settings.
+- Verified after change: translate/insights/qna HTTP 200; QnA contextual answer
+  still includes `51-aisle-lights.jpg` dimensions/size; no client-side key.
+
 ## Limits
 
 - FAQ answers come only from `faq/frameharbour-faq.json` (20 pairs: 14 platform +

@@ -136,3 +136,23 @@ demonstrate it well. The highest score comes from synthesis and evidence — not
 from pretending this is an enterprise-authenticated product. Finish the video;
 use the launch gaps as your sophisticated limitations/reflection, and only then
 harden further.
+
+
+## Production hardening added 2026-12-26 (see `PRODUCTION-ROADMAP.md`)
+
+- **Secrets:** Function App system-assigned Managed Identity + Key Vault
+  `frameharbour-kv-20261226`; `TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY` are
+  Key Vault references; raw keys removed; translate/insights/qna 200 verified.
+- **Monitoring:** Function App `Http5xx > 2 / 15m` alert (`frameharbour-fn-5xx`)
+  added → 6 metric alerts total; monthly budget 20 (80% Actual / 100% Forecast)
+  with owner email + action group.
+- **E2E:** zero-dependency Chrome-CDP E2E in CI (12 checks incl. temp UI CRUD +
+  cleanup) — L9 addressed; live target, no staging still.
+- **Data/UX:** multi-event partitions (51 + 8), statuses 55/3/1, real contact
+  mailto, event-aware client view, no live developer toast.
+- **Still open/blocked:** L1 identity (Entra app registration blocked), L2
+  static read SAS/dynamic SAS, L3 binary/malware validation, L4 events entity/
+  retention/erasure, L5 log-based SLO/availability, L6 staging/rollback/approval,
+  L7 reconciliation/idempotency; L9/L10 addressed; L11 demo disclosure; L12
+  rotation/cost review (budget now present). Full matrix and exact boundaries:
+  `PRODUCTION-ROADMAP.md`.

@@ -1,9 +1,10 @@
 # Monitoring and alerting
 
-Status: **live and verified 2026-12-25**. Azure Monitor now watches the five
-native Logic Apps for failure spikes and sends an email through an action group.
-This complements (not replaces) Logic Apps run history, App Insights for the
-Function App and the read-only `npm run test:health`.
+Status: **live and verified 2026-12-26**. Azure Monitor watches the five native
+Logic Apps for failure spikes, the Function App for HTTP 5xx spikes, and a monthly
+cost budget; notifications go through the `frameharbour-alerts` action group and
+owner email. This complements (not replaces) Logic Apps run history, App Insights
+for the Function App, the read-only `npm run test:health` and CI browser E2E.
 
 ## Resources
 
@@ -11,6 +12,8 @@ Function App and the read-only `npm run test:health`.
 |---|---|---|
 | Action group | `frameharbour-alerts` | `fh-alerts`; email receiver `owner` → `Liu-D5@ulster.ac.uk` |
 | Metric alerts (5) | `frameharbour-iups-failed-runs`, `frameharbour-rai-failed-runs`, `frameharbour-rips-failed-runs`, `frameharbour-uips-failed-runs`, `frameharbour-dips-failed-runs` | each scoped to its `frameharbour-native-*` workflow; enabled; severity 2; action group above |
+| Metric alert (Function) | `frameharbour-fn-5xx` | scoped to Function App `frameharbour-inspect-20261120`; `Http5xx` (Total) `> 2` over **15m**, evaluated every 5m, severity 2; action group above |
+| Cost budget | `frameharbour-monthly-budget` | subscription scope; monthly cost budget **20** (billing currency), 2026-12-01 → 2027-12-31; alerts at **80% Actual** and **100% Forecasted** to owner email + action group; ARM `Microsoft.Consumption/budgets` 2023-05-01 |
 | Metric | `RunsFailed` (Total) | Logic Apps platform metric; `RunFailurePercentage`, `RunLatency`, `RunThrottledEvents` also exist |
 | Condition | `total RunsFailed > 4` over **15 minutes**, evaluated every 5 minutes | 5+ failed runs in 15m is treated as a failure spike |
 
@@ -45,13 +48,13 @@ or workflow Run Failed without a handled Response) would remove that noise.
    the API connection status; `AUTO-DEPLOY.md` and `NATIVE-CONNECTORS.md` list
    the contract and runbook links.
 
-## Verified state (2026-12-25)
+## Verified state (initial 2026-12-25; updated 2026-12-26)
 
 - `az monitor action-group show` → `frameharbour-alerts`, email receiver
   `('owner', 'Liu-D5@ulster.ac.uk')`.
-- `az monitor metrics alert list -g frameharbour-cw2-rg` → five alerts, all
-  `enabled: true`, `threshold: 4.0`, `windowSize: PT15M`, severity 2, each scoped
-  to one Logic App and linked to the action group.
+- `az monitor metrics alert list -g frameharbour-cw2-rg` → **six** alerts: five Logic Apps (`RunsFailed > 4`, 15m, severity 2) + `frameharbour-fn-5xx` (Function App `Http5xx > 2`, 15m, severity 2); all enabled and linked to the action group.
+- Budget `frameharbour-monthly-budget` verified via ARM GET: amount 20, monthly, 2026-12-01 → 2027-12-31, actual_80 + forecast_100 recipients owner email + action group.
+- Key Vault `frameharbour-kv-20261226` + Function system-assigned MI verified; 3 Function secrets are Key Vault references; translate/insights/qna 200.
 - Initial attempt to create one alert with all five scopes was rejected:
   `Alerts are currently not supported with multi resource level for
   Microsoft.Logic/workflows` — solved with one alert per workflow.
@@ -81,16 +84,38 @@ foreach ($w in 'iups','rai','rips','uips','dips') {
 az monitor action-group delete -n frameharbour-alerts -g frameharbour-cw2-rg
 ```
 
+## Added 2026-12-26 — Function 5xx + budget + Key Vault/MI
+
+- **Function App 5xx:** `frameharbour-fn-5xx` enabled; scope Function App;
+  metric `Http5xx` (Total), `> 2` in 15m, 5m evaluation, severity 2, action
+  group `frameharbour-alerts`. Verified via ARM REST (CLI `az monitor metrics
+  alert create` rejected the App Service scope as invalid; ARM PUT
+  `microsoft.insights/metricAlerts` 2018-03-01 worked).
+- **Budget:** `frameharbour-monthly-budget` amount 20, monthly, 2026-12-01 →
+  2027-12-31, notifications `actual_80` (80% Actual) and `forecast_100` (100%
+  Forecasted) → `Liu-D5@ulster.ac.uk` + `frameharbour-alerts`. Verified by ARM GET.
+  No test email/threshold breach was triggered. Amount is in billing currency;
+  confirm currency/limits in Cost Management before relying on it.
+- **Secrets hardened:** Key Vault `frameharbour-kv-20261226` (East Asia) stores
+  `translator-key`, `language-key`, `qna-key`; Function App has system-assigned
+  Managed Identity `de9b04ca-3ce3-410f-b79c-69446d9040ff` with Key Vault access
+  policy `get/list`; Function settings `TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`
+  are `@Microsoft.KeyVault(SecretUri=…)` references. Verified translate/insights/
+  qna HTTP 200 after change; raw keys removed from app settings and temp backup
+  deleted. Function deploy itself is still manual zip (not GitHub OIDC).
+
 ## Not monitored yet
 
-- Function App (`inspect`, `translate`, `insights`, `qna`) failures/latency and
-  App Insights alerts; QnA/Language/Search quotas; Translator errors.
+- Function App latency/availability, QnA/Language/Search quotas, Translator
+  errors, App Insights smart-detection tuning. Function 5xx is now alerted.
 - Static site availability / synthetic transaction (no Application Insights
-  availability test yet); the deploy job does a static + API smoke after each
-  deployment, not continuous probing.
-- Storage/Cosmos capacity, RU/throttling and cost alerts.
-- Log-based alert that excludes handled 4xx — current metric alert can be noisy
-  during deliberate 404/412 tests.
+  availability test yet); the deploy job does a static + API health + browser E2E
+  after each deployment, not continuous probing.
+- Storage/Cosmos capacity, RU/throttling alerts; cost **budget** is now present
+  (email/action-group warnings at 80% actual / 100% forecast), but no automated
+  cost anomaly/SLO dashboard.
+- Log-based alert that excludes handled 4xx — Logic Apps metric alerts can be
+  noisy during deliberate 404/412 tests; Function Http5xx is cleaner.
 
-These are deliberately left as roadmap: the current five alerts + action group
-add a real operational feedback loop without pretending to be a full SRE stack.
+These are deliberately left as roadmap: six alerts + budget + Key Vault/MI add a
+real operational feedback loop without pretending to be a full SRE stack.

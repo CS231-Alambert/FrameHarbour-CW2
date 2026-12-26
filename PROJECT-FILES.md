@@ -15,6 +15,7 @@ video evidence.
 | Native logic | `infra/workflows-native/frameharbour-native-iups.json`, `-rai.json`, `-rips.json`, `-uips.json`, `-dips.json` | Generated/deployed definitions; live workflows are `frameharbour-native-*` |
 | Functions | `functions/host.json`, `functions/package.json`, `functions/{inspect,translate,insights,qna}/...` | inspector, translator, Language insights, Custom QnA; no CRUD Function |
 | QnA source | `faq/frameharbour-faq.json`, `QNA-SETUP.md` | 20 curated FAQ pairs (14 platform + 6 contextual Photo help); project `frameharbour` / deployment `production`; docs for Search/Language setup |
+| Production roadmap | `PRODUCTION-ROADMAP.md` | status matrix: Key Vault/MI, Function 5xx alert, budget, E2E, multi-event, client view; tenant-blocked identity/dynamic SAS/APIM; remaining validation/reconciliation/staging/retention |
 | Orphan audit | `ORPHAN-AUDIT.md` | data/resource/static/definition/code/temp orphans; findings and cleanup evidence (2026-12-25/26) |
 | Recording runbook | `VIDEO-RUNBOOK.md` | pre-record checks, tab setup, exact click sequence, cut list, secret redaction, post-record checklist |
 | CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py`, `scripts/cloud-health.mjs`, `scripts/e2e-live.mjs`, `AUTO-DEPLOY.md`, `MONITORING.md` | GitHub Actions builds/tests/artifact; main push auto-deploys to `$web` via scoped SAS secret, static smoke + per-event read-only cloud health + **12-check Chrome-CDP browser E2E** (temp asset cleanup); Azure Monitor action group + five failure alerts documented in `MONITORING.md` |
@@ -66,6 +67,7 @@ sees the video; do not submit these files.
 | `..\demo-assets\photos\` (sibling of project, not in GitHub) | **59 licensed Unsplash demo JPEGs** (51 wedding + 8 conference/venue), `previews/` (59), `SOURCES.md`, `DATA-MANIFEST.csv` (59 rows incl. status/eventID), screenshots outside (`gallery-preview.png`, `conference-preview.png`, `client-view-preview.png`, etc.) |
 | Azure Blob `frameharbour20261120/media/` | **118 objects**: 59 originals + 59 previews, under `originals/evt-cw2-demo/` (51), `thumbs/evt-cw2-demo/` (51), `originals/evt-cw2-conference/` (8), `thumbs/evt-cw2-conference/` (8) |
 | Azure Cosmos `frameharbour/assets` | **59 asset documents** in 2 partitions: `evt-cw2-demo` (51) + `evt-cw2-conference` (8); statuses 55 published / 3 draft / 1 archived |
+| Security / ops (2026-12-26) | Key Vault `frameharbour-kv-20261226`; Function App system-assigned MI; Function secrets as Key Vault references; 6 metric alerts; monthly cost budget `frameharbour-monthly-budget` | `MONITORING.md`, `PRODUCTION-ROADMAP.md`, `EVIDENCE.md` |
 
 The 59 photos are **demo media**, not files that must be committed to the repo. The first event has 48 published / 2 draft / 1 archived; the second has 7 published / 1 draft.
 They are already uploaded/inspected in Azure. If you use your own photos, upload

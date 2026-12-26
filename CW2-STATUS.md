@@ -199,6 +199,27 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - **UX fix (from screenshot review)**: the `mediaSas is set in config.js` developer warning toast used to show on the live site. It is now limited to `localhost`/`127.0.0.1`; after redeploy toasts on live initial load are empty; E2E asserts no boot toast. Screenshots refreshed fresh.
 - **Docs**: `INTERACTION-SPEC.md` (event switch + client link event param), `ARCHITECTURE.md`, `HIGHEST-MARKS-ASSESSMENT.md`, `PRODUCTION-READINESS.md` (L9 resolved, L10 resolved, L4 multi-event but still no events entity), `AUTO-DEPLOY.md`, `CI-CD-SETUP.md`, `ORPHAN-AUDIT.md` (post-multi-event re-audit), `EVIDENCE.md`, `VIDEO-RUNBOOK.md`/`VIDEO-SCRIPT.md` updated.
 
+## Production hardening round (2026-12-26, after feature additions)
+
+- **Key Vault + MI**: `frameharbour-kv-20261226` stores `translator-key`,
+  `language-key`, `qna-key`; Function App system-assigned MI
+  `de9b04ca-3ce3-410f-b79c-69446d9040ff` has Key Vault get/list; app settings
+  `TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY` are `@Microsoft.KeyVault(…)`
+  references; raw keys removed; translate/insights/qna all HTTP 200 after change.
+- **Monitoring**: added `frameharbour-fn-5xx` (Function App `Http5xx > 2` / 15m,
+  5m eval, severity 2 → `frameharbour-alerts`); now **6 metric alerts**.
+  Created via ARM REST because CLI rejected App Service scope.
+- **Budget**: `frameharbour-monthly-budget` amount 20, monthly, 2026-12-01 →
+  2027-12-31, 80% Actual + 100% Forecasted notifications → owner email +
+  action group; verified via ARM GET.
+- **Regression**: health PASS both events; local E2E PASS 12 checks after
+  hardening; no seeded data changed; no E2E leftovers.
+- **Not done / blocked**: Entra identity/roles (tenant blocked app registration),
+  dynamic short-lived SAS, APIM, server-side binary/malware validation,
+  reconciliation/idempotency, staging/rollback, events entity/retention,
+  log-based 5xx/availability/SLO. See `PRODUCTION-ROADMAP.md`.
+- **Full status:** `PRODUCTION-ROADMAP.md` (matrix with evidence and boundaries).
+
 ## Live deployment (checked 2026-12-22)
 
 | Resource | Actual name |
