@@ -279,6 +279,19 @@ CW1 already distinguishes design assumptions from measured results.
    remaining choice is own photos vs licensed demo set and venue wording.
 
 
+## Authority correction (2026-12-26, later)
+
+After re-reading `Coursework 2.docx`, the Handbook CW2 section and detailed
+guidance: the earlier “Azure 80+ not met because Functions manual/no IaC/
+staging/rollback” is **too strict**. The brief requires a front-end build
+pipeline and explicitly says auto-deploy is a bonus, not required; detailed
+guidance explicitly accepts **GitHub Actions**; IaC/staging/rollback/backend CI
+are not mentioned. Identity/RBAC is not required (CW1 excluded it); licensed
+real photos are acceptable if disclosed. These remain production caveats and
+subjective “flawless/masterful” risks — not hard rubric failures. See
+`FINAL-AUDIT.md` §1a and revised verdict. **The only definitive 80+ blocker is
+the missing video; do not chase IaC/staging before recording.**
+
 ## 80+ deviation audit — 2026-12-26
 
 Question: **where does the current project/plan deviate from the 80+ descriptors?**

@@ -45,6 +45,29 @@ tests/CI, docs claims and deliverable state; map to the formal rubric in
 | **Advanced Features 20%** | “As for 70–79, with advanced features integrated at an expert level, adding significant value, of a standard that could be used to teach others.” |
 | **Video Quality 10%** | “As for 70–79, with an exemplary video of a highly professional, publishable standard, clearly structured, that could be used to teach others.” |
 
+## 1a. Authority check — what CW2 actually requires (read 2026-12-26)
+
+Sources read: `CourseHandbook-Requirement/Coursework 2.docx` (all paragraphs +
+rubric table), `CourseHandbook-Requirement/handbook_dump.txt:978-1065,1091-1200`,
+`guidance/cw2-detailed-guidance.txt`, `guidance/cw2-briefing-subtitles.txt`.
+
+| Question | Authority finding | Implication |
+|---|---|---|
+| Is a CI/CD pipeline required? | Handbook: “Set up a CI/CD build pipeline for your **front-end** using Azure DevOps Pipelines connected to a GitHub repository … produce a working build.” Detailed guidance: “**Implementation using CI/CD using Git or GitHub Actions.**” | GitHub Actions is explicitly accepted in the later detailed guidance (authority #1). Our pipeline builds/tests/deploys + health + 24-check E2E + reconciliation. |
+| Is automatic deployment required? | Handbook: “Automatic deployment of that pipeline to a live host is a **bonus** if you achieve it but is **not required for full marks** — Lab 10 only covers this as optional further reading.” | Front-end auto-deploy is already achieved (bonus). Backend Functions deployment being manual is **not** a requirement failure. |
+| Is IaC / staging / rollback / backend CI required? | Not mentioned anywhere in Coursework 2 brief, rubric, Handbook CW2 section or detailed guidance. | **No.** These are production-maturity extras, not CW2 criteria. Do not spend pre-recording time on them. |
+| Does “flawless deployment and integration” mean zero manual setup? | Rubric wording only; no checklist/definition. Guidance frames resources by whether/how they link to **your use case**: “Although they are correctly deployed, and functional, but there's no link of how these resources are used for your specific use case…” | “Flawless” is a holistic judgement of deployed, working, meaningfully integrated Azure resources — not an IaC/staging audit. Manual Functions deployment is a caveat to state, not automatic disqualification. |
+| Identity/RBAC/owner required? | Not in CW2 brief/rubric; CW1 design explicitly excluded identity (out-of-band access). | Absence is a **production boundary / honest limitation**, not an 80+ criterion failure. |
+| Advanced features minimum? | Brief: “Add least [at least] two advanced features … clearly identified and demonstrated working in your video.” Guidance: multiple advanced features → higher in rubric. | We have four live + integrated; strongest differentiator. |
+| Real photos required? | Brief/rubric do not require own photos; our evidence convention prefers own, otherwise licensed royalty-free real photos disclosed (no test fixture/stock claimed as client work). | 59 licensed Unsplash photos are acceptable if disclosed; own photos preferred, not required. |
+| What must the video show? | Running app full CRUD via REST APIs; backend Azure resources: Logic Apps, database(s), blob storage, CI/CD pipeline; URIs; advanced feature(s) demonstrated; differences from CW1 justified; face if possible; ≤5 min; only submission. | `VIDEO-SCRIPT.md` covers all; **absence of video is the actual 80+ blocker**. |
+
+This corrects the earlier audit’s over-strict framing: **manual Functions deployment,
+no IaC/staging/rollback, and UI-only client view are not CW2 hard requirements.**
+They remain honest production caveats — do not claim “production-grade identity/
+flawless automated infrastructure” — but they do **not** by themselves place the
+work below 80+ on Azure/Implementation.
+
 ## 2. Verdict per criterion
 
 ### Implementation 35% — **strong 70–79; 80+ arguable, not automatic**
@@ -57,19 +80,21 @@ English-only custom file picker, toast/status cleanup; responsive; docs/teach
 material. Innovation: QnA RIPS canonical verification, single Review delete
 dialog, persistent download fallback cards, no-match/related Ask UX, race fix.
 
-Deviations from “exceptional … all components expertly integrated”:
-- No authentication/RBAC/ownership; client view is **UI-only**; API is
-  capability URLs (CW1 excluded identity; Entra blocked — boundary, not hidden).
-- Demo photos (59 licensed Unsplash; 8 conference authors unresolved); not
-  client work.
-- Functions deploy manually; no staging/approval/rollback; no full IaC.
+Production caveats (after authority check — **not CW2 criterion failures**):
+- No authentication/RBAC/ownership; client view is **UI-only** (CW1 excluded
+  identity; documented; do not claim secure portal).
+- Demo photos (59 licensed Unsplash, disclosed; not client work).
+- Functions deploy manually; no staging/approval/rollback/IaC (not required by
+  brief/guidance; documented constraint, not automatic failure).
 - No server-side binary/malware validation; direct IUPS can bypass UI checks;
   no events/retention/consent/erasure/audit entity; no idempotency/outbox.
 - Scale only bounded probe (cold c6/60 = 58/60 with 2 RAI timeouts); no soak.
 
-**Position:** very strong “detailed/highly effective” 70–79 work; the breadth of
-integration + evidence + teachable docs can credibly compete for 80+, but a
-strict marker can withhold “exceptional/flawless” on the production gaps.
+**Position (revised):** this is **80+ competitive** on Implementation: complete
+lifecycle, four advanced integrations, real fixes (RIPS verification, Review
+dialog, download/contact/Ask, race), 24-check E2E + 23-check walkthrough,
+teachable docs. “Exceptional/innovative” is a subjective judgement; our honest
+position is strong 70–79 with a credible 80+ case, especially with a great video.
 
 ### Use of Azure Resources 35% — **70–79 strong; 80+ NOT fully met**
 
@@ -93,9 +118,15 @@ Not “flawless deployment”:
 - Some resources (alerts, budget, uptime) are manually configured and verified
   by read-back, not by automated provisioning tests.
 
-**Position:** broad, genuinely integrated Azure use with real causal chains and
-strong evidence — the main differentiator — but “flawless deployment” is the
-descriptor most likely to keep Azure at 70–79 rather than 80+.
+**Position (revised after authority check):** **80+ competitive.** The brief
+requires a working front-end build pipeline (auto-deploy is only a bonus — we
+achieved it) and does not require backend CI, IaC, staging or rollback. Broad,
+live, integrated resources + Key Vault/MI + 8 alerts/Logs/budget + 24-check CI
+E2E/reconciliation + honest stated constraints is a strong “masterful use”
+case. The residual risk is subjective: a marker may still read “flawless” as
+requiring smoother automated backend deployment, and alert test-email/budget
+currency remain unverified. We should demonstrate integration and state
+constraints — **not** spend the remaining time chasing IaC/staging.
 
 ### Advanced Features 20% — **70–79 → 80+ borderline; video-dependent**
 
@@ -141,23 +172,55 @@ automatic. Teacher focus on Advanced means video execution decides this band.
   CRUD/URIs, advanced, limitations, and stay structured to be “publishable”.
   Any stale run ID or overclaim hurts.
 
-## 3. Overall verdict
+## 3. Overall verdict (revised after reading Coursework 2 + Handbook + guidance)
 
-**No — the project does not currently satisfy the full highest-band standard.**
-The engineering is strong and audited: Implementation and Advanced can credibly
-argue 80+-adjacent quality; Azure is broad but not “flawless deployment”; the
-Video (10%) is absent and is the only submission. Current state is **not
-submittable**; with a clean, rehearsed 4:55 video, the calibrated estimate is
-**~78–84 (80+ plausible, not secured)**; strict markers on “flawless/masterful”
-or a rushed video → **72–79**.
+**The engineering now reads as 80+ competitive on the 90% non-video criteria;
+the one definitive blocker is the missing video (10% + sole submission).**
+Earlier “Azure 80+ not fully met because Functions manual/no IaC/staging/rollback”
+was **too strict relative to the actual brief**: automatic deployment is
+explicitly a bonus, detailed guidance accepts GitHub Actions, and IaC/staging/
+rollback/backend CI are never requested. Likewise identity/RBAC is not a CW2
+requirement (CW1 excluded it), and licensed real photos are acceptable if
+disclosed. Those are production-maturity caveats to state honestly, not rubric
+failures.
 
-**Highest-leverage remaining action is recording the video, not more code.**
-If extra time: rehearse timings twice, record 2 takes, inspect playback against
-`VIDEO-CAPTION-PLAN.md`, verify latest Actions run ID before showing it, and
-state the boundaries (no login/RBAC; client view UI-only; demo photos; manual
-backend deploy; no server-side binary validation; no retention/DR/certified
-scale; curated QnA; Review scope). Do not claim “flawless”, “secure client
-link”, “generative QnA” or “production scale”.
+Current state:
+- **Not submittable / not 80+ yet**: no video → the only submission is missing;
+  no 80+ can be awarded without it.
+- **If the planned 4:55 video is executed cleanly**: calibrated **~80–85**,
+  80+ plausible but not guaranteed; strict marker on “exceptional/flawless/
+  exemplary” or rushed delivery → **75–79**. The decisive variable is now
+  video quality + how clearly the integration/value is taught, not more code.
+- Strongest evidence to show: full CRUD via 5 native Logic Apps; 4 advanced
+  features on one asset; RIPS canonical verification; Review dialog and honest
+  boundaries; Key Vault + MI + 8 alerts/Logs/budget; GitHub Actions auto-deploy
+  + 24-check E2E + reconciliation; 59/118 baseline; UI/Ask/download contact
+  polish.
+
+### Answer to “补上 Functions 自动部署 / IaC / staging / rollback 会更好吗？”
+
+**Probably not worth it now; may add risk without moving the rubric.**
+- Not required by Coursework 2, Handbook or guidance; auto-deploy is a bonus
+  already earned on the front end. None of IaC/staging/rollback appear.
+- Backend CI is blocked by real tenant constraints (OIDC/app registration
+  refused; Kudu publish creds 401/redacted). Workarounds (self-hosted runner,
+  master-key restart hacks, package-URL tricks) are fragile/security-sensitive
+  and could destabilise a working live system before recording.
+- IaC for all resources (Logic Apps/connections/AI/Key Vault/alerts/budget/QnA
+  project) is a large rebuild with high regression risk; untested Bicep would
+  be worse than an honest manual deployment. Staging/rollback for a Linux
+  Consumption Function App/static `$web` is non-trivial and not assessed.
+- If there were weeks left and no video: **backend CI via a sanctioned
+  identity** would be the only defensible extra; IaC/staging/rollback still
+  lower priority. With the deadline and missing video, **record first**.
+- Low-risk optional extras instead: update architecture diagrams to current
+  state (docs not submitted; only helps explain); add deployment runbook
+  (already exists); show the manual deploy script + successful deployment
+  honestly in the video; do not claim “fully automated/flawless”.
+
+**Highest-value remaining work:** record 2–3 takes, hit 4:55, show every
+required element, verify latest Actions run before showing, final playback
+against `VIDEO-CAPTION-PLAN.md`, submit with AI declaration.
 
 ## 4. File-level drift fixed during this audit
 
@@ -180,6 +243,6 @@ link”, “generative QnA” or “production scale”.
 1. **Record + submit video** (+ AI declaration) before Wed 6 Jan 2027 12:00 noon.
 2. Rehearse 4:55; watch overrun; face/AI acknowledgment; captions/labels.
 3. Verify latest green Actions run ID and baseline immediately before record.
-4. Optional (not needed for 80+): real own photos, identity/RBAC, backend CI,
-   IaC/staging, server-side validation, retention/events, scale/DR — all are
-   larger scope and cannot be responsibly added before recording.
+4. Not needed for rubric/80+: backend CI, IaC, staging/rollback, identity/RBAC,
+   own photos — production extras; skip before recording (see authority check).
+   Only consider after an excellent video if time genuinely remains.
