@@ -3,10 +3,14 @@
  * GET /api/translate?text=...&to=cy
  *
  * Calls Azure AI Translator (Lab 12) from the server so the subscription key is
- * never exposed to the browser. Required app settings:
- *   TRANSLATOR_ENDPOINT  e.g. https://api.cognitive.microsofttranslator.com
- *   TRANSLATOR_KEY
- *   TRANSLATOR_REGION    optional for a regional resource
+ * never exposed to the browser. Live configuration:
+ *   TRANSLATOR_ENDPOINT  https://api.cognitive.microsofttranslator.com
+ *                        (Azure AI Translator v3 global endpoint; the
+ *                        frameharbour-translator-20261120 resource reports the
+ *                        same endpoint. The base URL is an API, not a webpage:
+ *                        GET / returns 404; POST /translate?api-version=3.0)
+ *   TRANSLATOR_KEY       Key Vault reference -> secret translator-key via MI
+ *   TRANSLATOR_REGION    eastasia (required for the regional resource/key)
  *   CORS_ORIGIN          static website origin
  */
 'use strict';

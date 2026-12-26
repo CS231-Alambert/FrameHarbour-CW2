@@ -31,8 +31,11 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
 - **Advanced #1 — JPEG Inspector**: Function `inspect` parses JPEG SOF; automatic
   after upload + manual Inspect + QnA action; persists width/height/size/type
   via UIPS; E2E 320×200 fixture; live 2400×3600.
-- **Advanced #2 — Translator**: Function → Azure AI Translator; server-side;
-  **Welsh / Irish / French / Spanish**; E2E Irish + Save; key in Key Vault/MI.
+- **Advanced #2 — Translator**: Function → Azure AI Translator v3 global endpoint
+  `https://api.cognitive.microsofttranslator.com` (resource
+  `frameharbour-translator-20261120`, region `eastasia`); server-side; **Welsh /
+  Irish / French / Spanish**; E2E Irish + Save; key in Key Vault/MI; see
+  `TRANSLATOR-SETUP.md`.
 - **Advanced #3 — Language insights**: Function → Azure AI Language
   KeyPhraseExtraction + SentimentAnalysis (parallel); UI shows chips + sentiment
   with **confidence** (`neutral · 93% confidence`); chips drive gallery search;

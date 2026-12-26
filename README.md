@@ -85,6 +85,7 @@ and the native Blob/Cosmos connector workflow design.
 - [x] **Full live walkthrough (2026-12-26)**: real Edge/CDP + real mouse/upload/download; 23 checks across gallery/select/download/upload/edit/inspect/translate/insights/QnA/contact/Review dialog/Cancel/Delete/client view/conference; 12 screenshots; temp `WALK-*` cleaned; baseline 51/8; health PASS. See `WALKTHROUGH-REPORT.md`
 - [x] **Screenshot visual review (2026-12-26)**: reviewed 12 walkthrough + mobile screenshots; fixed localized Chinese native file button → custom English `Choose JPEG files`; capped/deduped/cleared toasts; cleared stale translate/insights status copy; E2E 24 (adds picker assertion); report `VISUAL-REVIEW.md`
 - [x] **Final highest-band audit (2026-12-26)**: `FINAL-AUDIT.md`; files traversed, stale current docs refreshed; verdict: Implementation/Advanced strong, Azure 70–79 (not "flawless"), **Video absent → not yet 80+ / not submittable**; calibrated 78–84 with clean video
+- [x] **Runtime & Translator code audit (2026-12-27)**: deployed `$web` only 6 runtime objects; dev/mock/tests/example configs 404; build excludes them; live config 5 valid endpoints 0 placeholders; Functions make real Azure calls (no canned); `TRANSLATOR_ENDPOINT=https://api.cognitive.microsofttranslator.com`, region `eastasia`, Key Vault key ref; live Irish 200; see `CODE-AUDIT.md` / `TRANSLATOR-SETUP.md`
 - [ ] Real-data video recording — follow `VIDEO-RUNBOOK.md` (now 59 docs across 2 events, statuses 55/3/1, four advanced features, client view, auto-deploy + browser E2E, monitoring, cut list)
 
 ## Open in VS Code
@@ -198,6 +199,8 @@ ADVANCED-FEATURES.md       four advanced features quality dossier + 62s talk tra
 SYSTEM-REVIEW.md           end-to-end review: verified flows, findings, rubric lens, verdict
 FINAL-AUDIT.md             file traversal vs CW2 80+ rubric: verdict (not yet 80+; video absent)
 LINK-AUDIT.md              file/link/artifact audit: 0 missing local Markdown links; public URLs + CI verified
+CODE-AUDIT.md              runtime vs mock/placeholder/canned-data audit; real Function calls + Translator base
+TRANSLATOR-SETUP.md        Translator v3 global endpoint/region/Key Vault + how to present it
 WALKTHROUGH-REPORT.md      full real-browser walkthrough (23 checks) + WALKTHROUGH-LOG.txt
 VISUAL-REVIEW.md           screenshot visual/UX review + fixes (file control, toasts, stale status)
 INSIGHTS-SETUP.md          AI caption insights: flow, Azure AI Language calls, live response, limits

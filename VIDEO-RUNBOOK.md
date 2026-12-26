@@ -91,13 +91,19 @@ npm run test:health
 | 2:26–2:38 | Monitor alert rules; KQL alert; Logs; Budget | 8 alerts, one action group; Logs→KQL; budget 80/100; **do not claim test email** |
 | 2:38–2:46 | Bridge to advanced | four Azure services add value to same asset |
 | 2:46–2:56 | Open `51-aisle-lights.jpg`; inspector (Advanced #1) | width/height from Function; auto after upload; optional Inspect |
-| 2:56–3:07 | Translator → Irish (Advanced #2; E2E-tested) | server-side Function; key never in browser; optional Save |
+| 2:56–3:07 | Translator → Irish (Advanced #2; E2E-tested) | server-side Function; Azure AI Translator v3 global endpoint `https://api.cognitive.microsofttranslator.com`, region `eastasia`; key in Key Vault; optional Save. **[Optional 2s]** show Portal resource `frameharbour-translator-20261120` (TextTranslation, East Asia, endpoint) or Function config `TRANSLATOR_ENDPOINT`/`TRANSLATOR_REGION` + KV ref — **do not open the base URL as a webpage (404 expected)**; see `TRANSLATOR-SETUP.md` |
 | 3:07–3:19 | Language insights (Advanced #3; E2E-tested) | chips `golden aisle lights`, `Demo`, `dusk`; pill `Sentiment: neutral · 93% confidence`; click filter; clear |
 | 3:19–3:46 | Photo help: How do I download?; Edit caption; **Delete impact → Review delete → Review delete dialog → Cancel**; then Access → Preview client view | filled 2400×3600, 2.4 MB; meta includes `asset verified via RIPS`; action Download original; edit focus; Delete impact answer → Review delete opens dialog (photo, original Blob, 720px preview, Cosmos record, cannot be undone, Cancel/Delete permanently); click Cancel → toast `Review closed — nothing was deleted`, detail open, count 51; actions row has only one Delete; client hides mutation; read-only note; 48 photos; 20 curated pairs; context server-verified through RIPS, curated not generative. **[OPTIONAL if ahead]** client free-text read-only answer. |
 | 3:46–3:50 | Integration sentence | “Not four demos: inspector feeds metadata, insights feed search, QnA uses canonical metadata + triggers real tasks.” |
 | 3:50–4:11 | GitHub Actions latest run | build → deploy → smoke → health → E2E 24 (Inspector/Translator/insights/QnA/axe/temp CRUD) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
 | 4:11–4:38 | Camera/Access; CW1 differences + limitations | regions; browser previews; Functions/Key Vault/Log Analytics beyond CW1; added second event, statuses, client view, contact mailto; 59 licensed demo photos; no Entra/RBAC/owner; client view UI-only; backend manual; validation structural; events/retention/staging open; focused lesson + next steps |
 | 4:38–4:55 | Face close; AI acknowledgment | 5 CRUD, 4 advanced, 2 events, Key Vault, 8 alerts, limits stated; true AI use; thank you; timer ≤4:55 |
+
+## Translator API base presentation (2026-12-27)
+
+- Show **resource/Function config**, not a browser page: `frameharbour-translator-20261120` is TextTranslation, East Asia, endpoint `https://api.cognitive.microsofttranslator.com/`; Function settings `TRANSLATOR_ENDPOINT` (same), `TRANSLATOR_REGION=eastasia`, `TRANSLATOR_KEY` = Key Vault ref.
+- Base root returns 404 by design — it is the Azure AI Translator v3 global endpoint; the working route is `POST /translate?api-version=3.0&to=ga` from `functions/translate/index.js`.
+- Do not show legacy `infra/functions-runbook.md` placeholders; do not show key values. Full detail: `TRANSLATOR-SETUP.md`, `CODE-AUDIT.md`.
 
 ## 4. What to cut first if running long
 

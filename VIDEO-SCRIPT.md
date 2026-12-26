@@ -155,7 +155,7 @@ demos.** Spoken signposts use **First / Second / Third / Fourth** (not
 > saves through UIPS.” [CUT] re-running Inspect.
 
 ### 2:56–3:07 — Translator — Advanced #2 (11s)
-**[SCREEN]** Irish; **Translate**; translation appears (e.g. `Taispeántas · Soilse an aisle órga…`).
+**[SCREEN]** Irish; **Translate**; translation appears (e.g. `Taispeántas · Soilse an aisle órga…`). **[Optional if ahead]** 2s Portal `frameharbour-translator-20261120` endpoint / Function `TRANSLATOR_ENDPOINT`+`TRANSLATOR_REGION`+KV ref; never open base as a webpage.
 > “**Second, Translator:** server-side Azure AI Translator through a Function;
 > Welsh, Irish, French or Spanish; the key never reaches the browser; Save persists
 > through UIPS.” [CUT] Save.

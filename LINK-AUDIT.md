@@ -32,7 +32,7 @@ and an API base that is not a webpage.**
 | `https://frameharbour-language-20261222-6a2ad.cognitiveservices.azure.com/` | ✅ 200 (0-byte JSON) | REST API base, **blank page expected**; `POST /language/:analyze-text` works with key; no key → 401 |
 | `https://repo1.maven.org/maven2/net/sourceforge/plantuml/plantuml/1.2026.10/plantuml-1.2026.10.jar` | ✅ 200 | diagram tool |
 | `https://structurizr.com/` | ✅ 200 | external docs |
-| `https://api.cognitive.microsofttranslator.com/` | ⚠ 404 | API base, not a webpage; legacy runbook reference only |
+| `https://api.cognitive.microsofttranslator.com/` | ⚠ 404 root (expected) | **Actual Azure AI Translator v3 global endpoint** for `frameharbour-translator-20261120` (TextTranslation, eastasia); configured in `TRANSLATOR_ENDPOINT`, region `eastasia`; `/translate?api-version=3.0` works with key/region; root is not a webpage. See `TRANSLATOR-SETUP.md` / `CODE-AUDIT.md` |
 | `http://localhost:7071` | local only | dev mock server (README run-local section) |
 | `https://<function-app…>`, `https://<storage…>`, `https://<logic-app-host…>`, `https://github.com/<account…>`, `.../secrets/<name>` | placeholders | intentional docs placeholders |
 | `https://…/?event=evt-cw2-demo&view=client` | illustrative | EVIDENCE ellipsis, not a literal link |

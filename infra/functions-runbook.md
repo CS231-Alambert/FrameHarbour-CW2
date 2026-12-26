@@ -1,4 +1,6 @@
-> **Legacy note (2026-12-26):** historical function setup notes; current secrets are Key Vault refs (`translator-key`, `language-key`, `qna-key`, `rips-url`) — see `MONITORING.md` / `CW2-SUBMISSION.md`.
+> **Legacy note (2026-12-26):** Translator live config is the v3 global endpoint `https://api.cognitive.microsofttranslator.com` with region `eastasia` and Key Vault key ref — see `TRANSLATOR-SETUP.md`; placeholders below are legacy.
+>
+>  historical function setup notes; current secrets are Key Vault refs (`translator-key`, `language-key`, `qna-key`, `rips-url`) — see `MONITORING.md` / `CW2-SUBMISSION.md`.
 
 > Status (updated 2026-12-25): Function App `frameharbour-inspect-20261120` hosts **four** advanced-feature endpoints: `inspect`, `translate`, `insights`, `qna`. The CRUD Function adapter was removed in the native connector migration; see `../NATIVE-CONNECTORS.md`. Current resource group is `frameharbour-cw2-rg` (East Asia); old `frameharbour-rg`/UK South references below are historical.
 
