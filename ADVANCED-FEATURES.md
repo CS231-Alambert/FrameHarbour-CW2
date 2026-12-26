@@ -125,6 +125,27 @@ asset metadata, fallback, E2E/unit evidence, Key Vault/MI.
   `PHOTO HELP · CONTEXTUAL QNA` read as words; `Ask` button has a stable min
   width so `Asking…` does not jump.
 
+### Contact fallback — "Email the photographer" never fails silently
+
+- Root cause: plain `mailto:` links depend on an OS default mail app; machines
+  without one show no reaction at all.
+- All three contact entry points (Photo help no-match link, Access & privacy
+  `Email the photographer`, footer `Contact`) still carry a real `mailto:` href
+  (right-click/no-JS fallback) but JS intercepts click and opens a visible
+  **Contact dialog**: configured email in a selectable readonly field,
+  `Copy email address`, `Open email app` (real mailto, prefilled subject/body),
+  `Close`.
+- Photo-help no-match opens with subject `FrameHarbour photo help request` and
+  body including the typed question + photo name; Access/footer use
+  `FrameHarbour access request`.
+- Copy uses Clipboard API → legacy fallback → selects the email field and shows
+  `press Ctrl+C` guidance + toast. `Open email app` click shows visible status
+  `Opening your email app…` before the mailto attempt.
+- Closing the dialog returns to the open photo lightbox; Esc closes dialog first.
+- E2E (inside `Ask no-match UX`, count stays 20) verifies dialog opens from
+  no-match + Access button, email value, prefilled subjects, copy feedback,
+  close returns to lightbox.
+
 ### Review delete — what "Review" means
 
 There is **no content-moderation/approval workflow** in FrameHarbour. The

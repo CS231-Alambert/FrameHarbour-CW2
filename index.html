@@ -276,6 +276,33 @@
     </div>
   </div>
 
+  <!-- Contact dialog: mailto still works, but users without a mail app get a
+       visible fallback (address + copy) instead of a silent click. -->
+  <div id="contactModal" class="modal" hidden>
+    <div class="modal-shade" data-close-modal="contactModal"></div>
+    <div class="modal-card contact-modal" role="dialog" aria-modal="true" aria-labelledby="contactHeading">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">CONTACT</p>
+          <h2 id="contactHeading">Email the photographer</h2>
+        </div>
+        <button id="contactClose" class="modal-close" type="button" aria-label="Close contact dialog">×</button>
+      </div>
+      <p class="small muted mb-2">Access and help requests are handled directly by the photographer. Choose an option below.</p>
+      <div class="contact-email-row">
+        <span class="access-label">Email address</span>
+        <input id="contactEmailValue" class="form-control form-control-sm contact-email" type="text" readonly aria-label="Photographer email address">
+        <button id="copyContactEmail" class="btn btn-outline-dark btn-sm" type="button">Copy email address</button>
+      </div>
+      <p id="contactStatus" class="form-status" role="status"></p>
+      <div class="contact-actions">
+        <a id="contactMailto" class="btn btn-primary btn-sm" href="#">Open email app</a>
+        <button id="contactCloseBtn" class="btn btn-outline-dark btn-sm" type="button">Close</button>
+      </div>
+      <p class="small muted contact-hint">If “Open email app” does nothing, your device has no default mail app. Copy the address and email the photographer from your usual mail client.</p>
+    </div>
+  </div>
+
   <!-- Upload is a spacious modal workspace; the gallery stays full width. -->
   <div id="uploadModal" class="modal" hidden>
     <div class="modal-shade" data-close-modal="uploadModal"></div>

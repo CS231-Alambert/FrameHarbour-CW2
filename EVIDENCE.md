@@ -944,3 +944,16 @@ letter spacing in detail words; improve Ask; explain Review.
 - New E2E check `Review delete (safety preview)` asserts focus/attention class,
   toast, modal open, gallery still 51; PASS. There is no moderation/approval
   workflow (not implemented; not claimed).
+
+## Contact fallback fix — "Email the photographer" (2026-12-26)
+
+- Symptom: clicking `Email the photographer` after Ask no-match appeared to do nothing.
+- Cause: anchors are `mailto:` capabilities; a Windows machine with no default mail app silently ignores them. JS had no click handler for `.qna-contact`, `#contactPhotographer` or `#footerContact`.
+- Fix: keep real `mailto:` hrefs for right-click/no-JS and E2E href checks; intercept click in JS to open `#contactModal`:
+  - email address in selectable readonly input, `Copy email address`, `Open email app` (mailto prefilled), `Close`, explicit no-mail-app hint;
+  - QnA no-match link passes the typed question + photo filename into `subject=FrameHarbour photo help request&body=...`;
+  - Access button/footer use `FrameHarbour access request`; modal closes back to open lightbox; Esc closes contact first;
+  - copy: Clipboard API → legacy fallback → selects email input and tells user Ctrl+C; inline status + toast always visible (headless fallback shows explicit message, not silence);
+  - `Open email app` sets status `Opening your email app…` before navigation attempt.
+- E2E extended within `Ask no-match UX` (still 20 checks): opens dialog from `.qna-contact` and `#contactPhotographer`, checks email value + prefilled subjects, copy feedback, close button returns to lightbox; PASS live/local. Screenshot `demo-assets/contact-dialog-v2.png`.
+- No claim of server-side email sending: actual send still uses user's mail client or manual copy; access request remains out-of-band (documented).

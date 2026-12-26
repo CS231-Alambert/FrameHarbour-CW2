@@ -196,6 +196,14 @@ Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help insid
 - Verified after change: translate/insights/qna HTTP 200; QnA contextual answer
   still includes `51-aisle-lights.jpg` dimensions/size; no client-side key.
 
+## Contact dialog fallback (2026-12-26)
+
+- User reported clicking **Email the photographer** after no-match gave no reaction. Cause: `mailto:` depends on a configured OS mail app; no default → silent no-op.
+- No-match `.qna-contact` still has real `mailto:` href, but JS opens `#contactModal` (email in selectable readonly input, `Copy email address`, `Open email app` real mailto with `subject=FrameHarbour photo help request` and body with typed question + photo, `Close`).
+- Access `Email the photographer` and footer `Contact` use the same dialog (`FrameHarbour access request`); dialog closes back to the lightbox; Esc closes contact first.
+- Copy feedback: Clipboard API → fallback → selects email input with `press Ctrl+C` message + toast; copy failure in headless test is now explicit/selectable rather than silent.
+- E2E: contact dialog opens from no-match and Access; value matches; prefilled subjects; copy feedback; closes; PASS within 20 checks. Screenshot `demo-assets/contact-dialog-v2.png`.
+
 ## Server-side context verification (2026-12-26)
 
 - Client sends `id` + `eventID` alongside fileName/caption/status/width/height/size/contentType.

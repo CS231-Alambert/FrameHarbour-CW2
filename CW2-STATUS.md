@@ -328,3 +328,10 @@ SAS vs identity). Do not rewrite the core design.
 - **Detail typography**: eyebrow letter-spacing 2px → 0.6px; event-switch 0.5px; access-label 0.03em; live computed verified; v2 screenshots in `demo-assets`.
 - **Ask UX**: related questions from QnA `questions`; no-match amber notice + default answer + 3 visible suggestions + `Email the photographer` mailto; `Asking…`/duplicate guard; aria-live/aria-busy; suggestions label; placeholders; Gallery help 20 pairs; Photo help RIPS-verified note. E2E: related questions, Ask no-match, Review delete, UI language; **E2E 20 checks** (`E2E PASS — 20 checks` live/local); local suite PASS.
 - **Review delete**: safety preview only — focus/highlight Delete, toast `Review the Delete button — nothing was deleted`, no DIPS, modal open, 51 photos; new E2E pass; no moderation/approval workflow exists or is claimed.
+
+
+## Contact fallback fix (2026-12-26, later)
+
+- "Email the photographer" appeared unresponsive: plain `mailto:` depends on an OS default mail app; no mail app → silent no-op. Also no JS handler existed.
+- Kept real mailto hrefs; added `#contactModal` contact dialog for QnA no-match, Access button and footer: selectable email, Copy (Clipboard API → fallback selects field + Ctrl+C hint + status/toast), Open email app, Close; photo-help prefills typed question + photo, Access prefills access subject; closes back to lightbox; Esc closes contact first.
+- E2E within Ask no-match pass verifies dialog, email, prefilled mailto, copy feedback, close; **20 checks PASS**; screenshots `demo-assets/contact-dialog-v2.png`, `contact-dialog-copied-v2.png`.

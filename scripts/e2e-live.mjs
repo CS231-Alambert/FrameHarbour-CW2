@@ -560,7 +560,38 @@ async function run() {
   assert(noMatch.suggestions.length >= 2, 'no-match shows suggested questions, got ' + JSON.stringify(noMatch.suggestions));
   assert(/^mailto:/.test(noMatch.contact), 'no-match shows real contact link, got ' + noMatch.contact);
   assert(noMatch.actions === 0, 'no-match has no task action');
-  pass('Ask no-match UX', 'default answer + ' + noMatch.suggestions.length + ' suggestions + contact mailto');
+
+  // 4e. Clicking "Email the photographer" must give visible feedback even
+  // when the OS has no default mail app: open contact dialog + copy address.
+  await cdp.evaluate(`document.querySelector('#assetFaqAnswer .qna-contact').click()`);
+  await cdp.waitFor(`!document.querySelector('#contactModal').hidden`, 'contact dialog opens from no-match link');
+  const contactDialog = await cdp.evaluate(`({
+    email: (document.querySelector('#contactEmailValue') || {}).value || '',
+    mailto: (document.querySelector('#contactMailto') || {}).getAttribute ? document.querySelector('#contactMailto').getAttribute('href') : '',
+    heading: (document.querySelector('#contactHeading') || {}).textContent || ''
+  })`);
+  assert(contactDialog.email === cfg.contactEmail, 'contact dialog shows configured email, got ' + contactDialog.email);
+  assert(contactDialog.mailto.startsWith('mailto:' + cfg.contactEmail), 'contact dialog keeps a real mailto action, got ' + contactDialog.mailto);
+  assert(contactDialog.mailto.includes('subject=FrameHarbour%20photo%20help%20request'), 'photo-help contact prefills subject, got ' + contactDialog.mailto);
+  await cdp.evaluate(`document.querySelector('#copyContactEmail').click()`);
+  await cdp.waitFor(`document.querySelector('#contactStatus').textContent.trim().length > 0 || [...document.querySelectorAll('.fh-toast')].length > 0`, 'copy email gives visible feedback', 10000);
+  const copyFeedback = await cdp.evaluate(`({
+    status: document.querySelector('#contactStatus').textContent.trim(),
+    toasts: [...document.querySelectorAll('.fh-toast')].map(e => e.textContent)
+  })`);
+  assert(copyFeedback.status.length > 0, 'copy email shows inline feedback, got ' + JSON.stringify(copyFeedback));
+  await cdp.evaluate(`document.querySelector('#contactClose').click()`);
+  await cdp.waitFor(`document.querySelector('#contactModal').hidden`, 'contact dialog closes');
+  assert(await cdp.evaluate(`!document.querySelector('#detailModal').hidden`), 'closing contact dialog returns to the open lightbox');
+
+  // Access & privacy button uses the same dialog instead of depending on mailto.
+  await cdp.evaluate(`document.querySelector('#contactPhotographer').click()`);
+  await cdp.waitFor(`!document.querySelector('#contactModal').hidden`, 'contact dialog opens from Access button');
+  const accessMailto = await cdp.evaluate(`document.querySelector('#contactMailto').getAttribute('href')`);
+  assert(accessMailto.includes('subject=FrameHarbour%20access%20request'), 'access contact prefills access subject, got ' + accessMailto);
+  await cdp.evaluate(`document.querySelector('#contactCloseBtn').click()`);
+  await cdp.waitFor(`document.querySelector('#contactModal').hidden`, 'contact dialog closes from Close button');
+  pass('Ask no-match UX', 'default answer + ' + noMatch.suggestions.length + ' suggestions + contact dialog (copy/open) verified');
 
   const cjk = await cdp.evaluate(`(document.body.innerText.match(/[\\u4e00-\\u9fff]/g) || []).join('')`);
   assert(cjk === '', 'UI must not show Chinese prompts/log text; found: ' + cjk);

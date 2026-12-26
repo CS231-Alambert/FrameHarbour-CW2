@@ -1332,6 +1332,16 @@
         $('<a class="qna-contact"></a>')
           .attr('href', 'mailto:' + String(CFG.contactEmail).trim() + '?subject=' + encodeURIComponent('FrameHarbour help request'))
           .text('Email the photographer')
+          .on('click', function (event) {
+            // Keep the real mailto href for no-JS/right-click, but open a
+            // visible dialog first: a machine without a default mail app
+            // otherwise gives no reaction at all.
+            event.preventDefault();
+            openContactDialog({
+              subject: scope === 'asset' ? 'FrameHarbour photo help request' : 'FrameHarbour help request',
+              body: (question ? 'My question: ' + question + '\n\n' : '') + (asset ? 'Photo: ' + (asset.fileName || '') : '')
+            });
+          })
           .appendTo($contact);
         $contact.appendTo($answer);
       }
@@ -1462,6 +1472,57 @@
     }
   }
 
+  function openContactDialog(options) {
+    options = options || {};
+    var contact = String(CFG.contactEmail || '').trim();
+    if (!contact) {
+      showToast('Contact email is not configured', true);
+      return;
+    }
+    var subject = options.subject || 'FrameHarbour access request';
+    var body = options.body || '';
+    var mailto = 'mailto:' + contact + '?subject=' + encodeURIComponent(subject);
+    if (body) mailto += '&body=' + encodeURIComponent(body);
+    $('#contactEmailValue').val(contact);
+    $('#contactMailto').attr('href', mailto);
+    $('#contactStatus').text('').removeClass('error success notice');
+    openModal('contactModal');
+  }
+
+  function copyContactEmail() {
+    var contact = String(CFG.contactEmail || '').trim();
+    if (!contact) return;
+    function fallback() {
+      var area = document.createElement('textarea');
+      area.value = contact;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.left = '-9999px';
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      try { area.setSelectionRange(0, area.value.length); } catch (error) { /* noop */ }
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+      document.body.removeChild(area);
+      return ok;
+    }
+    function done(ok) {
+      var message = ok ? 'Email address copied: ' + contact : 'Could not copy automatically — the address is selected; press Ctrl+C (or long-press to copy).';
+      var field = document.getElementById('contactEmailValue');
+      if (field) {
+        try { field.focus(); field.select(); } catch (error) { /* noop */ }
+      }
+      setStatus($('#contactStatus'), message, ok ? 'success' : 'error');
+      showToast(ok ? 'Email address copied' : 'Could not copy email address', !ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(contact).then(function () { done(true); }).catch(function () { done(fallback()); });
+    } else {
+      done(fallback());
+    }
+  }
+
   // ---------------------------------------------------------------- events
   function bindEvents() {
     $('#refreshBtn').on('click', loadAssets);
@@ -1473,14 +1534,21 @@
     });
     $('#detailClose').on('click', function () { closeModal('detailModal'); });
     $('#uploadClose').on('click', function () { closeModal('uploadModal'); });
+    $('#contactClose, #contactCloseBtn').on('click', function () { closeModal('contactModal'); });
+    $('#copyContactEmail').on('click', copyContactEmail);
+    $('#contactMailto').on('click', function () {
+      setStatus($('#contactStatus'), 'Opening your email app… If nothing happens, copy the address above.', 'notice');
+    });
     $('.modal-shade').on('click', function () {
       closeModal(String($(this).attr('data-close-modal') || ''));
     });
     $(document).on('keydown', function (event) {
       if (event.key !== 'Escape') return;
+      var contactDialog = document.getElementById('contactModal');
       var detail = document.getElementById('detailModal');
       var upload = document.getElementById('uploadModal');
-      if (detail && !detail.hidden) closeModal('detailModal');
+      if (contactDialog && !contactDialog.hidden) closeModal('contactModal');
+      else if (detail && !detail.hidden) closeModal('detailModal');
       else if (upload && !upload.hidden) closeModal('uploadModal');
     });
     $el.loadMoreBtn.on('click', function () {
@@ -1588,6 +1656,14 @@
       $el.contact.attr('href', mailto).prop('hidden', false);
       $el.footerContact.attr('href', mailto);
       $el.footerContactWrap.prop('hidden', false);
+      $el.contact.on('click', function (event) {
+        event.preventDefault();
+        openContactDialog({ subject: 'FrameHarbour access request' });
+      });
+      $el.footerContact.on('click', function (event) {
+        event.preventDefault();
+        openContactDialog({ subject: 'FrameHarbour access request' });
+      });
     } else {
       // No configured contact: hide the mail action instead of showing a
       // button that only produces a configuration toast.
