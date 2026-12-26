@@ -7,6 +7,16 @@ at, what do I say, and what must never appear on screen?**
 
 ## 0a. Unified contract (fixes earlier contradictions — read this first)
 
+**Advanced presentation rule (user, 2026-12-27): do NOT make separate pages,
+slides or exhibit tabs for the four advanced features.** They are shown only in
+the **live app's single asset detail / Photo help** (Inspector auto/manual,
+Translator, Insights, QnA → actions → Review) with **Azure Portal** as the
+cloud-platform evidence (Function App's four functions, Translator resource,
+Language/Search, QnA project, RIPS). No local excerpt page; the earlier
+`dev/tmp/recording-exhibits.html` idea is deleted and must not be used. A short
+VS Code code glimpse (optional 1–2s) is only supporting explanation, not a
+"feature page".
+
 | Topic | One rule from now on |
 |---|---|
 | **Time** | **Target 4:45–4:50.** The script timing map ends at **4:55 as a ceiling**, and the absolute hard stop is **5:00**. `4:50`, `4:55 target`, `4:40–4:50` used earlier all collapse to this rule: aim 4:45–4:50; do not exceed 5:00. |

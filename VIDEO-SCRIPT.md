@@ -1,7 +1,9 @@
 # CW2 video script — FrameHarbour (4:45–4:50 target; timing map to 4:55 ceiling)
 
 **Target 4:45–4:50 · script timing map to 4:55 (ceiling) · hard stop 5:00.** Over 5:00 incurs a 10–20% mark reduction
-(`guidance/cw2-detailed-guidance.txt:118`). Only the video is submitted.
+(`guidance/cw2-detailed-guidance.txt:118`). Only the video is submitted. **All four advanced features are shown inside the
+same live asset detail/Photo help, not on separate pages/slides; Azure Portal
+shows the cloud resources as evidence; no separate advanced exhibit page.**
 
 Optimised for 80+ descriptors: **Implementation 35% + Azure Resources 35% +
 Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
