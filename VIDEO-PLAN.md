@@ -32,7 +32,7 @@ completeness alone is not a mark until it is shown and explained.
 ## Deliberately cut / optional (B-round)
 
 - Mention in Azure block: Key Vault/MI, 8 alerts/Log Analytics/budget, CI E2E
-  23 checks + reconciliation; backend manual host-first deploy in reflection.
+  24 checks + reconciliation; backend manual host-first deploy in reflection.
 - Optional one clause: axe WCAG A/AA, load probe cold finding, uptime.
 - **Do not** spend screen time on: uptime workflow, alert test-notification error,
   budget currency, individual 8 alerts, cold-load details, server binary
@@ -77,3 +77,4 @@ completeness alone is not a mark until it is shown and explained.
   budget currency unverified; KQL is Function error logs not strict 5xx-only.
 - Bounded read probe only: warm c3/36 36/36; cold c6/60 58/60 with 2 RAI timeouts;
   not capacity-certified for 3,000 assets/120 clients.
+

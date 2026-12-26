@@ -44,7 +44,7 @@ for the 62-second Advanced block in `VIDEO-SCRIPT.md` and the answer to
 | Language insights | caption → `["golden aisle lights","Demo","dusk"]`, sentiment neutral | E2E chips; live runtime; `insights.test` |
 | QnA | 20 pairs, confidence 1.0; `51-aisle-lights` answer 2400×3600, 2.4 MB; forged context → canonical RIPS; meta `asset verified via RIPS`; related questions; no-match suggestions + contact; actions; client read-only | E2E contextual QnA + forged-context rejection + Review delete + Ask no-match UX + client gating; `qna.test` incl. server-verification mock; runtime deployment |
 
-E2E is currently **23 checks** (`E2E PASS — 23 checks`); it covers all four
+E2E is currently **24 checks** (`E2E PASS — 24 checks`); it covers all four
 advanced features at the UI/API boundary, plus axe (0 WCAG A/AA), Ask related /
 no-match / contact UX, Review delete safety, UI-language hygiene, temp CRUD
 cleanup and browser hygiene. Local tests now include `tests/ui-language.test.mjs`.
@@ -148,26 +148,37 @@ asset metadata, fallback, E2E/unit evidence, Key Vault/MI.
 
 ### Review delete — what "Review" means
 
-There is **no content-moderation/approval workflow** in FrameHarbour. The
-"Review" control is a **first-class `Review delete` button beside Delete** in
-the detail actions (admin only), and the same safety action **`Review delete`**
-on the QnA `Delete impact` / "What happens if I delete this photo?" answer:
+There is **no content-moderation/approval workflow** in FrameHarbour. "Review"
+is now a single, conventional **review-before-delete step** — not a second
+Delete button:
 
-1. User clicks **`Review delete`** beside Delete, or asks via the Delete impact chip/free text.
-2. QnA returns the consequence (original Blob + 720px preview + Cosmos document,
-   cannot be undone, never auto-deletes) and offers **`Review delete`**.
-3. Clicking it scrolls to and focuses the **Delete** button, highlights it for
-   2.6s, and shows toast `Review the Delete button — nothing was deleted`.
-4. **No DIPS/API call is made**; the lightbox stays open and the gallery count
-   remains 51. Only a deliberate click on Delete → confirm performs DIPS delete.
-5. Client view suppresses the direct button and the QnA action (UI-only presentation boundary).
-6. E2E asserts focus/highlight, toast, modal open, count unchanged; unit guards
-   and action mapping remain. It is not an undo/recycle-bin feature.
-7. **Video:** now in the main Advanced #4 block (3:19–3:46) — the `Review delete`
-   button is visible beside Delete in the detail actions, and `Delete impact →
-   Review delete` highlights Delete with the “nothing deleted until click +
-   confirm” line; not just optional; runbook/E2E aligned.
+1. The detail actions row has **one** `Delete` button. Clicking it, **or** the
+   QnA `Delete impact` answer's `Review delete` action, opens the **Review
+   delete** dialog (`#deleteModal`).
+2. The dialog names the photo and metadata, lists exactly what is removed
+   (original JPEG Blob, 720px preview Blob, Cosmos metadata record), and warns
+   **This cannot be undone — no undo or recycle bin**.
+3. Dialog actions: **Cancel** and **Delete permanently**. Cancel / × / Esc /
+   shade closes the dialog and shows toast `Review closed — nothing was
+   deleted`; the detail lightbox remains open and count stays 51.
+4. **Only `Delete permanently` calls DIPS**; it shows `Deleting…`, closes both
+   dialogs on success, toasts `Asset deleted`, and refreshes the gallery. Error
+   stays inline in the dialog with the button re-enabled.
+5. No native `window.confirm` anymore (the review dialog replaces it); it is a
+   custom accessible modal with focus trap/inert background.
+6. Client view hides the Delete button and QnA mutating actions; dialog stays
+   closed.
+7. E2E (`Review delete (review dialog)`) asserts single Delete entry, impact
+   text, Cancel/no-delete, QnA action opens same dialog, and temp delete works
+   through the dialog; `accessibility Review delete dialog` = 0 WCAG A/AA.
+   It is not an approval/undo/recycle-bin feature.
+8. **Video:** main Advanced #4 (3:19–3:46) shows `Delete impact → Review delete
+   → dialog → Cancel`; spoken line: "nothing is deleted until Delete
+   permanently."
 
+**Superseded:** an earlier experiment added a separate `Review delete` button
+beside Delete; two Delete-labelled controls confused first-time users, so the
+button was removed in favour of this single-entry review dialog.
 
 ## 8. Download feedback & question-chip clarity (2026-12-26)
 
@@ -194,7 +205,7 @@ Diagnosis:
 4. Real-mouse CDP verification: `Page.downloadWillBegin` +
    `downloadProgress completed`; file `51-aisle-lights.jpg` saved at
    **2,508,008 bytes**; card visible with manual blob link. E2E adds
-   `Download original feedback` check → **23 checks**; card/links/dismiss
+   `Download original feedback` check → **24 checks**; card/links/dismiss
    verified. Screenshot `demo-assets/download-card-v1.png`.
 
 Limits: browser download policy can still block automatic downloads (multiple
@@ -205,11 +216,11 @@ JS cannot know whether the OS saved the file — the card reports fetched bytes 
 
 ## 9. Post-review polish (2026-12-26, later)
 
-- **Review delete is now first-class:** `#reviewDeleteBtn` sits beside Delete in
-  the detail actions (admin only), wired to the same `focusDeleteButton` safety
-  action as the QnA `Review delete`; E2E verifies both the direct button and the
-  QnA path, and that the button is hidden in client view.
-- **Modal layers:** background `main`/`site-header`/`site-footer` become `inert`
+- **Review delete UX corrected:** the duplicate `#reviewDeleteBtn` beside Delete was
+  removed; there is one Delete button, which opens the Review delete dialog (and
+  the QnA `Review delete` action opens the same dialog). E2E verifies dialog,
+  Cancel, QnA path, single entry and client hiding.
+- **Modal layers:** background `main`/`.site-header`/`.site-footer` become `inert`
   while any modal is open; lower modals become inert when a contact dialog is
   on top; focus is restored on close. E2E asserts inert + focus wrap; axe scan
   added for the detail modal (0 WCAG A/AA violations).
@@ -218,4 +229,20 @@ JS cannot know whether the OS saved the file — the card reports fetched bytes 
 - **Mobile navigation:** at ≤860px the header wraps and `Gallery / Upload /
   Access / Help` is visible as a row (previously hidden); 390px check shows no
   horizontal overflow. Screenshot `review-mobile-main-v2.png`.
-- E2E now **23 checks**; review report updated.
+- E2E now **24 checks**; review report updated.
+
+
+### Review delete dialog correction (2026-12-26, later)
+
+User feedback: two Delete-labelled controls (`Review delete` + `Delete`) on the
+detail page were confusing. Fixed by removing the extra button and making
+**Review delete** a proper dialog step:
+
+- Detail actions: `Save · Inspect image · Delete` (only one Delete).
+- `Delete` or QnA `Review delete` → `#deleteModal`: file/meta, impact list,
+  irreversibility warning, `Cancel`, `Delete permanently`.
+- Only `Delete permanently` calls DIPS; Cancel/×/Esc/shade keeps photo; toast
+  `Review closed — nothing was deleted`.
+- No native `window.confirm`; focus/inert handling inherited from modal layers;
+  axe `Review delete dialog` 0 violations; E2E **24 checks**; screenshot
+  `demo-assets/review-delete-dialog-v1.png`.

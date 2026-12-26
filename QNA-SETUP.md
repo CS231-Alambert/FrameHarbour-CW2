@@ -202,13 +202,13 @@ Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help insid
 - No-match `.qna-contact` still has real `mailto:` href, but JS opens `#contactModal` (email in selectable readonly input, `Copy email address`, `Open email app` real mailto with `subject=FrameHarbour photo help request` and body with typed question + photo, `Close`).
 - Access `Email the photographer` and footer `Contact` use the same dialog (`FrameHarbour access request`); dialog closes back to the lightbox; Esc closes contact first.
 - Copy feedback: Clipboard API → fallback → selects email input with `press Ctrl+C` message + toast; copy failure in headless test is now explicit/selectable rather than silent.
-- E2E: contact dialog opens from no-match and Access; value matches; prefilled subjects; copy feedback; closes; PASS within 23 checks. Screenshot `demo-assets/contact-dialog-v2.png`.
+- E2E: contact dialog opens from no-match and Access; value matches; prefilled subjects; copy feedback; closes; PASS within 24 checks. Screenshot `demo-assets/contact-dialog-v2.png`.
 
 ## First-class Review delete + post-review polish (2026-12-26)
 
-- Admin detail actions now show **Review delete** beside Delete; it calls the same safety action as QnA `Review delete` (highlights/focuses Delete, toast nothing deleted, no DIPS). Client view hides both the button and QnA mutating actions. E2E tests direct button + QnA path.
+- Review delete is now a single-entry dialog: detail actions have only `Delete`; clicking it **or** QnA `Review delete` opens `Review delete` dialog (file/meta, impact list, cannot be undone, Cancel / Delete permanently). Cancel keeps the photo; only Delete permanently calls DIPS. Client view hides Delete and QnA mutating actions. E2E tests dialog + Cancel + QnA path + temp delete; axe 0.
 - Modal background is inert while open; focus trap for top modal; axe scan for detail modal; insights now shows `neutral · 93% confidence`; mobile nav visible at ≤860px.
-- E2E **23 checks**; see `SYSTEM-REVIEW.md` for findings.
+- E2E **24 checks**; see `SYSTEM-REVIEW.md` for findings. (Earlier duplicate `Review delete` button beside Delete removed after user feedback.)
 
 ## Server-side context verification (2026-12-26)
 
@@ -225,7 +225,7 @@ Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help insid
 - No-match: amber status, default answer, up to 3 visible suggested questions, and `Email the photographer` mailto; no task action; old answer cleared on error.
 - `Asking…` disabled button, duplicate-submit guard, `aria-live` answer regions, `aria-busy`, input focus on empty submit; suggestions label; placeholders.
 - Gallery help says 20 pairs; Photo help explains RIPS-verified metadata.
-- E2E 23 checks includes Ask no-match (suggestions + contact), Review delete safety, UI-language hygiene; local `ui-language.test.mjs` scans runtime UI/Function copy/FAQ/logs for CJK.
+- E2E 24 checks includes Ask no-match (suggestions + contact), Review delete safety, UI-language hygiene; local `ui-language.test.mjs` scans runtime UI/Function copy/FAQ/logs for CJK.
 - Languages now **Welsh (cy), Irish (ga), French (fr), Spanish (es)**; FAQ pairs 4/17 updated to match, QnA authoring patched and production redeployed; project remains **20 pairs, IDs 1–20** (duplicate IDs 21/22 created during a failed authoring attempt were deleted; verified count 20).
 - E2E Translator now runs Irish; live values: `Taispeántas · Soilse an aisle órga ag lonrú ag luí na gréine`.
 

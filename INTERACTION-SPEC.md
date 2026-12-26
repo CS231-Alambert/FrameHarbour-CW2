@@ -132,7 +132,7 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 - Gallery thumbnails use `loading="lazy"` + `decoding="async"`; cover stays
   eager.
 - Access has `Copy client link` (admin only): copies `origin + pathname + ?event=<current>&view=client` (no asset hash), toast `Client gallery link copied`; falls back to explicit error toast `Could not copy client link — copy the address bar URL` if clipboard unavailable (headless Linux CI); `Preview client view` opens same event `?event=…&view=client`.
-- Edge/CDP + **CI Chrome E2E**: counts/labels correct; lazy attrs; Draft 2, Archived 1; All 51; search rings 3; event switch; clipboard on Windows asserts exact URL, CI Linux verifies explicit fallback + preview href; E2E 23 checks PASS. Screenshots updated: `../demo-assets/gallery-preview.png`, `conference-preview.png`, `client-view-preview.png`.
+- Edge/CDP + **CI Chrome E2E**: counts/labels correct; lazy attrs; Draft 2, Archived 1; All 51; search rings 3; event switch; clipboard on Windows asserts exact URL, CI Linux verifies explicit fallback + preview href; E2E 24 checks PASS. Screenshots updated: `../demo-assets/gallery-preview.png`, `conference-preview.png`, `client-view-preview.png`.
 
 ## F6. Client view / photographer view (presentation mode, 2026-12-26)
 
@@ -203,7 +203,7 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 
 ## Post-review polish (2026-12-26)
 
-- **Review delete** is a first-class admin button beside Delete (`#reviewDeleteBtn`) and the QnA safety action; both call `focusDeleteButton` (scroll/focus/highlight Delete, toast `nothing was deleted`, no DIPS). Hidden in client view. E2E tests both.
+- **Review delete** is a single-entry dialog: the only `Delete` button and QnA `Review delete` both open `#deleteModal` (photo/meta, impact list, cannot be undone, Cancel / Delete permanently). Cancel/×/Esc keeps the photo; only Delete permanently calls DIPS; no native confirm. Hidden in client view. E2E tests dialog + Cancel + QnA + temp delete.
 - **Modal layers:** topmost modal traps Tab/Shift+Tab; background main/header/footer + lower modals are `inert`; focus restored on close; Esc closes contact first. E2E checks; axe includes detail modal.
 - **AI insights:** pill displays `Sentiment: neutral · 93% confidence` from Azure `confidenceScores`.
 - **Mobile nav:** ≤860px header wraps to show Gallery/Upload/Access/Help; 390px no horizontal overflow.

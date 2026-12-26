@@ -12,7 +12,7 @@ mobile layout, tests/CI and documentation claims.
 - Ran live **cloud health** (read-only) — PASS.
 - Ran **local test suite** (`npm run test:local`, includes UI-language audit,
   unit mocks, smoke) — PASS.
-- Ran **live Chrome-CDP E2E** — `E2E PASS — 23 checks` (after this review's
+- Ran **live Chrome-CDP E2E** — `E2E PASS — 24 checks` (after this review's
   focus-trap fix; was 21 before).
 - Real-mouse CDP download test: `Page.downloadWillBegin` + progress completed;
   `51-aisle-lights.jpg` saved at 2,508,008 B.
@@ -37,10 +37,10 @@ mobile layout, tests/CI and documentation claims.
 | Language insights | live 200; key phrases `golden aisle lights`, `Demo`, `dusk`; UI `neutral · 93% confidence`; E2E |
 | Custom QnA + RIPS verification | forged context ignored; canonical context; 20 curated pairs; E2E direct forged test + contextual actions |
 | Ask UX | related questions, no-match suggestions + contact, loading/guard, aria-live; E2E; axe 0 violations |
-| Review delete | first-class `Review delete` button beside Delete + QnA action; focus/highlight Delete; toast `nothing was deleted`; no DIPS; modal open; 51 photos; hidden in client view; E2E; in main video script |
+| Review delete | single `Delete` button + QnA `Review delete` both open **Review delete dialog** (photo/meta, impact list, cannot be undone, Cancel / Delete permanently); only Delete permanently calls DIPS; Cancel keeps 51; axe dialog 0; E2E; in main video script |
 | Contact fallback | dialog from no-match/Access/footer; selectable email; copy feedback + fallback; mailto prefilled; E2E |
-| Download feedback | persistent card with streamed bytes/done state/manual blob link; real file saved; E2E 23 |
-| Accessibility | CI axe admin/detail/client 0 WCAG A/AA; manual extra states 0; focus trap + inert background; 23 checks |
+| Download feedback | persistent card with streamed bytes/done state/manual blob link; real file saved; E2E 24 |
+| Accessibility | CI axe admin/detail/client 0 WCAG A/AA; manual extra states 0; focus trap + inert background; 24 checks |
 | Security of AI keys | 4 Key Vault refs via MI (`translator-key`, `language-key`, `qna-key`, `rips-url`); no raw keys in browser |
 | Observability/budget | Log Analytics/KQL, 8 alerts, budget, uptime workflow, CI reconciliation — configured/verified where possible; test email blocked, currency unverified |
 | No Chinese UI/log copy | runtime audit test + E2E body check; only planning docs/chat are Chinese |
@@ -56,10 +56,11 @@ mobile layout, tests/CI and documentation claims.
      captions/labels per `VIDEO-CAPTION-PLAN.md`.
 2. **Review was only optional in the previous video plan.** The system exposed
    it only as a QnA action under `Delete impact`.
-   - **Fixed in plan + UI:** main Advanced #4 now shows the first-class `Review
-     delete` button beside Delete and `Delete impact → Review delete` at
-     3:19–3:46, with the "nothing is deleted until click + confirm" line;
-     runbook/caption plan aligned.
+   - **Fixed in plan + UI (then refined):** main Advanced #4 shows `Delete impact →
+     Review delete → Review delete dialog → Cancel` at 3:19–3:46. A duplicate
+     `Review delete` button beside Delete was removed after user feedback; the
+     single Delete button and QnA action both open the same review dialog. Only
+     `Delete permanently` calls DIPS.
 
 ### P1 — known product boundaries (documented, not hidden; do not overclaim)
 
@@ -115,10 +116,12 @@ mobile layout, tests/CI and documentation claims.
     grid `Save` / `Download selected`, with support for manual fallback.
     JS cannot confirm whether the OS saved the file; card reports fetched bytes
     and "Download triggered", not fake "Saved".
-14. **Resolved — Review discoverability.** Added a first-class **`Review delete`**
-    button beside Delete in the detail actions (admin only), using the same
-    `focusDeleteButton` safety action as the QnA `Review delete`. Client view
-    hides it; E2E tests both paths; video shows it. Still not moderation/
+14. **Resolved — Review discoverability & clarity.** First added a second
+    `Review delete` button beside Delete, but user review correctly flagged two
+    Delete-labelled controls as confusing. **Replaced** with a single `Delete`
+    button that opens a `Review delete` confirmation dialog; QnA `Review delete`
+    opens the same dialog. Cancel keeps the photo; only `Delete permanently`
+    calls DIPS. Client view hides Delete. E2E/axe/video updated. Not moderation/
     approval/undo; scope unchanged.
 15. **Resolved (low) — mobile nav.** At ≤860 px the header now wraps and shows
     Gallery/Upload/Access/Help as a row; 390 px check: no horizontal overflow;
@@ -131,7 +134,7 @@ mobile layout, tests/CI and documentation claims.
     manual-only. Not a blocker.
 17. **Open (low) — docs drift.** Some current docs still cite older CI run IDs
     or historical check counts (EVIDENCE is chronological, by design). Current
-    counts updated to 23 checks; video CI slide should show the latest actual
+    counts updated to 24 checks; video CI slide should show the latest actual
     green run at record time (verify in GitHub Actions before recording).
 18. **Open (low) — `aria-live` scope of download cards.** Each card has
     `role=status` + `aria-live`; multiple cards could announce repeatedly. Not
@@ -157,17 +160,17 @@ mobile layout, tests/CI and documentation claims.
 
 | Criterion | Review judgement |
 |---|---|
-| **Implementation 35%** | Strong core: native 5 Logic Apps, ETag/If-Match/412, allowlists, compensation, multi-event, statuses, client gating, real actions, 23-check E2E. Deductions for no identity, demo data, manual backend deploy, upload validation gap if judged as production system. |
+| **Implementation 35%** | Strong core: native 5 Logic Apps, ETag/If-Match/412, allowlists, compensation, multi-event, statuses, client gating, real actions, 24-check E2E. Deductions for no identity, demo data, manual backend deploy, upload validation gap if judged as production system. |
 | **Azure 35%** | Strong composition: Blob/Cosmos/Logic Apps/Functions/Translator/Language/Search/Key Vault/MI/Log Analytics/alerts/budget/GitHub Actions; 4 KV refs, MI verified; no staging/DR/availability test; budget currency unverified; alert email untested. |
 | **Advanced 20%** | Differentiated: four features on one asset, Inspector auto loop, Translator server-side, Insights clickable search, QnA RIPS-verified canonical metadata + task actions + client gating; Review delete safety; E2E all four + forged context; honest curated/non-generative boundary. |
-| **Video 10%** | **Not recorded — critical.** Script now 4:55/740 words; Advanced 62s labeled #1–#4 + Review delete; 23-check E2E line; captions/labels plan; must rehearse and hit ≤5:00 with face + AI acknowledgment. |
+| **Video 10%** | **Not recorded — critical.** Script now 4:55/740 words; Advanced 62s labeled #1–#4 + Review delete; 24-check E2E line; captions/labels plan; must rehearse and hit ≤5:00 with face + AI acknowledgment. |
 
 ## 5. Verdict
 
 **Systemically: CW2-complete, functionally verified, advanced features genuinely
-integrated and honestly bounded.** The strongest evidence is the live 23-check
+integrated and honestly bounded.** The strongest evidence is the live 24-check
 E2E (Inspector auto, Translator, insights, QnA RIPS verification/forgery,
-Review delete, Ask no-match/contact, download feedback, axe, temp CRUD) plus
+Review delete dialog, Ask no-match/contact, download feedback, axe, temp CRUD) plus
 the real-mouse download check and 0-violation axe scans on detail/QnA/contact.
 
 **The biggest risk is not a feature bug anymore — it is the missing video.**
@@ -175,3 +178,15 @@ Second is any overclaim in the video/report: no login/roles/secure client link,
 no generative QnA, no malware validation, no certified scale, demo photos
 disclosed. If the video follows the runbook and keeps the stated boundaries,
 this is a strong submission; no further feature work should precede recording.
+
+
+## 6. Follow-up after user review (2026-12-26, later)
+
+- User flagged two Delete-labelled controls (`Review delete` + `Delete`) on the
+  detail page as unfamiliar. **Fixed:** removed `#reviewDeleteBtn`; single
+  `Delete` opens `#deleteModal` "Review delete" (file/meta, impact list,
+  cannot be undone, Cancel / Delete permanently); QnA `Review delete` opens the
+  same dialog. Cancel/×/Esc keeps the photo and toasts `Review closed — nothing
+  was deleted`; only Delete permanently calls DIPS. Native `window.confirm`
+  removed. E2E **24 checks** (Review dialog + axe + Cancel + temp delete via
+  dialog); screenshot `review-delete-dialog-v1.png`.

@@ -950,23 +950,42 @@
     });
   }
 
-  function removeAsset() {
+  function openDeleteReview() {
     if (!state.activeId) return;
-    if (!window.confirm('Delete this asset and its Blob object? This cannot be undone.')) return;
+    var asset = activeAsset();
+    if (!asset) return;
+    $('#deleteReviewName').text(asset.fileName || asset.id || 'this photo');
+    var meta = [];
+    if (Number(asset.width) > 0 && Number(asset.height) > 0) meta.push(asset.width + '×' + asset.height + ' px');
+    if (Number(asset.sizeBytes) > 0) meta.push(formatBytes(asset.sizeBytes));
+    if (asset.status) meta.push(String(asset.status));
+    $('#deleteReviewMeta').text(meta.join(' · '));
+    $('#confirmDeleteBtn').prop('disabled', false).text('Delete permanently');
+    setStatus($('#deleteReviewStatus'), '');
+    openModal('deleteModal');
+  }
+
+  function cancelDeleteReview() {
+    closeModal('deleteModal');
+    showToast('Review closed — nothing was deleted');
+  }
+
+  function confirmDeleteAsset() {
     var id = state.activeId;
-    $el.deleteAssetBtn.prop('disabled', true);
-    setStatus($el.detailStatus, 'Deleting…');
+    if (!id) { closeModal('deleteModal'); return; }
+    $('#confirmDeleteBtn').prop('disabled', true).text('Deleting…');
+    setStatus($('#deleteReviewStatus'), 'Deleting original, preview and metadata…');
     deleteAsset(id).then(function () {
       state.selectedIds.delete(id);
-      setStatus($el.detailStatus, 'Deleted.', 'success');
+      closeModal('deleteModal');
       closeModal('detailModal');
       showToast('Asset deleted');
       loadAssets();
     }).catch(function (error) {
-      setStatus($el.detailStatus, error.message, 'error');
+      setStatus($('#deleteReviewStatus'), 'Delete failed: ' + error.message, 'error');
       showToast(error.message, true);
     }).finally(function () {
-      $el.deleteAssetBtn.prop('disabled', false);
+      $('#confirmDeleteBtn').prop('disabled', false).text('Delete permanently');
     });
   }
 
@@ -1279,16 +1298,6 @@
     } catch (error) { /* noop */ }
   }
 
-  function focusDeleteButton() {
-    var button = document.getElementById('deleteAssetBtn');
-    if (!button) return;
-    if (button.scrollIntoView) button.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    button.classList.add('attention');
-    try { button.focus(); } catch (error) { /* noop */ }
-    setTimeout(function () { button.classList.remove('attention'); }, 2600);
-    showToast('Review the Delete button — nothing was deleted');
-  }
-
   function leaveModalAndGo(id) {
     var detail = document.getElementById('detailModal');
     if (detail && !detail.hidden) closeModal('detailModal');
@@ -1341,7 +1350,7 @@
           return { label: 'Inspect image now', run: function () { inspectAsset(); } };
         case 19:
         case 6:
-          return { label: 'Review delete', run: focusDeleteButton };
+          return { label: 'Review delete', run: openDeleteReview };
         case 5:
           return { label: 'Analyze caption now', run: function () { analyzeCaption(); } };
         case 2:
@@ -1638,7 +1647,8 @@
     });
     $('#detailClose').on('click', function () { closeModal('detailModal'); });
     $('#uploadClose').on('click', function () { closeModal('uploadModal'); });
-    $('#reviewDeleteBtn').on('click', focusDeleteButton);
+    $('#cancelDeleteBtn, #deleteReviewClose').on('click', cancelDeleteReview);
+    $('#confirmDeleteBtn').on('click', confirmDeleteAsset);
     $('#contactClose, #contactCloseBtn').on('click', function () { closeModal('contactModal'); });
     $('#copyContactEmail').on('click', copyContactEmail);
     $('#contactMailto').on('click', function () {
@@ -1675,9 +1685,11 @@
       }
       if (event.key !== 'Escape') return;
       var contactDialog = document.getElementById('contactModal');
+      var deleteDialog = document.getElementById('deleteModal');
       var detail = document.getElementById('detailModal');
       var upload = document.getElementById('uploadModal');
       if (contactDialog && !contactDialog.hidden) closeModal('contactModal');
+      else if (deleteDialog && !deleteDialog.hidden) closeModal('deleteModal');
       else if (detail && !detail.hidden) closeModal('detailModal');
       else if (upload && !upload.hidden) closeModal('uploadModal');
     });
@@ -1755,7 +1767,7 @@
       if (files.length) uploadFiles(files);
     });
     $el.saveAssetBtn.on('click', saveAsset);
-    $el.deleteAssetBtn.on('click', removeAsset);
+    $el.deleteAssetBtn.on('click', openDeleteReview);
     $el.translateBtn.on('click', translateCaption);
     $el.insightsBtn.on('click', analyzeCaption);
     $el.insightsResult.on('click', '.insight-chip', function () {

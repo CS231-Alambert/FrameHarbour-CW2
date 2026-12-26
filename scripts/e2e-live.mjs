@@ -566,31 +566,47 @@ async function run() {
   await cdp.waitFor(`document.activeElement && document.activeElement.id === 'editCaption'`, 'Edit caption action focuses the field');
   pass('contextual Photo help + action', detail.name + '; download answer filled; Edit caption focuses field');
 
-  // 4c. Review delete is a safety preview only: highlight/focus Delete, never call DIPS.
-  // First the first-class Review delete button beside Delete; then the QnA action.
-  await cdp.evaluate(`document.querySelector('#reviewDeleteBtn').click()`);
-  await cdp.waitFor(`document.activeElement && document.activeElement.id === 'deleteAssetBtn' && document.querySelector('#deleteAssetBtn').classList.contains('attention')`, 'direct Review delete highlights Delete');
-  const directReview = await cdp.evaluate(`({
-    modalOpen: !document.querySelector('#detailModal').hidden,
+  // 4c. Single Delete entry: Delete (or QnA Review delete) opens the Review
+  // delete dialog; only "Delete permanently" calls DIPS.
+  const detailActionLabels = await cdp.evaluate(`[...document.querySelectorAll('#detailModal .detail-actions button')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.textContent.trim())`);
+  assert(JSON.stringify(detailActionLabels) === JSON.stringify(['Save', 'Inspect image', 'Delete']), 'single Delete entry in detail actions, got ' + JSON.stringify(detailActionLabels));
+  await cdp.evaluate(`document.querySelector('#deleteAssetBtn').click()`);
+  await cdp.waitFor(`!document.querySelector('#deleteModal').hidden && document.querySelector('#deleteReviewName').textContent.includes('51-aisle-lights.jpg')`, 'Delete opens Review delete dialog');
+  const reviewDialog = await cdp.evaluate(`({
+    heading: document.querySelector('#deleteReviewHeading').textContent,
+    name: document.querySelector('#deleteReviewName').textContent,
+    meta: document.querySelector('#deleteReviewMeta').textContent,
+    text: document.querySelector('#deleteModal').textContent.replace(/\\s+/g, ' ').trim(),
+    actions: [...document.querySelectorAll('#deleteModal .delete-review-actions button')].map(b => b.textContent.trim()),
+    detailOpen: !document.querySelector('#detailModal').hidden,
+    counts: document.querySelector('#eventCounts').textContent
+  })`);
+  assert(reviewDialog.heading === 'Review delete', 'review dialog heading, got ' + reviewDialog.heading);
+  assert(reviewDialog.name.includes('51-aisle-lights.jpg'), 'review dialog names the photo');
+  assert(/original JPEG Blob/i.test(reviewDialog.text) && /720-pixel preview/i.test(reviewDialog.text) && /Cosmos DB metadata/i.test(reviewDialog.text) && /cannot be undone/i.test(reviewDialog.text), 'review dialog lists impact + irreversibility');
+  assert(JSON.stringify(reviewDialog.actions) === JSON.stringify(['Cancel', 'Delete permanently']), 'review dialog actions, got ' + JSON.stringify(reviewDialog.actions));
+  assert(reviewDialog.detailOpen && reviewDialog.counts.includes('51 photos'), 'opening review does not delete or close the lightbox');
+  await a11yScan('Review delete dialog');
+  await cdp.evaluate(`document.querySelector('#cancelDeleteBtn').click()`);
+  await cdp.waitFor(`document.querySelector('#deleteModal').hidden && !document.querySelector('#detailModal').hidden`, 'Cancel closes review, lightbox remains');
+  const cancelReview = await cdp.evaluate(`({
     counts: document.querySelector('#eventCounts').textContent,
     toast: [...document.querySelectorAll('.fh-toast')].map(e => e.textContent).join(' | ')
   })`);
-  assert(directReview.modalOpen && directReview.counts.includes('51 photos'), 'direct Review delete must not delete or close the lightbox');
-  assert(directReview.toast.includes('nothing was deleted'), 'direct Review delete toast states nothing was deleted, got ' + directReview.toast);
+  assert(cancelReview.counts.includes('51 photos'), 'Cancel does not delete');
+  assert(cancelReview.toast.includes('nothing was deleted'), 'Cancel toast states nothing was deleted, got ' + cancelReview.toast);
+
   await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="What happens if I delete this photo?"]').click()`);
   await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelector('#assetFaqAnswer').textContent.includes('Review delete')`, 'delete-impact answer', 45000);
   const reviewActions = await cdp.evaluate(`[...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent)`);
   assert(JSON.stringify(reviewActions) === JSON.stringify(['Review delete']), 'delete-impact offers Review delete only, got ' + JSON.stringify(reviewActions));
   await cdp.evaluate(`document.querySelector('#assetFaqAnswer .qna-actions button').click()`);
-  await cdp.waitFor(`document.activeElement && document.activeElement.id === 'deleteAssetBtn' && document.querySelector('#deleteAssetBtn').classList.contains('attention')`, 'Review delete focuses/highlights Delete');
-  const reviewState = await cdp.evaluate(`({
-    modalOpen: !document.querySelector('#detailModal').hidden,
-    counts: document.querySelector('#eventCounts').textContent,
-    toast: [...document.querySelectorAll('.fh-toast')].map(e => e.textContent).join(' | ')
-  })`);
-  assert(reviewState.modalOpen && reviewState.counts.includes('51 photos'), 'Review delete must not delete or close the lightbox');
-  assert(reviewState.toast.includes('nothing was deleted'), 'Review delete toast states nothing was deleted, got ' + reviewState.toast);
-  pass('Review delete (safety preview)', 'direct button + QnA action focus/highlight Delete; no DIPS; gallery still 51');
+  await cdp.waitFor(`!document.querySelector('#deleteModal').hidden && document.querySelector('#deleteReviewName').textContent.includes('51-aisle-lights.jpg')`, 'QnA Review delete opens same dialog');
+  await cdp.evaluate(`document.querySelector('#cancelDeleteBtn').click()`);
+  await cdp.waitFor(`document.querySelector('#deleteModal').hidden && !document.querySelector('#detailModal').hidden`, 'QnA review cancel returns to lightbox');
+  const qnaReviewState = await cdp.evaluate(`({ counts: document.querySelector('#eventCounts').textContent, detailOpen: !document.querySelector('#detailModal').hidden })`);
+  assert(qnaReviewState.detailOpen && qnaReviewState.counts.includes('51 photos'), 'QnA Review delete cancel does not delete');
+  pass('Review delete (review dialog)', 'single Delete + QnA action open Review dialog; Cancel keeps 51; only Delete permanently calls DIPS');
 
   // 4d. Ask no-match UX: explicit fallback, suggested questions and real contact link.
   await cdp.evaluate(`(() => { const q = document.querySelector('#assetFaqQuestion'); q.value = 'What is the weather today?'; q.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#assetFaqForm').requestSubmit(); })()`);
@@ -681,13 +697,14 @@ async function run() {
     clientFile: document.querySelector('#clientFileName').textContent,
     clientCaption: document.querySelector('#clientCaption').textContent,
     clientStatus: document.querySelector('#clientStatus').textContent,
-    reviewDisplay: getComputedStyle(document.querySelector('#reviewDeleteBtn')).display,
+    deleteVisible: !!document.querySelector('#deleteAssetBtn').offsetParent,
+    deleteDialogHidden: document.querySelector('#deleteModal').hidden,
     chips: [...document.querySelectorAll('#assetFaqExamples .insight-chip')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent.trim())
   })`);
   assert(clientDetail.formDisplay === 'none', 'client detail edit form hidden');
   assert(clientDetail.fieldsDisplay === 'grid', 'client read-only fields shown');
   assert(clientDetail.clientFile === clientDetail.name && clientDetail.clientCaption && clientDetail.clientStatus === 'published', 'client read-only metadata populated');
-  assert(clientDetail.reviewDisplay === 'none', 'Review delete hidden in client view, got ' + clientDetail.reviewDisplay);
+  assert(clientDetail.deleteVisible === false && clientDetail.deleteDialogHidden, 'Delete/Review delete hidden in client view');
   assert(JSON.stringify(clientDetail.chips) === JSON.stringify(['How do I download?', 'Preview vs original']), 'client Photo help chips, got ' + clientDetail.chips);
   await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="How do I download this photo?"]').click()`);
   await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelectorAll('#assetFaqAnswer .qna-actions button').length === 1`, 'client download answer', 45000);
@@ -803,8 +820,10 @@ async function run() {
   const tempId = String(afterSave[0].id);
   pass('UI edit via UIPS If-Match', 'caption persisted, id=' + tempId);
 
-  await cdp.evaluate(`window.confirm = () => true; document.querySelector('#deleteAssetBtn').click()`);
-  await cdp.waitFor(`document.querySelector('#detailModal').hidden`, 'temp asset deleted (modal closed)', 45000);
+  await cdp.evaluate(`document.querySelector('#deleteAssetBtn').click()`);
+  await cdp.waitFor(`!document.querySelector('#deleteModal').hidden && document.querySelector('#deleteReviewName').textContent.includes(${JSON.stringify(tempName)})`, 'Review delete dialog for temp asset');
+  await cdp.evaluate(`document.querySelector('#confirmDeleteBtn').click()`);
+  await cdp.waitFor(`document.querySelector('#deleteModal').hidden && document.querySelector('#detailModal').hidden`, 'temp asset deleted (modals closed)', 45000);
   await sleep(800);
   const afterDeleteList = await apiList(cfg, primary.id);
   assert(!afterDeleteList.some((a) => a.fileName === tempName), 'temp asset removed from RAI');

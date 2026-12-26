@@ -1005,3 +1005,16 @@ User said there is plenty of time, so the three recommended polish items + extra
 4. **Mobile nav**: at ≤860px header wraps and shows Gallery/Upload/Access/Help row; 390×844 emulation: innerWidth/docWidth 390, no overflow, header ~151px; screenshot `review-mobile-main-v2.png`. Desktop detail screenshot `review-detail-v3.png` shows Review delete button, confidence pill, visible toast.
 5. Docs updated: `SYSTEM-REVIEW.md` findings #11/#14/#15/#16 resolved or improved, E2E count 23; `ADVANCED-FEATURES.md` §7/§9; `INTERACTION-SPEC.md`; `QNA-SETUP.md`; README/HIGHEST; video script 740 words, Review button/confidence lines.
 - **E2E 23 checks PASS** (local/live); health PASS; latest CI after push recorded in final answer.
+
+## Review delete UX correction (2026-12-26, later)
+
+- User feedback: detail page showed both `Review delete` and `Delete`; two Delete-labelled controls were confusing/unfamiliar on first use. Agreed and redesigned.
+- Removed `#reviewDeleteBtn`; detail actions now `Save · Inspect image · Delete` (one Delete only).
+- Clicking **Delete** or QnA **Review delete** both open `#deleteModal` "Review delete":
+  - shows photo name + dimensions/size/status, lists original JPEG Blob / 720px preview Blob / Cosmos metadata record, warns `This cannot be undone. There is no undo or recycle bin.`;
+  - actions `Cancel` + `Delete permanently`; Cancel/×/Esc/shade closes, toasts `Review closed — nothing was deleted`, detail remains open, count 51;
+  - **only `Delete permanently` calls DIPS**; shows `Deleting…`, closes both dialogs on success, toast `Asset deleted`, reloads; error stays in dialog;
+  - native `window.confirm` removed; dialog uses modal focus trap/inert layers.
+- Client view: Delete button hidden (`offsetParent` null), delete dialog hidden; QnA mutating action hidden.
+- E2E updated: assert single Delete entry; open review from Delete; assert impact text/actions/detail remains; axe scan `Review delete dialog` 0 violations; Cancel no-delete + toast; QnA Review opens same dialog; temp asset deleted via `Delete permanently`; **E2E 24 checks PASS** (one transient network `fetch failed` in an earlier run; immediate rerun PASS 24). Screenshot `demo-assets/review-delete-dialog-v1.png`.
+- Docs updated: ADVANCED-FEATURES §7 + correction, SYSTEM-REVIEW follow-up, QNA-SETUP, INTERACTION-SPEC, VIDEO-SCRIPT/RUNBOOK/CAPTION-PLAN, README/HIGHEST; supersedes earlier duplicate-button experiment.

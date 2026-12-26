@@ -241,7 +241,6 @@
             <div class="detail-actions">
               <button id="saveAssetBtn" class="btn btn-primary btn-sm" type="button">Save</button>
               <button id="inspectBtn" class="btn btn-outline-dark btn-sm" type="button">Inspect image</button>
-              <button id="reviewDeleteBtn" class="btn btn-outline-dark btn-sm admin-only" type="button" title="Preview the Delete button without deleting">Review delete</button>
               <button id="deleteAssetBtn" class="btn btn-outline-danger btn-sm" type="button">Delete</button>
             </div>
             <p id="detailStatus" class="form-status" role="status"></p>
@@ -301,6 +300,38 @@
         <button id="contactCloseBtn" class="btn btn-outline-dark btn-sm" type="button">Close</button>
       </div>
       <p class="small muted contact-hint">If “Open email app” does nothing, your device has no default mail app. Copy the address and email the photographer from your usual mail client.</p>
+    </div>
+  </div>
+
+  <!-- Single Delete entry point: both the Delete button and the QnA "Review
+       delete" action open this review dialog. Only "Delete permanently" calls DIPS. -->
+  <div id="deleteModal" class="modal" hidden>
+    <div class="modal-shade" data-close-modal="deleteModal"></div>
+    <div class="modal-card delete-modal" role="dialog" aria-modal="true" aria-labelledby="deleteReviewHeading">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">REVIEW BEFORE DELETE</p>
+          <h2 id="deleteReviewHeading">Review delete</h2>
+        </div>
+        <button id="deleteReviewClose" class="modal-close" type="button" aria-label="Close delete review">×</button>
+      </div>
+      <p class="small muted mb-2">Nothing is deleted yet. Review what will be removed, then choose Cancel or Delete permanently.</p>
+      <div class="delete-review-target">
+        <span class="access-label">Photo</span>
+        <strong id="deleteReviewName">—</strong>
+        <small id="deleteReviewMeta" class="muted"></small>
+      </div>
+      <ul class="delete-impact-list">
+        <li>The original JPEG Blob</li>
+        <li>Its 720-pixel preview Blob</li>
+        <li>The Cosmos DB metadata record — caption, status, dimensions</li>
+      </ul>
+      <p class="delete-warning"><strong>This cannot be undone.</strong> There is no undo or recycle bin. Download a copy first if you may need it.</p>
+      <p id="deleteReviewStatus" class="form-status" role="status"></p>
+      <div class="delete-review-actions">
+        <button id="cancelDeleteBtn" class="btn btn-outline-dark btn-sm" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger btn-sm" type="button">Delete permanently</button>
+      </div>
     </div>
   </div>
 
