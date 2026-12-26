@@ -872,3 +872,17 @@ Probe workflow `frameharbour-probe-expr` deleted.
   statuses, client view and contact.
 - Still curated 20-pair QnA (not generative); no batch translate; insights English;
   Functions anonymous; fallback unverified if RIPS unavailable; no user identity.
+
+### Late-RIPS edit race found by CI (fixed)
+
+- CI run `51949619799`: build/tests/deploy/health passed; E2E passed insights then
+  failed `Translator changed caption field, got original`. Root cause: a slow
+  RIPS response can arrive after the user/AI already edited the form and
+  `renderDetail(merged)` overwrote the caption. This is a real UX race, not just
+  a test flake.
+- Fixed in `js/app.js`: `detailFormEdited()` compares current fileName/caption/
+  status against `state.currentDetail`; a late RIPS response always updates
+  state/ETag, but only re-renders the form if unchanged. Edited form values
+  survive. Static redeployed; local E2E `E2E PASS — 17 checks`.
+- This improves the advanced demo: Translator/insights can be used immediately
+  after opening a card without waiting for RIPS.

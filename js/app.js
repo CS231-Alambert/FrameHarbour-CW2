@@ -667,6 +667,14 @@
     if (location.hash !== target) history.replaceState(null, '', target);
   }
 
+  function detailFormEdited() {
+    var current = state.currentDetail;
+    if (!current) return false;
+    return String($el.editFileName.val() || '') !== String(current.fileName || '') ||
+      String($el.editCaption.val() || '') !== String(current.caption || '') ||
+      String($el.editStatus.val() || 'published') !== String(current.status || 'published');
+  }
+
   function selectAsset(id) {
     state.activeId = id;
     setStatus($el.translateStatus, '');
@@ -686,8 +694,15 @@
       var merged = $.extend({}, local || {}, asset);
       var index = state.assets.findIndex(function (a) { return a.id === id; });
       if (index >= 0) state.assets[index] = merged;
-      renderDetail(merged);
-      openDetailFor(id);
+      // A slow RIPS response must never overwrite a caption/status/name the user
+      // (or an AI action) has already changed while RIPS was in flight. Keep the
+      // live form values; still adopt the fresh RIPS metadata/ETag for saving.
+      if (detailFormEdited()) {
+        state.currentDetail = merged;
+      } else {
+        renderDetail(merged);
+        openDetailFor(id);
+      }
       renderEventHeader();
     }).catch(function (error) {
       if (local) setStatus($el.detailStatus, error.message, 'error');
