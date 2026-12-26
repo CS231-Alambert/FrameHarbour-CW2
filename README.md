@@ -83,6 +83,7 @@ and the native Blob/Cosmos connector workflow design.
 - [x] **System review (2026-12-26)**: `SYSTEM-REVIEW.md`; modal keyboard focus trap added (E2E 24 checks); manual axe on detail/QnA/download/contact 0 violations; Review delete added to main video flow (3:19–3:46); finding: video is the P0 submission risk
 - [x] **Post-review polish (2026-12-26)**: **single Delete entry → Review delete dialog** (Cancel keeps photo; only Delete permanently calls DIPS; QnA Review opens same dialog); modal background `inert` + focus trap; CI axe detail + Review dialog; insights pill `neutral · 93% confidence`; mobile nav visible at ≤860px; **E2E 24 checks**
 - [x] **Full live walkthrough (2026-12-26)**: real Edge/CDP + real mouse/upload/download; 23 checks across gallery/select/download/upload/edit/inspect/translate/insights/QnA/contact/Review dialog/Cancel/Delete/client view/conference; 12 screenshots; temp `WALK-*` cleaned; baseline 51/8; health PASS. See `WALKTHROUGH-REPORT.md`
+- [x] **Screenshot visual review (2026-12-26)**: reviewed 12 walkthrough + mobile screenshots; fixed localized Chinese native file button → custom English `Choose JPEG files`; capped/deduped/cleared toasts; cleared stale translate/insights status copy; E2E 24 (adds picker assertion); report `VISUAL-REVIEW.md`
 - [ ] Real-data video recording — follow `VIDEO-RUNBOOK.md` (now 59 docs across 2 events, statuses 55/3/1, four advanced features, client view, auto-deploy + browser E2E, monitoring, cut list)
 
 ## Open in VS Code
@@ -195,6 +196,7 @@ VIDEO-SCRIPT.md            5-minute narration/action script (4:50 master plan)
 ADVANCED-FEATURES.md       four advanced features quality dossier + 62s talk track
 SYSTEM-REVIEW.md           end-to-end review: verified flows, findings, rubric lens, verdict
 WALKTHROUGH-REPORT.md      full real-browser walkthrough (23 checks) + WALKTHROUGH-LOG.txt
+VISUAL-REVIEW.md           screenshot visual/UX review + fixes (file control, toasts, stale status)
 INSIGHTS-SETUP.md          AI caption insights: flow, Azure AI Language calls, live response, limits
 AZURE-EVIDENCE-MAP.md      B → Azure proof map + 80+ rubric coverage matrix
 VIDEO-RUNBOOK.md           click/setup checklist, cut list, do-not-claim/redaction

@@ -788,6 +788,8 @@ async function run() {
   await cdp.waitFor(`!document.querySelector('#uploadModal').hidden`, 'upload modal open');
   const uploadEvent = await cdp.evaluate(`document.querySelector('#uploadEventLabel').textContent`);
   assert(uploadEvent === primary.name, 'upload modal shows current event, got ' + uploadEvent);
+  const picker = await cdp.evaluate(`({ label: (document.querySelector('#filePickLabel') || {}).textContent || '', nativeWidth: document.querySelector('#fileInput').getBoundingClientRect().width })`);
+  assert(picker.label === 'Choose JPEG files' && picker.nativeWidth <= 1, 'custom English file picker hides the native localized control, got ' + JSON.stringify(picker));
   const doc = await cdp.send('DOM.getDocument');
   const fileInput = await cdp.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#fileInput' });
   assert(fileInput && fileInput.nodeId, 'file input found');

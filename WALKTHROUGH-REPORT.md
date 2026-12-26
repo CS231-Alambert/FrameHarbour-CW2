@@ -8,7 +8,7 @@ Created one `WALK-*` temp asset and removed it; no seeded asset was edited or de
 
 - Site: `https://frameharbour20261120.z7.web.core.windows.net/`
 - Result: **WALKTHROUGH PASS — 23 checks**, 0 JS exceptions, 0 failed resources, 0 console errors.
-- Temp asset: `WALK-1798297303292.jpg` uploaded, edited, inspected, translated,
+- Temp asset: `WALK-1798297582578.jpg` uploaded, edited, inspected, translated,
   reviewed, cancelled, then deleted via `Review delete → Delete permanently`;
   RIPS returned 404; gallery restored to 51.
 - Baseline after: wedding 51 / conference 8; no `WALK-*`; read-only cloud health PASS.

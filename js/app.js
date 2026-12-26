@@ -323,17 +323,23 @@
 
   function showToast(message, isError) {
     // Use a custom class: Bootstrap's .toast is hidden unless it also has .show.
+    if (!message) return;
+    // Replace an identical toast that is still on screen, and keep at most two
+    // so rapid actions do not stack over the lightbox/QnA evidence.
+    $el.toastArea.children('.fh-toast').filter(function () { return $(this).text() === message; }).remove();
+    while ($el.toastArea.children('.fh-toast').length >= 2) $el.toastArea.children('.fh-toast').first().remove();
     var $toast = $('<div class="fh-toast"></div>').text(message);
     if (isError) $toast.addClass('error');
     $el.toastArea.append($toast);
-    setTimeout(function () { $toast.fadeOut(200, function () { $(this).remove(); }); }, 4200);
+    setTimeout(function () { $toast.fadeOut(200, function () { $(this).remove(); }); }, 3600);
   }
 
   function setStatus($node, message, type) {
     $node.text(message || '');
-    $node.removeClass('error success');
+    $node.removeClass('error success notice');
     if (type === 'error') $node.addClass('error');
     if (type === 'success') $node.addClass('success');
+    if (type === 'notice') $node.addClass('notice');
   }
 
   // ---------------------------------------------------------------- API
@@ -650,6 +656,7 @@
     var modal = document.getElementById(id);
     if (!modal || !modal.hidden) return;
     lastFocused = document.activeElement;
+    if ($el.toastArea) $el.toastArea.empty();
     modal.hidden = false;
     document.body.classList.add('modal-open');
     syncModalLayers();
@@ -934,6 +941,7 @@
       var index = state.assets.findIndex(function (a) { return a.id === state.activeId; });
       if (index >= 0) state.assets[index] = $.extend({}, state.assets[index], updated || {}, values);
       setStatus($el.detailStatus, 'Saved.', 'success');
+      setStatus($el.translateStatus, '');
       showToast('Metadata updated');
       loadAssets();
     }).catch(function (error) {
@@ -1141,6 +1149,9 @@
       setStatus($el.translateStatus, 'Add a caption before translating.', 'error');
       return;
     }
+    setStatus($el.detailStatus, '');
+    setStatus($el.insightsStatus, '');
+    $el.insightsResult.empty().prop('hidden', true);
     if (!String(CFG.translateUrl || '').trim()) {
       setStatus($el.translateStatus, 'Set translateUrl in js/config.js first.', 'error');
       return;
@@ -1474,6 +1485,7 @@
       return;
     }
     if (ui.btn.prop('disabled')) return;
+    if ($el.toastArea) $el.toastArea.empty();
     var url = String(CFG.qnaUrl).replace(/\/+$/, '') + '?question=' + encodeURIComponent(question);
     if (asset) url += '&context=' + encodeURIComponent(JSON.stringify(qnaContextFor(asset)));
     ui.btn.prop('disabled', true).text('Asking…');
@@ -1643,6 +1655,9 @@
     $('#copyLinkBtn').on('click', copyGalleryLink);
     $('[data-open-upload]').on('click', function (event) {
       event.preventDefault();
+      if ($el.fileInput && $el.fileInput[0]) $el.fileInput[0].value = '';
+      $('#filePickSummary').text('No files selected');
+      setStatus($el.uploadStatus, '');
       openModal('uploadModal');
     });
     $('#detailClose').on('click', function () { closeModal('detailModal'); });
@@ -1764,8 +1779,23 @@
       var files = event.dataTransfer && event.dataTransfer.files
         ? Array.prototype.slice.call(event.dataTransfer.files)
         : [];
-      if (files.length) uploadFiles(files);
+      if (files.length) {
+        $('#filePickSummary').text(files.map(function (f) { return f.name; }).join(', '));
+        uploadFiles(files);
+      }
     });
+    $el.fileInput.on('change', function () {
+      var files = this.files ? Array.prototype.slice.call(this.files) : [];
+      $('#filePickSummary').text(files.length ? files.map(function (f) { return f.name; }).join(', ') : 'No files selected');
+    });
+    $el.editCaption.on('input', function () {
+      setStatus($el.detailStatus, '');
+      setStatus($el.translateStatus, '');
+      setStatus($el.insightsStatus, '');
+      $el.insightsResult.empty().prop('hidden', true);
+    });
+    $el.editFileName.on('input', function () { setStatus($el.detailStatus, ''); });
+    $el.editStatus.on('change', function () { setStatus($el.detailStatus, ''); });
     $el.saveAssetBtn.on('click', saveAsset);
     $el.deleteAssetBtn.on('click', openDeleteReview);
     $el.translateBtn.on('click', translateCaption);

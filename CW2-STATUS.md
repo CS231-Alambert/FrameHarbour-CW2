@@ -368,3 +368,9 @@ SAS vs identity). Do not rewrite the core design.
 
 - User flagged duplicate Delete-labelled controls; removed direct `Review delete` button. Single `Delete` (and QnA `Review delete`) opens Review delete dialog: file/meta, impact list, cannot be undone, Cancel / Delete permanently; Cancel keeps photo; only Delete permanently calls DIPS; no native confirm; client hides Delete.
 - E2E 24 checks PASS (Review dialog, Cancel, QnA path, temp delete via dialog, axe dialog 0); screenshot `review-delete-dialog-v1.png`; docs/video aligned; supersedes earlier first-class button.
+
+
+## Screenshot visual review (2026-12-26, later)
+
+- `VISUAL-REVIEW.md`: reviewed 12 walkthrough + mobile screenshots. Fixed: native file input Chinese “选择文件” → custom English `Choose JPEG files` + filename summary; toast dedupe/cap 2/clear on modal/QnA; stale statuses cleared on caption input/translate/save; setStatus notice fix. E2E 24 (adds picker assertion); walkthrough 23 rerun PASS; baseline 51/8; screenshots + logs refreshed.
+- Observations only: QnA below fold at 1005px; 10–11px labels; lazy thumbnails after fast scroll; toast area bottom-right; client detail image large. Next: record video; wait for images/scroll settle.

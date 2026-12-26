@@ -1026,3 +1026,12 @@ User said there is plenty of time, so the three recommended polish items + extra
 - Real download files: `50-floral-archway-path.jpg` 799,319 B; `51-aisle-lights.jpg` 2,508,008 B. Download-selected cards both had manual links; browser auto-download policy may save only some of multiple; files above actually saved.
 - Artifacts: `WALKTHROUGH-REPORT.md`, `WALKTHROUGH-LOG.txt`, screenshots `demo-assets/walkthrough-01..12.png`. Temp cleaned; baseline health PASS.
 - Note: two initial real-click attempts missed off-screen `Load more`/`Preview client view` due smooth scrolling before coordinates were recomputed; not an app bug; final run uses real mouse for both.
+
+## Screenshot visual review (2026-12-26, later)
+
+- Reviewed all 12 walkthrough screenshots + mobile screenshots; report `VISUAL-REVIEW.md`.
+- **Fixed — native file control showed Chinese “选择文件”** in upload modal (03): replaced visible native input with custom English `Choose JPEG files` label + hidden native input + filename summary; removed `required`; drag/drop retained; reset on open. E2E asserts label/1px native; upload passes; screenshot 03 refreshed (English button + test.jpg).
+- **Fixed — toast stacking covered QnA** (06/07): `showToast` dedupes identical text, caps 2, 3600ms; opening any modal and submitting a new QnA clears older toasts. Screenshots refreshed; 07 has no toasts over answer.
+- **Fixed — stale status copy**: editing caption clears detail/translate/insights statuses + chips; Translate clears stale `Saved.`/insights; Save clears `Save to persist`; `setStatus` now removes `notice` too. Screenshots 06/07 refreshed.
+- Observed, not changed (low value/trade-off): modal QnA below fold at 1005px; small 10–11px labels; lazy thumbnails in fast-scroll screenshot 02 need wait before video; bottom-right toast area; large client detail image. Documented in `VISUAL-REVIEW.md`.
+- Reran full walkthrough after fixes: **WALKTHROUGH PASS — 23 checks** (temp `WALK-1798297582578.jpg` cleaned; baseline 51/8; downloads 50/51 present); E2E **24 checks** (includes custom picker assertion); screenshots/F `WALKTHROUGH-REPORT.md`/`WALKTHROUGH-LOG.txt` refreshed.

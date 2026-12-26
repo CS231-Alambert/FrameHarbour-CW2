@@ -22,7 +22,7 @@ WALK PASS Download selected — 2 cards; manual link, manual link
 === C. Upload → auto-inspect → edit/save → inspect → translate → insights ===
   click Open upload
   click Add files
-WALK PASS UI upload + auto-inspect — WALK-1798297303292.jpg; 2.7 KB · image/jpeg · 320×200 · published; 52 photos · 43.9 MB originals · 52/52 inspected
+WALK PASS UI upload + auto-inspect — WALK-1798297582578.jpg; 2.7 KB · image/jpeg · 320×200 · published; 52 photos · 43.9 MB originals · 52/52 inspected
   click Save edit
 WALK PASS UIPS edit via If-Match — caption persisted; ETag accepted
   click Inspect image
@@ -51,7 +51,7 @@ WALK PASS Review delete dialog → Cancel — impact list + warning; Cancel keep
 === E. Delete temp asset via Review dialog ===
   click Delete (single entry)
   click Delete permanently
-WALK PASS Delete permanently (DIPS) — WALK-1798297303292.jpg removed; RIPS 404; gallery 51
+WALK PASS Delete permanently (DIPS) — WALK-1798297582578.jpg removed; RIPS 404; gallery 51
 
 === F. Client view ===
   click Preview client view
@@ -68,4 +68,4 @@ downloads: [{"name":"50-floral-archway-path.jpg","size":799319},{"name":"51-aisl
 WALK PASS baseline restored — wedding 51, conference 8, no WALK-* assets
 WALK PASS browser hygiene — 0 JS exceptions; 0 failed resources; 0 console errors
 
-WALKTHROUGH PASS — 23 checks; temp WALK-1798297303292.jpg cleaned up
+WALKTHROUGH PASS — 23 checks; temp WALK-1798297582578.jpg cleaned up
