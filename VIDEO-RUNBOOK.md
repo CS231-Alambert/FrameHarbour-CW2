@@ -1,6 +1,6 @@
 # Video runbook — FrameHarbour (current, 2026-12-26)
 
-Master narration/timing: `VIDEO-SCRIPT.md` (4:50 target). Azure proof map:
+**File/live shot-by-shot cockpit: `RECORDING-COCKPIT.md`.** Master narration/timing: `VIDEO-SCRIPT.md` (4:50 target). Azure proof map:
 `AZURE-EVIDENCE-MAP.md`. This runbook is the click/setup checklist.
 
 ## 0. Current live facts (use these numbers)
