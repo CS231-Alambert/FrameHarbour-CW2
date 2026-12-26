@@ -17,6 +17,9 @@ window.FRAMEHARBOUR_CONFIG = {
     date: '2026-11-11',
     venue: ''
   },
+  events: [
+    { id: 'evt-local-001', name: 'Local test event', date: '2026-11-11', venue: '' }
+  ],
   user: { id: 'local-user', name: 'Local user' },
   inspectUrl: 'http://localhost:7071/api/inspect',
   translateUrl: '',

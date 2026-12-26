@@ -135,3 +135,17 @@ jobs:
 
       - name: Cloud API health (read-only, no temp assets)
         run: node --dns-result-order=ipv4first scripts/cloud-health.mjs --config deploy-site/js/config.js
+
+      - name: Automated browser E2E (Chrome CDP: admin, multi-event, QnA, client, temp CRUD)
+        env:
+          SITE_URL: https://frameharbour20261120.z7.web.core.windows.net/
+          E2E_CONFIG: deploy-site/js/config.js
+        run: node scripts/e2e-live.mjs --base "$SITE_URL" --config "$E2E_CONFIG" --screenshot-dir e2e-artifacts
+
+      - name: Upload E2E failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure
+          path: e2e-artifacts
+          if-no-files-found: ignore

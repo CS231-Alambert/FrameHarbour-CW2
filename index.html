@@ -40,7 +40,13 @@
         <small>first asset in RAI</small>
       </div>
       <div class="hero-copy">
-        <p class="eyebrow">EVENT · PRIVATE LINK</p>
+        <div class="hero-topline">
+          <p class="eyebrow">EVENT · PRIVATE LINK</p>
+          <label class="event-switch admin-only" for="eventSelect">
+            <span>Event</span>
+            <select id="eventSelect" class="form-select form-select-sm" aria-label="Switch event"></select>
+          </label>
+        </div>
         <h1 id="eventTitle">Event gallery</h1>
         <p id="eventMeta" class="hero-meta">Loading event metadata…</p>
         <p id="eventCounts" class="hero-counts">0 photos</p>
@@ -278,6 +284,7 @@
         </div>
         <button id="uploadClose" class="modal-close" type="button" aria-label="Close upload dialog">×</button>
       </div>
+      <p class="small muted mb-2">Uploading to <strong id="uploadEventLabel">the current event</strong>.</p>
       <p class="small muted">JPEG originals up to 20 MB each. Choose one or many (max 50 per batch), or drag &amp; drop. Each file gets a 720px preview and is auto-inspected for width/height. Single uploads can set a custom name and caption; batch uploads use their own file names and an empty caption.</p>
       <section id="uploadCard" class="panel upload-panel">
         <form id="uploadForm">

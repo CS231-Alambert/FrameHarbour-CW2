@@ -18,6 +18,7 @@
   var THUMBNAIL_QUALITY = 0.78;
 
   var state = {
+    eventId: null,
     assets: [],
     selectedIds: new Set(),
     activeId: null,
@@ -31,6 +32,7 @@
   };
 
   var $el = {};
+  var loadSeq = 0;
 
   function isClientView() {
     try { return new URLSearchParams(location.search).get('view') === 'client'; } catch (error) { return false; }
@@ -40,6 +42,48 @@
     var client = isClientView();
     document.body.classList.toggle('client-view', client);
     if (client) state.filter = 'all';
+  }
+
+  function eventList() {
+    if (Array.isArray(CFG.events) && CFG.events.length) return CFG.events;
+    return CFG.event ? [CFG.event] : [];
+  }
+
+  function currentEvent() {
+    var list = eventList();
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].id === state.eventId) return list[i];
+    }
+    return list[0] || CFG.event || {};
+  }
+
+  function clientViewHref() {
+    return '?event=' + encodeURIComponent(currentEvent().id || '') + '&view=client';
+  }
+
+  function clientGalleryUrl() {
+    var url = new URL(location.origin + location.pathname);
+    url.searchParams.set('event', currentEvent().id || '');
+    url.searchParams.set('view', 'client');
+    return url.toString();
+  }
+
+  function initEvent() {
+    var list = eventList();
+    var wanted = '';
+    try { wanted = new URLSearchParams(location.search).get('event') || ''; } catch (error) { wanted = ''; }
+    var found = list.filter(function (e) { return e.id === wanted; })[0];
+    state.eventId = (found || list[0] || {}).id || '';
+    var select = document.getElementById('eventSelect');
+    if (!select) return;
+    select.innerHTML = '';
+    list.forEach(function (e) {
+      var option = document.createElement('option');
+      option.value = e.id;
+      option.textContent = e.name + (e.date ? ' · ' + e.date : '');
+      select.appendChild(option);
+    });
+    select.value = state.eventId;
   }
 
   function cacheEls() {
@@ -296,11 +340,11 @@
   function apiRequest(kind, options) {
     options = options || {};
     var url = endpointFor(kind, options.id);
-    if (kind === 'list') url = addEventQuery(url, CFG.event && CFG.event.id);
+    if (kind === 'list') url = addEventQuery(url, currentEvent().id);
     var headers = { Accept: 'application/json' };
     // RIPS/UIPS/DIPS need the Cosmos partition key; the Logic Apps read it
     // from this header because {id} alone cannot identify the partition.
-    if (options.id !== undefined) headers['X-Event-ID'] = CFG.event && CFG.event.id;
+    if (options.id !== undefined) headers['X-Event-ID'] = currentEvent().id;
     if (options.headers) $.extend(headers, options.headers);
 
     var settings = {
@@ -401,7 +445,7 @@
 
   function renderEventHeader() {
     var first = state.assets[0] || {};
-    var event = CFG.event || {};
+    var event = currentEvent();
     var title = first.eventName || event.name || 'Event gallery';
     var date = first.eventDate || event.date || '';
     var venue = event.venue || '';
@@ -424,6 +468,8 @@
     }
     $el.footerEvent.text(title + (date ? ' · ' + formatDate(date) : ''));
     document.title = 'FrameHarbour — ' + title;
+    $('#previewClientLink').attr('href', clientViewHref());
+    $('#uploadEventLabel').text(event.name || title);
 
     var cover = state.assets.length ? mediaUrl(state.assets[0], true) : '';
     if (cover) {
@@ -652,10 +698,11 @@
 
   // ---------------------------------------------------------------- actions
   function loadAssets() {
-    if (state.loading) return;
+    var seq = ++loadSeq;
     state.loading = true;
     $el.galleryStatus.text('Loading assets from RAI…');
     listAssets().then(function (assets) {
+      if (seq !== loadSeq) return;
       if (isClientView()) {
         assets = assets.filter(function (a) { return String(a.status || 'published').toLowerCase() === 'published'; });
       }
@@ -670,6 +717,7 @@
       renderGallery();
       renderSelection();
     }).catch(function (error) {
+      if (seq !== loadSeq) return;
       state.assets = [];
       renderEventHeader();
       renderGallery();
@@ -679,7 +727,7 @@
       setStatus($el.galleryStatus, 'RAI failed: ' + error.message, 'error');
       showToast(error.message, true);
     }).finally(function () {
-      state.loading = false;
+      if (seq === loadSeq) state.loading = false;
     });
   }
 
@@ -779,13 +827,14 @@
         var caption = single ? customCaption : '';
         setStatus($el.uploadStatus, 'Preparing preview ' + (i + 1) + '/' + valid.length + ': ' + fileName + '…');
         return makeThumbnail(file).then(function (thumbBlob) {
+          var event = currentEvent();
           var formData = new FormData();
           formData.append('File', file);
           formData.append('Thumb', thumbBlob, 'preview.jpg');
           formData.append('fileName', fileName);
-          formData.append('eventID', CFG.event.id);
-          formData.append('eventName', CFG.event.name || '');
-          formData.append('eventDate', CFG.event.date || '');
+          formData.append('eventID', event.id);
+          formData.append('eventName', event.name || '');
+          formData.append('eventDate', event.date || '');
           formData.append('userID', (CFG.user && CFG.user.id) || '');
           formData.append('userName', (CFG.user && CFG.user.name) || '');
           formData.append('contentType', 'image/jpeg');
@@ -1277,8 +1326,36 @@
     }, asset, 'asset');
   }
 
+  function switchEvent(id) {
+    if (!id || id === state.eventId) return;
+    if (!eventList().some(function (e) { return e.id === id; })) return;
+    var detail = document.getElementById('detailModal');
+    if (detail && !detail.hidden) closeModal('detailModal');
+    state.eventId = id;
+    state.activeId = null;
+    state.currentDetail = null;
+    state.assets = [];
+    state.selectedIds.clear();
+    state.selectMode = false;
+    state.filter = 'all';
+    state.visibleCount = PAGE_SIZE;
+    try {
+      var url = new URL(location.href);
+      url.searchParams.set('event', id);
+      url.hash = '';
+      history.replaceState(null, '', url.pathname + url.search);
+    } catch (error) { /* noop */ }
+    var select = document.getElementById('eventSelect');
+    if (select) select.value = id;
+    renderEventHeader();
+    renderGallery();
+    renderSelection();
+    loadAssets();
+    showToast('Switched to ' + (currentEvent().name || id));
+  }
+
   function copyGalleryLink() {
-    var url = location.origin + location.pathname + '?view=client';
+    var url = clientGalleryUrl();
     function fallback() {
       var area = document.createElement('textarea');
       area.value = url;
@@ -1307,6 +1384,7 @@
   // ---------------------------------------------------------------- events
   function bindEvents() {
     $('#refreshBtn').on('click', loadAssets);
+    $('#eventSelect').on('change', function () { switchEvent(String(this.value || '')); });
     $('#copyLinkBtn').on('click', copyGalleryLink);
     $('[data-open-upload]').on('click', function (event) {
       event.preventDefault();
@@ -1473,6 +1551,7 @@
   // ---------------------------------------------------------------- boot
   $(function () {
     cacheEls();
+    initEvent();
     applyViewMode();
     if (!CFG.event || !CFG.event.id) {
       showToast('Set event.id in js/config.js before uploading.', true);

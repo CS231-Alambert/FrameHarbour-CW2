@@ -144,6 +144,10 @@ main.container-xl {
 .cover img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
 .cover { position: relative; overflow: hidden; }
 .eyebrow { margin: 0 0 6px; color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 2px; }
+.hero-topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.hero-topline .eyebrow { margin: 0; }
+.event-switch { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+.event-switch select { width: 315px; max-width: 68vw; font-size: 12px; letter-spacing: 0; text-transform: none; padding: 5px 8px; height: auto; }
 .hero h1 { margin: 0 0 7px; color: var(--ink); font-size: 36px; font-weight: 700; letter-spacing: -0.4px; }
 .hero-meta { margin: 0 0 4px; color: var(--muted); font-size: 15px; }
 .hero-counts { margin: 0 0 10px; color: var(--muted); font-size: 13px; }

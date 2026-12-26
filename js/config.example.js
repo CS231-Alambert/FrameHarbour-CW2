@@ -32,6 +32,12 @@ window.FRAMEHARBOUR_CONFIG = {
     venue: ''
   },
 
+  // Multi-event switcher. `event` above is kept as the default/fallback; the
+  // first entry here is the default event. Add more event objects to switch.
+  events: [
+    { id: 'REPLACE-EVENT-ID', name: 'REPLACE EVENT NAME', date: 'YYYY-MM-DD', venue: '' }
+  ],
+
   user: {
     id: 'REPLACE-USER-ID',
     name: 'REPLACE USER NAME'

@@ -1,0 +1,647 @@
+#!/usr/bin/env node
+/* FrameHarbour live browser E2E (zero npm dependencies).
+ *
+ * Drives real headless Chrome/Edge via the Chrome DevTools Protocol against the
+ * deployed static site. It covers admin view, status tabs, multi-event switching,
+ * contextual Photo help, client view, copy-client-link, and one temporary upload
+ * -> auto-inspect -> edit -> delete round trip. The temporary asset is prefixed
+ * E2E- and is removed through DIPS in a finally block even if an assertion fails.
+ *
+ * Usage:
+ *   node scripts/e2e-live.mjs --base https://... --config js/config.js
+ *   CHROME_PATH=/usr/bin/google-chrome node scripts/e2e-live.mjs ...
+ */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import net from 'node:net';
+import vm from 'node:vm';
+import { spawn } from 'node:child_process';
+
+const args = parseArgs(process.argv.slice(2));
+const base = normalizeBase(args.base || process.env.SITE_URL || 'https://frameharbour20261120.z7.web.core.windows.net/');
+const configPath = path.resolve(args.config || process.env.E2E_CONFIG || 'js/config.js');
+const fixturePath = path.resolve(args.fixture || 'tests/fixtures/test.jpg');
+const screenshotDir = args['screenshot-dir'] ? path.resolve(args['screenshot-dir']) : null;
+const origin = new URL(base).origin;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+if (typeof WebSocket === 'undefined') {
+  console.error('This script needs Node 22+ (global WebSocket).');
+  process.exit(2);
+}
+
+// ------------------------------------------------------------------ helpers
+function parseArgs(argv) {
+  const out = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    const item = argv[i];
+    if (!item.startsWith('--')) continue;
+    const key = item.slice(2);
+    const eq = key.indexOf('=');
+    if (eq !== -1) out[key.slice(0, eq)] = key.slice(eq + 1);
+    else if (i + 1 < argv.length && !argv[i + 1].startsWith('--')) out[key] = argv[++i];
+    else out[key] = true;
+  }
+  return out;
+}
+
+function normalizeBase(value) {
+  let url = String(value || '').trim();
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  if (!url.endsWith('/')) url += '/';
+  return url;
+}
+
+function loadConfig(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  const sandbox = { window: {} };
+  vm.runInNewContext(text, sandbox, { filename: file });
+  const cfg = sandbox.window.FRAMEHARBOUR_CONFIG;
+  if (!cfg || !cfg.endpoints) throw new Error('Could not read FRAMEHARBOUR_CONFIG from ' + file);
+  return cfg;
+}
+
+function addQuery(url, key, value) {
+  const sep = url.includes('?') ? '&' : '?';
+  return url + sep + encodeURIComponent(key) + '=' + encodeURIComponent(value);
+}
+
+function findBrowser() {
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
+  if (process.env.PUPPETEER_EXECUTABLE_PATH && fs.existsSync(process.env.PUPPETEER_EXECUTABLE_PATH)) return process.env.PUPPETEER_EXECUTABLE_PATH;
+  const candidates = [
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/opt/google/chrome/chrome',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'
+  ];
+  for (const candidate of candidates) if (fs.existsSync(candidate)) return candidate;
+  return null;
+}
+
+async function freePort() {
+  return await new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const port = server.address().port;
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+function assert(condition, message) {
+  if (!condition) throw new Error('ASSERT: ' + message);
+}
+
+let passCount = 0;
+function pass(label, detail) {
+  passCount += 1;
+  console.log('PASS ' + label + (detail ? ' — ' + detail : ''));
+}
+
+// ------------------------------------------------------------------ CDP client
+class Cdp {
+  constructor(ws) {
+    this.ws = ws;
+    this.nextId = 0;
+    this.pending = new Map();
+    this.exceptions = [];
+    this.failedRequests = [];
+    this.logErrors = [];
+    ws.addEventListener('message', (event) => {
+      let message;
+      try { message = JSON.parse(event.data); } catch (error) { return; }
+      if (message.id && this.pending.has(message.id)) {
+        const { resolve, reject, timer } = this.pending.get(message.id);
+        clearTimeout(timer);
+        this.pending.delete(message.id);
+        if (message.error) reject(new Error(message.error.message || JSON.stringify(message.error)));
+        else resolve(message.result || {});
+        return;
+      }
+      if (message.method === 'Runtime.exceptionThrown') {
+        const details = message.params.exceptionDetails || {};
+        const text = details.exception && (details.exception.description || details.exception.value) || details.text || 'runtime exception';
+        this.exceptions.push(String(text));
+      } else if (message.method === 'Network.responseReceived') {
+        const response = message.params.response || {};
+        if (Number(response.status) >= 400) this.failedRequests.push(response.status + ' ' + String(response.url || '').split('?')[0]);
+      } else if (message.method === 'Log.entryAdded') {
+        const entry = message.params.entry || {};
+        if (entry.level === 'error') this.logErrors.push(String(entry.text || '') + ' ' + String(entry.url || '').split('?')[0]);
+      } else if (message.method === 'Page.javascriptDialogOpening') {
+        this.send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {});
+      }
+    });
+  }
+
+  send(method, params = {}, timeoutMs = 45000) {
+    const id = ++this.nextId;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error('CDP timeout: ' + method));
+      }, timeoutMs);
+      this.pending.set(id, { resolve, reject, timer });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+
+  async evaluate(expression, timeoutMs = 45000) {
+    const result = await this.send('Runtime.evaluate', {
+      expression,
+      returnByValue: true,
+      awaitPromise: true,
+      userGesture: true
+    }, timeoutMs);
+    if (result.exceptionDetails) {
+      const details = result.exceptionDetails;
+      throw new Error('Browser evaluate failed: ' + (details.exception && (details.exception.description || details.exception.value) || details.text));
+    }
+    return result.result ? result.result.value : undefined;
+  }
+
+  async waitFor(expression, label, timeoutMs = 30000, intervalMs = 250) {
+    const deadline = Date.now() + timeoutMs;
+    let lastError = null;
+    while (Date.now() < deadline) {
+      try {
+        if (await this.evaluate(expression)) return true;
+      } catch (error) { lastError = error; }
+      await sleep(intervalMs);
+    }
+    let snapshot = '';
+    try {
+      snapshot = JSON.stringify(await this.evaluate(`({
+        url: location.href,
+        title: document.title,
+        eventTitle: (document.querySelector('#eventTitle') || {}).textContent || '',
+        counts: (document.querySelector('#eventCounts') || {}).textContent || '',
+        status: (document.querySelector('#galleryStatus') || {}).textContent || '',
+        uploadStatus: (document.querySelector('#uploadStatus') || {}).textContent || '',
+        faqStatus: (document.querySelector('#assetFaqStatus') || {}).textContent || '',
+        detailStatus: (document.querySelector('#detailStatus') || {}).textContent || '',
+        cards: document.querySelectorAll('.asset-card').length,
+        dialogOpen: !!document.querySelector('#detailModal:not([hidden])')
+      })`));
+    } catch (error) { snapshot = '(snapshot failed: ' + error.message + ')'; }
+    throw new Error('Timed out waiting for ' + label + ' after ' + timeoutMs + 'ms' + (lastError ? ' (' + lastError.message + ')' : '') + ' state=' + snapshot);
+  }
+}
+
+async function connectBrowser() {
+  const chrome = args.chrome || process.env.CHROME_PATH || findBrowser();
+  if (!chrome) throw new Error('No Chrome/Edge found; set CHROME_PATH.');
+  const port = await freePort();
+  const userDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frameharbour-e2e-'));
+  const browserLog = path.join(userDir, 'browser.log');
+  const fd = fs.openSync(browserLog, 'w');
+  const browser = spawn(chrome, [
+    '--headless=new',
+    '--disable-gpu',
+    '--no-sandbox',
+    '--disable-dev-shm-usage',
+    '--hide-scrollbars',
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--disable-background-networking',
+    '--disable-component-update',
+    '--disable-sync',
+    '--metrics-recording-only',
+    '--mute-audio',
+    '--remote-allow-origins=*',
+    '--window-size=1440,1100',
+    '--remote-debugging-port=' + port,
+    '--user-data-dir=' + userDir,
+    'about:blank'
+  ], { stdio: ['ignore', fd, fd], windowsHide: true });
+
+  let version = null;
+  for (let i = 0; i < 80; i += 1) {
+    if (browser.exitCode !== null) break;
+    try {
+      const response = await fetch('http://127.0.0.1:' + port + '/json/version');
+      if (response.ok) { version = await response.json(); break; }
+    } catch (error) { /* retry */ }
+    await sleep(250);
+  }
+  if (!version) {
+    let log = '';
+    try { log = fs.readFileSync(browserLog, 'utf8').slice(-1200); } catch (error) { /* noop */ }
+    try { browser.kill('SIGKILL'); } catch (error) { /* noop */ }
+    throw new Error('Browser did not expose CDP on port ' + port + ' (' + chrome + '). ' + log);
+  }
+
+  let pages = [];
+  for (let i = 0; i < 20; i += 1) {
+    try {
+      pages = await (await fetch('http://127.0.0.1:' + port + '/json')).json();
+      if (pages.some((p) => p.type === 'page')) break;
+    } catch (error) { /* retry */ }
+    await sleep(250);
+  }
+  const page = pages.find((p) => p.type === 'page');
+  if (!page) {
+    try { browser.kill('SIGKILL'); } catch (error) { /* noop */ }
+    throw new Error('No browser page target found');
+  }
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('CDP websocket open timeout')), 15000);
+    ws.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
+    ws.addEventListener('error', () => { clearTimeout(timer); reject(new Error('CDP websocket error')); }, { once: true });
+  });
+  const cdp = new Cdp(ws);
+  await cdp.send('Runtime.enable');
+  await cdp.send('Page.enable');
+  await cdp.send('Network.enable');
+  await cdp.send('Log.enable');
+  await cdp.send('DOM.enable');
+  await cdp.send('Browser.grantPermissions', {
+    permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'],
+    origin
+  }).catch(() => {});
+
+  return {
+    cdp,
+    browser,
+    userDir,
+    browserLog,
+    chrome,
+    async close() {
+      try { ws.close(); } catch (error) { /* noop */ }
+      try { browser.kill('SIGKILL'); } catch (error) { /* noop */ }
+      await sleep(350);
+      try { fs.rmSync(userDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 150 }); } catch (error) { /* noop */ }
+    }
+  };
+}
+
+// ------------------------------------------------------------------ API helpers
+async function apiList(cfg, eventId) {
+  const response = await fetch(addQuery(cfg.endpoints.list, 'eventID', eventId), {
+    headers: { Accept: 'application/json', 'X-Event-ID': eventId },
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!response.ok) throw new Error('RAI HTTP ' + response.status);
+  return await response.json();
+}
+
+async function apiGet(cfg, eventId, id) {
+  const response = await fetch(cfg.endpoints.get.replace('{id}', encodeURIComponent(id)), {
+    headers: { Accept: 'application/json', 'X-Event-ID': eventId },
+    signal: AbortSignal.timeout(30000)
+  });
+  return { status: response.status, json: response.ok ? await response.json() : null };
+}
+
+async function cleanupE2E(cfg, eventId, fixtureName) {
+  const removed = [];
+  const failed = [];
+  let assets = [];
+  try { assets = await apiList(cfg, eventId); } catch (error) { return { removed, failed: [error.message], assets: [] }; }
+  const temps = assets.filter((a) => /^E2E-\d+\.jpg$/.test(String(a.fileName || '')));
+  for (const asset of temps) {
+    try {
+      const response = await fetch(cfg.endpoints.delete.replace('{id}', encodeURIComponent(asset.id)), {
+        method: 'DELETE',
+        headers: { Accept: 'application/json', 'X-Event-ID': eventId },
+        signal: AbortSignal.timeout(30000)
+      });
+      if (response.ok || response.status === 404) removed.push(asset.fileName);
+      else failed.push(asset.fileName + ' HTTP ' + response.status);
+    } catch (error) { failed.push(asset.fileName + ': ' + error.message); }
+  }
+  return { removed, failed, assets };
+}
+
+// ------------------------------------------------------------------ test flow
+const cfg = loadConfig(configPath);
+const events = Array.isArray(cfg.events) && cfg.events.length ? cfg.events : [cfg.event];
+const primary = events[0];
+const secondary = events[1] || null;
+assert(primary && primary.id, 'config has a primary event');
+assert(primary.id === 'evt-cw2-demo', 'primary event is evt-cw2-demo');
+assert(secondary && secondary.id === 'evt-cw2-conference', 'second event evt-cw2-conference is configured');
+assert(cfg.contactEmail === '2455943464@qq.com', 'contactEmail is configured');
+assert(fs.existsSync(fixturePath), 'E2E fixture exists at ' + fixturePath);
+
+let browserHandle = null;
+let failureScreenshot = null;
+let mainError = null;
+
+async function navigate(url) {
+  await browserHandle.cdp.send('Page.navigate', { url });
+  await browserHandle.cdp.waitFor(
+    `document.readyState === 'complete' && !!document.querySelector('#eventCounts') && !!document.querySelector('#eventSelect')`,
+    'page load ' + url,
+    35000
+  );
+}
+
+async function screenshot(name) {
+  if (!screenshotDir) return;
+  try {
+    fs.mkdirSync(screenshotDir, { recursive: true });
+    const shot = await browserHandle.cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    failureScreenshot = path.join(screenshotDir, name);
+    fs.writeFileSync(failureScreenshot, Buffer.from(shot.data, 'base64'));
+  } catch (error) { /* screenshot is best effort */ }
+}
+
+async function run() {
+  // Always clear stale E2E temporary assets from previous failed runs.
+  const stale = await cleanupE2E(cfg, primary.id, fixturePath);
+  if (stale.removed.length) console.log('Cleaned stale E2E assets: ' + stale.removed.join(', '));
+  if (stale.failed.length) throw new Error('Could not clean stale E2E assets: ' + stale.failed.join('; '));
+
+  browserHandle = await connectBrowser();
+  const { cdp } = browserHandle;
+
+  // 1. Admin initial state: 51 assets, 48 published / 2 draft / 1 archived.
+  await navigate(base);
+  await cdp.waitFor(
+    `document.querySelector('#eventTitle').textContent === ${JSON.stringify(primary.name)} && document.querySelectorAll('.asset-card').length >= 1 && document.querySelector('#galleryStatus').textContent.includes('Showing')`,
+    'primary gallery loaded',
+    30000
+  );
+  const adminInit = await cdp.evaluate(`({
+    title: document.querySelector('#eventTitle').textContent,
+    meta: document.querySelector('#eventMeta').textContent,
+    counts: document.querySelector('#eventCounts').textContent,
+    tabs: [...document.querySelectorAll('.toolbar .tab')].map(e => e.textContent.replace(/\\s+/g, ' ').trim()),
+    status: document.querySelector('#galleryStatus').textContent,
+    cards: document.querySelectorAll('.asset-card').length,
+    options: [...document.querySelectorAll('#eventSelect option')].map(e => e.value),
+    eventSwitch: getComputedStyle(document.querySelector('.event-switch')).display,
+    contactHidden: document.querySelector('#contactPhotographer').hidden,
+    contactHref: document.querySelector('#contactPhotographer').getAttribute('href'),
+    footerHidden: document.querySelector('#footerContactWrap').hidden,
+    footerHref: document.querySelector('#footerContact').getAttribute('href'),
+    previewHref: document.querySelector('#previewClientLink').getAttribute('href'),
+    copyLabel: document.querySelector('#copyLinkBtn').textContent.trim()
+  })`);
+  assert(adminInit.title === primary.name, 'admin title is primary event');
+  assert(adminInit.meta.includes('20 Nov 2026') && adminInit.meta.includes('Belfast'), 'admin event meta');
+  assert(adminInit.counts.includes('51 photos') && adminInit.counts.includes('51/51 inspected'), 'admin counts 51 inspected');
+  assert(JSON.stringify(adminInit.tabs) === JSON.stringify(['All 51', 'Published 48', 'Draft 2', 'Archived 1']), 'status tabs 51/48/2/1, got ' + adminInit.tabs);
+  assert(adminInit.cards === 12, 'first page 12 cards');
+  assert(JSON.stringify(adminInit.options) === JSON.stringify([primary.id, secondary.id]), 'event selector has both events');
+  assert(adminInit.eventSwitch !== 'none', 'event switch visible in admin view');
+  assert(adminInit.contactHidden === false && adminInit.footerHidden === false, 'contact email button/footer visible');
+  const expectedMailto = 'mailto:' + cfg.contactEmail + '?subject=FrameHarbour%20access%20request';
+  assert(adminInit.contactHref === expectedMailto && adminInit.footerHref === expectedMailto, 'mailto links use the configured contact email');
+  assert(adminInit.previewHref === '?event=' + primary.id + '&view=client', 'preview client link targets current event');
+  assert(adminInit.copyLabel === 'Copy client link', 'copy button label is Copy client link');
+  pass('admin initial state', '51 photos; tabs 48/2/1; 2 events; contact mailto; 12 cards');
+
+  // 2. Status tabs + search.
+  await cdp.evaluate(`(() => { const q = document.querySelector('#searchInput'); q.value = 'rings'; q.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await cdp.waitFor(`document.querySelector('#galleryStatus').textContent.includes('Showing 3 of 3 matching assets')`, 'search rings = 3 of 3');
+  const ringNames = await cdp.evaluate(`[...document.querySelectorAll('.asset-title')].map(e => e.textContent).sort()`);
+  assert(ringNames.length === 3, 'search rings renders 3 cards');
+  pass('search rings 3 of 3', ringNames.join(', '));
+
+  await cdp.evaluate(`(() => { const q = document.querySelector('#searchInput'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('.tab[data-filter="published"]').click(); })()`);
+  await cdp.waitFor(`document.querySelector('#galleryStatus').textContent.includes('Showing 12 of 48 matching assets')`, 'published tab 48');
+  await cdp.evaluate(`document.querySelector('.tab[data-filter="draft"]').click()`);
+  await cdp.waitFor(`document.querySelector('#galleryStatus').textContent.includes('Showing 2 of 2 matching assets')`, 'draft tab 2');
+  const draftNames = await cdp.evaluate(`[...document.querySelectorAll('.asset-title')].map(e => e.textContent).sort()`);
+  assert(JSON.stringify(draftNames) === JSON.stringify(['04-holding-hands.jpg', '20-confetti-dance.jpg']), 'draft assets are the two expected files, got ' + draftNames);
+  await cdp.evaluate(`document.querySelector('.tab[data-filter="archived"]').click()`);
+  await cdp.waitFor(`document.querySelector('#galleryStatus').textContent.includes('Showing 1 of 1 matching assets')`, 'archived tab 1');
+  const archivedNames = await cdp.evaluate(`[...document.querySelectorAll('.asset-title')].map(e => e.textContent)`);
+  assert(JSON.stringify(archivedNames) === JSON.stringify(['42-hall-gathering.jpg']), 'archived asset is expected, got ' + archivedNames);
+  await cdp.evaluate(`document.querySelector('.tab[data-filter="all"]').click()`);
+  await cdp.waitFor(`document.querySelector('#galleryStatus').textContent.includes('Showing 12 of 51 matching assets')`, 'all tab 51');
+  pass('status tabs', 'published 48, draft 2 [' + draftNames.join(', ') + '], archived 1 [' + archivedNames.join(', ') + ']');
+
+  // 3. Multi-event switch: conference 8 photos / 7 published / 1 draft, then back.
+  await cdp.evaluate(`(() => { const s = document.querySelector('#eventSelect'); s.value = ${JSON.stringify(secondary.id)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await cdp.waitFor(`document.querySelector('#eventTitle').textContent === ${JSON.stringify(secondary.name)} && document.querySelector('#eventCounts').textContent.includes('8 photos') && document.querySelectorAll('.asset-card').length === 8`, 'conference gallery loaded');
+  const conf = await cdp.evaluate(`({
+    title: document.querySelector('#eventTitle').textContent,
+    meta: document.querySelector('#eventMeta').textContent,
+    counts: document.querySelector('#eventCounts').textContent,
+    tabs: [...document.querySelectorAll('.toolbar .tab')].map(e => e.textContent.replace(/\\s+/g, ' ').trim()),
+    cards: document.querySelectorAll('.asset-card').length,
+    url: location.pathname + location.search
+  })`);
+  assert(conf.counts.includes('8 photos') && conf.counts.includes('8/8 inspected'), 'conference 8/8 inspected');
+  assert(JSON.stringify(conf.tabs) === JSON.stringify(['All 8', 'Published 7', 'Draft 1', 'Archived 0']), 'conference tabs 8/7/1/0, got ' + conf.tabs);
+  assert(conf.url.includes('event=' + secondary.id), 'event switch updates URL');
+  assert(conf.meta.includes('15 Oct 2026'), 'conference event date');
+  await cdp.evaluate(`document.querySelector('.tab[data-filter="draft"]').click()`);
+  await cdp.waitFor(`document.querySelector('#galleryStatus').textContent.includes('Showing 1 of 1 matching assets') && document.querySelector('.asset-title').textContent === 'conf-08-conference-dinner.jpg'`, 'conference draft tab');
+  await cdp.evaluate(`document.querySelector('.tab[data-filter="all"]').click()`);
+  pass('multi-event switch', 'conference 8 photos; tabs 7/1/0; URL/event metadata updated');
+
+  await cdp.evaluate(`(() => { const s = document.querySelector('#eventSelect'); s.value = ${JSON.stringify(primary.id)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await cdp.waitFor(`document.querySelector('#eventTitle').textContent === ${JSON.stringify(primary.name)} && document.querySelector('#eventCounts').textContent.includes('51 photos') && document.querySelectorAll('.asset-card').length >= 1`, 'back to primary');
+  pass('multi-event switch back', 'primary event restored');
+
+  // 4. Detail + contextual Photo help + edit-caption focus action.
+  await cdp.evaluate(`document.querySelector('.asset-title').click()`);
+  await cdp.waitFor(`!document.querySelector('#detailModal').hidden && document.querySelector('#detailName').textContent && document.querySelector('#assetFaqForm')`, 'detail modal open');
+  const detail = await cdp.evaluate(`({
+    name: document.querySelector('#detailName').textContent,
+    meta: document.querySelector('#detailMeta').textContent,
+    context: document.querySelector('#assetFaqContext').textContent,
+    editVisible: getComputedStyle(document.querySelector('.detail-form')).display,
+    saveDisabled: document.querySelector('#saveAssetBtn').disabled
+  })`);
+  assert(detail.editVisible !== 'none', 'admin detail edit form visible');
+  assert(detail.context.includes(detail.name) && detail.context.includes('published'), 'Photo help context matches selected asset, got ' + detail.context);
+  await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="How do I download this photo?"]').click()`);
+  await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelector('#assetFaqAnswer').textContent.includes(${JSON.stringify(detail.name)})`, 'contextual download answer', 45000);
+  const qDownload = await cdp.evaluate(`({
+    status: document.querySelector('#assetFaqStatus').textContent,
+    text: document.querySelector('#assetFaqAnswer .qna-answer-text').textContent,
+    meta: document.querySelector('#assetFaqAnswer .qna-meta').textContent,
+    actions: [...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent)
+  })`);
+  assert(qDownload.text.includes('Download original') && qDownload.text.includes(detail.name), 'download answer filled with file name');
+  assert(qDownload.meta.includes('FrameHarbour Photo Help') && qDownload.meta.includes('uses ' + detail.name), 'answer meta uses selected asset');
+  assert(JSON.stringify(qDownload.actions) === JSON.stringify(['Download original']), 'download action offered');
+  await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="How do I edit this photo\\'s caption?"]').click()`);
+  await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelector('#assetFaqAnswer').textContent.includes('Edit ')`, 'contextual edit answer', 45000);
+  const qEdit = await cdp.evaluate(`({ actions: [...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent), text: document.querySelector('#assetFaqAnswer .qna-answer-text').textContent })`);
+  assert(qEdit.text.includes('Current caption:') && qEdit.actions.includes('Edit caption'), 'edit answer includes current caption and Edit caption action');
+  await cdp.evaluate(`document.querySelector('#assetFaqAnswer .qna-actions button').click()`);
+  await cdp.waitFor(`document.activeElement && document.activeElement.id === 'editCaption'`, 'Edit caption action focuses the field');
+  pass('contextual Photo help + action', detail.name + '; download answer filled; Edit caption focuses field');
+
+  await cdp.evaluate(`document.querySelector('#detailClose').click()`);
+  await cdp.waitFor(`document.querySelector('#detailModal').hidden`, 'detail closed');
+
+  // 5. Client view: read-only UI, filtered to published, no admin actions.
+  const clientUrl = base + '?event=' + encodeURIComponent(primary.id) + '&view=client';
+  await navigate(clientUrl);
+  await cdp.waitFor(`document.body.classList.contains('client-view') && document.querySelector('#eventTitle').textContent === ${JSON.stringify(primary.name)} && document.querySelector('#eventCounts').textContent.includes('48 photos') && document.querySelectorAll('.asset-card').length >= 1`, 'client view loaded');
+  const client = await cdp.evaluate(`({
+    body: document.body.className,
+    counts: document.querySelector('#eventCounts').textContent,
+    uploadNav: getComputedStyle(document.querySelector('.main-nav a[data-open-upload]')).display,
+    uploadHero: getComputedStyle(document.querySelector('.hero-actions a[data-open-upload]')).display,
+    draftTab: getComputedStyle(document.querySelector('.tab[data-filter="draft"]')).display,
+    archivedTab: getComputedStyle(document.querySelector('.tab[data-filter="archived"]')).display,
+    eventSwitch: getComputedStyle(document.querySelector('.event-switch')).display,
+    copyBtn: getComputedStyle(document.querySelector('#copyLinkBtn')).display,
+    previewLink: getComputedStyle(document.querySelector('#previewClientLink')).display,
+    contactHidden: document.querySelector('#contactPhotographer').hidden,
+    mainChips: [...document.querySelectorAll('#helpCard .faq-examples .insight-chip')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent.trim()),
+    clientNote: document.querySelector('.access-note.client-only').textContent
+  })`);
+  assert(client.body.includes('client-view'), 'client view body class');
+  assert(client.counts.includes('48 photos') && client.counts.includes('48/48 inspected'), 'client counts published only (48)');
+  for (const key of ['uploadNav', 'uploadHero', 'draftTab', 'archivedTab', 'eventSwitch', 'copyBtn', 'previewLink']) {
+    assert(client[key] === 'none', key + ' hidden in client view, got ' + client[key]);
+  }
+  assert(client.contactHidden === false, 'contact email still available to client');
+  assert(JSON.stringify(client.mainChips) === JSON.stringify(['Downloading photos', 'Link expiry', 'Privacy']), 'client Gallery help chips, got ' + client.mainChips);
+  assert(client.clientNote.includes('not server-side authorisation'), 'client note discloses UI-only limitation');
+
+  await cdp.evaluate(`document.querySelector('.asset-title').click()`);
+  await cdp.waitFor(`!document.querySelector('#detailModal').hidden && document.querySelector('#clientFileName').textContent && document.querySelector('#clientCaption').textContent`, 'client detail open');
+  const clientDetail = await cdp.evaluate(`({
+    name: document.querySelector('#detailName').textContent,
+    formDisplay: getComputedStyle(document.querySelector('.detail-form')).display,
+    fieldsDisplay: getComputedStyle(document.querySelector('.client-fields')).display,
+    clientFile: document.querySelector('#clientFileName').textContent,
+    clientCaption: document.querySelector('#clientCaption').textContent,
+    clientStatus: document.querySelector('#clientStatus').textContent,
+    chips: [...document.querySelectorAll('#assetFaqExamples .insight-chip')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent.trim())
+  })`);
+  assert(clientDetail.formDisplay === 'none', 'client detail edit form hidden');
+  assert(clientDetail.fieldsDisplay === 'grid', 'client read-only fields shown');
+  assert(clientDetail.clientFile === clientDetail.name && clientDetail.clientCaption && clientDetail.clientStatus === 'published', 'client read-only metadata populated');
+  assert(JSON.stringify(clientDetail.chips) === JSON.stringify(['Download this photo', 'Preview vs original']), 'client Photo help chips, got ' + clientDetail.chips);
+  await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="How do I download this photo?"]').click()`);
+  await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelectorAll('#assetFaqAnswer .qna-actions button').length === 1`, 'client download answer', 45000);
+  const clientQ = await cdp.evaluate(`({
+    actions: [...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent),
+    answer: document.querySelector('#assetFaqAnswer .qna-answer-text').textContent
+  })`);
+  assert(JSON.stringify(clientQ.actions) === JSON.stringify(['Download original']), 'client only gets download action');
+  await cdp.evaluate(`(() => { const q = document.querySelector('#assetFaqQuestion'); q.value = "How do I edit this photo's caption?"; q.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#assetFaqForm').requestSubmit(); })()`);
+  await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelector('#assetFaqAnswer').textContent.includes('Current caption:')`, 'client edit answer', 45000);
+  const clientEdit = await cdp.evaluate(`({
+    actions: [...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent),
+    note: (document.querySelector('#assetFaqAnswer .qna-readonly-note') || {}).textContent || ''
+  })`);
+  assert(clientEdit.actions.length === 0, 'client edit question has no mutating action');
+  assert(clientEdit.note.includes('Read-only client view'), 'client read-only note shown');
+  await cdp.evaluate(`document.querySelector('#detailClose').click()`);
+  await cdp.waitFor(`document.querySelector('#detailModal').hidden`, 'client detail closed');
+  pass('client view', '48 published; upload/edit/delete/AI controls hidden; read-only Photo help; no edit action');
+
+  // 6. Back to admin: copy client link and preview link include event + view=client.
+  await navigate(base);
+  await cdp.waitFor(`document.querySelectorAll('.asset-card').length >= 1 && document.querySelector('#eventCounts').textContent.includes('51 photos')`, 'admin reloaded');
+  await cdp.evaluate(`document.querySelector('#copyLinkBtn').click()`);
+  await cdp.waitFor(`[...document.querySelectorAll('.fh-toast')].some(e => e.textContent.includes('Client gallery link copied'))`, 'copy toast');
+  const copied = await cdp.evaluate(`navigator.clipboard.readText().catch(e => 'ERR:' + e.message)`);
+  const expectedClient = origin + '/?event=' + primary.id + '&view=client';
+  assert(copied === expectedClient, 'clipboard has client link for current event, got ' + copied);
+  const previewHref = await cdp.evaluate(`document.querySelector('#previewClientLink').getAttribute('href')`);
+  assert(previewHref === '?event=' + primary.id + '&view=client', 'preview client href includes event');
+  pass('copy client link', copied);
+
+  // 7. Full CRUD round trip through the real UI + Azure Functions/Logic Apps.
+  const tempName = 'E2E-' + Date.now() + '.jpg';
+  const tempCaption = 'E2E temporary upload for CI browser test';
+  const editedCaption = 'E2E edited caption — safe to delete';
+  await cdp.evaluate(`document.querySelector('.hero-actions a[data-open-upload]').click()`);
+  await cdp.waitFor(`!document.querySelector('#uploadModal').hidden`, 'upload modal open');
+  const uploadEvent = await cdp.evaluate(`document.querySelector('#uploadEventLabel').textContent`);
+  assert(uploadEvent === primary.name, 'upload modal shows current event, got ' + uploadEvent);
+  const doc = await cdp.send('DOM.getDocument');
+  const fileInput = await cdp.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#fileInput' });
+  assert(fileInput && fileInput.nodeId, 'file input found');
+  await cdp.send('DOM.setFileInputFiles', { nodeId: fileInput.nodeId, files: [fixturePath] });
+  await cdp.evaluate(`(() => {
+    const name = document.querySelector('#fileNameInput'); name.value = ${JSON.stringify(tempName)}; name.dispatchEvent(new Event('input', { bubbles: true }));
+    const cap = document.querySelector('#uploadCaption'); cap.value = ${JSON.stringify(tempCaption)}; cap.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  await cdp.evaluate(`document.querySelector('#uploadBtn').click()`);
+  await cdp.waitFor(`!document.querySelector('#detailModal').hidden && document.querySelector('#detailName').textContent === ${JSON.stringify(tempName)}`, 'uploaded temp asset selected', 90000);
+  const uploaded = await cdp.evaluate(`({
+    name: document.querySelector('#detailName').textContent,
+    meta: document.querySelector('#detailMeta').textContent,
+    caption: document.querySelector('#editCaption').value,
+    context: document.querySelector('#assetFaqContext').textContent,
+    uploadStatus: document.querySelector('#uploadStatus').textContent
+  })`);
+  assert(uploaded.name === tempName, 'uploaded asset selected');
+  assert(uploaded.meta.includes('320×200'), 'auto-inspect persisted 320×200, meta=' + uploaded.meta);
+  assert(uploaded.caption === tempCaption, 'upload caption saved');
+  assert(uploaded.context.includes(tempName) && uploaded.context.includes('published'), 'upload context uses selected asset; context=' + uploaded.context);
+  pass('UI upload + auto-inspect', tempName + '; ' + uploaded.meta);
+
+  await cdp.evaluate(`(() => { const c = document.querySelector('#editCaption'); c.value = ${JSON.stringify(editedCaption)}; c.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#saveAssetBtn').click(); })()`);
+  await cdp.waitFor(`document.querySelector('#detailStatus').textContent.includes('Saved.')`, 'save temp caption', 45000);
+  let afterSave = (await apiList(cfg, primary.id)).filter((a) => a.fileName === tempName);
+  assert(afterSave.length === 1, 'temp asset appears once in RAI');
+  assert(afterSave[0].caption === editedCaption, 'edited caption persisted in Cosmos');
+  assert(Number(afterSave[0].width) === 320 && Number(afterSave[0].height) === 200, 'inspected width/height persisted');
+  const tempId = String(afterSave[0].id);
+  pass('UI edit via UIPS If-Match', 'caption persisted, id=' + tempId);
+
+  await cdp.evaluate(`window.confirm = () => true; document.querySelector('#deleteAssetBtn').click()`);
+  await cdp.waitFor(`document.querySelector('#detailModal').hidden`, 'temp asset deleted (modal closed)', 45000);
+  await sleep(800);
+  const afterDeleteList = await apiList(cfg, primary.id);
+  assert(!afterDeleteList.some((a) => a.fileName === tempName), 'temp asset removed from RAI');
+  const gone = await apiGet(cfg, primary.id, tempId);
+  assert(gone.status === 404, 'deleted temp asset RIPS returns 404, got ' + gone.status);
+  await cdp.waitFor(`document.querySelector('#eventCounts').textContent.includes('51 photos') && document.querySelectorAll('.asset-card').length >= 1`, 'gallery restored after delete');
+  pass('UI delete via DIPS', 'temp removed; RIPS 404; gallery restored to 51');
+
+  // 8. Browser hygiene.
+  const badFailures = cdp.failedRequests.filter((entry) => !/\/favicon\.ico\b/.test(entry));
+  const badLogs = cdp.logErrors.filter((entry) => !/favicon\.ico/.test(entry));
+  assert(cdp.exceptions.length === 0, 'no browser JS exceptions: ' + cdp.exceptions.join(' | '));
+  assert(badFailures.length === 0, 'no failed network resources: ' + badFailures.join(' | '));
+  assert(badLogs.length === 0, 'no browser console errors: ' + badLogs.join(' | '));
+  pass('browser hygiene', '0 JS exceptions; 0 failed resources; 0 console errors');
+}
+
+try {
+  await run();
+  console.log('E2E PASS — ' + passCount + ' checks');
+} catch (error) {
+  mainError = error;
+  console.error('E2E FAIL — ' + error.message);
+  if (browserHandle) {
+    await screenshot('e2e-failure.png');
+    try { console.error('Browser exceptions: ' + JSON.stringify(browserHandle.cdp.exceptions)); } catch (e) { /* noop */ }
+    try { console.error('Failed requests: ' + JSON.stringify(browserHandle.cdp.failedRequests)); } catch (e) { /* noop */ }
+    if (failureScreenshot) console.error('Failure screenshot: ' + failureScreenshot);
+  }
+} finally {
+  try {
+    const cleanup = await cleanupE2E(cfg, primary.id, fixturePath);
+    if (cleanup.removed.length) console.log('Cleanup removed: ' + cleanup.removed.join(', '));
+    if (cleanup.failed.length) {
+      console.error('CLEANUP FAILED: ' + cleanup.failed.join('; '));
+      if (!mainError) mainError = new Error('E2E temporary assets could not be cleaned up');
+    }
+  } catch (error) {
+    console.error('Cleanup error: ' + error.message);
+    if (!mainError) mainError = error;
+  }
+  if (browserHandle) {
+    try { await browserHandle.close(); } catch (error) { /* noop */ }
+  }
+}
+if (mainError) process.exit(1);
+process.exit(0);

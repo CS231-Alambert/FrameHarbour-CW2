@@ -20,8 +20,7 @@ const configPath = path.resolve(root, argIndex >= 0 && process.argv[argIndex + 1
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(configPath, 'utf8'), context);
 const CFG = context.window.FRAMEHARBOUR_CONFIG;
-const eventID = CFG.event.id;
-const headers = { 'X-Event-ID': eventID, Accept: 'application/json' };
+const events = Array.isArray(CFG.events) && CFG.events.length ? CFG.events : [CFG.event];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function fetchRetry(url, options = {}, attempts = 4) {
@@ -46,17 +45,20 @@ async function bodyOf(res) {
   try { return text ? JSON.parse(text) : null; } catch { return text; }
 }
 
-const listUrl = CFG.endpoints.list + (CFG.endpoints.list.includes('?') ? '&' : '?') + 'eventID=' + encodeURIComponent(eventID);
-const listRes = await fetchRetry(listUrl, { headers });
-const list = await bodyOf(listRes);
-assert(listRes.status === 200 && Array.isArray(list) && list.length > 0, 'RAI health failed: expected 200 non-empty array, got ' + listRes.status);
-assert(!!list[0].id, 'RAI health: first document has no id');
-console.log('PASS health RAI', listRes.status, list.length, 'docs');
+const add = (url, key, value) => url + (url.includes('?') ? '&' : '?') + key + '=' + encodeURIComponent(value);
 
-// Wave 2: read-only continuation pagination (12 per page) must reproduce the
-// same full set with no duplicates and matching X-Page-Count headers.
-{
-  const add = (url, key, value) => url + (url.includes('?') ? '&' : '?') + key + '=' + encodeURIComponent(value);
+for (const event of events) {
+  const eventID = event.id;
+  const headers = { 'X-Event-ID': eventID, Accept: 'application/json' };
+  const listUrl = add(CFG.endpoints.list, 'eventID', eventID);
+  const listRes = await fetchRetry(listUrl, { headers });
+  const list = await bodyOf(listRes);
+  assert(listRes.status === 200 && Array.isArray(list) && list.length > 0, 'RAI health failed for ' + eventID + ': expected 200 non-empty array, got ' + listRes.status);
+  assert(!!list[0].id, 'RAI health (' + eventID + '): first document has no id');
+  console.log('PASS health RAI', eventID, listRes.status, list.length, 'docs');
+
+  // Wave 2: read-only continuation pagination (12 per page) must reproduce the
+  // same full set with no duplicates and matching X-Page-Count headers.
   let token = '';
   let pages = 0;
   const paged = [];
@@ -65,36 +67,36 @@ console.log('PASS health RAI', listRes.status, list.length, 'docs');
     if (token) pageUrl = add(pageUrl, 'continuation', token);
     const pageRes = await fetchRetry(pageUrl, { headers });
     const page = await bodyOf(pageRes);
-    assert(pageRes.status === 200 && Array.isArray(page), 'RAI page health failed: status ' + pageRes.status);
+    assert(pageRes.status === 200 && Array.isArray(page), 'RAI page health failed for ' + eventID + ': status ' + pageRes.status);
     const headerCount = pageRes.headers.get('x-page-count');
-    assert(headerCount === String(page.length), 'RAI page health: X-Page-Count ' + headerCount + ' != docs ' + page.length);
+    assert(headerCount === String(page.length), 'RAI page health (' + eventID + '): X-Page-Count ' + headerCount + ' != docs ' + page.length);
     paged.push(...page);
     pages += 1;
     token = pageRes.headers.get('x-continuation-token') || '';
-    assert(pages < 20, 'RAI page health: too many pages / runaway continuation');
+    assert(pages < 20, 'RAI page health (' + eventID + '): too many pages / runaway continuation');
   } while (token);
   const unique = new Set(paged.map((item) => item.id));
-  assert(paged.length === list.length && unique.size === list.length, 'RAI page health: pages did not reproduce the full set (' + paged.length + ' vs ' + list.length + ')');
-  console.log('PASS health RAI pagination', pages, 'pages,', paged.length, 'unique docs');
+  assert(paged.length === list.length && unique.size === list.length, 'RAI page health (' + eventID + '): pages did not reproduce the full set (' + paged.length + ' vs ' + list.length + ')');
+  console.log('PASS health RAI pagination', eventID, pages, 'pages,', paged.length, 'unique docs');
+
+  const first = list[0];
+  const getUrl = CFG.endpoints.get.replace('{id}', encodeURIComponent(first.id));
+  const getRes = await fetchRetry(getUrl, { headers });
+  const one = await bodyOf(getRes);
+  assert(getRes.status === 200 && one && one.id === first.id, 'RIPS health failed for ' + eventID + ': expected 200 matching doc, got ' + getRes.status);
+  assert(!!one._etag && getRes.headers.get('etag') === one._etag, 'RIPS health failed (' + eventID + '): ETag header/body mismatch');
+  console.log('PASS health RIPS 200 + ETag', eventID);
+
+  const missingRes = await fetchRetry(CFG.endpoints.get.replace('{id}', '00000000-0000-4000-8000-000000000000'), { headers });
+  const missing = await bodyOf(missingRes);
+  assert(missingRes.status === 404 && missing && missing.error === 'asset not found', 'RIPS health (' + eventID + '): unknown id expected 404 asset not found, got ' + missingRes.status);
+  console.log('PASS health RIPS 404', eventID);
+
+  const noHeaderRes = await fetchRetry(getUrl, { headers: { Accept: 'application/json' } });
+  const noHeader = await bodyOf(noHeaderRes);
+  assert(noHeaderRes.status === 400 && noHeader && noHeader.code === 'missing_event_id', 'RIPS health (' + eventID + '): missing header expected 400 missing_event_id, got ' + noHeaderRes.status);
+  console.log('PASS health RIPS missing-header 400', eventID);
 }
-
-const first = list[0];
-const getUrl = CFG.endpoints.get.replace('{id}', encodeURIComponent(first.id));
-const getRes = await fetchRetry(getUrl, { headers });
-const one = await bodyOf(getRes);
-assert(getRes.status === 200 && one && one.id === first.id, 'RIPS health failed: expected 200 matching doc, got ' + getRes.status);
-assert(!!one._etag && getRes.headers.get('etag') === one._etag, 'RIPS health failed: ETag header/body mismatch');
-console.log('PASS health RIPS 200 + ETag');
-
-const missingRes = await fetchRetry(CFG.endpoints.get.replace('{id}', '00000000-0000-4000-8000-000000000000'), { headers });
-const missing = await bodyOf(missingRes);
-assert(missingRes.status === 404 && missing && missing.error === 'asset not found', 'RIPS health: unknown id expected 404 asset not found, got ' + missingRes.status);
-console.log('PASS health RIPS 404');
-
-const noHeaderRes = await fetchRetry(getUrl, { headers: { Accept: 'application/json' } });
-const noHeader = await bodyOf(noHeaderRes);
-assert(noHeaderRes.status === 400 && noHeader && noHeader.code === 'missing_event_id', 'RIPS health: missing header expected 400 missing_event_id, got ' + noHeaderRes.status);
-console.log('PASS health RIPS missing-header 400');
 
 const raiNoEvent = await fetchRetry(CFG.endpoints.list, { headers: { Accept: 'application/json' } });
 const raiNoEventBody = await bodyOf(raiNoEvent);
