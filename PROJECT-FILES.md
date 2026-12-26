@@ -20,6 +20,7 @@ video evidence.
 | Advanced quality dossier | `ADVANCED-FEATURES.md` | four advanced features: Azure service/Function, integration point, value, defensive design/tests, honest limits, 62s talk track |
 | AI caption insights design | `INSIGHTS-SETUP.md` | flow, Azure AI Language API calls, live response, error handling, limits and demo one-liner |
 | Azure evidence / rubric map | `AZURE-EVIDENCE-MAP.md` | B1–B11 Azure-native vs CI/local vs missing; 80+ rubric descriptors → timestamp / on-screen proof / spoken phrase; Portal cheat sheet; overclaim guard |
+| Live walkthrough | `WALKTHROUGH-REPORT.md` + `WALKTHROUGH-LOG.txt` | 2026-12-26 full real-browser run: 23 checks, 12 screenshots, temp asset cleaned, baseline restored |
 | System review report | `SYSTEM-REVIEW.md` | 2026-12-26 end-to-end self-review: verified flows, P0–P3 findings, rubric lens, verdict |
 | Caption/annotation plan | `VIDEO-CAPTION-PLAN.md` | burned-in English captions + sparse Advanced #1–#4 labels/callouts + do-not-claim traps + post-record workflow |
 | Recording runbook | `VIDEO-RUNBOOK.md` | pre-record checks, tab setup, exact click sequence, cut list, secret redaction, post-record checklist |

@@ -1,0 +1,71 @@
+
+=== A. Gallery: tabs/search/sort/pagination/event switch ===
+WALK PASS admin initial — 51 photos · 43.9 MB originals · 51/51 inspected; tabs All 51 / Published 48 / Draft 2 / Archived 1; 2 events
+WALK PASS search rings — Showing 3 of 3 matching assets
+  click Draft tab
+  click Archived tab
+  click All tab
+WALK PASS status tabs — published 48; draft 04-holding-hands.jpg, 20-confetti-dance.jpg; archived 42-hall-gathering.jpg
+WALK PASS sort order — name starts 01-bouquet-portrait; oldest first 01-bouquet-portrait.jpg; newest restored
+  click Load more
+WALK PASS load more — 12 → 24 cards
+WALK PASS event switch → conference — FrameHarbour Demo Conference; All 8 / Published 7 / Draft 1 / Archived 0
+WALK PASS event switch → back — 51 photos, tabs restored
+
+=== B. Select mode + Download selected ===
+  click Select mode
+  click Download selected
+WALK PASS Download selected — 2 cards; manual link, manual link
+  click Clear selection
+  click Exit select mode
+
+=== C. Upload → auto-inspect → edit/save → inspect → translate → insights ===
+  click Open upload
+  click Add files
+WALK PASS UI upload + auto-inspect — WALK-1798297303292.jpg; 2.7 KB · image/jpeg · 320×200 · published; 52 photos · 43.9 MB originals · 52/52 inspected
+  click Save edit
+WALK PASS UIPS edit via If-Match — caption persisted; ETag accepted
+  click Inspect image
+WALK PASS manual Inspect — Inspected and saved metadata.
+  click Translate → Irish
+  click Save translation
+WALK PASS Translator → Irish + Save — Siúlóid tríd · soilse teo teo os cionn an aisle ag luí na gréine (siúl
+  click Restore English caption
+  click Analyze caption
+  click Click insight chip
+WALK PASS Language insights + chip→search — Sentiment: neutral · 93% confidence; chips warm string lights, Walkthrough, aisle, dusk, edit; clicked "warm string lights"
+
+=== D. QnA: match, related, no-match, contact, Review delete ===
+  click QnA How do I download?
+WALK PASS QnA contextual answer — canonical 320×200; asset verified via RIPS; related 3; action Download original
+WALK PASS QnA no-match — 3 suggestions + contact; 0 actions
+  click Email photographer (no-match)
+  click Copy email
+  click Close contact
+WALK PASS Contact dialog — email + mailto + copy feedback; closed back to detail
+  click Delete impact chip
+  click Review delete (QnA)
+  click Cancel review
+WALK PASS Review delete dialog → Cancel — impact list + warning; Cancel keeps temp asset; 52 photos; toast nothing deleted
+
+=== E. Delete temp asset via Review dialog ===
+  click Delete (single entry)
+  click Delete permanently
+WALK PASS Delete permanently (DIPS) — WALK-1798297303292.jpg removed; RIPS 404; gallery 51
+
+=== F. Client view ===
+  click Preview client view
+  click Open 51-aisle-lights
+  click Client: How do I download?
+  click Client: Download original
+WALK PASS Client view read-only + download — 48 photos; controls hidden; client fields; Download original card
+WALK PASS Client view read-only QnA — edit question has no action + read-only note
+  click Close client detail
+
+=== G. Second event client view + baseline ===
+WALK PASS Conference client view — 7 published photos
+downloads: [{"name":"50-floral-archway-path.jpg","size":799319},{"name":"51-aisle-lights.jpg","size":2508008}]
+WALK PASS baseline restored — wedding 51, conference 8, no WALK-* assets
+WALK PASS browser hygiene — 0 JS exceptions; 0 failed resources; 0 console errors
+
+WALKTHROUGH PASS — 23 checks; temp WALK-1798297303292.jpg cleaned up
