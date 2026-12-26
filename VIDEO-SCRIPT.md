@@ -145,25 +145,27 @@ causal chains.
 Open **`51-aisle-lights.jpg`** (existing seeded asset): caption
 `Demo · golden aisle lights glowing at dusk`, 2400×3600, 2.4 MB. **Frame this block as
 expert integration: four Azure services on one selected asset, not four separate
-demos.**
+demos.** Spoken signposts use **First / Second / Third / Fourth** (not
+“firstly/secondly/thirdly/fourthly”); the screen/overlay may label each as
+`Advanced #1–#4`.
 
 ### 2:46–2:56 — Inspector — Advanced #1 (10s)
-> “**Advanced one, Inspector**: the width and height came from the Function
+> “**First, the Inspector:** the width and height came from the Function
 > parsing the JPEG automatically after upload; Inspect image re-runs it and
 > saves through UIPS.” [CUT] re-running Inspect.
 
 ### 2:56–3:07 — Translator — Advanced #2 (11s)
 **[SCREEN]** Welsh; **Translate**; translation appears (e.g. `Goleuadau eil aur`).
-> “**Advanced two, Translator**: server-side Azure AI Translator through a
-> Function; Welsh, French or Chinese; the key never reaches the browser; Save
-> persists via UIPS.” [CUT] Save.
+> “**Second, Translator:** server-side Azure AI Translator through a Function;
+> Welsh, French or Chinese; the key never reaches the browser; Save persists
+> through UIPS.” [CUT] Save.
 
 ### 3:07–3:19 — Language insights — Advanced #3 (12s)
 **[SCREEN]** **Analyze caption**; chips `golden aisle lights`, `Demo`, `dusk`;
 click one; filtered result; clear.
-> “**Advanced three, Language insights**: key phrases and sentiment from Azure
-> AI Language; the chips are interactive — clicking one filters the gallery;
-> neutral sentiment here.” [CUT] click detail.
+> “**Third, Language insights:** key phrases and sentiment from Azure AI
+> Language; the chips are interactive — clicking one filters the gallery;
+> sentiment is neutral here.” [CUT] click detail.
 
 ### 3:19–3:44 — Contextual Photo help QnA + client view — Advanced #4 (25s)
 **[SCREEN]** Scroll to Photo help; click **Download this photo** → filled answer
@@ -173,8 +175,9 @@ Then Access → **Preview client view** (`?event=…&view=client`): upload/edit/
 hidden; read-only File/Caption/Status; count 48; free-text edit caption → no action
 + italic read-only note.
 
-> “**Advanced four, Custom QnA** on Azure AI Language and Search — 20 curated
-> pairs. Photo help fills the selected photo’s metadata and links to its task:
+> “**Fourth, Custom QnA — where the pieces come together** — Azure AI Language
+> and Search with 20 curated pairs. Photo help fills the selected photo’s
+> metadata and links to its task:
 > download, edit, translate or inspect; delete help never deletes. The Function
 > **re-reads the asset through RIPS**, so metadata is canonical — forged browser
 > context is ignored. In client view, mutating actions are suppressed — a UI
@@ -190,7 +193,7 @@ context boundary; role-aware UI; teachable.
 
 ### 3:44–3:48 — Integration sentence (4s)
 
-> “These are not four separate demos: Inspector feeds asset metadata, insights
+> “So this is not four separate demos: Inspector feeds asset metadata, insights
 > feed search, and QnA uses canonical metadata to trigger the real tasks — that
 > is the integration.”
 

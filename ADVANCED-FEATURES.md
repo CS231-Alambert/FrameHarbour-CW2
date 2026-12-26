@@ -69,21 +69,22 @@ Typical CW2 submissions may show 1–2 standalone Functions. Our case for
 
 ## 5. 62-second Advanced talk track (matches `VIDEO-SCRIPT.md`)
 
-- **2:46–2:56 — Inspector** (Advanced #1): “The width/height came from the
-  inspector Function parsing the JPEG automatically after upload; Inspect image
-  re-runs it and persists via UIPS.”
-- **2:56–3:07 — Translator** (Advanced #2): show Welsh/French/Chinese options;
-  translate; “server-side Azure AI Translator through a Function; key never in
-  the browser; Save persists via UIPS.”
-- **3:07–3:19 — Language insights** (Advanced #3): analyze; chips; click filter;
-  “key phrases and sentiment; chips drive gallery search; neutral sentiment.”
-- **3:19–3:44 — Custom QnA** (Advanced #4): Download answer filled; meta
+- **2:46–2:56 — First, the Inspector** (Advanced #1): “The width and height came
+  from the Function parsing the JPEG automatically after upload; Inspect image
+  re-runs it and saves through UIPS.”
+- **2:56–3:07 — Second, Translator** (Advanced #2): show Welsh/French/Chinese
+  options; translate; “server-side Azure AI Translator through a Function; key
+  never reaches the browser; Save persists through UIPS.”
+- **3:07–3:19 — Third, Language insights** (Advanced #3): analyze; chips; click
+  filter; “key phrases and sentiment; chips drive gallery search; sentiment is
+  neutral here.”
+- **3:19–3:44 — Fourth, Custom QnA** (Advanced #4): Download answer filled; meta
   `asset verified via RIPS`; “the Function re-reads the asset through RIPS, so
   canonical metadata — forged browser context is ignored”; show Edit action;
   preview client view; read-only note; “20 curated pairs, not generative.”
-- **3:44–3:48 — Integration sentence:** “These aren’t four separate demos:
-  inspector feeds the asset metadata, insights feed search, QnA uses canonical
-  metadata and triggers the real tasks — that’s the integration.”
+- **3:44–3:48 — Integration sentence:** “So this isn’t four separate demos:
+  Inspector feeds asset metadata, insights feed search, and QnA uses canonical
+  metadata to trigger the real tasks — that’s the integration.”
 
 **Do not claim:** generative QnA; batch translation; 100% context trust; secure
 client view/identity; all production roadmap done. Do say: curated, server-verified
