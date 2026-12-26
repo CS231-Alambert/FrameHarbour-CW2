@@ -54,7 +54,7 @@ completeness alone is not a mark until it is shown and explained.
 - [ ] `npm run test:health` PASS (both events; 59 docs/118 blobs baseline).
 - [ ] No `E2E-*`/temp assets; wedding 51 (48/2/1), conference 8 (7/1/0);
       `$web` 6; media 118.
-- [ ] Latest CI green (build → deploy → smoke → health → E2E 14 → reconcile);
+- [ ] Latest CI green (build → deploy → smoke → health → E2E 24 → reconcile);
       record the actual run ID visible on the day.
 - [ ] Key Vault references + MI visible; translate/insights/qna 200; 8 alerts;
       budget; Log Analytics rows; no secret values on screen.
