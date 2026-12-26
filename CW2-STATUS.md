@@ -193,8 +193,8 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - **Real contact**: `contactEmail` = `2455943464@qq.com` in live `js/config.js` (gitignored; not in repo/GitHub source). `Email the photographer` + footer `Contact` now visible with `mailto:…?subject=FrameHarbour%20access%20request`; available in admin + client views.
 - **Data re-audit**: 59 Cosmos docs in 2 partitions (`evt-cw2-demo` 51, `evt-cw2-conference` 8); 118 media blobs (59 originals + 59 thumbs; 0 unreferenced, 0 missing); originals/doc sum **48,597,286 B**, live thumbs **3,559,722 B**; manifest 59 rows / local 59 JPGs + 59 previews exact; all inspected, captions non-empty, paths/sizes match; status counts 55/3/1.
 - **Cloud health** now loops both events: per-event RAI list, RAI continuation pagination (51 = 5 pages; 8 = 1 page), RIPS 200+ETag, 404, missing-header 400; RAI guard once.
-- **Automated browser E2E** `scripts/e2e-live.mjs` (zero npm deps; headless Chrome/Edge via CDP; `npm run test:e2e`): **12 checks** — admin initial 51/tabs 48/2/1/2 events/contact mailto, search rings 3, status tabs (draft 2, archived 1), multi-event switch + back, contextual Photo help + Edit-caption focus, client view read-only (48 published, hidden controls, read-only Photo help, no edit action), copy client link (clipboard or explicit fallback), UI temp upload → auto-inspect 320×200 → UIPS edited caption persists → DIPS delete → RIPS 404 → gallery restored 51, browser hygiene (0 JS exceptions/0 failed resources/0 console errors), guaranteed E2E temp cleanup.
-- **CI**: deploy job now runs build → auto-deploy → smoke → per-event health → **browser E2E** → failure-screenshot artifact. Latest green run **`51936874857`** on `9cdbc0a` (earlier failures were YAML quoting of the step name and headless Linux clipboard expectation; fixed). Local E2E also PASS 12 checks; Chrome path auto-detected on ubuntu-latest.
+- **Automated browser E2E** `scripts/e2e-live.mjs` (zero npm deps; headless Chrome/Edge via CDP; `npm run test:e2e`): **24 checks** — admin initial 51/tabs 48/2/1/2 events/contact mailto, search rings 3, status tabs (draft 2, archived 1), multi-event switch + back, contextual Photo help + Edit-caption focus, client view read-only (48 published, hidden controls, read-only Photo help, no edit action), copy client link (clipboard or explicit fallback), UI temp upload → auto-inspect 320×200 → UIPS edited caption persists → DIPS delete → RIPS 404 → gallery restored 51, browser hygiene (0 JS exceptions/0 failed resources/0 console errors), guaranteed E2E temp cleanup.
+- **CI**: deploy job now runs build → auto-deploy → smoke → per-event health → **browser E2E** → failure-screenshot artifact. Latest green run **`51966521043`** on `553851b` (earlier failures were YAML quoting of the step name and headless Linux clipboard expectation; fixed). Local E2E also PASS 24 checks; Chrome path auto-detected on ubuntu-latest.
 - **Screenshots**: `../demo-assets/gallery-preview.png`, `conference-preview.png`, `client-view-preview.png` updated; `../demo-assets/photos/SOURCES.md` + `DATA-MANIFEST.csv` include second event; `../demo-assets/photos/DATA-MANIFEST.csv` now has `status` column.
 - **UX fix (from screenshot review)**: the `mediaSas is set in config.js` developer warning toast used to show on the live site. It is now limited to `localhost`/`127.0.0.1`; after redeploy toasts on live initial load are empty; E2E asserts no boot toast. Screenshots refreshed fresh.
 - **Video coverage (2026-12-26)**: `AZURE-EVIDENCE-MAP.md` maps B1–B11 and every 80+ descriptor to timestamp/on-screen proof/spoken phrase; `VIDEO-SCRIPT.md` rewritten as 4:50 master plan (668 spoken words), `VIDEO-RUNBOOK.md` and `VIDEO-PLAN.md` aligned; no recording yet.
@@ -208,12 +208,12 @@ All five Logic Apps iterated and redeployed without changing URIs:
   `TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY` are `@Microsoft.KeyVault(…)`
   references; raw keys removed; translate/insights/qna all HTTP 200 after change.
 - **Monitoring**: added `frameharbour-fn-5xx` (Function App `Http5xx > 2` / 15m,
-  5m eval, severity 2 → `frameharbour-alerts`); now **6 metric alerts**.
+  5m eval, severity 2 → `frameharbour-alerts`); now **8 metric alerts**.
   Created via ARM REST because CLI rejected App Service scope.
 - **Budget**: `frameharbour-monthly-budget` amount 20, monthly, 2026-12-01 →
   2027-12-31, 80% Actual + 100% Forecasted notifications → owner email +
   action group; verified via ARM GET.
-- **Regression**: health PASS both events; local E2E PASS 12 checks after
+- **Regression**: health PASS both events; local E2E PASS 24 checks after
   hardening; no seeded data changed; no E2E leftovers.
 - **Not done / blocked**: Entra identity/roles (tenant blocked app registration),
   dynamic short-lived SAS, APIM, server-side binary/malware validation,

@@ -20,7 +20,7 @@ Master narration/timing: `VIDEO-SCRIPT.md` (4:50 target). Azure proof map:
   secrets `translator-key`, `language-key`, `qna-key`, `rips-url`; app settings are Key Vault refs.
 - CI: build + auto-deploy + static smoke + two-event health + **24-check E2E**
   (axe admin/client) + **read-only reconciliation**; latest pre-recording green
-  **`51943541876`** (`7672b30`); uptime dispatch `51943717706`.
+  **`51966521043`** (`553851b`); uptime dispatch `51943717706`.
 - Demo photos are **licensed Unsplash**, not Da Liu’s/client’s; 8 conference
   author names unresolved locally. Disclose.
 
@@ -123,7 +123,7 @@ stock-demo disclosure; focused reflection; AI acknowledgment; face at open/close
 - **Do not claim** the 59 photos are your/client work: licensed Unsplash demo
   photos, 51 wedding + 8 conference; 8 conference author names unresolved.
 - **Do not claim** QnA is generative; curated 20 pairs; context is a
-  browser-supplied selected-photo snapshot; delete help never deletes.
+  server-verified via RIPS (canonical metadata; forged browser context ignored); Review delete opens the review dialog and only Delete permanently calls DIPS.
 - **Do not claim** Blob+Cosmos are transactional; compensation + ETag + retry
   reduce risk; crash window/no scheduled auto-repair remains.
 - **Do not claim** “all production roadmap done”: identity, backend CI,

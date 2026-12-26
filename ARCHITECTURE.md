@@ -119,25 +119,27 @@ identity/roles are the production roadmap item documented in
 
 - `js/config.js` has `events[]`: `evt-cw2-demo` (51 wedding photos, 48/2/1 statuses) and `evt-cw2-conference` (8 conference photos, 7/1/0). The hero `Event` selector sets `state.eventId`, URL `?event=`, RAI `eventID`, RIPS/UIPS/DIPS `X-Event-ID`, IUPS event fields, cover/title/tabs. `/eventID` partitioning is now visibly exercised, not theoretical.
 - Client link is event-aware: `?event=<current>&view=client`; client view hides write/admin controls and filters to published (48 / 7); UI-only, not server auth.
-- Deploy job: build → auto-deploy `$web` → static smoke → per-event health → zero-dependency Chrome-CDP E2E (12 checks incl. temporary UI upload→inspect→edit→delete cleanup) → failure artifact. Latest green run `51936874857`.
+- Deploy job: build → auto-deploy `$web` → static smoke → per-event health → zero-dependency Chrome-CDP E2E (24 checks incl. temporary UI upload→inspect→edit→delete cleanup) → failure artifact. Latest green run `51966521043`.
 - Data: 59 docs / 118 blobs / 2 partitions; all referenced, 0 missing; statuses 55/3/1; manifest/local exact; QnA remains platform-level (20 pairs) and Photo help fills per selected asset. See `EVIDENCE.md`, `ORPHAN-AUDIT.md §10`.
 
 
 ## Production hardening additions (2026-12-26)
 
-- **Key Vault + Managed Identity:** `frameharbour-kv-20261226` stores Translator,
-  Language and QnA keys; Function App system-assigned identity has `get/list`
-  access policy; Function app settings for those three keys are Key Vault
-  references. See `MONITORING.md` / `PRODUCTION-ROADMAP.md`.
-- **Observability & cost:** 6 metric alerts (five Logic Apps failure-spike +
-  Function App `Http5xx > 2 / 15m`) and a monthly cost budget 20 (80% actual /
-  100% forecasted → owner email + action group).
+- **Key Vault + Managed Identity:** `frameharbour-kv-20261226` stores `translator-key`,
+  `language-key`, `qna-key` and `rips-url`; Function App system-assigned identity
+  has `get/list` access policy; 4 Function settings (`TRANSLATOR_KEY`,
+  `LANGUAGE_KEY`, `QNA_KEY`, `RIPS_GET_URL`) are Key Vault references. See
+  `MONITORING.md` / `PRODUCTION-ROADMAP.md`.
+- **Observability & cost:** 8 alerts (five Logic Apps failure-spike + Function
+  `Http5xx` + Function latency + KQL Function error logs) on one action group;
+  Log Analytics + Function diagnostics; monthly cost budget 20 (80% actual /
+  100% forecasted → owner email).
 - **CI gate:** deploy job runs per-event health then zero-dependency Chrome-CDP
-  browser E2E (12 checks incl. temp CRUD cleanup).
+  browser E2E (24 checks incl. temp CRUD cleanup).
 - **Not present / blocked:** Entra ID/app registration/OIDC (tenant refused),
   APIM, dynamic short-lived SAS, staging/rollback, events entity/retention,
-  server-side binary validation, reconciliation job. Authoritative status matrix:
-  `PRODUCTION-ROADMAP.md`.
+  server-side binary validation, CDN/DR. (CI read-only reconciliation IS present.)
+  Authoritative status matrix: `PRODUCTION-ROADMAP.md`.
 
 
 ## B-round additions (2026-12-26)

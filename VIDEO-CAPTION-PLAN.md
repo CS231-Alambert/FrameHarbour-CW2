@@ -74,7 +74,7 @@ video. The spoken script already frames quality/integration.
 - Do **not** claim RIPS verification works if unavailable: caption/voice should
   reflect “server-verified via RIPS; fallback unverified if unavailable” only if
   asked; in the demo it is verified (`asset verified via RIPS`).
-- Do **not** label Translator as automatic/batch; it is per-caption, 3 languages,
+- Do **not** label Translator as automatic/batch; it is per-caption, 4 languages,
   Save persists.
 - Do **not** call Inspector a “malware/virus scanner” or “server-side upload
   validation”; it parses JPEG dimensions after upload. Binary validation is not

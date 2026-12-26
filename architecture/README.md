@@ -1,5 +1,12 @@
 # Architecture diagrams (C4, rendered from text)
 
+> **Snapshot note (2026-12-26):** these `.puml`/rendered diagrams are a CW1-era
+> design snapshot and do not include the newest additions (QnA RIPS verification,
+> Review delete dialog, download/contact UX, 4 Key Vault refs including
+> `RIPS_GET_URL`, 24-check E2E). Use `ARCHITECTURE.md` / `ADVANCED-FEATURES.md`
+> as current truth; do not present these diagrams as the complete current
+> architecture in the video unless re-rendered.
+
 The `.puml` files are the source of truth; the `.svg` files next to them are generated.
 Edit the model, re-render, and every figure in the report stays consistent — no more
 "redraw three diagrams because one box moved".
@@ -38,7 +45,7 @@ printed) or export PNG with `-tpng`.
 ## Design points the diagrams deliberately show
 
 - **Logic Apps own the public REST contract using native Azure Blob and Cosmos DB connector actions.** The earlier Function adapter was removed in the native migration; Functions host the advanced features (JPEG inspector, Translator, Azure AI Language caption insights and Custom QnA).
-- **No key in the browser.** The front end carries a read SAS with an expiry; the Azure Blob/Cosmos keys live in API connection resources and the Translator key in Function App settings.
+- **No key in the browser.** The front end carries a read SAS with an expiry; Blob/Cosmos keys live in API connection resources; Translator/Language/QnA keys and the RIPS trigger URL live in Key Vault and are referenced by Function settings via MI.
 - **One logical partition per event** (`/eventID`) is visible on the Cosmos container, which
   is why the list query stays single-partition.
 

@@ -68,10 +68,10 @@ and the native Blob/Cosmos connector workflow design.
 - [x] **Multi-event switcher**: event selector in hero; RAI `eventID`, RIPS/UIPS/DIPS `X-Event-ID`, IUPS `eventID/eventName/eventDate` all follow the selected event; `?event=...` URL; 51 vs 8 photos, per-event tabs
 - [x] **Status distribution**: first event 48 published / 2 draft (`04-holding-hands.jpg`, `20-confetti-dance.jpg`) / 1 archived (`42-hall-gathering.jpg`); second event 7 published / 1 draft (`conf-08-conference-dinner.jpg`); total 55/3/1; tabs and client filtering exercised
 - [x] **Real Access contact**: `contactEmail=2455943464@qq.com` (config only, not committed); `Email the photographer` and footer contact now live mailto with access-request subject
-- [x] **Automated browser E2E in CI**: zero-dependency Chrome-CDP `scripts/e2e-live.mjs` (24 checks) runs in the deploy job after health: admin/status/search, multi-event switch, contextual Photo help + action, client view, copy client link, temporary UI upload → auto-inspect → edit → delete, cleanup, 0 JS exceptions; latest green run `51936874857`
+- [x] **Automated browser E2E in CI**: zero-dependency Chrome-CDP `scripts/e2e-live.mjs` (24 checks) runs in the deploy job after health: admin/status/search, multi-event switch, contextual Photo help + action, client view, copy client link, temporary UI upload → auto-inspect → edit → delete, cleanup, 0 JS exceptions; latest green run `51966521043`
 - [x] RAI optional continuation pagination (`limit`, `continuation`, `X-Continuation-Token`, `X-Page-Count`); UI remains full-list for 51
 - [x] Orphan audit: data graph closed (now 59 docs ↔ 118 blobs), 0 unreferenced Blobs, 0 workflow drift; removed unused Bootstrap JS/example configs from `$web`, dead CSS/JS, stale evidence/temp files — `ORPHAN-AUDIT.md`
-- [x] Azure Monitor action group + five failure-spike alerts (`RunsFailed > 4 / 15m`) + **Function App `Http5xx > 2 / 15m` alert** (6 alerts) + **monthly cost budget** (80% Actual / 100% Forecast); see `MONITORING.md`
+- [x] Azure Monitor action group + five failure-spike alerts (`RunsFailed > 4 / 15m`) + **Function App `Http5xx > 2 / 15m` alert** (8 alerts) + **monthly cost budget** (80% Actual / 100% Forecast); see `MONITORING.md`
 - [x] **Key Vault + system-assigned Managed Identity**: Function secrets `translator-key`, `language-key`, `qna-key`, `rips-url` moved to Key Vault references (`frameharbour-kv-20261226`); translate/insights/qna verified 200; raw keys removed from app settings; **QnA server-verifies selected asset via RIPS** (forged browser context ignored)
 - [x] Production-roadmap matrix (`PRODUCTION-ROADMAP.md`): done vs partial vs tenant-blocked (Entra/OIDC, dynamic SAS, APIM, binary validation, reconciliation, staging, retention) — no faked identity
 - [x] Wave 1 workflow hardening (2026-12-25): IUPS validation + compensation; UIPS allowlist + ETag/412; DIPS skip-missing retries; RAI/RIPS 400/502 JSON+CORS; cloud contract test + browser conflict reload verified
@@ -84,6 +84,7 @@ and the native Blob/Cosmos connector workflow design.
 - [x] **Post-review polish (2026-12-26)**: **single Delete entry → Review delete dialog** (Cancel keeps photo; only Delete permanently calls DIPS; QnA Review opens same dialog); modal background `inert` + focus trap; CI axe detail + Review dialog; insights pill `neutral · 93% confidence`; mobile nav visible at ≤860px; **E2E 24 checks**
 - [x] **Full live walkthrough (2026-12-26)**: real Edge/CDP + real mouse/upload/download; 23 checks across gallery/select/download/upload/edit/inspect/translate/insights/QnA/contact/Review dialog/Cancel/Delete/client view/conference; 12 screenshots; temp `WALK-*` cleaned; baseline 51/8; health PASS. See `WALKTHROUGH-REPORT.md`
 - [x] **Screenshot visual review (2026-12-26)**: reviewed 12 walkthrough + mobile screenshots; fixed localized Chinese native file button → custom English `Choose JPEG files`; capped/deduped/cleared toasts; cleared stale translate/insights status copy; E2E 24 (adds picker assertion); report `VISUAL-REVIEW.md`
+- [x] **Final highest-band audit (2026-12-26)**: `FINAL-AUDIT.md`; files traversed, stale current docs refreshed; verdict: Implementation/Advanced strong, Azure 70–79 (not "flawless"), **Video absent → not yet 80+ / not submittable**; calibrated 78–84 with clean video
 - [ ] Real-data video recording — follow `VIDEO-RUNBOOK.md` (now 59 docs across 2 events, statuses 55/3/1, four advanced features, client view, auto-deploy + browser E2E, monitoring, cut list)
 
 ## Open in VS Code
@@ -195,6 +196,7 @@ VIDEO-PLAN.md              CW2 recording plan
 VIDEO-SCRIPT.md            5-minute narration/action script (4:50 master plan)
 ADVANCED-FEATURES.md       four advanced features quality dossier + 62s talk track
 SYSTEM-REVIEW.md           end-to-end review: verified flows, findings, rubric lens, verdict
+FINAL-AUDIT.md             file traversal vs CW2 80+ rubric: verdict (not yet 80+; video absent)
 WALKTHROUGH-REPORT.md      full real-browser walkthrough (23 checks) + WALKTHROUGH-LOG.txt
 VISUAL-REVIEW.md           screenshot visual/UX review + fixes (file control, toasts, stale status)
 INSIGHTS-SETUP.md          AI caption insights: flow, Azure AI Language calls, live response, limits

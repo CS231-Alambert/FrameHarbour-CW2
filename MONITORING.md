@@ -117,13 +117,13 @@ az monitor action-group delete -n frameharbour-alerts -g frameharbour-cw2-rg
 - Log-based alert that excludes handled 4xx — Logic Apps metric alerts can be
   noisy during deliberate 404/412 tests; Function Http5xx is cleaner.
 
-These are deliberately left as roadmap: six alerts + budget + Key Vault/MI add a
+These are deliberately left as roadmap: eight alerts + budget + Key Vault/MI add a
 real operational feedback loop without pretending to be a full SRE stack.
 
 
 ## B-round additions (2026-12-26, later)
 
-This supersedes the "6 alerts / no Log Analytics" state above.
+This supersedes the "8 alerts / no Log Analytics" state above.
 
 - **Alerts now 8 total**: 5 Logic Apps `RunsFailed` + **3 Function signals**:
   - `frameharbour-fn-5xx` — `Http5xx` Total > 2 / 15m, eval 5m, severity 2.

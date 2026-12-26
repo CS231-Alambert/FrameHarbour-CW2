@@ -16,7 +16,7 @@ from the selected photo's metadata and can trigger the matching core task.
 | QnA project | `frameharbour` | Language `en`, default answer set; **20 FAQ pairs** (14 platform FAQ + 6 contextual Photo help) |
 | QnA deployment | `production` | Deployed 2026-12-22, extended/republished 2026-12-25 with IDs 15–20 |
 | QnA FAQ source | `faq/frameharbour-faq.json` | 20 QnA records; 14 platform help + 6 contextual Photo help with `{{placeholders}}` |
-| Function | `functions/qna/` → `/api/qna?question=...&context=<url-encoded JSON>` | Server-side runtime query + CORS; fills `{{placeholders}}` from the browser's selected-photo context; key in Function App settings |
+| Function | `functions/qna/` → `/api/qna?question=...&context=<url-encoded JSON>` | Server-side runtime query + CORS; re-verifies selected asset via RIPS (`id`+`eventID`; canonical metadata; forged browser context ignored); fills placeholders; `QNA_KEY` + `RIPS_GET_URL` are Key Vault refs via MI |
 
 The same Language resource also serves the third advanced feature
 (`functions/insights`, key phrases + sentiment). Linking Search through

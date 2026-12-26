@@ -8,7 +8,7 @@ Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
 `AZURE-EVIDENCE-MAP.md`. Click setup: `VIDEO-RUNBOOK.md`. Current numbers:
 **59 docs / 2 events / 118 blobs / 55 published + 3 draft + 1 archived; 7 metric
 + 1 KQL alerts; budget 20; 24-check E2E; 20 QnA pairs; latest green CI
-`51943541876`.**
+`51966521043`.**
 
 Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
 **[COVERS]** rubric evidence · `[CUT]` = drop first if behind time.
@@ -180,8 +180,8 @@ upload/edit/delete hidden; read-only File/Caption/Status; count 48.
 
 > “**Fourth, Custom QnA — where the pieces come together** — Azure AI Language
 > and Search, 20 curated pairs. It fills the selected photo’s metadata and links
-> to real tasks. Delete impact previews the consequences and highlights Delete —
-> nothing is deleted until you click and confirm. The Function **re-reads the
+> to real tasks. Delete impact opens a review dialog — nothing is deleted until
+> **Delete permanently**. The Function **re-reads the
 > asset through RIPS**, so metadata is canonical — forged browser context is
 > ignored. In client view, mutating actions are suppressed — a UI presentation
 > mode, not server authorisation.”

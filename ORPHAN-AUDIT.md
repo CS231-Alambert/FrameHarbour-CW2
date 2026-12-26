@@ -220,7 +220,7 @@ Added and verified used; not orphans:
 - Function App system-assigned Managed Identity `de9b04ca-3ce3-410f-b79c-69446d9040ff`
   — required by the four Key Vault references (`TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`, `RIPS_GET_URL`).
 - Metric alert `frameharbour-fn-5xx` — scoped Function App, linked to
-  `frameharbour-alerts`; 6 alerts total, all enabled/used.
+  `frameharbour-alerts`; 8 alerts total, all enabled/used.
 - Cost budget `frameharbour-monthly-budget` — subscription scope; notifications
   to owner email + `frameharbour-alerts`. Not a resource in the RG listing.
 - No new orphan data: final baseline 59 docs / 2 partitions / 118 blobs, statuses

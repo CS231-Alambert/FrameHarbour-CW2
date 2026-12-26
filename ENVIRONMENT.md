@@ -55,8 +55,10 @@ Do not "fix" a region failure by trying arbitrary regions; use the allowed list.
 
 - `media` container is private. The browser gets a **read-only** SAS
   (`sp=r`), not a write SAS.
-- The write SAS, Cosmos master key and Translator key live only in Function App
-  settings.
+- Blob/Cosmos keys live in the two API connections; Translator/Language/QnA
+  keys and the RIPS trigger URL are Key Vault secrets (`translator-key`,
+  `language-key`, `qna-key`, `rips-url`) referenced by Function App settings via
+  system-assigned MI. No raw key is in browser config or app settings.
 - `js/config.js` contains Logic App signatures and a read SAS; it is gitignored.
 - The pipeline takes config from a secret variable, not a committed file.
 

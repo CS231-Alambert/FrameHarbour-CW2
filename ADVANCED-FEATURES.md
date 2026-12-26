@@ -94,7 +94,7 @@ asset metadata, fallback, E2E/unit evidence, Key Vault/MI.
 ## 6. If there is extra time (only after recording is safe)
 
 - Optional 4s: ask an off-topic question in Photo help → default no-match answer.
-- Optional 3s: show Translator dropdown has 3 languages (don’t translate all).
+- Optional 3s: show Translator dropdown has 4 languages (don’t translate all).
 - Do **not** add a 5th advanced feature or rewrite QnA to generative; that would
   add risk/complexity and dilute the video.
 
