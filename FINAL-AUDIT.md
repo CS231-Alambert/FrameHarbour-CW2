@@ -128,7 +128,7 @@ requiring smoother automated backend deployment, and alert test-email/budget
 currency remain unverified. We should demonstrate integration and state
 constraints — **not** spend the remaining time chasing IaC/staging.
 
-### Advanced Features 20% — **70–79 → 80+ borderline; video-dependent**
+### Advanced Features 20% — **strong 70–79; genuine 80+ case if video demonstrates expert value/teachability**
 
 Met: four live features on one asset lifecycle:
 1. Inspector — auto after upload + manual + QnA action; persists via UIPS; E2E
@@ -154,9 +154,24 @@ Deviations from “expert level / significant value”:
   could see lab-primitive breadth. Conversely, RIPS canonical verification +
   action-linked QnA + single review flow + evidence can be argued as expert.
 
-**Position:** strongest differentiator and now deep enough to plausibly reach
-80+ **if the video makes the integration and why/value explicit**; not
-automatic. Teacher focus on Advanced means video execution decides this band.
+**Rubric wording correction (2026-12-27):** “good integration” is **not** the
+70–79 descriptor. The bands are: 60–69 “effective integration … with good
+functionality”; **70–79 “multiple advanced features expertly integrated and
+fully functional, significantly enhancing the solution and demonstrating
+synthesis with the core implementation”**; 80+ adds “**integrated at an expert
+level, adding significant value … teachable**.” Lecturer guidance
+(`cw2-detailed-guidance.txt:163-166`) says multiple advanced features put you
+high in the rubric; minimum integration/one feature puts you lower (not zero).
+So the earlier phrase “70–79 good integration” was wrong: four isolated demos
+could fall to **60–69/low 70s**, whereas our integrated design (RIPS canonical
+verification + actions + Review + Ask/download/contact + E2E/unit/docs) supports
+a **strong 70–79** case and a **genuine 80+** case if video shows expert value,
+integration and teachability. It is not automatic; teacher focus makes the
+Advanced 62s + integration narrative decisive.
+
+**Position:** strongest differentiator; 70–79 is a realistic floor with clean
+video, **80+ plausible** (not secured) if the video makes expert
+level/significant value/teachability explicit. Video execution decides.
 
 ### Video Quality 10% — **NOT MET (absent)**
 

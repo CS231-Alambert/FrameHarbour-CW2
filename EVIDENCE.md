@@ -1059,3 +1059,13 @@ User said there is plenty of time, so the three recommended polish items + extra
   - Functions real calls: inspect HEAD+Range Blob + JPEG SOF (invalid → width/height null); translate real `/translate?api-version=3.0`; insights two real `/language/:analyze-text` calls; qna real QnA runtime + RIPS `verifyContext` (canonical only on id/eventID match; fallback verified:false); no canned translations/insights/QnA answers.
 - **Translator API base corrected/clarified**: live resource `frameharbour-translator-20261120` kind TextTranslation, eastasia, endpoint `https://api.cognitive.microsofttranslator.com/`; Function `TRANSLATOR_ENDPOINT` same, `TRANSLATOR_REGION=eastasia`, `TRANSLATOR_KEY` KV ref. This is the official v3 global endpoint (not placeholder); root returns 404 expected; working route `/translate?api-version=3.0`; live 200 Irish `Taispeántas · Soilse an aisle órga ag lonrú ag luí na gréine`.
 - Added `TRANSLATOR-SETUP.md`, `CODE-AUDIT.md`; updated `functions/translate/index.js` header comment (comment only; no behaviour change), `LINK-AUDIT` Translator row, `VIDEO-RUNBOOK` presentation cue, `VIDEO-SCRIPT` optional screen cue, `ADVANCED-FEATURES`/`CW2-SUBMISSION`/`PROJECT-FILES`/`README`/legacy runbook note.
+
+## Rubric wording correction — Advanced bands (2026-12-27)
+
+Re-read `guidance/cw2-detailed-guidance.txt:130-170` and Coursework 2 rubric table:
+- 60–69: “Effective integration of multiple advanced features with good functionality…”
+- 70–79: “Multiple advanced features **expertly integrated** and fully functional, significantly enhancing… synthesis with core implementation.”
+- 80+: “As for 70–79, with advanced features integrated at an **expert level, adding significant value** … teachable.”
+- Transcript #L163-L166: multiple advanced features → high in rubric; minimum integration/one feature → lower but not all 20% lost. No phrase “good integration” for 70–79.
+
+Earlier chat/`HIGHEST` wording “70–79 (‘good integration’)” was inaccurate; corrected in `HIGHEST-MARKS-ASSESSMENT.md` (rubric band correction + Advanced row) and `FINAL-AUDIT.md` (Advanced position). Four isolated demos could fall to 60–69/low 70s; our integrated evidence supports strong 70–79 and a genuine 80+ case if video demonstrates expert value/teachability. Overall central estimate remains ~80 (78–84) with a clean 4:55 video; 80+ plausible, not secured.
