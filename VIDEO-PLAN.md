@@ -2,7 +2,8 @@
 
 **Master shot list:** `VIDEO-SCRIPT.md` (4:50, 4:40–4:55 target; hard stop 5:00).  
 **Click/setup checklist:** `VIDEO-RUNBOOK.md`.  
-**Advanced quality dossier:** `ADVANCED-FEATURES.md` — teacher focuses on Advanced to judge quality tier; 62s block.
+**Advanced quality dossier:** `ADVANCED-FEATURES.md` — teacher focuses on Advanced to judge quality tier; 62s block.  
+**Captions/annotations:** `VIDEO-CAPTION-PLAN.md` — accurate burned-in English captions + sparse `Advanced #1–#4` labels; not a second lecture.
 **Azure/rubric evidence map:** `AZURE-EVIDENCE-MAP.md`.
 
 ## Objective

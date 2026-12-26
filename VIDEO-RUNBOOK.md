@@ -139,7 +139,7 @@ stock-demo disclosure; focused reflection; AI acknowledgment; face at open/close
 
 1. Watch once: ≤5:00, face visible at open/close, audio clear, no secrets, no
    overclaims, every cut feature still demonstrated.
-2. File name e.g. `B01089121_DaLiu_CW2.mp4`; submit via Panopto/Blackboard per
+3. File name e.g. `B01089121_DaLiu_CW2.mp4`; submit via Panopto/Blackboard per
    brief before **Wed 6 Jan 2027, 12:00 noon**; keep backup.
-3. Complete AI-use declaration/comment truthfully; repeat in video.
-4. Check no `E2E-*` leftover; gallery 51 wedding / 8 conference; 59 docs / 118 blobs.
+4. Complete AI-use declaration/comment truthfully; repeat in video.
+5. Check no `E2E-*` leftover; gallery 51 wedding / 8 conference; 59 docs / 118 blobs.
