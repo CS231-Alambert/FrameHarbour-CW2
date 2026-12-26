@@ -51,8 +51,8 @@ mobile layout, tests/CI and documentation claims.
 
 1. **No video recorded yet.** The only submission is a ≤5 min video; current
    state is not submittable without it. Deadline Wed 6 Jan 2027, 12:00 noon.
-   - Mitigation: record from `VIDEO-RUNBOOK.md` at 4:40–4:55; use
-     `VIDEO-SCRIPT.md` (4:55, 740 words, Advanced 62s, Review delete now main);
+   - Mitigation: record from `VIDEO-RUNBOOK.md` aiming 4:45–4:50 (script map to 4:55 ceiling; hard stop 5:00); use
+     `VIDEO-SCRIPT.md` (4:45–4:50 target, 743 words, Advanced 62s, Review delete now main);
      captions/labels per `VIDEO-CAPTION-PLAN.md`.
 2. **Review was only optional in the previous video plan.** The system exposed
    it only as a QnA action under `Delete impact`.
@@ -163,7 +163,7 @@ mobile layout, tests/CI and documentation claims.
 | **Implementation 35%** | Strong core: native 5 Logic Apps, ETag/If-Match/412, allowlists, compensation, multi-event, statuses, client gating, real actions, 24-check E2E. Deductions for no identity, demo data, manual backend deploy, upload validation gap if judged as production system. |
 | **Azure 35%** | Strong composition: Blob/Cosmos/Logic Apps/Functions/Translator/Language/Search/Key Vault/MI/Log Analytics/alerts/budget/GitHub Actions; 4 KV refs, MI verified; no staging/DR/availability test; budget currency unverified; alert email untested. |
 | **Advanced 20%** | Differentiated: four features on one asset, Inspector auto loop, Translator server-side, Insights clickable search, QnA RIPS-verified canonical metadata + task actions + client gating; Review delete safety; E2E all four + forged context; honest curated/non-generative boundary. |
-| **Video 10%** | **Not recorded — critical.** Script now 4:55/740 words; Advanced 62s labeled #1–#4 + Review delete; 24-check E2E line; captions/labels plan; must rehearse and hit ≤5:00 with face + AI acknowledgment. |
+| **Video 10%** | **Not recorded — critical.** Script now 4:45–4:50 target (timing map to 4:55 ceiling)/743 words; Advanced 62s labeled #1–#4 + Review delete; 24-check E2E line; captions/labels plan; must rehearse and hit ≤5:00 with face + AI acknowledgment. |
 
 ## 5. Verdict
 

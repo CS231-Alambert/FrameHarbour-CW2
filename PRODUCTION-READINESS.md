@@ -129,7 +129,7 @@ events >1000 would need that next step. Details: `NATIVE-CONNECTORS.md`.
 | Implementation 35% | exceptional, all components expertly integrated, teachable | One asset lifecycle across native connectors, previews, 404 contract, non-destructive tests, real UI controls; explain failures/limitations |
 | Azure Resources 35% | masterful use, flawless deployment/integration, teachable | Show live RG, API connections, native run history, App Insights, CI; explain Blob vs Cosmos roles, private media, key boundaries |
 | Advanced Features 20% | expert integration, significant value | Auto-inspector writes metadata via UIPS; Translator server-side; Azure AI Language insights extract key phrases/sentiment and drive gallery search; Custom QnA answers client FAQ in Gallery help with confidence/default-answer; all integrated in the same SPA |
-| Video 10% | exemplary, publishable, clearly structured, teachable | 4:30–4:55 narrative, face, real data, clear problem→architecture→lifecycle→advanced→CI→limitations/reflection→AI acknowledgment |
+| Video 10% | exemplary, publishable, clearly structured, teachable | 4:45–4:50 narrative (script map to 4:55 ceiling; hard stop 5:00), face, real data, clear problem→architecture→lifecycle→advanced→CI→limitations/reflection→AI acknowledgment |
 
 **Bottom line:** aim for a *credible, honest launch-ready implementation* and
 demonstrate it well. The highest score comes from synthesis and evidence — not

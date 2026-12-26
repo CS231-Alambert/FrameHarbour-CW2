@@ -1,6 +1,6 @@
-# CW2 video script — FrameHarbour (4:50 master plan)
+# CW2 video script — FrameHarbour (4:45–4:50 target; timing map to 4:55 ceiling)
 
-**Target 4:40–4:55 · hard stop 5:00.** Over 5:00 incurs a 10–20% mark reduction
+**Target 4:45–4:50 · script timing map to 4:55 (ceiling) · hard stop 5:00.** Over 5:00 incurs a 10–20% mark reduction
 (`guidance/cw2-detailed-guidance.txt:118`). Only the video is submitted.
 
 Optimised for 80+ descriptors: **Implementation 35% + Azure Resources 35% +
@@ -280,4 +280,4 @@ focused reflection; AI acknowledgment; face at open/close; ≤5:00.
       translate/insights/qna 200; 8 alerts; budget; Log Analytics logs.
 - [ ] Face, mic, 1080p, timer; clean browser; Portal tabs pre-opened; no
       `js/config.js`, `dev/tmp`, secrets or signed URLs.
-- [ ] Two timed rehearsals; target 4:40–4:55; backup take.
+- [ ] Two timed rehearsals; target 4:45–4:50 (script map to 4:55; hard stop 5:00); backup take.

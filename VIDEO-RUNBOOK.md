@@ -1,6 +1,6 @@
 # Video runbook — FrameHarbour (current, 2026-12-26)
 
-**File/live shot-by-shot cockpit: `RECORDING-COCKPIT.md`.** Master narration/timing: `VIDEO-SCRIPT.md` (4:50 target). Azure proof map:
+**File/live shot-by-shot cockpit: `RECORDING-COCKPIT.md`.** Master narration/timing: `VIDEO-SCRIPT.md` (**4:45–4:50 target; script timing map to 4:55 ceiling; hard stop 5:00**). Azure proof map:
 `AZURE-EVIDENCE-MAP.md`. This runbook is the click/setup checklist.
 
 ## 0. Current live facts (use these numbers)
@@ -51,7 +51,7 @@ npm run test:health
 - [ ] Do **not** open: `js/config.js`, `infra/00-variables.ps1`, `dev/tmp`,
       GitHub secrets, Kudu, keys, trigger URLs with `?sig=`, `MEDIA_AUDIT_SAS`,
       `$web` / deploy SAS, `WEBSITE_RUN_FROM_PACKAGE` value (contains SAS).
-- [ ] Two timed rehearsals; target 4:40–4:55; backup take.
+- [ ] Two timed rehearsals; target 4:45–4:50 (script map to 4:55; hard stop 5:00); backup take.
 
 ## 2. Tabs / windows to prepare
 
@@ -75,7 +75,7 @@ npm run test:health
    logs with secrets). Optional uptime run.
 6. **`URI-TABLE.md`** — five conceptual URIs; redact signed URLs.
 
-## 3. Exact sequence (matches `VIDEO-SCRIPT.md` 4:50)
+## 3. Exact sequence (script timings to 4:55; aim 4:45–4:50)
 
 | Time | Action | Expected / say |
 |---|---|---|

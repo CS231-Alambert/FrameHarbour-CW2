@@ -305,7 +305,7 @@ SAS vs identity). Do not rewrite the core design.
 | Priority | Action |
 |---|---|
 | P0 | Real JPEGs + real event data; redeploy static site; record actual counts/sizes |
-| P0 | Record 4:30–4:55 video, camera on, hard stop <5:00; include code explanation, all resources, five URIs, advanced features, CI, limitations, focused reflection, AI acknowledgment |
+| P0 | Record 4:45–4:50 video (script map to 4:55 ceiling), camera on, hard stop 5:00; include code explanation, all resources, five URIs, advanced features, CI, limitations, focused reflection, AI acknowledgment |
 | P0 | Edit generic AI acknowledgment to true use; include in video and Blackboard declaration |
 | P1 | ✅ **Thumbnail/preview gap closed 2026-12-22**: browser-generated preview under `media/thumbs/`; delete removes both |
 | P1 | Show API connections, native workflow run history, App Insights, GitHub Actions; strengthen “teachability” narrative |
@@ -350,7 +350,7 @@ SAS vs identity). Do not rewrite the core design.
 ## System review (2026-12-26, later)
 
 - `SYSTEM-REVIEW.md`: end-to-end self-review; P0 = missing video; P1 boundaries; P2/P3 findings.
-- **Review now main video flow:** 3:19–3:46 shows Delete impact → Review delete; QnA 27s, integration 3:46–3:50, CI 3:50–4:11, reflection 4:11–4:38, close 4:38–4:55; ~740 words; runbook/caption plan aligned. Still only safety preview; no moderation/approval module.
+- **Review now main video flow:** 3:19–3:46 shows Delete impact → Review delete; QnA 27s, integration 3:46–3:50, CI 3:50–4:11, reflection 4:11–4:38, close 4:38–4:55; 743 words; target 4:45–4:50 (script map 4:55); runbook/caption plan aligned. Still only safety preview; no moderation/approval module.
 - Fixed modal focus escape (focus trap; E2E `Modal keyboard focus trap`); manual axe on detail/QnA/download/contact: 0 violations; mobile 413px no overflow; screenshots `review-mobile-main.png`, `review-mobile-detail.png`.
 - E2E **24 checks PASS**; health PASS; local tests PASS; real download 2,508,008 B. Latest CI recorded after push.
 

@@ -16,7 +16,7 @@ The workspace map is in `../WORKSPACE-USAGE.md`.
   - what code does (briefly);
   - which Azure resources are used;
   - ideally your face on camera.
-- Duration: briefing said 5 minutes **±10%** (roughly 4:30–5:30), and detailed guidance said over 5 minutes incurs 10–20% reduction and 3 minutes is fine. **Follow the stricter ≤5:00; target 4:40–4:50.** Do not rely on +10%.
+- Duration: briefing said 5 minutes **±10%** (roughly 4:30–5:30), and detailed guidance said over 5 minutes incurs 10–20% reduction and 3 minutes is fine. **Follow the stricter ≤5:00; target 4:45–4:50.** Do not rely on +10%.
 - Implement the CW1 proposal in Azure. If something cannot be implemented, changes are allowed **with a rationale**.
 - Relevant labs:
   - Labs 4/5 — Blob Storage;

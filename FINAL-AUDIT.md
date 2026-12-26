@@ -177,7 +177,7 @@ level/significant value/teachability explicit. Video execution decides.
 
 - The only required submission is the video. **No video exists** → currently
   not submittable; cannot earn any 80+ or 70–79 video marks.
-- Readiness: `VIDEO-SCRIPT.md` 740 spoken words / 4:55 target; Advanced 62s
+- Readiness: `VIDEO-SCRIPT.md` 743 spoken words / 4:45–4:50 target (timing map to 4:55 ceiling); Advanced 62s
   (2:46–3:48) labelled #1–#4 + integration sentence; Review delete dialog in
   main flow (3:19–3:46); 24-check E2E line; `ADVANCED-FEATURES.md` quality
   dossier; `VIDEO-RUNBOOK.md` exact clicks/cut list; `VIDEO-CAPTION-PLAN.md`
@@ -202,7 +202,7 @@ failures.
 Current state:
 - **Not submittable / not 80+ yet**: no video → the only submission is missing;
   no 80+ can be awarded without it.
-- **If the planned 4:55 video is executed cleanly**: calibrated **~80–85**,
+- **If the planned 4:45–4:50 video (timing map to 4:55 ceiling) is executed cleanly**: calibrated **~80–85**,
   80+ plausible but not guaranteed; strict marker on “exceptional/flawless/
   exemplary” or rushed delivery → **75–79**. The decisive variable is now
   video quality + how clearly the integration/value is taught, not more code.
@@ -233,7 +233,7 @@ Current state:
   (already exists); show the manual deploy script + successful deployment
   honestly in the video; do not claim “fully automated/flawless”.
 
-**Highest-value remaining work:** record 2–3 takes, hit 4:55, show every
+**Highest-value remaining work:** record 2–3 takes, aim 4:45–4:50 (hard stop 5:00), show every
 required element, verify latest Actions run before showing, final playback
 against `VIDEO-CAPTION-PLAN.md`, submit with AI declaration.
 
@@ -256,7 +256,7 @@ against `VIDEO-CAPTION-PLAN.md`, submit with AI declaration.
 ## 5. Remaining open items (not code-blocking for submission)
 
 1. **Record + submit video** (+ AI declaration) before Wed 6 Jan 2027 12:00 noon.
-2. Rehearse 4:55; watch overrun; face/AI acknowledgment; captions/labels.
+2. Rehearse 4:45–4:50 (script map to 4:55); watch overrun; face/AI acknowledgment; captions/labels.
 3. Verify latest green Actions run ID and baseline immediately before record.
 4. Not needed for rubric/80+: backend CI, IaC, staging/rollback, identity/RBAC,
    own photos — production extras; skip before recording (see authority check).
@@ -264,7 +264,7 @@ against `VIDEO-CAPTION-PLAN.md`, submit with AI declaration.
 
 ## 6. Indicative score with the video included (2026-12-26)
 
-Assumption: the planned 4:55 video is recorded cleanly with face, all required
+Assumption: the planned 4:45–4:50 video (≤5:00) is recorded cleanly with face, all required
 demos, Advanced 62s, honest boundaries and no overrun. Marks are subjective;
 ranges reflect marker variance, not a promise.
 
@@ -273,16 +273,16 @@ ranges reflect marker variance, not a promise.
 | Implementation 35% | 35% | **79** | 76–83 | Full lifecycle + 4 advanced integrations + RIPS verification, Review dialog, Ask/download/contact, race fix, 24-check E2E + 23-check walkthrough, teachable docs. “Exceptional/innovative” is subjective; demo photos, UI-only client view and manual Functions deploy are caveats (not hard requirements). |
 | Use of Azure Resources 35% | 35% | **79** | 77–83 | Broad live integrated stack: Blob/Cosmos/5 Logic Apps/4 Functions/Translator/Language/Search/Key Vault+MI/Logs/8 alerts/budget/GitHub Actions auto-deploy+E2E+reconciliation; auto-deploy bonus earned. “Flawless/masterful” subjective; Functions manual, no IaC/staging/rollback (not required), alert test/budget currency unverified. |
 | Advanced Features 20% | 20% | **82** | 78–86 | Four advanced features integrated on one asset, RIPS canonical verification/forged-context rejection, actions, Ask/Review/download polish, E2E/unit; teacher says multiple advanced → high rubric. Curated not generative, insights English, Translator no batch, Functions anonymous. Must be demonstrated in video. |
-| Video Quality 10% | 10% | **80** | 74–86 | Script 4:55/740 words, Advanced 62s, Review dialog, 24-check E2E, captions/labels, runbook, visual review ready. Execution/audio/face/timing decide 74–86; over 5:00 risks 10–20% reduction; no video = 0/unsubmitted. |
+| Video Quality 10% | 10% | **80** | 74–86 | Script 743 words / timings to 4:55 ceiling (aim 4:45–4:50), Advanced 62s, Review dialog, 24-check E2E, captions/labels, runbook, visual review ready. Execution/audio/face/timing decide 74–86; over 5:00 risks 10–20% reduction; no video = 0/unsubmitted. |
 | **Weighted total** | **100%** | **~80** | **~76–84** | Mid-band **~80** (79.7): right at the 80 boundary. With an exemplary video **82–86**; strict marker on “exceptional/flawless/exemplary” or rushed/overlong video **75–79**. |
 
 Scenarios:
 - **No video submitted / missed deadline:** not submitted — **0 / no mark**.
 - **Working app, rushed or weak video (missing resources/URIs/CI/advanced depth, or over 5:00):** **70–76**; overrun penalty can push lower.
-- **Clean, rehearsed 4:55 video following script/runbook (most likely intended path):** **~78–84, central ~80** — 80+ plausible but not secure; marker’s “exceptional/flawless/exemplary” judgement decides.
+- **Clean, rehearsed 4:45–4:50 video (≤5:00) following script/runbook (most likely intended path):** **~78–84, central ~80** — 80+ plausible but not secure; marker’s “exceptional/flawless/exemplary” judgement decides.
 - **Exemplary, publishable video with strong Advanced integration narrative + honest boundaries:** **82–86** — strongest realistic upside; 80+ likely but still not guaranteed.
 
-**Bottom line:** including the video, the honest current estimate is **around 80/100 (roughly 78–84; central ~80)**, assuming a clean 4:55 take. It is **not currently 80+ secured**; the difference between ~78 and ~85 is almost entirely video execution, not more engineering. Record 2–3 takes, aim 4:40–4:50 to leave safety margin, show every required element and the Advanced integration, and do not overclaim.
+**Bottom line:** including the video, the honest current estimate is **around 80/100 (roughly 78–84; central ~80)**, assuming a clean 4:45–4:50 take (≤5:00). It is **not currently 80+ secured**; the difference between ~78 and ~85 is almost entirely video execution, not more engineering. Record 2–3 takes, aim 4:45–4:50 to leave safety margin, show every required element and the Advanced integration, and do not overclaim.
 
 
 ## 7. Citation index for optimization decisions (verified 2026-12-26)

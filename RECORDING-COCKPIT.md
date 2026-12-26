@@ -1,14 +1,28 @@
 # Recording cockpit — talk from the real files + live project
 
 Date: **2026-12-27**. For **Da Liu · B01089121**, COM682 CW2.
-Use with `VIDEO-SCRIPT.md` (4:55, 743 spoken words) and `EXPERT-TEACHABLE.md`.
+Use with `VIDEO-SCRIPT.md` (timing map to 4:55, 743 spoken words; **aim 4:45–4:50**) and `EXPERT-TEACHABLE.md`.
 This file answers: **which local file do I open at which moment, what do I point
 at, what do I say, and what must never appear on screen?**
 
+## 0a. Unified contract (fixes earlier contradictions — read this first)
+
+| Topic | One rule from now on |
+|---|---|
+| **Time** | **Target 4:45–4:50.** The script timing map ends at **4:55 as a ceiling**, and the absolute hard stop is **5:00**. `4:50`, `4:55 target`, `4:40–4:50` used earlier all collapse to this rule: aim 4:45–4:50; do not exceed 5:00. |
+| **What is truth** | **Live project + deployed config/code/data = system truth.** Markdown (`ARCHITECTURE.md`, `URI-TABLE.md`, audit reports) is **display/cue material only**, never read aloud; if a doc disagrees with live/code, **live/code wins**. Do not show old `.puml` diagrams. |
+| **How much file content** | On camera: max **2 visual reference tables** (architecture resource list + recording-safe URI table) and **2–3 short code glimpses** (`verifyContext`, optional Translator/Inspector). Everything else = live app + Portal + GitHub. Markdown is not submitted and not the system. |
+| **URIs without placeholders** | `URI-TABLE.md` is the conceptual contract. For the video show **`dev/tmp/recording-uri-table.md`** — generated from live `js/config.js` by `node scripts/make_recording_uri_table.mjs`; it has **actual Logic App names + actual trigger hosts/paths**, with query/signature omitted. No `<logic-app-host>` placeholder, no `?sig=`, no raw config. It is local/gitignored, not committed. |
+| **Advanced band** | 4 features live. **70–79 already requires “expertly integrated … synthesis with core”; 80+ adds “expert level, significant value, teachable.”** Not “good integration” (that wording is 60–69). 4 is enough; **no fifth**. |
+| **Translator** | Live endpoint `https://api.cognitive.microsofttranslator.com` is the real Azure Translator v3 global endpoint (resource `frameharbour-translator-20261120`, region `eastasia`). It is an API, not a webpage: `/` → 404 is expected. Show resource/config/code + real Irish output; never open root as a webpage. |
+| **Latest CI** | Do not rely on a run ID written in a doc. On recording day open GitHub Actions and use the actual latest green run; last audited **`51975532507`** (`5de5ffa`). Docs commits after that may have newer runs. |
+| **Submission** | Only the video is submitted (Panopto preferred / Blackboard Ultra). Local code/docs are shown only inside the video as evidence; they are not separately submitted. |
+
 ## 0. The rule for the recording
 
-**Live project = truth. Local files = evidence/exhibits. Markdown docs = cue
-cards only — never read them aloud on camera. Video = the only submission.**
+**Live project = truth. Code/deployed config = evidence. Markdown docs = visual
+reference/cue only — never read them aloud on camera; if they conflict with
+live/code, live/code wins. Video = the only submission.**
 
 Do not “讲解文件” by scrolling Markdown. Use this 3-beat rhythm:
 
@@ -70,7 +84,7 @@ clean selection/cursor at the noted lines:
 | # | File | Lines to show | Why |
 |---|---|---|---|
 | 1 | `ARCHITECTURE.md` | `1–58` (resources + native flow + CW1→CW2) | architecture / resources; don’t scroll the whole file |
-| 2 | `URI-TABLE.md` | `8–16` (5-row table), `18–34` (X-Event-ID/DIPS order), `36–50` (deployed resources) | the 5 URIs + names; actual Logic App names; **no signed URLs** |
+| 2 | **`dev/tmp/recording-uri-table.md`** (local generated; show this on camera) | full 5-row table + Function endpoints | actual Logic App names + actual trigger hosts/paths, query/signature omitted; **no placeholders, no signatures**. `URI-TABLE.md` is contract/background; don’t show its `<logic-app-host>` base as the video’s URI evidence |
 | 3 | `js/app.js` | `346` `apiRequest`; `961–1003` `openDeleteReview`/`confirmDeleteAsset`; `1476` `submitQna` | front-end really calls the endpoints; Review delete path; QnA action |
 | 4 | `functions/inspect/index.js` | `41–60` `jpegSize`; `84–99` HEAD+Range blob read | server-side metadata parsing; invalid → null dims |
 | 5 | `functions/translate/index.js` | `30–65` endpoint/key/region + real `fetch('/translate?api-version=3.0')` | Translator real call; no canned text |
@@ -90,7 +104,8 @@ Quick setup (run from the project directory; safe files only):
 ```powershell
 cd D:\CourseWork\CloudNativeDevelopment\cw2-frameharbour
 code --reuse-window --goto "ARCHITECTURE.md:1"
-code --reuse-window --goto "URI-TABLE.md:8"
+code --reuse-window --goto "dev/tmp/recording-uri-table.md:1"
+node scripts/make_recording_uri_table.mjs   # regenerate from live js/config.js (safe output; no signatures)
 code --reuse-window --goto "js/app.js:961"
 code --reuse-window --goto "functions/inspect/index.js:41"
 code --reuse-window --goto "functions/translate/index.js:30"
@@ -117,12 +132,12 @@ recording.
 | Time | Screen | Local file / line (optional) | Live action / evidence | Say this (key beats from script) |
 |---|---|---|---|---|
 | **0:00–0:20** | Camera D | — (no file; no CW1 slides) | face visible, clean background | Name; FrameHarbour; one asset through native Logic Apps; 5 CRUD; 4 advanced; honest limits; roadmap |
-| **0:20–0:44** | Window C → A | `ARCHITECTURE.md:1–58`; `URI-TABLE.md:8–16,36–50` | show 5 rows + actual Logic App names; **never signed URLs** | “Browser is static `$web`; five URIs = five Consumption Logic Apps; RAI uses eventID; RIPS/UIPS/DIPS use X-Event-ID; Functions only enrich; DIPS deletes blobs then Cosmos.” Optional 2s `js/app.js:346` endpoint mapping |
+| **0:20–0:44** | Window C → A | `ARCHITECTURE.md:1–58`; **`dev/tmp/recording-uri-table.md`** (5 rows; actual names/hosts/paths; sig omitted); optional `URI-TABLE.md:18–34` for DIPS order | show 5 rows + actual Logic App names; **never placeholders or signed URLs** | “Browser is static `$web`; five URIs = five Consumption Logic Apps; RAI uses eventID; RIPS/UIPS/DIPS use X-Event-ID; Functions only enrich; DIPS deletes blobs then Cosmos.” Optional 2s `js/app.js:346` endpoint mapping |
 | **0:44–1:12** | A (live) | optional 2s `functions/inspect/index.js:41–60` | upload `tests/fixtures/test.jpg` → auto-inspect 320×200 → lightbox; count 51→52 | “Advanced one — Inspector Function; real JPEG header parsed server-side; metadata persists via UIPS; not browser dimensions.” |
 | **1:12–1:29** | A (live) | — | close lightbox; tabs 48/2/1; switch conference 8/7/1/0; back 51 | event/status evidence; no fake data |
 | **1:29–1:50** | A (live) | optional `js/app.js:346` or `1146` | open temp; caption edit → Save; show RIPS/UIPS; allowlist/ETag (optional `412` reload mention) | “Save persists; allowlist; stale ETag 412; DIPS ordering/compensation was built for partial failures.” |
 | **1:50–2:02** | A (live) | optional `js/app.js:961–1003` | Delete → Review dialog → Delete permanently; count back 51 | “DIPS 204; both blobs then Cosmos; seeded 51 untouched.” |
-| **2:02–2:46** | B Portal (brief) | `ARCHITECTURE.md`/`URI-TABLE.md:36–50` names; cue only: `TRANSLATOR-SETUP.md` | RG → Storage/Cosmos/5 Logic Apps/connections/Functions/Translator/Language/Search/Key Vault/Logs; Function Identity + 4 KV refs; Translator resource endpoint/East Asia; 8 alerts/budget/Logs | **Portal exists → app uses it.** “Resources are not decoration: Blob≈binary, Cosmos≈metadata/partition, Logic Apps≈REST/connectors, Functions≈enrichment, Key Vault/MI≈no keys in browser; logs/alerts/budget watch it.” Keep portal narration tied to the use case; do **not** just click through blades |
+| **2:02–2:46** | B Portal (brief) | `ARCHITECTURE.md`; local URI table for names; cue only: `TRANSLATOR-SETUP.md` | RG → Storage/Cosmos/5 Logic Apps/connections/Functions/Translator/Language/Search/Key Vault/Logs; Function Identity + 4 KV refs; Translator resource endpoint/East Asia; 8 alerts/budget/Logs | **Portal exists → app uses it.** “Resources are not decoration: Blob≈binary, Cosmos≈metadata/partition, Logic Apps≈REST/connectors, Functions≈enrichment, Key Vault/MI≈no keys in browser; logs/alerts/budget watch it.” Keep portal narration tied to the use case; do **not** just click through blades |
 | **2:46–2:56** | A live | — | open `51-aisle-lights.jpg`; show inspector 2400×3600 / 2.4 MB | Advanced #1 already shown; E2E also covers |
 | **2:56–3:07** | A live | optional 2s `functions/translate/index.js:30–65` | Translator → Irish → result; optional Save; **do not open base URL as webpage** | “Azure AI Translator v3 global endpoint, East Asia; server-side Function; key in Key Vault/MI; no key in browser; Save persists.” Optional Portal Translator resource already shown at 2:02 |
 | **3:07–3:19** | A live | optional 2s `functions/insights/index.js:55–75` | Analyze caption → `Sentiment: neutral · 93% confidence` + chips; click chip → gallery search; clear | “Key phrases + sentiment with confidence; chips become search; text analysis, not image vision; not persisted.” |
@@ -172,7 +187,7 @@ is the code” without pointing at a line; show full JSON/YAML with identifiers.
 ## 4. Safe-to-show vs never-show files
 
 **Safe (with clean cursor/selection, no signing values):**
-`ARCHITECTURE.md`, `URI-TABLE.md` (signed URLs redacted; base is conceptual),
+`ARCHITECTURE.md` (excerpt), **`dev/tmp/recording-uri-table.md`** (local-only; generated; no query/sig), `URI-TABLE.md` (contract; do not show its conceptual base as the URI evidence),
 `js/app.js` (not config), `functions/inspect|translate|insights|qna/index.js`,
 `faq/frameharbour-faq.json` (optional; source content, not the engine),
 `.github/workflows/build.yml`, `scripts/e2e-live.mjs` (line 848), `tests/*.mjs`
@@ -208,7 +223,7 @@ credentials (none expected) or internal audit scores as if rubric.
   segment; no mock/fake clips.
 
 Either way:
-- **Target 4:40–4:50; hard stop 5:00.** No reliance on the ±10%/+10% margin.
+- **Target 4:45–4:50; script timing map to 4:55 (ceiling); hard stop 5:00.** No reliance on the ±10%/+10% margin.
 - 1080p, clear mic, no notifications, steady cursor, wait ~1s for lazy
   images/animations; don’t click while narrating key rule lines.
 - No secrets/secrets-adjacent tabs; close Slack/email/other worked tabs.
@@ -221,7 +236,7 @@ Either way:
 
 ```
 0:00 FACE: name · FrameHarbour · 5 Logic Apps · 4 advanced · limits
-0:20 FILES: ARCHITECTURE + URI-TABLE (5 rows; actual names) · 2s app.js
+0:20 FILES: ARCHITECTURE + recording-uri-table (5 rows; actual names/hosts; sig omitted) · 2s app.js
 0:44 LIVE: upload tests/fixtures/test.jpg → 320×200 → auto-inspect → 51→52
 1:12 LIVE: tabs 48/2/1 · event 8/7/1/0 · back 51
 1:29 LIVE: temp edit→Save (RIPS/UIPS; ETag) 

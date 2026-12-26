@@ -1,6 +1,6 @@
 # CW2 video plan — FrameHarbour (current 2026-12-26)
 
-**Master shot list:** `VIDEO-SCRIPT.md` (4:50, 4:40–4:55 target; hard stop 5:00).  
+**Master shot list:** `VIDEO-SCRIPT.md` (4:45–4:50 target; timing map to 4:55 ceiling; hard stop 5:00).  
 **Click/setup checklist:** `VIDEO-RUNBOOK.md`.  
 **Advanced quality dossier:** `ADVANCED-FEATURES.md` — teacher focuses on Advanced to judge quality tier; 62s block.  
 **Captions/annotations:** `VIDEO-CAPTION-PLAN.md` — accurate burned-in English captions + sparse `Advanced #1–#4` labels; not a second lecture.
@@ -45,7 +45,7 @@ completeness alone is not a mark until it is shown and explained.
 | When | Action |
 |---|---|
 | Now→Dec 30 | Read master script/runbook; verify current numbers; two timed rehearsals (no recording pressure); fix only blockers (None known; do not change architecture). |
-| Dec 31–Jan 3 | Record 2 takes at 4:40–4:55; pick best; verify no secrets/overclaims; backup. |
+| Dec 31–Jan 3 | Record 2 takes at 4:45–4:50 (script map to 4:55; hard stop 5:00); pick best; verify no secrets/overclaims; backup. |
 | Jan 4–5 | Submit early via Blackboard/Panopto; complete AI declaration; keep video backup; final live data check. |
 | Jan 6, 12:00 noon | **Hard deadline** (Ulster/Blackboard time); do not upload at the last minute. |
 
@@ -60,7 +60,7 @@ completeness alone is not a mark until it is shown and explained.
       budget; Log Analytics rows; no secret values on screen.
 - [ ] `VIDEO-RUNBOOK.md` tab set prepared; clean browser profile, zoom 100%;
       face/mic/1080p/timer.
-- [ ] Two rehearsals timed; target 4:40–4:55; backup take; AI wording true.
+- [ ] Two rehearsals timed; target 4:45–4:50; backup take; AI wording true.
 - [ ] Final watch: ≤5:00; full CRUD; four advanced; resource group/URIs; honest
       limitations; focused reflection; face at open/close; no secrets.
 

@@ -5,6 +5,13 @@ equivalent) in the video and repository. Actual trigger URLs contain signatures
 and live only in the gitignored `js/config.js`; do not put signed URLs in a
 public repository.
 
+> **Recording note (2026-12-27):** this file is the **conceptual REST contract**;
+> its `<logic-app-host>` base is not live endpoint evidence. For the video use
+> the local, generated **`dev/tmp/recording-uri-table.md`** (run
+> `node scripts/make_recording_uri_table.mjs`): actual Logic App names + actual
+> trigger hosts/paths, with query/signature omitted. Never show signed URLs or
+> `<...>` placeholders as the URI evidence.
+
 Base conceptual path: `https://<logic-app-host>/.../assets`
 
 | Operation | Method | Path | Required header | Request | Success |

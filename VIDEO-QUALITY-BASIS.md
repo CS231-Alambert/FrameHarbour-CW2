@@ -23,7 +23,7 @@ reproduced here.
 2. **Time is a hard guardrail**: formal “5-minute maximum”; detailed guidance
    “within 5 minutes, no penalty; 3 minutes is fine; over 5 minutes → 10% or
    20% reduction”; briefing says 5 min ±10% but also “beyond that penalized”.
-   **Target 4:40–4:50, hard stop 5:00; never rely on the +10% margin.**
+   **Target 4:45–4:50 (script timing map to 4:55 ceiling), hard stop 5:00; never rely on the +10% margin.**
 3. **Video is only 10% directly, but it is the lens for the other 90%.** Guidance
    warns students who implement a lot but fail to show resources/advanced
    features, or have bad video quality, “lose easy marks”.
@@ -52,7 +52,7 @@ reproduced here.
    static SAS vs identity), not a laundry list.
 9. **Current script already covers the formal required content** (full CRUD,
    five URIs, resources, four advanced features, CI/CD, CW1 differences,
-   limitations, reflection, face, AI acknowledgment, 4:55/743 words). Remaining
+   limitations, reflection, face, AI acknowledgment; 743 words, timing map to 4:55 ceiling, aim 4:45–4:50). Remaining
    gains are in **clarity, code glimpse, URI presentation, teachable rule
    sentences, audio/visual professionalism, and not overrunning**.
 10. **Do not add a fifth advanced feature.** The count is already above every
@@ -85,7 +85,7 @@ footers, which are out of order).
 
 | Requirement | Source | Video implication |
 |---|---|---|
-| Single video, **5 minutes maximum**, Panopto preferred, Blackboard Ultra | `Coursework 2.docx` paras 44–45; FTUG dump `:323`; Handbook `:982`, `:1044-1050` | Single take, ≤5:00; plan 4:40–4:50 |
+| Single video, **5 minutes maximum**, Panopto preferred, Blackboard Ultra | `Coursework 2.docx` paras 44–45; FTUG dump `:323`; Handbook `:982`, `:1044-1050` | Single take, ≤5:00; plan 4:45–4:50 |
 | Show **developed, tested and deployed** solution; showcase functionality + deployment to Azure; **do not re-run CW1 slides** | CW2 paras 45–46; FTUG `:360-361`; Handbook `:1046-1048` | Live app + live Azure; no CW1 deck; CW1 only for brief “differences” |
 | **Include yourself on camera** (if no valid excuse; turn camera on if possible) | CW2 para 47; FTUG `:362`; Handbook `:1048`; briefing `:85` | Face visible at open/close; optional webcam overlay; don’t rely on slide-only narration |
 | **Content A: running app performs full CRUD via RESTful APIs**; all four working for max marks | CW2 para 51; FTUG `:365-366` | Demonstrate create → retrieve → update → delete on a real temp/valid asset; show not only screenshots |
@@ -132,7 +132,7 @@ the system works.
   over 5 minutes is 10% or 20% reduction; ≤5 min no penalty; 3 min is fine**
   (`guidance/cw2-detailed-guidance.txt:106-118`). Briefing says ±10% but “beyond
   that penalized / portion may not be marked” (`:115-124`). **Resolution:
-  conservative hard cap 5:00; target 4:40–4:50.** Do not gamble on +10%.
+  conservative hard cap 5:00; target 4:45–4:50.** Do not gamble on +10%.
 - **Late submission:** coursework after deadline without approval is not
   normally accepted (`FTUG :201`; Handbook `:458-460`). Submit early; keep
   backup/proof.
@@ -157,7 +157,7 @@ the system works.
 | 67–73 | “**five minutes recorded video … that’s the only thing required**”; “not required to submit PVT file … documentation or code” | Treat video as the deliverable; code/docs are evidence for the video |
 | 76–95 | “present **all the review resources**, and all sort of functionality …”; show RESTful APIs for updating/deleting/editing; “backend … resources, such as logic apps, functions, databases, CI/CD …”; “**URIs** … same kind of table … Week eight, lab”; “mention which advanced features … and show their working and functionality” | Use Week-8-style URI table; show backend portal; all 4 advanced features live |
 | 97 | “mention which advanced features … and show their working and functionality” | Label each + demonstrate; don’t only list names |
-| 106–118 | “what if my video is only 3 minutes? It’s all right. You are not penalized”; “more than 5 minutes → 10% or 20% reduction” | 3–5 min acceptable; safest 4:40–4:50; never over 5:00 |
+| 106–118 | “what if my video is only 3 minutes? It’s all right. You are not penalized”; “more than 5 minutes → 10% or 20% reduction” | 3–5 min acceptable; safest 4:45–4:50; never over 5:00 |
 | 130–136 | Students put effort on implementation but don’t show resources/advanced or video quality is very bad → “lose some easy marks”; advanced features “quite straightforward — show **in the portal which advanced features you have added**, then **in your app how they are included/how the feature works**” | Portal + app for each advanced feature; don’t hide resources; keep video quality professional |
 | 139–142 | “video quality and presentation has 10% marks … keep an eye on this rubric … make sure you included all components” | Use video rubric as a checklist |
 | 145–158 | If solution not fully working you still get marks; if resources are correctly deployed but **no link of how these resources are used for your specific use case**, it is only “adequate”; | Explain use-case link, not just portal existence |
@@ -275,7 +275,7 @@ sources (e.g. strict ≤5:00, 4 advanced features, GitHub Actions accepted).
 
 | Issue | Sources | Resolution |
 |---|---|---|
-| **Time limit** | Brief/FTUG: “5-minute maximum”; FTUG/Handbook general +10% margin; briefing ±10% (4:30–5:30); detailed guidance: >5 min → 10–20% reduction, 3 min fine; `WORKSPACE-USAGE` says follow strict ≤5:00 | **Use ≤5:00, target 4:40–4:50**; recording timer; cut if over. Do not rely on +10%. |
+| **Time limit** | Brief/FTUG: “5-minute maximum”; FTUG/Handbook general +10% margin; briefing ±10% (4:30–5:30); detailed guidance: >5 min → 10–20% reduction, 3 min fine; `WORKSPACE-USAGE` says follow strict ≤5:00 | **Use ≤5:00, target 4:45–4:50**; recording timer; cut if over. Do not rely on +10%. |
 | **Advanced feature count** | Heading “at least one” vs body “at least two”; rubric “multiple”; guidance multiple → high, one → lower; low-authority plan said 2→3 | **We have 4**; enough; no fifth. Rubric 70–79 already “expertly integrated”; 80+ adds expert/value/teachable. |
 | **CI/CD platform** | Handbook/CW2/Lab10: Azure DevOps pattern; detailed guidance: “Git or GitHub Actions” | GitHub Actions is valid; show `.github/workflows/build.yml` runs; auto-deploy is bonus, already achieved for static site; Functions manual is a disclosed boundary |
 | **“good integration” = 70–79?** | Not in any source; 60–69 says “good functionality”; 70–79 says “expertly integrated…” | Earlier docs/chat phrase was wrong; corrected (`HIGHEST`, `FINAL-AUDIT`, `EVIDENCE`). Don’t repeat. |
@@ -302,8 +302,8 @@ sources (e.g. strict ≤5:00, 4 advanced features, GitHub Actions accepted).
 | Integration + value + reusable rule | 3:46–3:50 (`:198-204`) | New explicit “one asset journey”, “reusable rule”; don’t rush; pause after “integration” |
 | CI/CD + 24-check E2E + reconcile | 3:50–4:11 (`:208-225`) | Strong; show actual latest run ID; no secrets; mention build→deploy→smoke→health→E2E→reconcile |
 | CW1 differences + limitations + focused reflection | 4:11–4:38 (`:227-245`) | Strong; CW1 feedback asks focused reflection; current “Biggest lesson…” answers; keep one lesson, not laundry list |
-| Close + **AI acknowledgment** + face | 4:38–4:55 (`:247-257`) | Strong; **make AI sentence match actual use**; repeat in Blackboard declaration; check timer ≤4:55 |
-| ≤5:00; Panopto preferred; single video | 4:55 target; runbook; `FINAL-AUDIT` | Guard: rehearse with timer; target 4:40–4:50; cut listed optional clauses; do not rely on +10% |
+| Close + **AI acknowledgment** + face | 4:38–4:55 (`:247-257`) | Strong; **make AI sentence match actual use**; repeat in Blackboard declaration; check timer ≤4:55 (aim 4:45–4:50) |
+| ≤5:00; Panopto preferred; single video | 4:45–4:50 target; script map to 4:55 ceiling; runbook; `FINAL-AUDIT` | Guard: rehearse with timer; target 4:45–4:50; cut listed optional clauses; do not rely on +10% |
 | Professional structure/teachability | Whole script; `EXPERT-TEACHABLE.md`; `VIDEO-CAPTION-PLAN.md` | Main remaining lever: delivery quality + explicit rule/value/teachability + clean visuals/audio |
 
 ### Highest-leverage improvements from the sources (in order)
@@ -332,7 +332,7 @@ sources (e.g. strict ≤5:00, 4 advanced features, GitHub Actions accepted).
    script; don’t read the full roadmap; don’t overclaim production readiness.
 7. **Professional delivery**: 1080p, clean desktop, clear mic, no notifications,
    steady cursor/scroll, wait for lazy images, pause after dialogs, captions
-   readable; no dead air; target 4:40–4:50; record 2–3 takes; pick best. These
+   readable; no dead air; target 4:45–4:50; record 2–3 takes; pick best. These
    are derived from rubric “professional/publishable” + guidance “video quality
    bad loses easy marks”; no source mandates a specific editor/resolution.
 8. **Integrity**: truthful AI-use sentence, real live demo (no mock), licensed
@@ -346,7 +346,7 @@ sources (e.g. strict ≤5:00, 4 advanced features, GitHub Actions accepted).
 **Before recording**
 - [ ] Re-read `Coursework 2.docx` §§50–55 + rubric video row (CW2 #50–55; FTUG `:365-386`).
 - [ ] Latest GitHub Actions green; baseline 51 wedding / 8 conference; no `E2E-*`/temp; read-only health PASS.
-- [ ] Timer/stopwatch; target 4:40–4:50; hard stop 5:00; 2–3 takes planned.
+- [ ] Timer/stopwatch; target 4:45–4:50; script map to 4:55 ceiling; hard stop 5:00; 2–3 takes planned.
 - [ ] Camera/light/mic; 1080p; clean profile; 100% zoom; notifications off; tabs pre-opened (live, ARCHITECTURE/URI table, VS Code, Portal RG/Function/Key Vault/alerts/Logs, GitHub run).
 - [ ] Verify latest run ID / counts; do not open `js/config.js`, keys, signed trigger URLs/SAS, Kudu, secrets.
 - [ ] AI sentence written to match actual use; Blackboard AI declaration ready; demo photo/licence disclosure ready.
@@ -368,7 +368,7 @@ sources (e.g. strict ≤5:00, 4 advanced features, GitHub Actions accepted).
 - [ ] Pick best take; keep backup; submit on Panopto/Blackboard Ultra early (before 1/5 if possible); AI declaration; retain submission receipt.
 - [ ] Deadline **6 Jan 2027, 12:00 noon**; late not normally accepted.
 
-**If only three improvements fit:** (1) coherent narrative + transitions; (2) show 5 URIs + code glimpse + portal/app link for advanced; (3) focused reflection + truthful AI acknowledgment + 4:40–4:50 finish.
+**If only three improvements fit:** (1) coherent narrative + transitions; (2) show 5 URIs + code glimpse + portal/app link for advanced; (3) focused reflection + truthful AI acknowledgment + 4:45–4:50 finish.
 
 ---
 
@@ -376,7 +376,7 @@ sources (e.g. strict ≤5:00, 4 advanced features, GitHub Actions accepted).
 
 - Added this sourcebook.
 - `LAB-DECODER.md`: corrected Lab 11 row (QnA implemented; 20 pairs; not “not implemented”) and noted lab07 dump mismatch.
-- `BRIEFING-NOTES.md`: corrected time rule to strict ≤5:00 / 4:40–4:50 (briefing ±10% recorded but not relied on); updated advanced feature mapping to four features; updated current-state pointers.
+- `BRIEFING-NOTES.md`: corrected time rule to strict ≤5:00 / 4:45–4:50 (briefing ±10% recorded but not relied on); updated advanced feature mapping to four features; updated current-state pointers.
 - `VIDEO-RUNBOOK.md`: refreshed latest known green CI and added code-glimpse guidance; no new features.
-- Starting point remains `VIDEO-SCRIPT.md` (743 spoken words, 4:55 target/4:40–4:50 recommended), `VIDEO-RUNBOOK.md`, `EXPERT-TEACHABLE.md`, `VIDEO-CAPTION-PLAN.md`.
+- Starting point remains `VIDEO-SCRIPT.md` (743 spoken words; timing map to 4:55 ceiling; 4:45–4:50 recommended), `VIDEO-RUNBOOK.md`, `EXPERT-TEACHABLE.md`, `VIDEO-CAPTION-PLAN.md`.
 - No runtime/code changes in this pass; all source-of-truth claims are from live/current docs already audited in `CODE-AUDIT.md` and `FINAL-AUDIT.md`.

@@ -42,7 +42,7 @@ is text analysis only), “server-side malware validation”. Let evidence imply
 
 ## 3. Ready-to-say Advanced 62s (updated in `VIDEO-SCRIPT.md`)
 
-The script now makes the rule/value/teachability explicit while keeping 4:55.
+The script now makes the rule/value/teachability explicit; timing map ends at 4:55, **aim 4:45–4:50**.
 Key lines to internalise (not read robotically):
 
 - QnA: *“20 curated pairs, **not generative — deterministic and testable**. The

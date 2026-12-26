@@ -25,6 +25,7 @@ video evidence.
 | Runtime code audit | `CODE-AUDIT.md` | 2026-12-27: deployed runtime vs mocks/placeholders/canned data; function-by-function real calls; Translator base |
 | Translator setup/presentation | `TRANSLATOR-SETUP.md` | live endpoint/region/Key Vault, code path, how to show Translator base in video; root 404 expected |
 | File & link audit | `LINK-AUDIT.md` | 2026-12-26: all Markdown links, bare URLs, artifacts/screenshots, project paths, secrets and repo state checked |
+| Recording URI table builder | `scripts/make_recording_uri_table.mjs` | reads gitignored live `js/config.js`; writes local-only `dev/tmp/recording-uri-table.md` (actual names/hosts/paths; query/signature omitted; gitignored) |
 | Recording cockpit | `RECORDING-COCKPIT.md` | exact windows/tabs, safe VS Code files+lines, frame-by-frame file/live/say table, never-show list, one-screen cue card |
 | Video quality sourcebook | `VIDEO-QUALITY-BASIS.md` | 2026-12-27: every source (CW2 spec, FTUG, Handbook, rubric, transcripts, 16 PPTs, labs, CW1, low-authority notes) extracted for video-quality rules/tips; conflict resolutions; script coverage; checklist |
 | Expert-level/teachable talk guide | `EXPERT-TEACHABLE.md` | rubric phrases demystified; 5-beat template; per-feature rules/failure/proof/value/boundary; marker’s 5 questions; ready Advanced lines |

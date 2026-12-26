@@ -89,7 +89,7 @@ video. The spoken script already frames quality/integration.
 
 ## 6. Workflow (after recording)
 
-1. Edit the take in CapCut/Premiere/DaVinci; trim to 4:40–4:55; no jump cuts that
+1. Edit the take in CapCut/Premiere/DaVinci; trim to 4:45–4:50 (script map to 4:55 ceiling); no jump cuts that
    hide click results; keep face at open/close.
 2. Auto-generate captions, then **manually correct every line** against
    `VIDEO-SCRIPT.md`; fix British spellings/terms; remove repetitions/ums.

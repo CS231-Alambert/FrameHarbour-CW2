@@ -8,7 +8,7 @@ archived; 7 metric alerts + 1 KQL alert; 8 alerts; budget 20; latest green CI
 `51971034303`; uptime dispatch `51943717706`.
 
 > Only the video is submitted. Architecture, docs and the live system support
-> the video; they do not replace showing the evidence. Target **4:40–4:55**,
+> the video; they do not replace showing the evidence. Target **4:45–4:50** (script map to 4:55 ceiling),
 > hard stop **5:00** (guidance: over 5 minutes = 10–20% mark reduction).
 
 ---
@@ -168,7 +168,7 @@ Open/prepare these, do **not** type secrets or show values:
 - **Advanced 20%**: four features working on same asset; contextual QnA +
   actions + client gating is the strongest “expert integration” claim; depth is
   lab-grade; QnA is curated but its selected-asset context is now server-verified through RIPS (forged context ignored; fallback unverified).
-- **Video 10%**: target 4:40–4:55; face/clear audio, roadmap, causal
+- **Video 10%**: target 4:45–4:50 (hard stop 5:00); face/clear audio, roadmap, causal
   explanations, honest focused reflection, AI acknowledgment; over 5:00 loses
   10–20%.
 - **Realistic outcome (non-official estimate)**: if this script is executed
