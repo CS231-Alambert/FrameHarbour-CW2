@@ -1,0 +1,51 @@
+name: FrameHarbour uptime probe
+
+# Continuous read-only synthetic availability check. It complements Azure Monitor
+# alerts + deploy-time health/E2E; failures notify via GitHub Actions. It does not
+# write data or use Azure control-plane credentials.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Static site + read-only API health (both events)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Materialise runtime configuration
+        env:
+          FRAMEHARBOUR_CONFIG: ${{ secrets.FRAMEHARBOUR_CONFIG }}
+        run: |
+          if [ -n "$FRAMEHARBOUR_CONFIG" ]; then
+            printf '%s' "$FRAMEHARBOUR_CONFIG" > js/config.js
+          else
+            echo "::error::FRAMEHARBOUR_CONFIG secret is missing"
+            exit 1
+          fi
+
+      - name: Static homepage smoke
+        run: |
+          for i in $(seq 1 4); do
+            if curl -fsS --max-time 25 "https://frameharbour20261120.z7.web.core.windows.net/index.html?uptime=$(date +%s)" | grep -q 'info-section'; then
+              echo "Static homepage OK"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Static homepage failed" >&2
+          exit 1
+
+      - name: Read-only cloud API health (RAI/RIPS/pagination/guards for both events)
+        run: node --dns-result-order=ipv4first scripts/cloud-health.mjs --config js/config.js

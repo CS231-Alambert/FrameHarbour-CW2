@@ -138,3 +138,11 @@ identity/roles are the production roadmap item documented in
   APIM, dynamic short-lived SAS, staging/rollback, events entity/retention,
   server-side binary validation, reconciliation job. Authoritative status matrix:
   `PRODUCTION-ROADMAP.md`.
+
+
+## B-round additions (2026-12-26)
+
+- Observability: 7 metric alerts (5 Logic Apps + Function 5xx + Function latency) + KQL Function error alert; Log Analytics workspace + Function diagnostic setting; budget; GitHub scheduled uptime probe.
+- CI: static deploy + per-event health + 14-check Chrome E2E (axe WCAG A/AA) + read-only reconciliation (docs ↔ blobs via scoped audit SAS).
+- Backend: manual `infra/deploy-functions.ps1` + deterministic host-first zip verified; GitHub backend Function deploy blocked (Kudu 401/REDACTED creds, OIDC refused).
+- Unchanged blockers: Entra identity/RBAC/owner; server-side binary validation; events entity/retention; staging/rollback; CDN/DR. `PRODUCTION-ROADMAP.md` B-round table is authoritative.

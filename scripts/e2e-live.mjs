@@ -22,6 +22,7 @@ const args = parseArgs(process.argv.slice(2));
 const base = normalizeBase(args.base || process.env.SITE_URL || 'https://frameharbour20261120.z7.web.core.windows.net/');
 const configPath = path.resolve(args.config || process.env.E2E_CONFIG || 'js/config.js');
 const fixturePath = path.resolve(args.fixture || 'tests/fixtures/test.jpg');
+const axePath = path.resolve('tests/vendor/axe.min.js');
 const screenshotDir = args['screenshot-dir'] ? path.resolve(args['screenshot-dir']) : null;
 const origin = new URL(base).origin;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -367,6 +368,19 @@ async function run() {
   browserHandle = await connectBrowser();
   const { cdp } = browserHandle;
 
+  async function a11yScan(label) {
+    if (!fs.existsSync(axePath)) return;
+    const axeSource = fs.readFileSync(axePath, 'utf8');
+    await cdp.evaluate(axeSource + '\n;true', 90000);
+    const result = await cdp.evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } }).then((r) => ({
+      violations: r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, targets: v.nodes.slice(0, 3).map((n) => n.target) }))
+    }))`, 90000);
+    const serious = result.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+    if (result.violations.length) console.log('A11Y ' + label + ' findings: ' + JSON.stringify(result.violations));
+    assert(serious.length === 0, 'axe serious/critical violations on ' + label + ': ' + JSON.stringify(serious));
+    pass('accessibility ' + label, result.violations.length ? ('no critical/serious; minor/moderate=' + result.violations.map((v) => v.id).join(',')) : 'no WCAG A/AA violations');
+  }
+
   // 1. Admin initial state: 51 assets, 48 published / 2 draft / 1 archived.
   await navigate(base);
   await cdp.waitFor(
@@ -405,6 +419,7 @@ async function run() {
   assert(adminInit.copyLabel === 'Copy client link', 'copy button label is Copy client link');
   assert(adminInit.bootToasts.length === 0, 'no developer/bootstrap warning toast on live load, got ' + JSON.stringify(adminInit.bootToasts));
   pass('admin initial state', '51 photos; tabs 48/2/1; 2 events; contact mailto; 12 cards');
+  await a11yScan('admin gallery');
 
   // 2. Status tabs + search.
   await cdp.evaluate(`(() => { const q = document.querySelector('#searchInput'); q.value = 'rings'; q.dispatchEvent(new Event('input', { bubbles: true })); })()`);
@@ -511,6 +526,7 @@ async function run() {
   assert(client.contactHidden === false, 'contact email still available to client');
   assert(JSON.stringify(client.mainChips) === JSON.stringify(['Downloading photos', 'Link expiry', 'Privacy']), 'client Gallery help chips, got ' + client.mainChips);
   assert(client.clientNote.includes('not server-side authorisation'), 'client note discloses UI-only limitation');
+  await a11yScan('client view');
 
   await cdp.evaluate(`document.querySelector('.asset-title').click()`);
   await cdp.waitFor(`!document.querySelector('#detailModal').hidden && document.querySelector('#clientFileName').textContent && document.querySelector('#clientCaption').textContent`, 'client detail open');

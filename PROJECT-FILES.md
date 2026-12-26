@@ -40,6 +40,10 @@ tracked PowerShell for them.
 | `tests/functions.test.mjs`, `tests/translator.test.mjs` | Unit guards |
 | `tests/smoke.mjs` | Mock CRUD smoke |
 | `tests/cloud-logic.test.mjs` | **Non-destructive** live cloud CRUD smoke: creates/deletes only its own temp asset, checks existing gallery IDs unchanged |
+| `scripts/reconcile.mjs` | Read-only CI reconciliation: RAI docs ↔ media Blob list (read+list audit SAS secret); fails on missing/unreferenced/size drift/E2E leftovers |
+| `scripts/load-test.mjs`, `scripts/pack_functions.py`, `infra/deploy-functions.ps1` | Bounded read-only load probe; deterministic host-first Functions zip; manual Function deployment (CI backend deploy blocked) |
+| `tests/vendor/axe.min.js` (+ AXE-LICENSE) | axe-core 4.10.2 vendored for E2E WCAG 2 A/AA audit |
+| `.github/workflows/uptime.yml` | Scheduled (30m) read-only synthetic availability probe: static homepage + per-event cloud health |
 | `scripts/e2e-live.mjs` | Zero-dependency live browser E2E (Chrome/Edge CDP): admin/status/multi-event/QnA/client/copy link/temp CRUD/hygiene; runs in CI deploy job; `npm run test:e2e` |
 | `tests/fixtures/test.jpg` | Test fixture only — never final gallery data |
 | `tests/insights.test.mjs`, `tests/qna.test.mjs` | Language insights / Custom QnA guards + mocked parsing/CORS |
@@ -67,7 +71,7 @@ sees the video; do not submit these files.
 | `..\demo-assets\photos\` (sibling of project, not in GitHub) | **59 licensed Unsplash demo JPEGs** (51 wedding + 8 conference/venue), `previews/` (59), `SOURCES.md`, `DATA-MANIFEST.csv` (59 rows incl. status/eventID), screenshots outside (`gallery-preview.png`, `conference-preview.png`, `client-view-preview.png`, etc.) |
 | Azure Blob `frameharbour20261120/media/` | **118 objects**: 59 originals + 59 previews, under `originals/evt-cw2-demo/` (51), `thumbs/evt-cw2-demo/` (51), `originals/evt-cw2-conference/` (8), `thumbs/evt-cw2-conference/` (8) |
 | Azure Cosmos `frameharbour/assets` | **59 asset documents** in 2 partitions: `evt-cw2-demo` (51) + `evt-cw2-conference` (8); statuses 55 published / 3 draft / 1 archived |
-| Security / ops (2026-12-26) | Key Vault `frameharbour-kv-20261226`; Function App system-assigned MI; Function secrets as Key Vault references; 6 metric alerts; monthly cost budget `frameharbour-monthly-budget` | `MONITORING.md`, `PRODUCTION-ROADMAP.md`, `EVIDENCE.md` |
+| Security / ops (2026-12-26) | Key Vault `frameharbour-kv-20261226`; Function App system-assigned MI; Function secrets as Key Vault references; **7 metric alerts + 1 KQL alert**, Log Analytics `frameharbour-logs-20261226` + Function diagnostic setting; monthly budget; uptime workflow; read-only audit SAS secret | `MONITORING.md`, `PRODUCTION-ROADMAP.md`, `EVIDENCE.md` |
 
 The 59 photos are **demo media**, not files that must be committed to the repo. The first event has 48 published / 2 draft / 1 archived; the second has 7 published / 1 draft.
 They are already uploaded/inspected in Azure. If you use your own photos, upload

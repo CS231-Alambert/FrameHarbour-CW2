@@ -180,7 +180,7 @@ main.container-xl {
   cursor: pointer;
 }
 .tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
-.tab-count { font-size: 11px; font-weight: 600; opacity: 0.7; margin-left: 2px; }
+.tab-count { font-size: 11px; font-weight: 600; opacity: 1; margin-left: 2px; }
 .toolbar-controls { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .sort-label { color: var(--muted); font-size: 12px; margin: 0; }
 #sortSelect { width: 112px; }

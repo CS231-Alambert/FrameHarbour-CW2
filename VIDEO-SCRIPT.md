@@ -36,7 +36,7 @@ Show the resource group/resource list:
 - API connections: `frameharbour-blob-conn`, `frameharbour-cosmos-conn` (Connected)
 - Function App (`frameharbour-inspect-20261120`): inspect, translate, insights, qna (advanced features only)
 - Azure AI Translator; Azure AI Language + Azure AI Search (caption insights + Custom QnA)
-- Application Insights for the Function App; Azure Monitor action group `frameharbour-alerts` + five Logic Apps failure alerts (optional to show)
+- Application Insights for the Function App; Azure Monitor action group `frameharbour-alerts` + five Logic Apps failure alerts + Function 5xx/latency/KQL error alert (optional to show)
 
 Mention the region change and reason:
 
@@ -132,7 +132,7 @@ the default no-match answer.
 
 ## 3:50–4:15 — CI/CD, auto-deploy and health
 
-Show the GitHub repository + the latest green GitHub Actions run (build + deploy + static smoke + per-event read-only health + **12-check browser E2E**, e.g. `51936874857`; check the actual latest) + published `frameharbour-web` artifact. Show the E2E step green and `E2E PASS — 12 checks`. Optionally show Azure Monitor action group/alerts. Explain:
+Show the GitHub repository + the latest green GitHub Actions run (build + deploy + static smoke + per-event read-only health + **14-check browser E2E**, e.g. `51936874857`; check the actual latest) + published `frameharbour-web` artifact. Show the E2E step green and `E2E PASS — 14 checks`. Optionally show Azure Monitor action group/alerts. Explain:
 
 > "The GitHub Actions workflow validates the static front end, materialises the
 > runtime config from the FRAMEHARBOUR_CONFIG secret, runs the tests, archives

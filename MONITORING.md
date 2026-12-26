@@ -119,3 +119,21 @@ az monitor action-group delete -n frameharbour-alerts -g frameharbour-cw2-rg
 
 These are deliberately left as roadmap: six alerts + budget + Key Vault/MI add a
 real operational feedback loop without pretending to be a full SRE stack.
+
+
+## B-round additions (2026-12-26, later)
+
+This supersedes the "6 alerts / no Log Analytics" state above.
+
+- **Alerts now 8 total**: 5 Logic Apps `RunsFailed` + **3 Function signals**:
+  - `frameharbour-fn-5xx` — `Http5xx` Total > 2 / 15m, eval 5m, severity 2.
+  - `frameharbour-fn-latency` — `HttpResponseTime` Average > 8000 ms / 15m, eval 5m, severity 2.
+  - `frameharbour-fn-errors-log` — **scheduled query (KQL)** on Log Analytics workspace `frameharbour-logs-20261226` (`FunctionAppLogs | where Level == 'Error' | summarize Count = count()`, > 0 / 15m, eval 5m, severity 2).
+- **Log Analytics**: workspace `frameharbour-logs-20261226` (East Asia, PerGB2018, 30-day retention); Function App diagnostic setting `frameharbour-fn-logs` sends `FunctionAppLogs` + platform audit/auth logs + AllMetrics. Created via ARM REST (CLI resource IDs/quoting issues); Function still 200 after diagnostics.
+- **Availability**: GitHub Actions scheduled workflow `.github/workflows/uptime.yml` (every 30 min + manual): static homepage smoke + read-only per-event cloud health; failures notify via GitHub Actions. This is synthetic uptime outside Azure Monitor; no Azure Monitor webtest/SLO dashboard/on-call yet.
+- **Cost budget**: `frameharbour-monthly-budget`, amount 20 (billing currency), monthly, 2026-12-01→2027-12-31, 80% Actual + 100% Forecasted notifications to owner email + `frameharbour-alerts`; verified via ARM GET. Currency/amount should be confirmed in Cost Management.
+- **Alert delivery test**: `az monitor action-group test-notifications create --alert-type metricstaticthreshold` was attempted once and **rejected: `(Conflict) Free subscription not supported`** — no test email was sent. This is an Azure for Students limitation, not a silent failure; existing alert → action group wiring is verified by config and earlier logic-app alert resources.
+- **Secret delivery**: `MEDIA_AUDIT_SAS` GitHub secret is read+list media SAS (expires 2027-06-30), used only by the read-only reconciliation CI step; never in browser config. `AZURE_FUNCTIONAPP_PUBLISH_PROFILE` was created then deleted after the Kudu 401 / REDACTED credentials made it unusable.
+- **Function deployment**: CI backend Functions deployment is blocked (OIDC/app registration refused; publish-profile Kudu 401, credentials REDACTED). Manual formula: `infra/deploy-functions.ps1` → `scripts/pack_functions.py` (host.json/package.json first, deterministic zip) → `az functionapp deployment source config-zip --build-remote false`; verified qna/translate/insights 200 after deploy. Compress-Archive ordering caused a host-with-no-functions failure; fixed by deterministic packer and documented.
+- **Load probe**: read-only `scripts/load-test.mjs`; warmed concurrency 3: **36/36 success**, 5.4 req/s, p50 510ms, p95 753ms; cold burst concurrency 6 (60 requests): **58/60**, 2 RAI timeouts (10.6s, 45s), p50 598ms, p95 1700ms. This is a bounded probe, not a capacity certification; it exposes cold-start/concurrency risk for 3,000-asset/120-client claims.
+- **Not done**: Azure availability webtest/SLO dashboard/on-call; KQL alert is Function `Level=Error`, not a strict 5xx-only KQL; latency threshold untuned; budget currency unverified; test notification limited by free subscription.

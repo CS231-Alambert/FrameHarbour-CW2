@@ -72,31 +72,9 @@ jobs:
           path: dist/frameharbour-web.zip
           if-no-files-found: error
 
-  deploy-functions:
-    name: Deploy Functions (backend)
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      # Backend CD for the four Functions (inspect/translate/insights/qna). Uses
-      # the Function App scoped publish profile (not an account key / not OIDC).
-      # Logic Apps, Key Vault, MI, alerts and budget remain documented manual
-      # bootstrap because the student tenant blocks OIDC / app registration.
-      - name: Deploy Function App package
-        uses: Azure/functions-action@v1
-        with:
-          app-name: frameharbour-inspect-20261120
-          package: functions
-          publish-profile: ${{ secrets.AZURE_FUNCTIONAPP_PUBLISH_PROFILE }}
-          scm-do-build-during-deployment: false
-          enable-oryx-build: false
-
   deploy:
     name: Deploy static site to Azure $web
-    needs: [build, deploy-functions]
+    needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:

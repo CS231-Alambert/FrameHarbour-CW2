@@ -225,3 +225,13 @@ Added and verified used; not orphans:
   to owner email + `frameharbour-alerts`. Not a resource in the RG listing.
 - No new orphan data: final baseline 59 docs / 2 partitions / 118 blobs, statuses
   55/3/1; `$web` 6; no `E2E-*`.
+
+
+## 12. B-round resources (2026-12-26, later)
+
+- **Used / not orphan**: Key Vault `frameharbour-kv-20261226`; Function system-assigned MI; Log Analytics workspace `frameharbour-logs-20261226`; Function diagnostic setting `frameharbour-fn-logs`; scheduled-query alert `frameharbour-fn-errors-log`; metric alert `frameharbour-fn-latency`; existing `frameharbour-fn-5xx`; action group `frameharbour-alerts`; monthly budget; existing 5 Logic Apps. Total alerts = **7 metric + 1 scheduled query**.
+- **Temporary probes deleted**: `frameharbour-probe-form` (multipart byte-inspection probe) deleted; five production Logic Apps remain. Probe failure meant native IUPS magic-byte validation was not implemented (B6 remains).
+- **Deprecated secret deleted**: `AZURE_FUNCTIONAPP_PUBLISH_PROFILE` removed after Kudu 401/REDACTED credentials; active secrets = `FRAMEHARBOUR_CONFIG`, `AZURE_WEB_DEPLOY_SAS`, `MEDIA_AUDIT_SAS` (all used; last only read+list reconciliation).
+- **Function package**: current release is deterministic host-first zip; all 4 handlers tested 200; `dist/functions.zip` is local build artifact only.
+- **Data**: unchanged, final 59 docs / 2 partitions / 118 blobs; 0 missing / 0 unreferenced; statuses 55/3/1; no `E2E-*`.
+- **CI**: `.github/workflows/build.yml` (build + deploy static + health + E2E + reconciliation) and `uptime.yml` (scheduled read-only probe); Function backend is manual script (blocked from CI).

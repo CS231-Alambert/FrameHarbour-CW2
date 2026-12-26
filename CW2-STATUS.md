@@ -220,6 +220,17 @@ All five Logic Apps iterated and redeployed without changing URIs:
   log-based 5xx/availability/SLO. See `PRODUCTION-ROADMAP.md`.
 - **Full status:** `PRODUCTION-ROADMAP.md` (matrix with evidence and boundaries).
 
+## B-round production hardening (2026-12-26, later)
+
+- **Alerts 8 total**: 5 Logic Apps + `frameharbour-fn-5xx` + `frameharbour-fn-latency` (avg >8000ms/15m) + KQL `frameharbour-fn-errors-log` (`FunctionAppLogs Level=Error` on workspace `frameharbour-logs-20261226`); Log Analytics workspace + Function diagnostic setting `frameharbour-fn-logs`; budget `frameharbour-monthly-budget` (20, 80% actual/100% forecast); test notification blocked by Free subscription.
+- **Uptime**: `.github/workflows/uptime.yml` scheduled every 30m + manual: static homepage + per-event health.
+- **Reconciliation**: `scripts/reconcile.mjs` + CI step using read+list `MEDIA_AUDIT_SAS` secret; 59 docs ↔ 118 blobs; 0 missing/unreferenced; no writes.
+- **Load probe**: warmed c3/36 → 36/36, 5.4 req/s, p50 510ms, p95 753ms; cold c6/60 → 58/60, 2 RAI timeouts (10.6s, 45s) → real finding, not capacity certification; no 3,000-asset soak.
+- **Backend deploy**: CI Functions action failed (Kudu 401 / publish creds REDACTED); job/secret removed. Manual `infra/deploy-functions.ps1` + `scripts/pack_functions.py` (host-first zip) works and verified all handlers 200; Compress-Archive folder-first zip caused host-no-functions; fixed/documented. Logic Apps/Key Vault/MI/alerts/budget remain manual.
+- **A11y**: axe-core 4.10.2 in E2E (admin + client) → 0 WCAG A/AA violations after `.tab-count` contrast fix; **E2E 14 checks**.
+- **Not done/blocked**: Entra/RBAC/owner (tenant refused), server-side binary validation (native probe 502, deleted), events/retention/consent, staging/rollback, CDN/DR, KQL strict 5xx/availability/SLO. See `PRODUCTION-ROADMAP.md` B-round.
+- **Final CI**: post-B-round run in `EVIDENCE` / latest Actions; `51938795698` was pre-B-round.
+
 ## Live deployment (checked 2026-12-22)
 
 | Resource | Actual name |
