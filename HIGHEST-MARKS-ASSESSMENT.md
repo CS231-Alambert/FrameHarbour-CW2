@@ -279,6 +279,15 @@ CW1 already distinguishes design assumptions from measured results.
    remaining choice is own photos vs licensed demo set and venue wording.
 
 
+## Advanced count note (2026-12-27)
+
+Checked both stored transcripts: **no “3–4 advanced features” count appears**.
+Brief body says “at least two” (heading says “at least one” — conflict); formal
+rubric says “multiple”; lecturer: “feel free to add more” (#L61), “multiple →
+high in the rubric” (#L163-L166), “one/minimum → lower, not lose all 20%.”
+A low-authority summary mentions a plan to grow 2 → 3. We have **4** live,
+integrated features — sufficient; no fifth needed.
+
 ## Rubric band correction (2026-12-27)
 
 Re-read `guidance/cw2-detailed-guidance.txt` #L130-L170 and Coursework 2 Table 1:

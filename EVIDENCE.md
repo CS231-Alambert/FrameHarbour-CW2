@@ -1069,3 +1069,7 @@ Re-read `guidance/cw2-detailed-guidance.txt:130-170` and Coursework 2 rubric tab
 - Transcript #L163-L166: multiple advanced features → high in rubric; minimum integration/one feature → lower but not all 20% lost. No phrase “good integration” for 70–79.
 
 Earlier chat/`HIGHEST` wording “70–79 (‘good integration’)” was inaccurate; corrected in `HIGHEST-MARKS-ASSESSMENT.md` (rubric band correction + Advanced row) and `FINAL-AUDIT.md` (Advanced position). Four isolated demos could fall to 60–69/low 70s; our integrated evidence supports strong 70–79 and a genuine 80+ case if video demonstrates expert value/teachability. Overall central estimate remains ~80 (78–84) with a clean 4:55 video; 80+ plausible, not secured.
+
+## Advanced feature count check (2026-12-27)
+
+Searched all workspace text for a “3–4 advanced features” count: not found in either stored transcript (`guidance/cw2-detailed-guidance.txt`, `cw2-briefing-subtitles.txt`). Actual: Coursework 2 heading “at least one” vs body “Add least [at least] two” (conflict); rubric “multiple”; guidance #L61 “feel free to add more”, #L163-L166 multiple → high, one/minimum → lower but not all 20% lost; low-authority note mentions growing plan 2→3. We have 4 live integrated features; sufficient; no fifth. Added note to `FINAL-AUDIT.md` / `HIGHEST-MARKS-ASSESSMENT.md`.
