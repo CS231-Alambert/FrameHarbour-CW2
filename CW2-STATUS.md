@@ -242,6 +242,7 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - **E2E now 17 checks** (adds Language insights, Translator, forged-context rejection; asserts canonical dimensions/meta); local `E2E PASS — 17 checks`; unit `qna.test.mjs` verified-context mock added; local tests PASS.
 - Video map/script: advanced block is the scoring focus; QnA RIPS verification line added; CI mentions 17 checks; CW1 differences include second event, statuses, client view, contact.
 - **CI-discovered race fixed**: slow RIPS response could overwrite a caption already changed by Translator/insights/user; `detailFormEdited()` keeps edited form values while still adopting RIPS metadata/ETag; static redeployed; E2E 17 PASS locally.
+- **Video quality-tier focus**: Advanced block expanded to 62s (2:46–3:48) in `VIDEO-SCRIPT.md`; `ADVANCED-FEATURES.md` documents per-feature Azure service/integration/value/defense/tests/talk track; 4 features labelled Advanced #1–#4 + integration sentence; 728 spoken words / 4:55; runbook/map aligned.
 - Still curated 20-pair QnA (not generative), no batch translate, English insights, anonymous Functions; RIPS fallback unverified; no user identity.
 
 ## Live deployment (checked 2026-12-22)

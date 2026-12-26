@@ -81,22 +81,23 @@ npm run test:health
 | Time | Action | Expected / say |
 |---|---|---|
 | 0:00–0:20 | Camera on; face + thesis | FrameHarbour; 5 CRUD native Logic Apps; 4 advanced; resources; limits |
-| 0:20–0:50 | Architecture/URI table; briefly `js/app.js`/workflow JSON | 5 URIs, native connectors, `X-Event-ID`, DIPS order, Functions only enrich |
-| 0:48–1:16 | Upload `tests/fixtures/test.jpg`; custom name/caption; Add files | Uploading to Demo Event; 201; auto-inspect **320×200**; lightbox; 51→52; label inspector advanced #1 |
-| 1:16–1:33 | Close lightbox; tabs; switch event | 51, tabs 48/2/1; Draft 2; conference 8 / 7/1/0; back 51 |
-| 1:33–1:54 | Open temp asset; edit caption ` / rehearsal`; Save | RIPS; UIPS `If-Match` 200; allowlist; 412 reload; compensation/DIPS skip-missing |
-| 1:54–2:08 | Delete temp asset; confirm | DIPS 204; modal closes; count 51; no temp; seeded 51 untouched |
-| 2:08–2:21 | Portal: RG overview | one RG; Storage, Cosmos, 5 Logic Apps, connections, Functions, Translator, Language, Search, Key Vault, Log Analytics, App Insights |
-| 2:21–2:34 | Function Identity + Configuration; Key Vault access policy | System-assigned MI; 3 `@Microsoft.KeyVault(...)` refs; translate/insights/qna 200 |
-| 2:34–2:47 | Monitor alert rules; KQL alert; Logs; Budget | 8 alerts, one action group; Logs→KQL; budget 80/100; **do not claim test email** |
-| 2:47–2:55 | Bridge to advanced | four Azure services add value to same asset |
-| 2:55–3:04 | Open `51-aisle-lights.jpg`; inspector (Advanced #1) | width/height from Function; auto after upload; optional Inspect |
-| 3:04–3:14 | Translator → Welsh (Advanced #2; E2E-tested) | server-side Function; key never in browser; optional Save |
-| 3:14–3:23 | Language insights (Advanced #3; E2E-tested) | chips `golden aisle lights`, `Demo`, `dusk`; click filter; clear; sentiment neutral |
-| 3:23–3:43 | Photo help: Download this photo; Edit caption; then Access → Preview client view; client read-only QnA | filled 2400×3600, 2.4 MB; meta includes `asset verified via RIPS`; action Download original; edit focus; client hides mutation; read-only note; 48 photos; 20 curated pairs; context server-verified through RIPS (forged browser context ignored), curated not generative |
-| 3:43–4:10 | GitHub Actions latest run | build → deploy → smoke → health → E2E 17 (Inspector/Translator/insights/QnA/axe/temp CRUD) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
-| 4:10–4:40 | Camera/Access; CW1 differences + limitations | regions; browser previews; Functions/Key Vault/Log Analytics beyond CW1; added second event, statuses, client view, contact mailto; 59 licensed demo photos; no Entra/RBAC/owner; client view UI-only; backend manual; validation structural; events/retention/staging open; focused lesson + next steps |
-| 4:40–4:55 | Face close; AI acknowledgment | 5 CRUD, 4 advanced, 2 events, Key Vault, 8 alerts, limits stated; true AI use; thank you; timer ≤4:55 |
+| 0:20–0:44 | Architecture/URI table; briefly `js/app.js`/workflow JSON | 5 URIs, native connectors, `X-Event-ID`, DIPS order, Functions only enrich |
+| 0:44–1:12 | Upload `tests/fixtures/test.jpg`; custom name/caption; Add files | Uploading to Demo Event; 201; auto-inspect **320×200**; lightbox; 51→52; label inspector advanced #1 |
+| 1:12–1:29 | Close lightbox; tabs; switch event | 51, tabs 48/2/1; Draft 2; conference 8 / 7/1/0; back 51 |
+| 1:29–1:50 | Open temp asset; edit caption ` / rehearsal`; Save | RIPS; UIPS `If-Match` 200; allowlist; 412 reload; compensation/DIPS skip-missing |
+| 1:50–2:02 | Delete temp asset; confirm | DIPS 204; modal closes; count 51; no temp; seeded 51 untouched |
+| 2:02–2:14 | Portal: RG overview | one RG; Storage, Cosmos, 5 Logic Apps, connections, Functions, Translator, Language, Search, Key Vault, Log Analytics, App Insights |
+| 2:14–2:26 | Function Identity + Configuration; Key Vault access policy | System-assigned MI; 4 `@Microsoft.KeyVault(...)` refs (translator/language/qna/rips-url); translate/insights/qna 200 |
+| 2:26–2:38 | Monitor alert rules; KQL alert; Logs; Budget | 8 alerts, one action group; Logs→KQL; budget 80/100; **do not claim test email** |
+| 2:38–2:46 | Bridge to advanced | four Azure services add value to same asset |
+| 2:46–2:56 | Open `51-aisle-lights.jpg`; inspector (Advanced #1) | width/height from Function; auto after upload; optional Inspect |
+| 2:56–3:07 | Translator → Welsh (Advanced #2; E2E-tested) | server-side Function; key never in browser; optional Save |
+| 3:07–3:19 | Language insights (Advanced #3; E2E-tested) | chips `golden aisle lights`, `Demo`, `dusk`; click filter; clear; sentiment neutral |
+| 3:19–3:44 | Photo help: Download this photo; Edit caption; then Access → Preview client view; client read-only QnA | filled 2400×3600, 2.4 MB; meta includes `asset verified via RIPS`; action Download original; edit focus; client hides mutation; read-only note; 48 photos; 20 curated pairs; context server-verified through RIPS (forged browser context ignored), curated not generative |
+| 3:44–3:48 | Integration sentence | “Not four demos: inspector feeds metadata, insights feed search, QnA uses canonical metadata + triggers real tasks.” |
+| 3:48–4:10 | GitHub Actions latest run | build → deploy → smoke → health → E2E 17 (Inspector/Translator/insights/QnA/axe/temp CRUD) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
+| 4:10–4:38 | Camera/Access; CW1 differences + limitations | regions; browser previews; Functions/Key Vault/Log Analytics beyond CW1; added second event, statuses, client view, contact mailto; 59 licensed demo photos; no Entra/RBAC/owner; client view UI-only; backend manual; validation structural; events/retention/staging open; focused lesson + next steps |
+| 4:38–4:55 | Face close; AI acknowledgment | 5 CRUD, 4 advanced, 2 events, Key Vault, 8 alerts, limits stated; true AI use; thank you; timer ≤4:55 |
 
 ## 4. What to cut first if running long
 

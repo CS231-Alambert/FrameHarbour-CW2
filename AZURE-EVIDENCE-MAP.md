@@ -40,6 +40,8 @@ archived; 7 metric alerts + 1 KQL alert; 8 alerts; budget 20; latest green CI
 | **Advanced Features 20%** | multiple; integrated at expert level; significant value; teachable | 4 demos: auto/manual inspect (`320×200`); translate Welsh; insights `golden aisle lights`/`Demo`/`dusk`; contextual Photo help with `Download original` / `Edit caption` action, meta `asset verified via RIPS`, then client view read-only QnA | “Inspector is automatic after upload; Translator/Language/QnA are server-side Functions; QnA **re-verifies the selected asset through RIPS**, fills canonical metadata and links to a task; client view gates mutating actions; 20 curated pairs, not generative.” | 2:55–3:43 |
 | **Video 10%** | exemplary/publishable/teachable; structured; reflection | Face at open + close; clean desktop; clear audio; timer; every section shown, no dead air | Clear roadmap; why choices; honest limitations; focused reflection; AI acknowledgment | Whole 4:50; reflection 4:07–4:35; close 4:35–4:50 |
 
+**Advanced = 62s (quality-tier focus):** the block is framed as one quality layer on a single selected asset — Inspector → Translator → Language insights → contextual QnA with RIPS verification, actions and client gating → one integration sentence. See `ADVANCED-FEATURES.md`.
+
 **Coverage rule:** every 80+ phrase must have both a **visible** artifact and a
 **spoken** causal explanation. A resource shown silently only earns “used”; not
 “masterful/integrated”. A sentence without visible proof earns nothing.

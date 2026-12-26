@@ -1,0 +1,97 @@
+# Advanced features — quality dossier & talk track
+
+Status: **2026-12-26**. Teacher guidance: Advanced is 20% in the rubric but is a
+key lens for **quality tier / expert integration**. This dossier is the source
+for the 62-second Advanced block in `VIDEO-SCRIPT.md` and the answer to
+“show me how these are integrated, not just demoed”.
+
+## 1. The four features as one quality layer
+
+| # | Feature | Azure service / Function | What it does | Integration point in the core flow | Why it adds value | Defensive design / test | Honest limit |
+|---|---|---|---|---|---|---|---|
+| 1 | **JPEG Inspector** | Azure Function `inspect` | HEAD + range GET of original Blob; JPEG SOF parser returns width/height/size/contentType | **Automatic after IUPS upload**, persists via UIPS (ETag); manual `Inspect image`; QnA `Inspect image now`; dimensions drive hero `inspected`, detail meta and QnA placeholders | Real metadata instead of trusting browser; enables correct “original vs preview” and size/dimension help; closes upload→Blob→inspect→Cosmos loop | Missing/bad JPEG → auto-inspect fallback; manual retry; UIPS If-Match; E2E 320×200 auto-inspect; unit test | Browser still accepts MIME/size; IUPS direct call not binary-validated; malformed JPEG not quarantined |
+| 2 | **Translator** | Azure Function `translate` → **Azure AI Translator** | Server-side caption translation; `cy` Welsh / `fr` French / `zh-Hans` Simplified Chinese | Detail **Translate caption**; result fills caption field; user must **Save** to persist via UIPS; QnA `Translate caption` action calls same path | Multilingual client captions with no translator key in browser; demonstrates a real Azure AI service integrated into the caption lifecycle | Key Vault + MI; non-empty caption guard; errors don't write Cosmos; E2E Welsh live; unit test; Key Vault refs | 3 languages, no batch, not auto-saved; Function anonymous |
+| 3 | **Language insights** | Azure Function `insights` → **Azure AI Language** | Key phrases + sentiment/confidence for caption | Detail **Analyze caption**; chips are clickable and filter gallery via search; QnA `Analyze caption now` | Turns captions into searchable topics and gives photographers sentiment feedback; connects AI output to browsing/search | English language; empty-caption guard; chips only, no DB write; E2E chips `golden aisle lights`, `Demo`, `dusk`; live neutral sentiment; unit test | English-leaning; sentiment may be neutral/low-confidence; analysis not stored |
+| 4 | **Contextual Custom QnA** | Azure Function `qna` → **Azure AI Language + Azure AI Search**; 20 curated pairs (14 platform + 6 Photo help) | Selects FAQ answer, fills selected-photo metadata, offers task actions; **server re-reads asset via RIPS** | Photo help inside lightbox; context chip; chips for Download/Edit/Translate/Inspect/Delete impact; actions call real task paths; client view suppresses mutating actions; RIPS verification makes metadata canonical | Self-service help tied to the selected asset and the task the user is trying to do; strongest “expert integration” evidence: AI answer + canonical asset + action + role boundary | RIPS re-read with `id`+`eventID`; forged context ignored (`verified:true`); fallback `verified:false` if RIPS unavailable; 20 pairs + no-match default; placeholder fallback; Review delete never deletes; delete impact wording; E2E + unit; 1.0 runtime confidence | Curated FAQ, not generative; context is verified for asset metadata but not user identity; client view is UI-only; Functions anonymous; RIPS fallback unverified |
+
+## 2. Causal chains to say out loud (the “expert” part)
+
+1. **Inspector closes the upload loop**  
+   `IUPS → original Blob → inspect Function (HTTP/range → JPEG SOF) → UIPS If-Match → Cosmos dimensions → hero/detail/QnA.`  
+   The advanced feature is not a side utility; it changes stored metadata and the user interface.
+
+2. **Translator + Insights operate on the same caption field**  
+   `caption → Translate (Azure AI Translator) → caption field → Save (UIPS)`  
+   `caption → Analyze (Azure AI Language) → key phrases → click chip → gallery search`.  
+   Both are server-side Functions with Key Vault-backed credentials; neither silently persists data.
+
+3. **QnA is the orchestration point**  
+   `selected asset id/eventID → RIPS canonical read → QnA answer with placeholders filled → task action →
+   (download / edit focus / translate / inspect / analyze / review-delete)`  
+   A slow RIPS response can never overwrite an edited caption/interaction (`detailFormEdited()` race fix).  
+   Client view keeps read-only help and removes mutating actions.
+
+4. **Secrets and operations wrap all four**  
+   `Function App system-assigned MI → Key Vault access policy → Key Vault references:
+   TRANSLATOR_KEY, LANGUAGE_KEY, QNA_KEY, RIPS_GET_URL`; logs → Log Analytics; Function 5xx/latency/KQL alerts; E2E + unit tests.
+
+## 3. Evidence map (all live)
+
+| Feature | Runtime proof | Automated proof |
+|---|---|---|
+| Inspector | upload fixture → detail shows 320×200; live `51-aisle-lights.jpg` 2400×3600 | E2E auto-inspect; earlier manual Inspect + QnA `Inspect image now`; `functions.test` parser; cloud contract |
+| Translator | `Demo · golden aisle lights glowing at dusk` → `Demo · Goleuadau eil aur yn tywynnu wrth iddi nosi` | E2E Translator (Welsh, form-only, Save-to-persist); `translator.test`; live 200 |
+| Language insights | caption → `["golden aisle lights","Demo","dusk"]`, sentiment neutral | E2E chips; live runtime; `insights.test` |
+| QnA | 20 pairs, confidence 1.0; `51-aisle-lights` answer 2400×3600, 2.4 MB; forged context → canonical RIPS; meta `asset verified via RIPS`; actions; client read-only | E2E contextual QnA + forged-context rejection + actions + client gating; `qna.test` incl. server-verification mock; runtime deployment |
+
+E2E is currently **17 checks** (`E2E PASS — 17 checks`); CI `51949933396` green
+(build/tests/deploy/health/E2E/reconcile). It covers all four advanced features
+at the UI/API boundary, plus axe (0 WCAG A/AA), temp CRUD cleanup and hygiene.
+
+## 4. Why this is a quality-tier differentiator (not a checklist)
+
+Typical CW2 submissions may show 1–2 standalone Functions. Our case for
+**expert integration**:
+
+1. **Every feature is on the same asset lifecycle** — Inspector auto-runs on
+   upload and writes via UIPS; Translator/Insights work on the same caption;
+   QnA fills canonical metadata and links to real tasks.
+2. **The AI is grounded and bounded** — curated Custom QnA + confidence/no-match
+   default; QnA re-reads the asset through RIPS instead of trusting browser
+   context; placeholders get fallbacks; no generative hallucination claim.
+3. **Security/role boundary** — keys in Key Vault behind MI; client view
+   suppresses mutating QnA actions; delete help never deletes; Actions call the
+   existing core paths rather than a parallel side system.
+4. **Defensive engineering** — RIPS fallback (`verified:false`), late-RIPS edit
+   race fix, unit tests for forged context, E2E for all four, browser hygiene.
+5. **Operational proof** — Function logs → Log Analytics; 8 alerts; CI auto-deploy
+   + health + E2E + reconciliation; no secret in browser for AI services.
+
+## 5. 62-second Advanced talk track (matches `VIDEO-SCRIPT.md`)
+
+- **2:46–2:56 — Inspector** (Advanced #1): “The width/height came from the
+  inspector Function parsing the JPEG automatically after upload; Inspect image
+  re-runs it and persists via UIPS.”
+- **2:56–3:07 — Translator** (Advanced #2): show Welsh/French/Chinese options;
+  translate; “server-side Azure AI Translator through a Function; key never in
+  the browser; Save persists via UIPS.”
+- **3:07–3:19 — Language insights** (Advanced #3): analyze; chips; click filter;
+  “key phrases and sentiment; chips drive gallery search; neutral sentiment.”
+- **3:19–3:44 — Custom QnA** (Advanced #4): Download answer filled; meta
+  `asset verified via RIPS`; “the Function re-reads the asset through RIPS, so
+  canonical metadata — forged browser context is ignored”; show Edit action;
+  preview client view; read-only note; “20 curated pairs, not generative.”
+- **3:44–3:48 — Integration sentence:** “These aren’t four separate demos:
+  inspector feeds the asset metadata, insights feed search, QnA uses canonical
+  metadata and triggers the real tasks — that’s the integration.”
+
+**Do not claim:** generative QnA; batch translation; 100% context trust; secure
+client view/identity; all production roadmap done. Do say: curated, server-verified
+asset metadata, fallback, E2E/unit evidence, Key Vault/MI.
+
+## 6. If there is extra time (only after recording is safe)
+
+- Optional 4s: ask an off-topic question in Photo help → default no-match answer.
+- Optional 3s: show Translator dropdown has 3 languages (don’t translate all).
+- Do **not** add a 5th advanced feature or rewrite QnA to generative; that would
+  add risk/complexity and dilute the video.

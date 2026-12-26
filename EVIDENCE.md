@@ -886,3 +886,9 @@ Probe workflow `frameharbour-probe-expr` deleted.
   survive. Static redeployed; local E2E `E2E PASS — 17 checks`.
 - This improves the advanced demo: Translator/insights can be used immediately
   after opening a card without waiting for RIPS.
+
+## Advanced quality-tier framing (2026-12-26, later)
+
+- Added `ADVANCED-FEATURES.md`: per-feature Azure service/Function, integration point, value, defensive design/tests, honest limits, 62-second talk track; positions Advanced as the teacher's quality-tier lens.
+- Reweighted `VIDEO-SCRIPT.md` to 4:55: **Advanced block 62s (2:46–3:48)**, labelled Advanced #1–#4, with RIPS canonical verification, QnA actions/client gating, an explicit integration sentence ("not four demos"), and a 17-check E2E line; 728 spoken words. Runbook/evidence map/plan aligned.
+- No new code in this docs-only framing step; live state: 59 docs / 118 blobs / 8 alerts / E2E 17 PASS / latest green CI `51949933396` (`8384ed6`).

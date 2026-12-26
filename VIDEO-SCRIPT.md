@@ -28,7 +28,7 @@ Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
 
 ---
 
-## 0:20–0:48 — Architecture, code and five URIs (28s)  [COVERS: Implementation; Azure; teachable]
+## 0:20–0:44 — Architecture, code and five URIs (24s)  [COVERS: Implementation; Azure; teachable]
 
 **[SCREEN]** `ARCHITECTURE.md` diagram / `URI-TABLE.md` with five URIs readable:
 `POST /assets`, `GET /assets?eventID=`, `GET /assets/{id}`, `PUT /assets/{id}`,
@@ -47,11 +47,11 @@ connectors; brief code explanation; DIPS ordering.
 
 ---
 
-## 0:48–2:08 — One asset: create → retrieve → update → delete (80s)  [COVERS: Implementation 35%; Azure CRUD; multi-event]
+## 0:44–2:02 — One asset: create → retrieve → update → delete (78s) [ADVANCED #1 IS BORN HERE]  [COVERS: Implementation 35%; Azure CRUD; multi-event]
 
 **[SCREEN]** Live site in fresh profile. Upload modal open.
 
-### 0:48–1:16 — IUPS + auto-inspect (28s)
+### 0:44–1:12 — IUPS + auto-inspect (28s)
 - Show current event label **“Uploading to FrameHarbour Demo Event”**.
 - Choose `tests/fixtures/test.jpg`; set custom name/caption; **Add files**.
 - Show `POST /assets` **201** (brief Network/EVIDENCE); modal closes, new asset
@@ -61,12 +61,12 @@ connectors; brief code explanation; DIPS ordering.
 **[SAY]**
 > “Create: the browser makes a 720-pixel preview and posts original plus preview.
 > IUPS writes both Blobs and the Cosmos document, returning 201 with ETag and
-> Location. My first advanced feature — the inspector Function — ran automatically
+> Location. **Advanced feature one — the inspector Function** — ran automatically
 > and saved the real 320 by 200 dimensions.”
 
 **[CUT]** network panel; just say “IUPS 201” as lightbox opens.
 
-### 1:16–1:33 — RAI, status tabs, multi-event (17s)
+### 1:12–1:29 — RAI, status tabs, multi-event (17s)
 - Close lightbox; show **51 photos · 43.9 MB · 51/51 inspected**; tabs
   **All 51 / Published 48 / Draft 2 / Archived 1**.
 - Click **Draft** (two cards: `04-holding-hands.jpg`, `20-confetti-dance.jpg`);
@@ -80,7 +80,7 @@ connectors; brief code explanation; DIPS ordering.
 > two draft, one archived. The same workflows serve a second real event, eight
 > conference photos in their own Cosmos partition.”
 
-### 1:33–1:54 — RIPS + UIPS (21s)
+### 1:29–1:50 — RIPS + UIPS (21s)
 - Re-open temporary asset. Show detail fields/preview.
 - Edit caption, append ` / rehearsal`; **Save**; show `PUT /assets/{id}` with
   `If-Match`, **200**, toast; caption updates on card.
@@ -92,7 +92,7 @@ connectors; brief code explanation; DIPS ordering.
 > ETag returns 412 and the UI reloads. IUPS compensates Blob writes; DIPS skips
 > missing Blobs so retries converge.”
 
-### 1:54–2:08 — DIPS, cleanup, boundary (14s)
+### 1:50–2:02 — DIPS, cleanup, boundary (12s)
 - **Delete**, confirm; `DELETE /assets/{id}` **204**; modal closes; counts return
   to **51**; no temp left; seeded 51 remain.
 
@@ -105,18 +105,18 @@ discipline; no orphan data.
 
 ---
 
-## 2:08–2:55 — Azure resources: how they combine (47s)  [COVERS: Azure Resources 35%]
+## 2:02–2:46 — Azure resources: how they combine (44s)  [COVERS: Azure Resources 35%]
 
 **[SCREEN]** Pre-opened tabs: resource group; Function App Identity + Key Vault
 reference settings; Key Vault access policy; Monitor alert rules; Log Analytics
 logs pre-run; Cost Management budget.
 
-### 2:08–2:21 — RG inventory (13s)
-> “One resource group: Storage for static site and media, Cosmos for metadata,
-> five Logic Apps and two connections; Function App, Translator, Language and
-> Search; Key Vault, Log Analytics and Application Insights. No dead resources.”
+### 2:02–2:14 — RG inventory (12s)
+> “One resource group: Storage, Cosmos, five Logic Apps and two connections;
+> Function App, Translator, Language and Search; Key Vault, Log Analytics and
+> App Insights. No dead resources.”
 
-### 2:21–2:34 — Key Vault + managed identity (13s)
+### 2:14–2:26 — Key Vault + managed identity (12s)
 **[SCREEN]** Function App Identity (System assigned On); Configuration with
 `TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY` = `@Microsoft.KeyVault(...)`; Key
 Vault access policy for MI (get/list). Never open secret values.
@@ -125,14 +125,14 @@ Vault access policy for MI (get/list). Never open secret values.
 > and Q&A keys are Key Vault references, not plain settings; Functions read them
 > through that identity — no key in code.”
 
-### 2:34–2:47 — Logs → alerts → budget (13s)
+### 2:26–2:38 — Logs → alerts → budget (12s)
 **[SCREEN]** Alert rules (say eight); one KQL alert; Log Analytics logs; budget.
 
 > “Function logs flow into Log Analytics; a KQL alert watches errors. With
-> Function 5xx and latency, and five Logic Apps failure alerts, that is eight
-> alerts on one action group; a monthly budget watches cost.”
+> Function 5xx and latency, plus five Logic Apps alerts, that is eight alerts
+> on one action group; a monthly budget watches cost.”
 
-### 2:47–2:55 — Bridge (8s)
+### 2:38–2:46 — Bridge (8s)
 > “Four Azure services add value to the same asset — I’ll show them now.”
 
 **[COVERS]** masterful synthesis; Key Vault/MI; diagnostics/KQL/8 alerts/budget;
@@ -140,30 +140,32 @@ causal chains.
 
 ---
 
-## 2:55–3:43 — Four advanced features on the same asset (48s)  [COVERS: Advanced 20% — scoring focus]
+## 2:46–3:48 — Four advanced features on the same asset (62s)  [ADVANCED — QUALITY TIER; COVERS: Advanced 20%]
 
 Open **`51-aisle-lights.jpg`** (existing seeded asset): caption
 `Demo · golden aisle lights glowing at dusk`, 2400×3600, 2.4 MB. **Frame this block as
 expert integration: four Azure services on one selected asset, not four separate
 demos.**
 
-### 2:55–3:04 — Inspector (9s)
-> “Feature one, inspector: this width and height came from the Function parsing
-> the JPEG automatically after upload; Inspect image re-runs it and saves through
-> UIPS.” [CUT] re-running Inspect.
+### 2:46–2:56 — Inspector — Advanced #1 (10s)
+> “**Advanced one, Inspector**: the width and height came from the Function
+> parsing the JPEG automatically after upload; Inspect image re-runs it and
+> saves through UIPS.” [CUT] re-running Inspect.
 
-### 3:04–3:14 — Translator (10s)
+### 2:56–3:07 — Translator — Advanced #2 (11s)
 **[SCREEN]** Welsh; **Translate**; translation appears (e.g. `Goleuadau eil aur`).
-> “Feature two: the caption is translated server-side by Azure AI Translator
-> through a Function; the key never reaches the browser.” [CUT] Save.
+> “**Advanced two, Translator**: server-side Azure AI Translator through a
+> Function; Welsh, French or Chinese; the key never reaches the browser; Save
+> persists via UIPS.” [CUT] Save.
 
-### 3:14–3:23 — Language insights (9s)
+### 3:07–3:19 — Language insights — Advanced #3 (12s)
 **[SCREEN]** **Analyze caption**; chips `golden aisle lights`, `Demo`, `dusk`;
 click one; filtered result; clear.
-> “Feature three: Azure AI Language returns key phrases; the chips are
-> interactive — clicking one filters the gallery.” [CUT] click/sentiment detail.
+> “**Advanced three, Language insights**: key phrases and sentiment from Azure
+> AI Language; the chips are interactive — clicking one filters the gallery;
+> neutral sentiment here.” [CUT] click detail.
 
-### 3:23–3:43 — Contextual Photo help QnA + client view (20s)
+### 3:19–3:44 — Contextual Photo help QnA + client view — Advanced #4 (25s)
 **[SCREEN]** Scroll to Photo help; click **Download this photo** → filled answer
 (`51-aisle-lights.jpg`, `2400×3600 px`, `2.4 MB`); action **Download original**
 visible (don’t click). Click **Edit caption** → action focuses `editCaption`.
@@ -171,12 +173,12 @@ Then Access → **Preview client view** (`?event=…&view=client`): upload/edit/
 hidden; read-only File/Caption/Status; count 48; free-text edit caption → no action
 + italic read-only note.
 
-> “Feature four: Custom QnA on Azure AI Language and Search — 20 curated pairs.
-> Photo help fills the selected photo’s metadata and links to its task: download,
-> edit, translate or inspect; delete help never deletes. The Function re-reads
-> the asset through RIPS, so metadata is canonical — forged browser context is
-> ignored. In client view, mutating actions are suppressed — a UI presentation
-> mode, not server authorisation.”
+> “**Advanced four, Custom QnA** on Azure AI Language and Search — 20 curated
+> pairs. Photo help fills the selected photo’s metadata and links to its task:
+> download, edit, translate or inspect; delete help never deletes. The Function
+> **re-reads the asset through RIPS**, so metadata is canonical — forged browser
+> context is ignored. In client view, mutating actions are suppressed — a UI
+> presentation mode, not server authorisation.”
 
 **[CUT]** Edit-caption focus or client free-text answer to save 5–8s. **Never cut**
 all four demos, QnA filled answer/action, or client boundary sentence.
@@ -186,7 +188,17 @@ context boundary; role-aware UI; teachable.
 
 ---
 
-## 3:43–4:10 — CI/CD, browser E2E and reconciliation (27s)  [COVERS: Azure deployment/quality; Implementation]
+### 3:44–3:48 — Integration sentence (4s)
+
+> “These are not four separate demos: Inspector feeds asset metadata, insights
+> feed search, and QnA uses canonical metadata to trigger the real tasks — that
+> is the integration.”
+
+**[COVERS]** Advanced “expertly integrated”; connects features back to core.
+
+---
+
+## 3:48–4:10 — CI/CD, browser E2E and reconciliation (22s)  [COVERS: Azure deployment/quality; Implementation]
 
 **[SCREEN]** GitHub Actions latest green run (`51943541876` or current latest):
 build → deploy static → smoke → health → E2E step → reconciliation step green.
@@ -205,7 +217,7 @@ honesty, backend manual boundary.
 
 ---
 
-## 4:10–4:40 — CW1 differences, limitations, focused reflection (30s)  [COVERS: reflection; honesty; Video]
+## 4:10–4:38 — CW1 differences, limitations, focused reflection (28s)  [COVERS: reflection; honesty; Video]
 
 **[SCREEN]** Camera or Access panel / final gallery.
 
@@ -225,7 +237,7 @@ focused lesson, next steps. Do not overrun.
 
 ---
 
-## 4:40–4:55 — Close + AI acknowledgment (15s)  [COVERS: Video; face; integrity]
+## 4:38–4:55 — Close + AI acknowledgment (17s)  [COVERS: Video; face; integrity]
 
 **[SCREEN]** Camera on, face visible; timer ≤4:55.
 
