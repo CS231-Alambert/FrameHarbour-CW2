@@ -48,6 +48,15 @@ Browser — renderInsights(payload)
 Resource facts (live, 2026-12-26):
 - `frameharbour-language-20261222` — kind `TextAnalytics`, SKU **F0**, East Asia,
   endpoint `https://frameharbour-language-20261222-6a2ad.cognitiveservices.azure.com/`.
+- **Endpoint naming:** the Function App is `frameharbour-inspect-20261120`; the
+  Language resource is `frameharbour-language-20261222` (the dates differ).
+  There is **no** `frameharbour-language-20261120` hostname — using it gives
+  `ERR_NAME_NOT_RESOLVED`. Use the full `...20261222-6a2ad.cognitiveservices.azure.com`
+  host (the `-6a2ad` suffix is Azure's generated custom subdomain).
+- This is a **REST API base, not a website**: opening the root URL in a browser
+  is not a supported page (it may 404/401 even with the correct hostname). It
+  is called server-side by the `insights` Function with the Key Vault key; the
+  user-facing path is the live site → `Analyze caption`.
 - Function App settings: `LANGUAGE_ENDPOINT`, `LANGUAGE_KEY` (Key Vault ref);
   `CORS_ORIGIN` = static site origin. Raw Language key is not in app settings
   or the browser; `language-key` lives in `frameharbour-kv-20261226`.
