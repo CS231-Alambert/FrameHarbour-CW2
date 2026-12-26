@@ -189,6 +189,7 @@ tests/                     mock CRUD smoke test
 VIDEO-PLAN.md              CW2 recording plan
 VIDEO-SCRIPT.md            5-minute narration/action script (4:50 master plan)
 ADVANCED-FEATURES.md       four advanced features quality dossier + 62s talk track
+INSIGHTS-SETUP.md          AI caption insights: flow, Azure AI Language calls, live response, limits
 AZURE-EVIDENCE-MAP.md      B → Azure proof map + 80+ rubric coverage matrix
 VIDEO-RUNBOOK.md           click/setup checklist, cut list, do-not-claim/redaction
 VIDEO-CAPTION-PLAN.md      burned-in captions + Advanced #1–#4 labels/callouts + traps
