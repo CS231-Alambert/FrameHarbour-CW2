@@ -479,6 +479,16 @@ async function run() {
   assert(detail.editVisible !== 'none', 'admin detail edit form visible');
   assert(detail.context.includes(detail.name) && detail.context.includes('published'), 'Photo help context matches selected asset, got ' + detail.context);
 
+  // 4.0 Keyboard focus must stay inside the open lightbox (WCAG modal behavior).
+  await cdp.evaluate(`document.querySelector('#detailClose').focus()`);
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 });
+  await cdp.waitFor(`document.activeElement && document.activeElement.id === 'assetFaqBtn'`, 'Shift+Tab wraps to last modal control');
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await cdp.waitFor(`document.activeElement && document.activeElement.id === 'detailClose'`, 'Tab wraps to modal close');
+  pass('Modal keyboard focus trap', 'Tab and Shift+Tab stay inside the open dialog');
+
   // 4a. Language insights (advanced feature 3) — analyze the current caption.
   await cdp.evaluate(`document.querySelector('#insightsBtn').click()`);
   await cdp.waitFor(

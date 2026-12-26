@@ -1631,6 +1631,31 @@
       closeModal(String($(this).attr('data-close-modal') || ''));
     });
     $(document).on('keydown', function (event) {
+      if (event.key === 'Tab') {
+        var $openModals = $('.modal:not([hidden])');
+        if (!$openModals.length) return;
+        var modal = $openModals.last().get(0);
+        var focusables = $(modal)
+          .find('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+          .filter(function () { return this.offsetParent !== null && !this.hidden; })
+          .get();
+        if (!focusables.length) {
+          event.preventDefault();
+          return;
+        }
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (event.shiftKey) {
+          if (document.activeElement === first || !modal.contains(document.activeElement)) {
+            event.preventDefault();
+            try { last.focus(); } catch (error) { /* noop */ }
+          }
+        } else if (document.activeElement === last || !modal.contains(document.activeElement)) {
+          event.preventDefault();
+          try { first.focus(); } catch (error) { /* noop */ }
+        }
+        return;
+      }
       if (event.key !== 'Escape') return;
       var contactDialog = document.getElementById('contactModal');
       var detail = document.getElementById('detailModal');

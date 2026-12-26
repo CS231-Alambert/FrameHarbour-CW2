@@ -46,8 +46,8 @@ way of the UI evidence. All claims are already in the spoken script/evidence.
 | 2:46–2:56 | **Advanced #1 — Inspector** | `JPEG → width/height → UIPS` | “First, the Inspector… automatically after upload… 320 by 200… saves through UIPS.” |
 | 2:56–3:07 | **Advanced #2 — Translator** | `Azure AI Translator · server-side` (small) | “Second, Translator… Welsh, Irish, French or Spanish… key never reaches the browser… Save through UIPS.” |
 | 3:07–3:19 | **Advanced #3 — Language insights** | `key phrases + sentiment → search` | “Third, Language insights… clicking a chip filters the gallery… neutral sentiment.” |
-| 3:19–3:44 | **Advanced #4 — Custom QnA** | `RIPS-verified metadata · task actions` then `curated 20 pairs · not generative` [only if space] | “Fourth, Custom QnA… RIPS re-reads the asset… canonical metadata… forged context ignored… UI presentation mode, not authorisation.” |
-| 3:44–3:48 | `Integration — not four demos` | `metadata → insights → search → tasks` | “So this is not four separate demos… that is the integration.” |
+| 3:19–3:46 | **Advanced #4 — Custom QnA** | `RIPS-verified metadata · task actions`, then `Review delete: highlight only` [optional], `curated 20 pairs · not generative` [only if space] | “Fourth, Custom QnA… fills metadata and links to real tasks… Delete impact previews consequences and highlights Delete — nothing deleted until click + confirm… RIPS re-reads asset… client view presentation only.” |
+| 3:46–3:50 | `Integration — not four demos` | `metadata → insights → search → tasks` | “So this is not four separate demos… that is the integration.” |
 
 **Do not** label the feature block with rubric weights (e.g. “Advanced 20%”) on
 screen; that reads like teaching to the rubric, not a professional product
@@ -60,9 +60,9 @@ video. The spoken script already frames quality/integration.
 - 2:02–2:46 Azure block: label `Key Vault + Managed Identity` while the KV
   reference lines are visible; label `8 alerts · Log Analytics · budget` while
   alert rules/Logs/budget are visible (do not read/cover all names).
-- 3:48–4:10 CI: label `21-check E2E · reconciliation` when the green steps are
+- 3:50–4:11 CI: label `22-check E2E · reconciliation` when the green steps are
   visible; do not caption raw logs.
-- 4:10–4:38 reflection: optional label `CW1 → CW2 differences & limits`; no
+- 4:11–4:38 reflection: optional label `CW1 → CW2 differences & limits`; no
   bullet-point wall; keep the face/Access panel visible.
 - 4:38–4:55 close: no labels; just face + clean captions + AI acknowledgment.
 
@@ -79,8 +79,8 @@ video. The spoken script already frames quality/integration.
 - Do **not** call Inspector a “malware/virus scanner” or “server-side upload
   validation”; it parses JPEG dimensions after upload. Binary validation is not
   implemented.
-- Do **not** put a “21 checks” callout unless the green E2E/reconcile steps are
-  visible; keep the number accurate (`21 checks`).
+- Do **not** put a “22 checks” callout unless the green E2E/reconcile steps are
+  visible; keep the number accurate (`22 checks`).
 - Do **not** cover the QnA meta line (`Photo help · confidence 100% ·
   FrameHarbour Photo Help · uses 51-aisle-lights.jpg · asset verified via RIPS`)
   or the action buttons — these are the strongest evidence. Subtitle can sit

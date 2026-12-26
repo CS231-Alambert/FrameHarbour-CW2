@@ -143,6 +143,6 @@ identity/roles are the production roadmap item documented in
 ## B-round additions (2026-12-26)
 
 - Observability: 7 metric alerts (5 Logic Apps + Function 5xx + Function latency) + KQL Function error alert; Log Analytics workspace + Function diagnostic setting; budget; GitHub scheduled uptime probe.
-- CI: static deploy + per-event health + 21-check Chrome E2E (Inspector/Translator/insights/QnA/axe) + read-only reconciliation (docs ↔ blobs via scoped audit SAS).
+- CI: static deploy + per-event health + 22-check Chrome E2E (Inspector/Translator/insights/QnA/axe) + read-only reconciliation (docs ↔ blobs via scoped audit SAS).
 - Backend: manual `infra/deploy-functions.ps1` + deterministic host-first zip verified; GitHub backend Function deploy blocked (Kudu 401/REDACTED creds, OIDC refused).
 - Unchanged blockers: Entra identity/RBAC/owner; server-side binary validation; events entity/retention; staging/rollback; CDN/DR. `PRODUCTION-ROADMAP.md` B-round table is authoritative.

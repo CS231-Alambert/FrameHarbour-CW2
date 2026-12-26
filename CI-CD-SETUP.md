@@ -3,7 +3,7 @@
 > **Current status 2026-12-25:** GitHub Actions is connected and green. On every
 > push to `main`, `build` validates/tests/builds the artifact, then `deploy`
 > uploads it to Azure `$web`, checks static markers and runs the read-only cloud
-> per-event health check **and 21-check browser E2E**. Latest green run at time
+> per-event health check **and 22-check browser E2E**. Latest green run at time
 > of writing: **`51936874857`** (`9cdbc0a`; 2 events, status distribution, real
 > contact, browser E2E). Full runbook, secrets, OIDC-block note, rotation and
 > limits: `AUTO-DEPLOY.md`.
@@ -37,7 +37,7 @@ pipeline was verified on 2026-12-14.
      extract → `az storage blob upload-batch --destination '$web' ... --sas-token`
      → static marker smoke → read-only per-event `scripts/cloud-health.mjs` →
      automated Chrome-CDP browser E2E `scripts/e2e-live.mjs` (admin/status/
-     multi-event/QnA/client/temp CRUD; 21 checks; cleanup) → failure screenshot
+     multi-event/QnA/client/temp CRUD; 22 checks; cleanup) → failure screenshot
      artifact on failure.
 4. Confirm the run is green and the live site serves the new build. A failed
    deploy leaves the previous `$web` version in place; re-run or revert.

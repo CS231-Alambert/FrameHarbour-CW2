@@ -984,3 +984,13 @@ letter spacing in detail words; improve Ask; explain Review.
   Screenshot `demo-assets/download-card-v1.png`.
 - Docs/runbook/script chip label updated; QNA-SETUP/ADVANCED-FEATURES/CW2-STATUS
   record UX + limits.
+
+## System review & Review-in-video (2026-12-26)
+
+- Added `SYSTEM-REVIEW.md`: method, verified flows, P0–P3 findings, rubric lens, verdict.
+- **Review delete in main video plan:** QnA Advanced #4 now explicitly shows `Delete impact → Review delete` (3:19–3:46) with spoken line "nothing is deleted until you click and confirm"; timings shifted: QnA 27s (3:19–3:46), integration 3:46–3:50, CI 3:50–4:11, reflection 4:11–4:38, close 4:38–4:55; script ~738 words; runbook/caption plan/Advanced dossier aligned. `Review` remains a QnA safety preview, not a moderation/approval module.
+- **Review finding fixed — modal keyboard focus:** previous Tab from last detail control went to body/footer, Shift+Tab from close went to footer Contact. Added focus trap for topmost open modal on Tab/Shift+Tab; Esc order remains contact → detail/upload. E2E new `Modal keyboard focus trap` PASS; **E2E 22 checks**.
+- **Additional axe audit (manual, not CI):** admin, detail modal, detail after QnA, detail + download card, contact dialog → 0 WCAG A/AA violations; `aria-prohibited-attr` and `color-contrast` incomplete items left for manual review. Added `role=region` to download center live region.
+- **Mobile review:** emulated 390×844 (~413 CSS px): no horizontal overflow; main/detail screenshots `demo-assets/review-mobile-main.png`, `review-mobile-detail.png`; detail stacks; header nav hidden at mobile (low finding); real-device/SR testing not done.
+- **Verified:** health read-only PASS; local test suite PASS; live E2E 22 PASS; real-mouse download 2,508,008 B; all advanced flows. P0 remains **no video recorded**; P1 boundaries (identity/client view UI-only, demo data, manual backend deploy, no server-side binary validation, no retention/scale/DR) documented; do not overclaim.
+- Current state: E2E 22 checks; docs counts updated; `SYSTEM-REVIEW.md` added; latest code CI to be recorded in final answer.

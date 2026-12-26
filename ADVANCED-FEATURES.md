@@ -44,7 +44,7 @@ for the 62-second Advanced block in `VIDEO-SCRIPT.md` and the answer to
 | Language insights | caption → `["golden aisle lights","Demo","dusk"]`, sentiment neutral | E2E chips; live runtime; `insights.test` |
 | QnA | 20 pairs, confidence 1.0; `51-aisle-lights` answer 2400×3600, 2.4 MB; forged context → canonical RIPS; meta `asset verified via RIPS`; related questions; no-match suggestions + contact; actions; client read-only | E2E contextual QnA + forged-context rejection + Review delete + Ask no-match UX + client gating; `qna.test` incl. server-verification mock; runtime deployment |
 
-E2E is currently **21 checks** (`E2E PASS — 21 checks`); it covers all four
+E2E is currently **22 checks** (`E2E PASS — 22 checks`); it covers all four
 advanced features at the UI/API boundary, plus axe (0 WCAG A/AA), Ask related /
 no-match / contact UX, Review delete safety, UI-language hygiene, temp CRUD
 cleanup and browser hygiene. Local tests now include `tests/ui-language.test.mjs`.
@@ -79,11 +79,11 @@ Typical CW2 submissions may show 1–2 standalone Functions. Our case for
 - **3:07–3:19 — Third, Language insights** (Advanced #3): analyze; chips; click
   filter; “key phrases and sentiment; chips drive gallery search; sentiment is
   neutral here.”
-- **3:19–3:44 — Fourth, Custom QnA** (Advanced #4): Download answer filled; meta
-  `asset verified via RIPS`; “the Function re-reads the asset through RIPS, so
-  canonical metadata — forged browser context is ignored”; show Edit action;
+- **3:19–3:46 — Fourth, Custom QnA** (Advanced #4): Download answer filled; meta
+  `asset verified via RIPS`; show Edit action; **Delete impact → Review delete**
+  (Delete highlights only; nothing deleted until separate click + confirm);
   preview client view; read-only note; “20 curated pairs, not generative.”
-- **3:44–3:48 — Integration sentence:** “So this isn’t four separate demos:
+- **3:46–3:50 — Integration sentence:** “So this isn’t four separate demos:
   Inspector feeds asset metadata, insights feed search, and QnA uses canonical
   metadata to trigger the real tasks — that’s the integration.”
 
@@ -160,8 +160,11 @@ There is **no content-moderation/approval workflow** in FrameHarbour. The
 4. **No DIPS/API call is made**; the lightbox stays open and the gallery count
    remains 51. Only a deliberate click on Delete → confirm performs DIPS delete.
 5. Client view suppresses this mutating action (UI-only presentation boundary).
-6. E2E now asserts focus/highlight, toast, modal open, count unchanged; unit
-   guards and action mapping remain. It is not an undo/recycle-bin feature.
+6. E2E asserts focus/highlight, toast, modal open, count unchanged; unit guards
+   and action mapping remain. It is not an undo/recycle-bin feature.
+7. **Video:** now in the main Advanced #4 block (3:19–3:46) — `Delete impact →
+   Review delete` highlight with the “nothing deleted until click + confirm”
+   line; not just optional; runbook/E2E aligned.
 
 
 ## 8. Download feedback & question-chip clarity (2026-12-26)
@@ -189,7 +192,7 @@ Diagnosis:
 4. Real-mouse CDP verification: `Page.downloadWillBegin` +
    `downloadProgress completed`; file `51-aisle-lights.jpg` saved at
    **2,508,008 bytes**; card visible with manual blob link. E2E adds
-   `Download original feedback` check → **21 checks**; card/links/dismiss
+   `Download original feedback` check → **22 checks**; card/links/dismiss
    verified. Screenshot `demo-assets/download-card-v1.png`.
 
 Limits: browser download policy can still block automatic downloads (multiple

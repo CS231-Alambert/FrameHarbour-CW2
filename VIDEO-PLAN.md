@@ -32,7 +32,7 @@ completeness alone is not a mark until it is shown and explained.
 ## Deliberately cut / optional (B-round)
 
 - Mention in Azure block: Key Vault/MI, 8 alerts/Log Analytics/budget, CI E2E
-  21 checks + reconciliation; backend manual host-first deploy in reflection.
+  22 checks + reconciliation; backend manual host-first deploy in reflection.
 - Optional one clause: axe WCAG A/AA, load probe cold finding, uptime.
 - **Do not** spend screen time on: uptime workflow, alert test-notification error,
   budget currency, individual 8 alerts, cold-load details, server binary

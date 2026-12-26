@@ -7,7 +7,7 @@ Optimised for 80+ descriptors: **Implementation 35% + Azure Resources 35% +
 Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
 `AZURE-EVIDENCE-MAP.md`. Click setup: `VIDEO-RUNBOOK.md`. Current numbers:
 **59 docs / 2 events / 118 blobs / 55 published + 3 draft + 1 archived; 7 metric
-+ 1 KQL alerts; budget 20; 21-check E2E; 20 QnA pairs; latest green CI
++ 1 KQL alerts; budget 20; 22-check E2E; 20 QnA pairs; latest green CI
 `51943541876`.**
 
 Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
@@ -167,31 +167,34 @@ click one; filtered result; clear.
 > Language; the chips are interactive — clicking one filters the gallery;
 > sentiment is neutral here.” [CUT] click detail.
 
-### 3:19–3:44 — Contextual Photo help QnA + client view — Advanced #4 (25s)
+### 3:19–3:46 — Contextual Photo help QnA + Review delete + client view — Advanced #4 (27s)
 **[SCREEN]** Scroll to Photo help; click **How do I download?** → filled answer
-(`51-aisle-lights.jpg`, `2400×3600 px`, `2.4 MB`); action **Download original**
-visible (don’t click). Click **Edit caption** → action focuses `editCaption`.
-Then Access → **Preview client view** (`?event=…&view=client`): upload/edit/delete
-hidden; read-only File/Caption/Status; count 48; free-text edit caption → no action
-+ italic read-only note.
+(`51-aisle-lights.jpg`, `2400×3600 px`, `2.4 MB`); **Download original** action
+visible (don’t click; real download + card verified by E2E/real-mouse test).
+Click **Edit caption** → action focuses `editCaption`. Click **Delete impact**
+→ answer; click **Review delete** → Delete button highlights briefly, **nothing
+is deleted**. Then Access → **Preview client view** (`?event=…&view=client`):
+upload/edit/delete hidden; read-only File/Caption/Status; count 48.
+**[OPTIONAL if ahead]** free-text edit caption → no action + italic read-only note.
 
 > “**Fourth, Custom QnA — where the pieces come together** — Azure AI Language
-> and Search with 20 curated pairs. Photo help fills the selected photo’s
-> metadata and links to its task:
-> download, edit, translate or inspect; delete help never deletes. The Function
-> **re-reads the asset through RIPS**, so metadata is canonical — forged browser
-> context is ignored. In client view, mutating actions are suppressed — a UI
-> presentation mode, not server authorisation.”
+> and Search, 20 curated pairs. It fills the selected photo’s metadata and links
+> to real tasks. Delete impact previews the consequences and highlights Delete —
+> nothing is deleted until you click and confirm. The Function **re-reads the
+> asset through RIPS**, so metadata is canonical — forged browser context is
+> ignored. In client view, mutating actions are suppressed — a UI presentation
+> mode, not server authorisation.”
 
-**[CUT]** Edit-caption focus or client free-text answer to save 5–8s. **Never cut**
-all four demos, QnA filled answer/action, or client boundary sentence.
+**[CUT]** client free-text answer or related-question chips to save 4–6s.
+**Never cut** all four demos, QnA filled answer/action, **Review delete
+(no automatic deletion)**, or client boundary sentence.
 
 **[COVERS]** multiple advanced features; expert integration; value; curated/
 context boundary; role-aware UI; teachable.
 
 ---
 
-### 3:44–3:48 — Integration sentence (4s)
+### 3:46–3:50 — Integration sentence (4s)
 
 > “So this is not four separate demos: Inspector feeds asset metadata, insights
 > feed search, and QnA uses canonical metadata to trigger the real tasks — that
@@ -201,15 +204,15 @@ context boundary; role-aware UI; teachable.
 
 ---
 
-## 3:48–4:10 — CI/CD, browser E2E and reconciliation (22s)  [COVERS: Azure deployment/quality; Implementation]
+## 3:50–4:11 — CI/CD, browser E2E and reconciliation (21s)  [COVERS: Azure deployment/quality; Implementation]
 
-**[SCREEN]** GitHub Actions latest green run (`51943541876` or current latest):
+**[SCREEN]** GitHub Actions latest green run (check Actions at record time; do not show a stale run ID):
 build → deploy static → smoke → health → E2E step → reconciliation step green.
-Optional 3s `E2E PASS — 21 checks` / `RECONCILE PASS`. No secrets/URLs.
+Optional 3s `E2E PASS — 22 checks` / `RECONCILE PASS`. No secrets/URLs.
 
 **[SAY]**
 > “A push validates, tests and builds; on main it auto-deploys to `$web` with a
-> scoped SAS, runs per-event health, twenty-one Chrome checks — Inspector,
+> scoped SAS, runs per-event health, twenty-two Chrome checks — Inspector,
 > Translator, insights, QnA, axe, and a temporary upload/edit/delete that cleans
 > up — then reconciles 59
 > docs against 118 Blobs. SAS fallback because the tenant blocks OIDC; Functions
@@ -220,7 +223,7 @@ honesty, backend manual boundary.
 
 ---
 
-## 4:10–4:38 — CW1 differences, limitations, focused reflection (28s)  [COVERS: reflection; honesty; Video]
+## 4:11–4:38 — CW1 differences, limitations, focused reflection (27s)  [COVERS: reflection; honesty; Video]
 
 **[SCREEN]** Camera or Access panel / final gallery.
 

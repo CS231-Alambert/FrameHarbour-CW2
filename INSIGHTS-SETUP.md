@@ -126,7 +126,7 @@ three chips and that analysis succeeds.
   header; PASS in `npm test` / `test:local`.
 - E2E `Language insights` check: opens `51-aisle-lights.jpg`, clicks
   `Analyze caption`, waits for chips, asserts `golden aisle lights`/`dusk`
-  present; PASS in local + CI (`E2E 21 checks`).
+  present; PASS in local + CI (`E2E 22 checks`).
 - Live evidence above; CI green `51956715365` (`12d0b74`) at time of writing.
 - Screenshots: `demo-assets/detail-ask-v2.png` shows the UI section.
 
