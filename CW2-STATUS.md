@@ -194,7 +194,7 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - **Data re-audit**: 59 Cosmos docs in 2 partitions (`evt-cw2-demo` 51, `evt-cw2-conference` 8); 118 media blobs (59 originals + 59 thumbs; 0 unreferenced, 0 missing); originals/doc sum **48,597,286 B**, live thumbs **3,559,722 B**; manifest 59 rows / local 59 JPGs + 59 previews exact; all inspected, captions non-empty, paths/sizes match; status counts 55/3/1.
 - **Cloud health** now loops both events: per-event RAI list, RAI continuation pagination (51 = 5 pages; 8 = 1 page), RIPS 200+ETag, 404, missing-header 400; RAI guard once.
 - **Automated browser E2E** `scripts/e2e-live.mjs` (zero npm deps; headless Chrome/Edge via CDP; `npm run test:e2e`): **24 checks** — admin initial 51/tabs 48/2/1/2 events/contact mailto, search rings 3, status tabs (draft 2, archived 1), multi-event switch + back, contextual Photo help + Edit-caption focus, client view read-only (48 published, hidden controls, read-only Photo help, no edit action), copy client link (clipboard or explicit fallback), UI temp upload → auto-inspect 320×200 → UIPS edited caption persists → DIPS delete → RIPS 404 → gallery restored 51, browser hygiene (0 JS exceptions/0 failed resources/0 console errors), guaranteed E2E temp cleanup.
-- **CI**: deploy job now runs build → auto-deploy → smoke → per-event health → **browser E2E** → failure-screenshot artifact. Latest green run **`51966521043`** on `553851b` (earlier failures were YAML quoting of the step name and headless Linux clipboard expectation; fixed). Local E2E also PASS 24 checks; Chrome path auto-detected on ubuntu-latest.
+- **CI**: deploy job now runs build → auto-deploy → smoke → per-event health → **browser E2E** → failure-screenshot artifact. Latest green run **`51971034303`** on `82f34e1` (earlier failures were YAML quoting of the step name and headless Linux clipboard expectation; fixed). Local E2E also PASS 24 checks; Chrome path auto-detected on ubuntu-latest.
 - **Screenshots**: `../demo-assets/gallery-preview.png`, `conference-preview.png`, `client-view-preview.png` updated; `../demo-assets/photos/SOURCES.md` + `DATA-MANIFEST.csv` include second event; `../demo-assets/photos/DATA-MANIFEST.csv` now has `status` column.
 - **UX fix (from screenshot review)**: the `mediaSas is set in config.js` developer warning toast used to show on the live site. It is now limited to `localhost`/`127.0.0.1`; after redeploy toasts on live initial load are empty; E2E asserts no boot toast. Screenshots refreshed fresh.
 - **Video coverage (2026-12-26)**: `AZURE-EVIDENCE-MAP.md` maps B1–B11 and every 80+ descriptor to timestamp/on-screen proof/spoken phrase; `VIDEO-SCRIPT.md` rewritten as 4:50 master plan (668 spoken words), `VIDEO-RUNBOOK.md` and `VIDEO-PLAN.md` aligned; no recording yet.
@@ -334,7 +334,7 @@ SAS vs identity). Do not rewrite the core design.
 
 - "Email the photographer" appeared unresponsive: plain `mailto:` depends on an OS default mail app; no mail app → silent no-op. Also no JS handler existed.
 - Kept real mailto hrefs; added `#contactModal` contact dialog for QnA no-match, Access button and footer: selectable email, Copy (Clipboard API → fallback selects field + Ctrl+C hint + status/toast), Open email app, Close; photo-help prefills typed question + photo, Access prefills access subject; closes back to lightbox; Esc closes contact first.
-- E2E within Ask no-match pass verifies dialog, email, prefilled mailto, copy feedback, close; **24 checks PASS**; screenshots `demo-assets/contact-dialog-v2.png`, `contact-dialog-copied-v2.png`.
+- E2E within Ask no-match pass verifies dialog, email, prefilled mailto, copy feedback, close; **24 checks PASS**; screenshots `../demo-assets/contact-dialog-v2.png`, `contact-dialog-copied-v2.png`.
 
 
 ## Download feedback fix (2026-12-26, later)
@@ -344,7 +344,7 @@ SAS vs identity). Do not rewrite the core design.
   - toast z-index 50 < modal 100 → raised `.toast-area` to 210;
   - persistent download cards: progress (streamed bytes), done state, manual blob `Download file` fallback, failure `Open original`, Dismiss; used by QnA actions, grid Save, Download selected;
   - `Saved`/`Downloaded` toasts changed to `Download triggered`; JS doesn't claim OS saved status.
-- E2E adds `Download original feedback`, client chip label updated → **24 checks PASS**; screenshot `demo-assets/download-card-v1.png`; docs updated.
+- E2E adds `Download original feedback`, client chip label updated → **24 checks PASS**; screenshot `../demo-assets/download-card-v1.png`; docs updated.
 
 
 ## System review (2026-12-26, later)

@@ -206,7 +206,7 @@ Diagnosis:
    `downloadProgress completed`; file `51-aisle-lights.jpg` saved at
    **2,508,008 bytes**; card visible with manual blob link. E2E adds
    `Download original feedback` check → **24 checks**; card/links/dismiss
-   verified. Screenshot `demo-assets/download-card-v1.png`.
+   verified. Screenshot `../demo-assets/download-card-v1.png`.
 
 Limits: browser download policy can still block automatic downloads (multiple
 files); the persistent card + manual `Download file` link is the guarantee, and
@@ -245,4 +245,4 @@ detail page were confusing. Fixed by removing the extra button and making
   `Review closed — nothing was deleted`.
 - No native `window.confirm`; focus/inert handling inherited from modal layers;
   axe `Review delete dialog` 0 violations; E2E **24 checks**; screenshot
-  `demo-assets/review-delete-dialog-v1.png`.
+  `../demo-assets/review-delete-dialog-v1.png`.

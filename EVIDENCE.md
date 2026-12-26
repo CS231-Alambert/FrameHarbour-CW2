@@ -924,7 +924,7 @@ letter spacing in detail words; improve Ask; explain Review.
 - Computed detail eyebrows were `letter-spacing: 2px` (`ASSET DETAIL`,
   `PHOTO HELP · CONTEXTUAL QNA`); changed `.eyebrow` to **0.6px**, `.event-switch`
   to 0.5px, `.access-label` to 0.03em. Live computed check shows 0.6px; screenshots
-  `demo-assets/detail-top-v2.png`, `detail-ask-v2.png`, `detail-nomatch-v2.png`,
+  `../demo-assets/detail-top-v2.png`, `detail-ask-v2.png`, `detail-nomatch-v2.png`,
   `help-ask-v2.png`.
 
 ### Ask UX
@@ -955,7 +955,7 @@ letter spacing in detail words; improve Ask; explain Review.
   - Access button/footer use `FrameHarbour access request`; modal closes back to open lightbox; Esc closes contact first;
   - copy: Clipboard API → legacy fallback → selects email input and tells user Ctrl+C; inline status + toast always visible (headless fallback shows explicit message, not silence);
   - `Open email app` sets status `Opening your email app…` before navigation attempt.
-- E2E extended within `Ask no-match UX` (still 20 checks): opens dialog from `.qna-contact` and `#contactPhotographer`, checks email value + prefilled subjects, copy feedback, close button returns to lightbox; PASS live/local. Screenshot `demo-assets/contact-dialog-v2.png`.
+- E2E extended within `Ask no-match UX` (still 20 checks): opens dialog from `.qna-contact` and `#contactPhotographer`, checks email value + prefilled subjects, copy feedback, close button returns to lightbox; PASS live/local. Screenshot `../demo-assets/contact-dialog-v2.png`.
 - No claim of server-side email sending: actual send still uses user's mail client or manual copy; access request remains out-of-band (documented).
 
 ## Download feedback fix (2026-12-26)
@@ -981,7 +981,7 @@ letter spacing in detail words; improve Ask; explain Review.
 - E2E new `Download original feedback` (card + done + manual blob link + dismiss);
   client chip assertion updated to `How do I download?`; **E2E 21 checks PASS**
   live/local. Real-mouse download test verified file bytes + download events.
-  Screenshot `demo-assets/download-card-v1.png`.
+  Screenshot `../demo-assets/download-card-v1.png`.
 - Docs/runbook/script chip label updated; QNA-SETUP/ADVANCED-FEATURES/CW2-STATUS
   record UX + limits.
 
@@ -991,7 +991,7 @@ letter spacing in detail words; improve Ask; explain Review.
 - **Review delete in main video plan:** QnA Advanced #4 now explicitly shows `Delete impact → Review delete` (3:19–3:46) with spoken line "nothing is deleted until you click and confirm"; timings shifted: QnA 27s (3:19–3:46), integration 3:46–3:50, CI 3:50–4:11, reflection 4:11–4:38, close 4:38–4:55; script ~740 words; runbook/caption plan/Advanced dossier aligned. `Review` remains a QnA safety preview, not a moderation/approval module.
 - **Review finding fixed — modal keyboard focus:** previous Tab from last detail control went to body/footer, Shift+Tab from close went to footer Contact. Added focus trap for topmost open modal on Tab/Shift+Tab; Esc order remains contact → detail/upload. E2E new `Modal keyboard focus trap` PASS; **E2E 22 checks**.
 - **Additional axe audit (manual, not CI):** admin, detail modal, detail after QnA, detail + download card, contact dialog → 0 WCAG A/AA violations; `aria-prohibited-attr` and `color-contrast` incomplete items left for manual review. Added `role=region` to download center live region.
-- **Mobile review:** emulated 390×844 (~413 CSS px): no horizontal overflow; main/detail screenshots `demo-assets/review-mobile-main.png`, `review-mobile-detail.png`; detail stacks; header nav hidden at mobile (low finding); real-device/SR testing not done.
+- **Mobile review:** emulated 390×844 (~413 CSS px): no horizontal overflow; main/detail screenshots `../demo-assets/review-mobile-main.png`, `review-mobile-detail.png`; detail stacks; header nav hidden at mobile (low finding); real-device/SR testing not done.
 - **Verified:** health read-only PASS; local test suite PASS; live E2E 22 PASS; real-mouse download 2,508,008 B; all advanced flows. P0 remains **no video recorded**; P1 boundaries (identity/client view UI-only, demo data, manual backend deploy, no server-side binary validation, no retention/scale/DR) documented; do not overclaim.
 - Current state: E2E 22 checks; docs counts updated; `SYSTEM-REVIEW.md` added; latest code CI to be recorded in final answer.
 
@@ -1016,7 +1016,7 @@ User said there is plenty of time, so the three recommended polish items + extra
   - **only `Delete permanently` calls DIPS**; shows `Deleting…`, closes both dialogs on success, toast `Asset deleted`, reloads; error stays in dialog;
   - native `window.confirm` removed; dialog uses modal focus trap/inert layers.
 - Client view: Delete button hidden (`offsetParent` null), delete dialog hidden; QnA mutating action hidden.
-- E2E updated: assert single Delete entry; open review from Delete; assert impact text/actions/detail remains; axe scan `Review delete dialog` 0 violations; Cancel no-delete + toast; QnA Review opens same dialog; temp asset deleted via `Delete permanently`; **E2E 24 checks PASS** (one transient network `fetch failed` in an earlier run; immediate rerun PASS 24). Screenshot `demo-assets/review-delete-dialog-v1.png`.
+- E2E updated: assert single Delete entry; open review from Delete; assert impact text/actions/detail remains; axe scan `Review delete dialog` 0 violations; Cancel no-delete + toast; QnA Review opens same dialog; temp asset deleted via `Delete permanently`; **E2E 24 checks PASS** (one transient network `fetch failed` in an earlier run; immediate rerun PASS 24). Screenshot `../demo-assets/review-delete-dialog-v1.png`.
 - Docs updated: ADVANCED-FEATURES §7 + correction, SYSTEM-REVIEW follow-up, QNA-SETUP, INTERACTION-SPEC, VIDEO-SCRIPT/RUNBOOK/CAPTION-PLAN, README/HIGHEST; supersedes earlier duplicate-button experiment.
 
 ## Full live walkthrough (2026-12-26, later)
@@ -1024,7 +1024,7 @@ User said there is plenty of time, so the three recommended polish items + extra
 - Real headless Edge over CDP at 1440×1100, real mouse `Input.dispatchMouseEvent` for primary controls (after scroll settle), real file input `tests/fixtures/test.jpg`, real download dir. One continuous run; **WALKTHROUGH PASS — 23 checks**; 0 JS exceptions/failed resources/console errors.
 - Chains: gallery counts/tabs/search rings/sort/load-more 12→24; conference 8/7/1/0 + back; select 2 + Download selected cards/links; upload temp `WALK-1798297303292.jpg` → auto-inspect 320×200 → RAI; edit/Save; manual Inspect; Translator Irish → Save → restore English; insights `neutral · 93% confidence` + chips + chip→search; QnA contextual canonical 320×200 + RIPS verified + related 3; no-match 3 suggestions + contact; contact dialog copy/close; Delete impact → Review delete dialog → Cancel (no delete, 52 stays); single Delete → Review dialog → Delete permanently (RAI removed, RIPS 404, 51); client view 48, read-only, client download card, edit QnA no action; conference client 7; baseline 51/8, no WALK-*.
 - Real download files: `50-floral-archway-path.jpg` 799,319 B; `51-aisle-lights.jpg` 2,508,008 B. Download-selected cards both had manual links; browser auto-download policy may save only some of multiple; files above actually saved.
-- Artifacts: `WALKTHROUGH-REPORT.md`, `WALKTHROUGH-LOG.txt`, screenshots `demo-assets/walkthrough-01..12.png`. Temp cleaned; baseline health PASS.
+- Artifacts: `WALKTHROUGH-REPORT.md`, `WALKTHROUGH-LOG.txt`, screenshots `../demo-assets/walkthrough-*.png`. Temp cleaned; baseline health PASS.
 - Note: two initial real-click attempts missed off-screen `Load more`/`Preview client view` due smooth scrolling before coordinates were recomputed; not an app bug; final run uses real mouse for both.
 
 ## Screenshot visual review (2026-12-26, later)
@@ -1041,7 +1041,7 @@ User said there is plenty of time, so the three recommended polish items + extra
 - `FINAL-AUDIT.md`: traversed 112 tracked files/33+ docs, checked secrets (none tracked beyond public contact email in test), no video file, tests/health/E2E 24/walkthrough 23/baseline 51+8/no temp; mapped to formal rubric (`handbook_dump.txt:1091-1200`).
 - Verdict: **not yet full 80+**; Implementation strong 70–79/arguable 80+; Azure broad but "flawless deployment" not met (manual Functions, no IaC/staging/rollback, alert email blocked, budget currency unverified, bounded load only); Advanced 70–79→80+ borderline/video-dependent; Video absent (only submission) = not submittable. With clean 4:55 video: calibrated ~78–84, 80+ plausible not secured; strict 72–79.
 - Fixed current-facing doc drift: rewrote `CW2-SUBMISSION.md`; `REQUIREMENTS-MATRIX.md` current corrections; stale run IDs/counts/3-language/6-alert/browser-supplied/Review-highlight/key-in-settings claims across README/HIGHEST/AUTO-DEPLOY/CI-CD/GAP/ARCHITECTURE/CODE-WALKTHROUGH/AZURE-EVIDENCE-MAP/VIDEO docs/PRODUCTION-READINESS/ORPHAN; architecture diagrams marked snapshot; legacy functions runbook marked. `EVIDENCE` remains chronological.
-- Latest verified CI before doc refresh: `51966521043` (`553851b`) green; local tests PASS; health PASS; no temp assets. Next action: record the video.
+- Latest verified CI before doc refresh: `51971034303` (`82f34e1`) green; local tests PASS; health PASS; no temp assets. Next action: record the video.
 
 ## Authority re-check: Coursework 2 + Handbook + guidance (2026-12-26, later)
 

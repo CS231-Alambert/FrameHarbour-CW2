@@ -119,7 +119,7 @@ identity/roles are the production roadmap item documented in
 
 - `js/config.js` has `events[]`: `evt-cw2-demo` (51 wedding photos, 48/2/1 statuses) and `evt-cw2-conference` (8 conference photos, 7/1/0). The hero `Event` selector sets `state.eventId`, URL `?event=`, RAI `eventID`, RIPS/UIPS/DIPS `X-Event-ID`, IUPS event fields, cover/title/tabs. `/eventID` partitioning is now visibly exercised, not theoretical.
 - Client link is event-aware: `?event=<current>&view=client`; client view hides write/admin controls and filters to published (48 / 7); UI-only, not server auth.
-- Deploy job: build → auto-deploy `$web` → static smoke → per-event health → zero-dependency Chrome-CDP E2E (24 checks incl. temporary UI upload→inspect→edit→delete cleanup) → failure artifact. Latest green run `51966521043`.
+- Deploy job: build → auto-deploy `$web` → static smoke → per-event health → zero-dependency Chrome-CDP E2E (24 checks incl. temporary UI upload→inspect→edit→delete cleanup) → failure artifact. Latest green run `51971034303`.
 - Data: 59 docs / 118 blobs / 2 partitions; all referenced, 0 missing; statuses 55/3/1; manifest/local exact; QnA remains platform-level (20 pairs) and Photo help fills per selected asset. See `EVIDENCE.md`, `ORPHAN-AUDIT.md §10`.
 
 

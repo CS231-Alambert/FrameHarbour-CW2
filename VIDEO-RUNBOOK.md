@@ -20,7 +20,7 @@ Master narration/timing: `VIDEO-SCRIPT.md` (4:50 target). Azure proof map:
   secrets `translator-key`, `language-key`, `qna-key`, `rips-url`; app settings are Key Vault refs.
 - CI: build + auto-deploy + static smoke + two-event health + **24-check E2E**
   (axe admin/client) + **read-only reconciliation**; latest pre-recording green
-  **`51966521043`** (`553851b`); uptime dispatch `51943717706`.
+  **`51971034303`** (`82f34e1`); uptime dispatch `51943717706`.
 - Demo photos are **licensed Unsplash**, not Da Liu’s/client’s; 8 conference
   author names unresolved locally. Disclose.
 

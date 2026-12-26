@@ -8,7 +8,7 @@ Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
 `AZURE-EVIDENCE-MAP.md`. Click setup: `VIDEO-RUNBOOK.md`. Current numbers:
 **59 docs / 2 events / 118 blobs / 55 published + 3 draft + 1 archived; 7 metric
 + 1 KQL alerts; budget 20; 24-check E2E; 20 QnA pairs; latest green CI
-`51966521043`.**
+`51971034303`.**
 
 Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
 **[COVERS]** rubric evidence · `[CUT]` = drop first if behind time.

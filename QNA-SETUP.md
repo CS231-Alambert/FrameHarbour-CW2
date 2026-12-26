@@ -202,7 +202,7 @@ Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help insid
 - No-match `.qna-contact` still has real `mailto:` href, but JS opens `#contactModal` (email in selectable readonly input, `Copy email address`, `Open email app` real mailto with `subject=FrameHarbour photo help request` and body with typed question + photo, `Close`).
 - Access `Email the photographer` and footer `Contact` use the same dialog (`FrameHarbour access request`); dialog closes back to the lightbox; Esc closes contact first.
 - Copy feedback: Clipboard API → fallback → selects email input with `press Ctrl+C` message + toast; copy failure in headless test is now explicit/selectable rather than silent.
-- E2E: contact dialog opens from no-match and Access; value matches; prefilled subjects; copy feedback; closes; PASS within 24 checks. Screenshot `demo-assets/contact-dialog-v2.png`.
+- E2E: contact dialog opens from no-match and Access; value matches; prefilled subjects; copy feedback; closes; PASS within 24 checks. Screenshot `../demo-assets/contact-dialog-v2.png`.
 
 ## First-class Review delete + post-review polish (2026-12-26)
 

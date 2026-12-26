@@ -25,7 +25,7 @@ Audited 51 Cosmos documents (cross-partition query via `azure-cosmos` SDK) and
 | Orphan documents in other partitions | **0** (only `evt-cw2-demo`; temporary test partitions from earlier probes returned []) |
 | Size sums | docs `sizeBytes` = 46,005,453 = originals blob sum; previews 3,002,431; total 49,007,884 B |
 | `DATA-MANIFEST.csv` | 51 rows; file set = docs file set; captions, bytes, width, height all match docs; no missing/extra rows |
-| Local `demo-assets/photos` | 51 root JPGs + 51 previews = docs file set; no missing/extra previews |
+| Local `../demo-assets/photos` | 51 root JPGs + 51 previews = docs file set; no missing/extra previews |
 | QnA | deployed project `frameharbour` has 20 pairs IDs 1–20, identical answers/questions to local `faq/frameharbour-faq.json`; only `production` deployment exists |
 | Probe/temporary assets | none; all earlier temp/probe assets were deleted, counts restored to 51/102 |
 

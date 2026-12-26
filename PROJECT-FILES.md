@@ -22,6 +22,7 @@ video evidence.
 | Azure evidence / rubric map | `AZURE-EVIDENCE-MAP.md` | B1–B11 Azure-native vs CI/local vs missing; 80+ rubric descriptors → timestamp / on-screen proof / spoken phrase; Portal cheat sheet; overclaim guard |
 | Screenshot visual review | `VISUAL-REVIEW.md` | 12 walkthrough + mobile screenshots: fixed Chinese native file control, toast stacking, stale status copy; remaining observations/trade-offs |
 | Live walkthrough | `WALKTHROUGH-REPORT.md` + `WALKTHROUGH-LOG.txt` | 2026-12-26 full real-browser run: 23 checks, 12 screenshots, temp asset cleaned, baseline restored |
+| File & link audit | `LINK-AUDIT.md` | 2026-12-26: all Markdown links, bare URLs, artifacts/screenshots, project paths, secrets and repo state checked |
 | Final highest-band audit | `FINAL-AUDIT.md` | 2026-12-26 file traversal + 80+ rubric verdict: met/partial/not met, drift fixed, remaining actions |
 | System review report | `SYSTEM-REVIEW.md` | 2026-12-26 end-to-end self-review: verified flows, P0–P3 findings, rubric lens, verdict |
 | Caption/annotation plan | `VIDEO-CAPTION-PLAN.md` | burned-in English captions + sparse Advanced #1–#4 labels/callouts + do-not-claim traps + post-record workflow |

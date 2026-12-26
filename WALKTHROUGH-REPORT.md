@@ -12,7 +12,7 @@ Created one `WALK-*` temp asset and removed it; no seeded asset was edited or de
   reviewed, cancelled, then deleted via `Review delete → Delete permanently`;
   RIPS returned 404; gallery restored to 51.
 - Baseline after: wedding 51 / conference 8; no `WALK-*`; read-only cloud health PASS.
-- Raw log: `WALKTHROUGH-LOG.txt`; screenshots: `demo-assets/walkthrough-01..12`.
+- Raw log: `WALKTHROUGH-LOG.txt`; screenshots: `../demo-assets/walkthrough-01..12`.
 
 ## What was exercised (all passed)
 
@@ -57,20 +57,20 @@ still moving. Recomputing coordinates after scroll settled made **real mouse**
 clicks succeed; the final run uses real mouse for those controls too. This was a
 test-driver timing issue, not a UI bug.
 
-## Screenshots (`demo-assets/`)
+## Screenshots (`../demo-assets/`)
 
-- `walkthrough-01-admin.png` — initial admin gallery
-- `walkthrough-02-conference.png` — second event 8 photos / 7/1/0
-- `walkthrough-03-upload-form.png` — upload form with temp name/caption
-- `walkthrough-04-uploaded.png` — temp asset auto-inspected 320×200
-- `walkthrough-05-translated.png` — Irish translation before Save
-- `walkthrough-06-insights.png` — chips + `neutral · 93% confidence`
-- `walkthrough-07-qna.png` — contextual QnA answer + related questions
-- `walkthrough-08-contact.png` — contact dialog from no-match
-- `walkthrough-09-review-dialog.png` — Review delete dialog (from QnA)
-- `walkthrough-10-delete-review.png` — Review dialog (from Delete button)
-- `walkthrough-11-client-detail.png` — client read-only view
-- `walkthrough-12-conference-client.png` — conference client view
+- [walkthrough-01-admin.png](../demo-assets/walkthrough-01-admin.png) — initial admin gallery
+- [walkthrough-02-conference.png](../demo-assets/walkthrough-02-conference.png) — second event 8 photos / 7/1/0
+- [walkthrough-03-upload-form.png](../demo-assets/walkthrough-03-upload-form.png) — upload form with temp name/caption
+- [walkthrough-04-uploaded.png](../demo-assets/walkthrough-04-uploaded.png) — temp asset auto-inspected 320×200
+- [walkthrough-05-translated.png](../demo-assets/walkthrough-05-translated.png) — Irish translation before Save
+- [walkthrough-06-insights.png](../demo-assets/walkthrough-06-insights.png) — chips + `neutral · 93% confidence`
+- [walkthrough-07-qna.png](../demo-assets/walkthrough-07-qna.png) — contextual QnA answer + related questions
+- [walkthrough-08-contact.png](../demo-assets/walkthrough-08-contact.png) — contact dialog from no-match
+- [walkthrough-09-review-dialog.png](../demo-assets/walkthrough-09-review-dialog.png) — Review delete dialog (from QnA)
+- [walkthrough-10-delete-review.png](../demo-assets/walkthrough-10-delete-review.png) — Review dialog (from Delete button)
+- [walkthrough-11-client-detail.png](../demo-assets/walkthrough-11-client-detail.png) — client read-only view
+- [walkthrough-12-conference-client.png](../demo-assets/walkthrough-12-conference-client.png) — conference client view
 
 ## Conclusions
 

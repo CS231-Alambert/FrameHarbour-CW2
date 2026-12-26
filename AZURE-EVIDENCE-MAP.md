@@ -5,7 +5,7 @@ CW2 video earn evidence for the 80+ rubric descriptors; keep Azure-native proof,
 CI/local verification and unimplemented roadmap items separate. Authoritative
 current numbers: 59 docs / 2 events / 118 blobs / 55 published + 3 draft + 1
 archived; 7 metric alerts + 1 KQL alert; 8 alerts; budget 20; latest green CI
-`51966521043`; uptime dispatch `51943717706`.
+`51971034303`; uptime dispatch `51943717706`.
 
 > Only the video is submitted. Architecture, docs and the live system support
 > the video; they do not replace showing the evidence. Target **4:40–4:55**,
@@ -106,7 +106,7 @@ Open/prepare these, do **not** type secrets or show values:
   URLs/properties.
 - **Cosmos** `frameharbour-cosmos-jp-20261120` → `frameharbour` → `assets`: Data
   Explorer; 59 docs / two `eventID` partitions. Do not open Keys.
-- **GitHub Actions** run `51966521043` (or current latest): E2E step green,
+- **GitHub Actions** run `51971034303` (or current latest): E2E step green,
   reconciliation step green; `E2E PASS — 24 checks`; `RECONCILE PASS`.
   GitHub is not Azure; say “GitHub Actions deploys to Azure and runs these gates.”
 - **Uptime workflow** `51943717706` optional; it is GitHub-scheduled, not Azure

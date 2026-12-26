@@ -16,7 +16,7 @@ tests/CI, docs claims and deliverable state; map to the formal rubric in
   (CW1-era diagrams, marked snapshot), `dev/mock-server.mjs`, `azure-pipelines.yml`
   (legacy; GitHub Actions is primary).
 - Not tracked / external: `js/config.js`, `infra/00-variables.ps1`, `dist/`,
-  `dev/tmp/` (gitignored), `demo-assets/` (licensed demo photos + screenshots).
+  `dev/tmp/` (gitignored), `../demo-assets/` (licensed demo photos + screenshots).
 - Secret scan of tracked files: no SAS signatures, storage/Cosmos keys, Function
   keys or trigger URLs; only the configured contact email appears in an E2E
   assertion (intentional public contact). `js/config.js` remains gitignored.
@@ -30,7 +30,7 @@ tests/CI, docs claims and deliverable state; map to the formal rubric in
     `E2E-*`/`WALK-*`/`SMOKE*` leftovers (checked via RAI).
   - Live E2E **24 checks PASS**; full real-browser walkthrough **23 checks PASS**
     (`WALKTHROUGH-REPORT.md`); real download `51-aisle-lights.jpg` 2,508,008 B.
-  - Latest verified CI at audit: **`51966521043`** (`553851b`) — build/tests,
+  - Latest verified CI at audit: **`51971034303`** (`82f34e1`) — build/tests,
     `$web` deploy, health, 24-check E2E, reconciliation all green.
   - Extra axe scans (manual + CI detail): admin, detail, Review dialog, client →
     0 WCAG A/AA violations; `color-contrast`/`aria-prohibited-attr` incomplete
@@ -275,7 +275,7 @@ Scenarios:
 | Claim / optimization decision | Authority citation | Project evidence / gap citation |
 |---|---|---|
 | Front-end build pipeline required; auto-deploy is bonus; no backend CI/IaC/staging requirement | `Coursework 2.docx` paras 32–35; `handbook_dump.txt:1023-1029`; `guidance/cw2-detailed-guidance.txt:49-50` | `CW2-SUBMISSION.md:63-69`; `.github/workflows/build.yml:1-156` (tests/build/deploy/health/E2E/reconcile); `PRODUCTION-ROADMAP.md:68-69` (B1/B2 blocked/partial) |
-| GitHub Actions accepted | `guidance/cw2-detailed-guidance.txt:49-50` | `.github/workflows/build.yml`; `GAP-REGISTER.md:24,35`; latest CI `51968191511` |
+| GitHub Actions accepted | `guidance/cw2-detailed-guidance.txt:49-50` | `.github/workflows/build.yml`; `GAP-REGISTER.md:24,35`; latest CI `51971034303` |
 | At least two advanced; multiple → high rubric; demonstrate in video | `Coursework 2.docx` paras 36–41, 50–55; `handbook_dump.txt:1031-1041,1052-1061`; `guidance/cw2-detailed-guidance.txt:136,163-166` | `ADVANCED-FEATURES.md:8-16` (4 features); `CW2-SUBMISSION.md:31-53`; `faq/frameharbour-faq.json` (20 pairs: 14+6); `functions/{inspect,translate,insights,qna}/index.js`; `js/app.js:961-1004,1146-1240,1476-1640` |
 | Only a ≤5 min video submitted; show CRUD/resources/URIs/advanced/differences | `Coursework 2.docx` paras 44–55; `handbook_dump.txt:1052-1061`; `guidance/cw2-detailed-guidance.txt:67-73,130-136` | `FINAL-AUDIT.md:24,161-173,175-223`; `CW2-SUBMISSION.md:8-10,107-113`; `VIDEO-SCRIPT.md:1-17,143-227,247-273`; no video file in repo |
 | “flawless” is holistic, not IaC/staging audit | rubric table 1 (`Coursework 2.docx`); `guidance/cw2-detailed-guidance.txt:160-166` | `FINAL-AUDIT.md:48-69,99-129,200-223`; `PRODUCTION-ROADMAP.md:68-78` (B1–B11) |

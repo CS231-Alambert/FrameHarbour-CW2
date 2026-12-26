@@ -4,7 +4,7 @@
 > push to `main`, `build` validates/tests/builds the artifact, then `deploy`
 > uploads it to Azure `$web`, checks static markers and runs the read-only cloud
 > per-event health check **and 24-check browser E2E**. Latest green run at time
-> of writing: **`51966521043`** (`553851b`; 2 events, status distribution, real
+> of writing: **`51971034303`** (`82f34e1`; 2 events, status distribution, real
 > contact, browser E2E). Full runbook, secrets, OIDC-block note, rotation and
 > limits: `AUTO-DEPLOY.md`.
 

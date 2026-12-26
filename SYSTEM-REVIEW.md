@@ -22,7 +22,7 @@ mobile layout, tests/CI and documentation claims.
   for manual review (`aria-prohibited-attr`, `color-contrast`).
 - Mobile layout reviewed at ~413 px (emulated 390×844): main, detail — no
   horizontal overflow; detail stacks to one column; screenshots
-  `demo-assets/review-mobile-main.png`, `review-mobile-detail.png`.
+  `../demo-assets/review-mobile-main.png`, `review-mobile-detail.png`.
 - Keyboard check: Tab/Shift+Tab from the modal escaped to the footer/body →
   **fixed** with a focus trap; E2E now checks wrap both ways.
 

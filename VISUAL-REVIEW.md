@@ -1,7 +1,7 @@
 # Screenshot visual review — walkthrough 01–12
 
 Date: **2026-12-26 23:09 (+08)**. Scope: visual/UX review of the 12 full-chain
-walkthrough screenshots (`demo-assets/walkthrough-01..12.png`, 1410×1005) plus
+walkthrough screenshots (`../demo-assets/walkthrough-*.png`, 1410×1005) plus
 mobile screenshots at 390×844 (`review-mobile-main-v2.png`,
 `review-mobile-detail.png`). Functional correctness is covered separately by
 `WALKTHROUGH-REPORT.md` (23 checks) and E2E (24 checks); this is the

@@ -64,7 +64,7 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
   `$web` with scoped SAS → smoke → per-event health → **24-check Chrome-CDP
   browser E2E** (axe admin/detail/client/Review dialog; temp CRUD cleanup) →
   read-only reconciliation → failure screenshot artifact. Latest green at audit:
-  **`51966521043`** (`553851b`). OIDC blocked by tenant → SAS fallback.
+  **`51971034303`** (`82f34e1`). OIDC blocked by tenant → SAS fallback.
   Functions remain a manual host-first zip (`infra/deploy-functions.ps1`);
   Kudu creds 401; backend CD not automated.
 

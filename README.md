@@ -68,7 +68,7 @@ and the native Blob/Cosmos connector workflow design.
 - [x] **Multi-event switcher**: event selector in hero; RAI `eventID`, RIPS/UIPS/DIPS `X-Event-ID`, IUPS `eventID/eventName/eventDate` all follow the selected event; `?event=...` URL; 51 vs 8 photos, per-event tabs
 - [x] **Status distribution**: first event 48 published / 2 draft (`04-holding-hands.jpg`, `20-confetti-dance.jpg`) / 1 archived (`42-hall-gathering.jpg`); second event 7 published / 1 draft (`conf-08-conference-dinner.jpg`); total 55/3/1; tabs and client filtering exercised
 - [x] **Real Access contact**: `contactEmail=2455943464@qq.com` (config only, not committed); `Email the photographer` and footer contact now live mailto with access-request subject
-- [x] **Automated browser E2E in CI**: zero-dependency Chrome-CDP `scripts/e2e-live.mjs` (24 checks) runs in the deploy job after health: admin/status/search, multi-event switch, contextual Photo help + action, client view, copy client link, temporary UI upload → auto-inspect → edit → delete, cleanup, 0 JS exceptions; latest green run `51966521043`
+- [x] **Automated browser E2E in CI**: zero-dependency Chrome-CDP `scripts/e2e-live.mjs` (24 checks) runs in the deploy job after health: admin/status/search, multi-event switch, contextual Photo help + action, client view, copy client link, temporary UI upload → auto-inspect → edit → delete, cleanup, 0 JS exceptions; latest green run `51971034303`
 - [x] RAI optional continuation pagination (`limit`, `continuation`, `X-Continuation-Token`, `X-Page-Count`); UI remains full-list for 51
 - [x] Orphan audit: data graph closed (now 59 docs ↔ 118 blobs), 0 unreferenced Blobs, 0 workflow drift; removed unused Bootstrap JS/example configs from `$web`, dead CSS/JS, stale evidence/temp files — `ORPHAN-AUDIT.md`
 - [x] Azure Monitor action group + five failure-spike alerts (`RunsFailed > 4 / 15m`) + **Function App `Http5xx > 2 / 15m` alert** (8 alerts) + **monthly cost budget** (80% Actual / 100% Forecast); see `MONITORING.md`
@@ -197,6 +197,7 @@ VIDEO-SCRIPT.md            5-minute narration/action script (4:50 master plan)
 ADVANCED-FEATURES.md       four advanced features quality dossier + 62s talk track
 SYSTEM-REVIEW.md           end-to-end review: verified flows, findings, rubric lens, verdict
 FINAL-AUDIT.md             file traversal vs CW2 80+ rubric: verdict (not yet 80+; video absent)
+LINK-AUDIT.md              file/link/artifact audit: 0 missing local Markdown links; public URLs + CI verified
 WALKTHROUGH-REPORT.md      full real-browser walkthrough (23 checks) + WALKTHROUGH-LOG.txt
 VISUAL-REVIEW.md           screenshot visual/UX review + fixes (file control, toasts, stale status)
 INSIGHTS-SETUP.md          AI caption insights: flow, Azure AI Language calls, live response, limits

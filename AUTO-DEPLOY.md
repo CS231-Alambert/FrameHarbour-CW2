@@ -87,7 +87,7 @@ valid to 2027-01-21; see `infra/sas.md`.
 If deployment must be disabled, remove the `deploy` job or change its `if:`.
 
 **2026-12-26 update:** the deploy job now also runs per-event health and the
-24-check browser E2E. Latest green run: **`51966521043`** (`553851b`); earlier
+24-check browser E2E. Latest green run: **`51971034303`** (`82f34e1`); earlier
 E2E-related failures: `51936475993` (workflow YAML quote in step name — no jobs
 started), `51936533504` (build/deploy/health passed; E2E passed 8 checks then
 timed out on headless-Linux clipboard success toast; E2E now accepts explicit
