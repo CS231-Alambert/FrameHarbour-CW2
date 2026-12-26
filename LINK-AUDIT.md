@@ -43,7 +43,7 @@ and an API base that is not a webpage.**
 - 38 artifact references of the form `../demo-assets/...` were checked; **all
   exist** (screenshots, `photos/SOURCES.md`, `photos/DATA-MANIFEST.csv`).
 - 12 walkthrough screenshots now linked from `WALKTHROUGH-REPORT.md`; all resolve
-  to `../demo-assets/walkthrough-01..12.png`.
+  to `../demo-assets/walkthrough-*.png`.
 - Reports/logs present: `WALKTHROUGH-REPORT.md`, `WALKTHROUGH-LOG.txt`,
   `VISUAL-REVIEW.md`, `SYSTEM-REVIEW.md`, `FINAL-AUDIT.md`, `EVIDENCE.md`.
 - `PROJECT-FILES.md` entries verified: `infra/00..05*.ps1`, `infra/deploy-functions.ps1`,
@@ -74,7 +74,7 @@ and an API base that is not a webpage.**
    `walkthrough-*.png`; the 12 screenshot bullets in `WALKTHROUGH-REPORT.md` are
    now clickable relative links; all verified.
 3. Current-facing CI IDs refreshed to the latest verified green run
-   **`51971034303`** (`82f34e1`); `EVIDENCE.md` remains chronological but its
+   **`51972595953`** (`d2d6bcb`); `EVIDENCE.md` remains chronological but its
    current refs were also normalised.
 4. Non-link notes avoided: illustrative `https://…` and placeholders are kept
    only where they are clearly examples; `Translator` API base 404 and Language
@@ -84,7 +84,7 @@ and an API base that is not a webpage.**
 
 - Public repo: `CS231-Alambert/FrameHarbour-CW2`, **public**, default `main`,
   last push 2026-12-26T15:52:15Z.
-- Latest CI: **`51971034303`** completed **success** on `82f34e1` (push).
+- Latest CI: **`51972595953`** completed **success** on `d2d6bcb` (push).
 - Live site 200; Language endpoint 200 (empty JSON root, expected).
 - Baseline: 51 + 8 = 59 docs; 118 media blobs; no `E2E-*`/`WALK-*`/`SMOKE*`.
 - Read-only cloud health / local tests: PASS (previous run; unchanged code).
