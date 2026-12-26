@@ -1,164 +1,143 @@
-# Video recording runbook (current state, 2026-12-25)
+# Video runbook — FrameHarbour (current, 2026-12-26)
 
-Target **4:40–4:55**, hard stop **5:00**. The submitted video is the only CW2
-deliverable; this runbook makes the current live system easy to demonstrate
-without exposing secrets or stale numbers. Script: `VIDEO-SCRIPT.md`; timings:
-`VIDEO-PLAN.md`.
+Master narration/timing: `VIDEO-SCRIPT.md` (4:50 target). Azure proof map:
+`AZURE-EVIDENCE-MAP.md`. This runbook is the click/setup checklist.
 
-## 1. Pre-record checks (10 minutes before)
+## 0. Current live facts (use these numbers)
 
-Run from `D:\CourseWork\CloudNativeDevelopment\cw2-frameharbour`:
+- Site: `https://frameharbour20261120.z7.web.core.windows.net/`
+- Events: `evt-cw2-demo` **FrameHarbour Demo Event** (20 Nov 2026, Belfast) —
+  **51 wedding**; `evt-cw2-conference` **FrameHarbour Demo Conference**
+  (15 Oct 2026, Belfast) — **8 conference**.
+- Statuses: wedding **48 published / 2 draft / 1 archived**; conference
+  **7 published / 1 draft**; total **55 / 3 / 1** (59 docs).
+- Blobs: **118** (59 originals + 59 previews); `$web` **6** objects.
+- QnA: **20** pairs (14 platform + 6 contextual Photo help).
+- Alerts: **7 metric + 1 KQL = 8**; budget `frameharbour-monthly-budget` (20,
+  80% actual / 100% forecast); Log Analytics `frameharbour-logs-20261226`;
+  Function diagnostic setting `frameharbour-fn-logs`.
+- Key Vault `frameharbour-kv-20261226`; Function MI `de9b04ca-3ce3-410f-b79c-69446d9040ff`;
+  secrets `translator-key`, `language-key`, `qna-key`; app settings are Key Vault refs.
+- CI: build + auto-deploy + static smoke + two-event health + **14-check E2E**
+  (axe admin/client) + **read-only reconciliation**; latest pre-recording green
+  **`51943541876`** (`7672b30`); uptime dispatch `51943717706`.
+- Demo photos are **licensed Unsplash**, not Da Liu’s/client’s; 8 conference
+  author names unresolved locally. Disclose.
+
+## 1. Ten minutes before
 
 ```powershell
-npm run test:health     # read-only: RAI/list+pagination, RIPS 200/404/400, RAI 400
-# optional full write-path test; creates then deletes ONE temp asset:
-# npm run test:cloud
+# Read-only: both events RAI/RIPS/pagination/guards; no temp assets
+npm run test:health
+
+# Optional read-only load probe; do NOT run right before recording (adds traffic)
+# npm run test:load -- --requests 36 --concurrency 3
 ```
 
-Expected health output: for `evt-cw2-demo` — `RAI 200 51 docs`, `RAI pagination 5 pages, 51 unique docs`; for `evt-cw2-conference` — `RAI 200 8 docs`, `RAI pagination 1 pages, 8 unique docs`; each event `RIPS 200 + ETag`, `RIPS 404`, `RIPS missing-header 400`; then `RAI guard 400`; final `CLOUD HEALTH PASS (read-only)`.
-
-Check the live baselines (no secrets printed):
-
-```powershell
-# RAI: 51 wedding + 8 conference = 59 docs; 59 originals + 59 previews = 118 media blobs
-az storage blob list --account-name frameharbour20261120 --container-name media `
-  --prefix 'originals/evt-cw2-demo/' --account-key $key --query 'length(@)' -o tsv   # 51
-az storage blob list --account-name frameharbour20261120 --container-name media `
-  --prefix 'originals/evt-cw2-conference/' --account-key $key --query 'length(@)' -o tsv  # 8
-# Azure Portal → Storage → media: originals 59, thumbs 59; Cosmos assets 59 across 2 event partitions
-```
-
-- [ ] No temp/probe assets (including `E2E-*`). Default event shows `51 photos · 43.9 MB originals · 51/51 inspected`; tabs `All 51 / Published 48 / Draft 2 / Archived 1`. Conference event shows `8 photos · 2.5 MB originals · 8/8 inspected`; tabs `All 8 / Published 7 / Draft 1 / Archived 0`.
-- [ ] Latest GitHub Actions run on `main` is green (build + deploy + static smoke
-      + per-event read-only cloud health + **browser E2E**). Latest verified at
-      writing: **`51936874857`** (`9cdbc0a`). Open the run page before recording;
-      run IDs change with every push, so use the **latest** or say "latest green run".
-- [ ] Browser: fresh/incognito or clean profile, desktop 1440×900+, zoom 100%,
-      bookmarks/extensions hidden; no other tabs showing secrets or unrelated work.
-- [ ] Azure Portal signed in; resource group `frameharbour-cw2-rg` open
-      (Storage, Cosmos, five Logic Apps, two API connections, Function App,
-      Translator, Language, Search, Application Insights, Monitor alerts).
-- [ ] Cosmos Data Explorer open at `frameharbour` → `assets`; Storage `media`
-      container (`originals/evt-cw2-demo/`, `thumbs/evt-cw2-demo/`) open in
-      another tab; have one existing asset ID/path ready to show (do not delete
-      existing 59 assets; never delete a gallery asset).
-- [ ] `URI-TABLE.md` open on a second monitor or in a tab (safe: conceptual paths
-      only). Do **not** open `js/config.js`, `infra/00-variables.ps1`, `.env`,
-      `dev/tmp`, GitHub secrets, or any trigger URL with `?sig=...`.
-- [ ] Camera/microphone checked; timer visible; water; one continuous take.
+- [ ] `npm run test:health` PASS (both events).
+- [ ] No `E2E-*` or temp assets. Gallery hero: `51 photos · 43.9 MB originals ·
+      51/51 inspected`; tabs `All 51 / Published 48 / Draft 2 / Archived 1`.
+- [ ] Conference event: `8 photos · 2.5 MB originals · 8/8 inspected`; tabs `8/7/1/0`.
+- [ ] Search `rings` = 3; `04-holding-hands.jpg`/`20-confetti-dance.jpg` draft;
+      `42-hall-gathering.jpg` archived; `conf-08-conference-dinner.jpg` draft.
+- [ ] Latest GitHub Actions run on `main` green: **build → deploy → smoke →
+      health → E2E 14 checks → reconciliation** (`RECONCILE PASS`); open the run page.
+- [ ] Key Vault refs: `az functionapp config appsettings list` shows three
+      `@Microsoft.KeyVault(...)` settings; translate/insights/qna respond 200.
+      8 alerts + budget + Log Analytics logs present.
+- [ ] Browser: fresh profile, 1440×900+, zoom 100%, no extensions/bookmarks/
+      unrelated tabs; camera/mic checked; timer visible; face light.
+- [ ] Do **not** open: `js/config.js`, `infra/00-variables.ps1`, `dev/tmp`,
+      GitHub secrets, Kudu, keys, trigger URLs with `?sig=`, `MEDIA_AUDIT_SAS`,
+      `$web` / deploy SAS, `WEBSITE_RUN_FROM_PACKAGE` value (contains SAS).
+- [ ] Two timed rehearsals; target 4:40–4:55; backup take.
 
 ## 2. Tabs / windows to prepare
 
-Minimum set (switch with Alt-Tab; no fumbling):
+1. **Live site** (clean profile) — default wedding gallery, All tab, search empty.
+2. **Architecture / URI table** — `ARCHITECTURE.md` + `URI-TABLE.md` (or a clean
+   diagram showing the five URIs and resources; **not** old `architecture/out`).
+3. **VS Code** — `js/app.js` endpoint functions and/or a native workflow JSON
+   action name; no config/secrets.
+4. **Azure Portal**:
+   - Resource group `frameharbour-cw2-rg` → Overview/list.
+   - Function App `frameharbour-inspect-20261120` → Identity; Configuration →
+     Application settings showing only the three Key Vault reference lines.
+   - Key Vault `frameharbour-kv-20261226` → Secrets (names only); Access policies
+     (MI get/list).
+   - Monitor → Alerts → Alert rules (8); action group `frameharbour-alerts`.
+   - Log Analytics `frameharbour-logs-20261226` → Logs with pre-run query
+     `FunctionAppLogs | where TimeGenerated > ago(1h) | order by TimeGenerated desc | take 20`.
+   - Cost Management → Budgets → `frameharbour-monthly-budget`.
+   - Optional: Storage `media` (59 originals + 59 previews); Cosmos `assets`
+     (59 docs, 2 partitions) — Data Explorer; no Keys blade.
+5. **GitHub Actions** — latest green run, steps visible (steps overview, not
+   logs with secrets). Optional uptime run.
+6. **`URI-TABLE.md`** — five conceptual URIs; redact signed URLs.
 
-1. **Live site** `https://frameharbour20261120.z7.web.core.windows.net/` at top.
-2. **Azure Portal** resource group overview; then Logic Apps run history for
-   UIPS/RIPS; Storage `media` container; Cosmos Data Explorer.
-3. **GitHub** → Actions → latest green run (build + deploy + health).
-4. **VS Code** with `infra/build_native_workflows.py` or
-   `infra/workflows-native/frameharbour-native-uips.json` + `js/app.js`.
-5. `URI-TABLE.md` (or a clean slide showing the five methods/paths + headers).
+## 3. Exact sequence (matches `VIDEO-SCRIPT.md` 4:50)
 
-Alternative: a static title card for the first 2 seconds; face camera at start
-and close. Keep face visible.
-
-## 3. Exact demo sequence (matches 4:40–4:55 target)
-
-| Time | What to click | What should be visible / said |
+| Time | Action | Expected / say |
 |---|---|---|
-| 0:00–0:20 | Face + title card | Name/ID; FrameHarbour; "deployed solution demonstration, not a CW1 slide replay". |
-| 0:20–0:50 | Portal resource group list | Storage (`$web`, private `media`), Cosmos `frameharbour/assets` `/eventID`, five native Logic Apps, two Connected API connections, Function App (inspect/translate/insights/qna), Translator, Language+Search, App Insights; optionally Monitor action group + alerts. Mention regions East Asia/Japan East due student policy. |
-| 0:50–1:30 | VS Code → workflow JSON/generator; `js/app.js` | Native connector actions (no Function CRUD adapter); `X-Event-ID`; UIPS allowlist + If-Match; IUPS compensation; DIPS skip-missing; auto-inspect/preview; **multi-event routing** (`state.eventId` → RAI `eventID`, RIPS/UIPS/DIPS `X-Event-ID`, IUPS event fields); keep one sentence per point. |
-| 1:30–2:05 | Site → `Upload photos` modal | Pick a **small JPEG** from outside the gallery (e.g. a test JPEG), upload; modal says `Uploading to FrameHarbour Demo Event`; show `POST /assets` 201, auto-inspect `320×200`, new asset opens in detail lightbox. **Note:** after demo, delete this new asset; the gallery returns to 51 (wedding). Do not touch the seeded draft/archived assets. |
-| 2:05–2:25 | Close lightbox; status tabs + multi-event; Load more | `51 → 52` after upload, then delete returns 51; tabs `All 51 / Published 48 / Draft 2 / Archived 1`; click Draft → 2 cards (`04-holding-hands.jpg`, `20-confetti-dance.jpg`), Archived → 1 card (`42-hall-gathering.jpg`), back to All; switch event to **FrameHarbour Demo Conference** → `8 photos` / tabs `8 / 7 / 1 / 0`; switch back. Search `rings` → 3 of 3; Load more 12→24→36→48→51. |
-| 2:25–2:55 | Open an **existing** card; RIPS → UIPS → DIPS | Large preview + fields; `X-Event-ID`; `#asset=<id>`; edit caption (e.g. add ` / rehearsal`), Save (If-Match → 200), restore original; optional sentence stale ETag → 412 reload; delete the **uploaded test asset** → DIPS 204, lightbox closes, count back to 51. Show one original + preview + Cosmos doc before deleting an asset; after delete show all three gone for the **test** asset. Never delete a gallery asset (59 seeded). |
-| 2:55–3:15 | Detail lightbox → Inspect + Translate | `Inspect image` → metadata saved (same numbers as auto-inspect); Translate caption → Welsh → Save. Keep concise. |
-| 3:15–3:35 | `Analyze caption` on `51-aisle-lights.jpg` | Caption `Demo · golden aisle lights glowing at dusk`; chips `golden aisle lights`, `Demo`, `dusk`; click chip filters; clear. Sentiment is **neutral** — do not say positive. |
-| 3:35–3:55 | **Photo help inside the lightbox** (contextual QnA) | With `51-aisle-lights.jpg` still open: click `Download this photo` → answer includes `51-aisle-lights.jpg`, `2400×3600 px`, `2.4 MB`, meta `Photo help · confidence 100% · FrameHarbour Photo Help · uses …`; click `Download original` → toast `Download started for 51-aisle-lights.jpg`. Click `Edit caption` → action focuses the caption field. Optionally `Delete impact` → `Review delete` highlights Delete only (never auto-deletes). Close lightbox; optionally Gallery help `Deleting a photo` → answer + `Browse gallery`. Mention 20 pairs / Language + Search. |
-| 3:55–4:15 | GitHub Actions latest green run | Build → tests → artifact → deploy to `$web` → static smoke → **per-event health (51 + 8 docs)** → **14-check browser E2E** (admin, status, multi-event, contextual Photo help, client view, temp upload→inspect→edit→delete, cleanup). Show the E2E step green and `E2E PASS — 14 checks`; mention OIDC blocked, scoped expiring `$web` SAS secret; optionally Monitor alerts (handled-4xx caveat). |
-| 4:15–4:40 | Portal/reflection | CW1 differences: regions policy; native connectors; browser 720px preview; **59 licensed demo photos across 2 real event partitions + statuses 55/3/1**; **real contact mailto**; **client view is UI-only, not server auth**; static read SAS ≠ identity; Wave 1 (validation/compensation/allowlist/ETag/412/DIPS retry); **CI E2E is live against production, temp namespace cleanup**; residual crash window/no reconciliation; no events entity/retention. |
-| 4:40–4:55 | Face, close | Focused reflection + AI acknowledgment (use the script; edit to true use) + "all five operations and four advanced features demonstrated"; thank you. |
+| 0:00–0:20 | Camera on; face + thesis | FrameHarbour; 5 CRUD native Logic Apps; 4 advanced; resources; limits |
+| 0:20–0:50 | Architecture/URI table; briefly `js/app.js`/workflow JSON | 5 URIs, native connectors, `X-Event-ID`, DIPS order, Functions only enrich |
+| 0:48–1:16 | Upload `tests/fixtures/test.jpg`; custom name/caption; Add files | Uploading to Demo Event; 201; auto-inspect **320×200**; lightbox; 51→52; label inspector advanced #1 |
+| 1:16–1:33 | Close lightbox; tabs; switch event | 51, tabs 48/2/1; Draft 2; conference 8 / 7/1/0; back 51 |
+| 1:33–1:54 | Open temp asset; edit caption ` / rehearsal`; Save | RIPS; UIPS `If-Match` 200; allowlist; 412 reload; compensation/DIPS skip-missing |
+| 1:54–2:08 | Delete temp asset; confirm | DIPS 204; modal closes; count 51; no temp; seeded 51 untouched |
+| 2:08–2:21 | Portal: RG overview | one RG; Storage, Cosmos, 5 Logic Apps, connections, Functions, Translator, Language, Search, Key Vault, Log Analytics, App Insights |
+| 2:21–2:34 | Function Identity + Configuration; Key Vault access policy | System-assigned MI; 3 `@Microsoft.KeyVault(...)` refs; translate/insights/qna 200 |
+| 2:34–2:47 | Monitor alert rules; KQL alert; Logs; Budget | 8 alerts, one action group; Logs→KQL; budget 80/100; **do not claim test email** |
+| 2:47–2:55 | Bridge to advanced | four Azure services add value to same asset |
+| 2:55–3:04 | Open `51-aisle-lights.jpg`; inspector | width/height from Function; auto after upload; optional Inspect |
+| 3:04–3:14 | Translate → Welsh | server-side Function; key never in browser; optional Save |
+| 3:14–3:23 | Analyze caption | chips `golden aisle lights`, `Demo`, `dusk`; click filter; clear; sentiment neutral |
+| 3:23–3:43 | Photo help: Download this photo; Edit caption; then Access → Preview client view; client read-only QnA | filled 2400×3600, 2.4 MB; action Download original; edit focus; client hides mutation; read-only note; 48 photos; 20 curated pairs, context browser-supplied, not generative |
+| 3:43–4:10 | GitHub Actions latest run | build → deploy → smoke → health → E2E 14 (axe) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
+| 4:10–4:40 | Camera/Access; CW1 differences + limitations | regions; browser previews; Functions/Key Vault/Log Analytics beyond CW1; 59 licensed demo photos; no Entra/RBAC/owner; client view UI-only; backend manual; validation structural; events/retention/staging open; focused lesson + next steps |
+| 4:40–4:55 | Face close; AI acknowledgment | 5 CRUD, 4 advanced, 2 events, Key Vault, 8 alerts, limits stated; true AI use; thank you; timer ≤4:55 |
 
-If an upload test asset is already present from another take, delete it first so
-the wedding gallery starts at 51. Do not run `npm run test:cloud` or
-`npm run test:e2e` immediately before or during a take; E2E temporarily uploads
-and deletes an `E2E-<ts>.jpg` asset. Check no `E2E-*` remains before recording.
+## 4. What to cut first if running long
 
-## 3b. Optional client-view proof (only if time remains; otherwise cut)
+1. Budget page / Log Analytics rows / individual alert names.
+2. Uptime workflow, alert test-notification caveat, load-probe finding (say only
+   “bounded probe; cold concurrency showed timeouts” if relevant).
+3. Translator Save, insights click, Edit-caption focus, RAI rings search.
+4. Region-policy clause, secondary CW1 differences.
+5. E2E/reconcile log text — just show green steps.
 
-- Admin: Access → `Copy client link` → toast `Client gallery link copied`;
-  `Preview client view` loads `?event=evt-cw2-demo&view=client` (event-aware).
-- Client view: Upload/Draft/Archived/Copy/Preview hidden; open a photo → no edit
-  form, read-only File/Caption/Status, Photo help chips only Download this photo /
-  Preview vs original; `How do I edit this photo's caption?` → no action + italic
-  `Read-only client view: this action is available to the photographer.`
-  Client view shows 48 published photos for the wedding event (7 for conference);
-  `Email the photographer` / footer contact still work (`mailto:`).
-- **Say clearly:** "This is a UI presentation mode, not server-side
-  authorisation; API auth/roles remain production roadmap." Do not claim secure
-  read-only enforcement. Return to admin via Back / remove `view=client` (keep `event=`).
+**Never cut:** complete CRUD cycle; all five URIs; all four advanced features
+working; resource group + Key Vault/MI + 8 alerts; honest identity boundary;
+stock-demo disclosure; focused reflection; AI acknowledgment; face at open/close;
+≤5:00.
 
-## 4. Optional proof points (only if time remains; otherwise cut)
+## 5. Do NOT show / do NOT claim
 
-- **Stale ETag / 412**: needs a second terminal/API call between RIPS and Save;
-  risky live. Skip in the video; mention "stale If-Match returns 412 and UI
-  reloads latest" only if you have rehearsed it.
-- **RAI pagination**: "RAI also supports optional limit/continuation for larger
-  events; 5 pages of 12 reproduced 51 unique; UI currently loads 51 in one call
-  for client-side search." One sentence in CI/technical part.
-- **Monitoring**: show `frameharbour-alerts` + 5 alerts in Portal; mention
-  `RunsFailed > 4 / 15m` and that handled 400/404/412 count as failed runs.
-- **Auto-deploy OIDC**: mention only as fallback explanation; do not claim OIDC.
-- **Copy link**: Access `Copy client link` shows `Client gallery link copied` and
-  copies `…/?event=<id>&view=client`; if clipboard permission denies, fallback
-  toast appears; optional.
+- **Do not show** `js/config.js`, `infra/00-variables.ps1`, `dev/tmp`, GitHub
+  secrets, keys, Kudu, trigger URLs with `?sig=`, SAS query strings,
+  `MEDIA_AUDIT_SAS`, `$web`/deploy SAS, Key Vault secret values, `WEBSITE_RUN_FROM_PACKAGE`.
+- **Do not claim** secure read-only enforcement or client view = authorisation;
+  it is UI-only; API trigger URLs remain capabilities; no Entra/RBAC/owner.
+- **Do not claim** the 59 photos are your/client work: licensed Unsplash demo
+  photos, 51 wedding + 8 conference; 8 conference author names unresolved.
+- **Do not claim** QnA is generative; curated 20 pairs; context is a
+  browser-supplied selected-photo snapshot; delete help never deletes.
+- **Do not claim** Blob+Cosmos are transactional; compensation + ETag + retry
+  reduce risk; crash window/no scheduled auto-repair remains.
+- **Do not claim** “all production roadmap done”: identity, backend CI,
+  server-side binary validation, events/retention, staging/CDN/DR are not done;
+  test notification is blocked by Free subscription; budget currency unverified.
+- **Do not claim** scale: 59 assets / bounded read probe only; cold c6/60 showed
+  2 RAI timeouts; not capacity-certified for 3,000 assets/120 clients.
+- **Do not claim** email is an approval workflow: real mailto, out-of-band;
+  no tracking/approval/expiry.
+- **Do not use an old run ID**; use the latest green run visible in the browser.
 
-## 5. What to cut first if running long
+## 6. After recording
 
-1. Azure Monitor alerts detail (just mention action group).
-2. RAI pagination one-liner.
-3. Region-policy explanation (one clause).
-4. Code function list (keep one example + architecture sentence).
-5. Translation detail (one short Welsh example only).
-6. Copy-link / Access copy button.
-
-Never cut: face at start/end, five CRUD operations, four advanced features,
-native Logic Apps/Blob/Cosmos evidence, five URIs, CW1 difference/limitation
-reflection, AI acknowledgment, final "under 5:00" check.
-
-## 6. Do NOT claim / do NOT show
-
-- Do **not** show `js/config.js`, `infra/00-variables.ps1`, `dev/tmp`,
-  SAS query strings, trigger URLs with `?sig=`, storage keys, Function keys,
-  or GitHub secrets. If DevTools network shows signed URLs, use `URI-TABLE.md`
-  instead or blur/redact. Portal "Keys" blades: do not open.
-- Do not claim the 59 photos are the photographer's/client's own; they are
-  licensed Unsplash demo photos (51 wedding + 8 conference) with `Demo ·`
-  captions; authors for the 8 conference images are recorded as not resolved
-  locally. State this if retaining.
-- Do not claim QnA is generative; it is a curated 20-pair Custom QnA project (14 platform + 6 contextual Photo help). Answers use a browser-supplied selected-photo snapshot for placeholders and actions; delete help never deletes automatically
-  with confidence/default answer.
-- Do not claim Blob+Cosmos are one transaction; say compensation + ETag + retry
-  reduce the gap; a crash window/no reconciliation job remains.
-- Do not claim identity/roles or a truly read-only client link; Access states
-  the no-login limitation; trigger URLs are capabilities.
-- Do not claim auto-deploy OIDC (blocked by tenant); it is a scoped `$web` SAS.
-- Do not claim full JPEG magic-byte validation/malware scanning; structural
-  validation only; MIME/size browser-side.
-- Do not claim "all 51 captured by me", no fabricated client names; event is
-  `FrameHarbour Demo Event`, demo venue Belfast, date 2026-11-20.
-- Do not claim alerting is 5xx-only; handled 4xx runs count; threshold is a
-  spike indicator and no test email was sent.
-- Do not show the alert receiver email if you prefer privacy; blur the action
-  group email column or just say "owner email receiver".
-
-## 7. After recording
-
-- [ ] Duration ≤ 5:00 (target 4:40–4:55); face visible at start and end.
-- [ ] No secrets/SAS/trigger signature/keys on screen; no unrelated tabs.
-- [ ] All five operations and all four advanced features shown; 51-doc baseline
-      restored after deleting the upload test asset; no test image left in gallery.
-- [ ] CW1 differences, limitations, focused reflection and AI acknowledgment said.
-- [ ] Export MP4; watch once for audio/video and timing; upload to Blackboard
-      before **Wed 6 Jan 2027, 12:00 noon**; repeat AI declaration if Blackboard
-      asks.
+1. Watch once: ≤5:00, face visible at open/close, audio clear, no secrets, no
+   overclaims, every cut feature still demonstrated.
+2. File name e.g. `B01089121_DaLiu_CW2.mp4`; submit via Panopto/Blackboard per
+   brief before **Wed 6 Jan 2027, 12:00 noon**; keep backup.
+3. Complete AI-use declaration/comment truthfully; repeat in video.
+4. Check no `E2E-*` leftover; gallery 51 wedding / 8 conference; 59 docs / 118 blobs.

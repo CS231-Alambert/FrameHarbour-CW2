@@ -1,55 +1,77 @@
-# CW2 video plan (hard maximum 5:00)
+# CW2 video plan — FrameHarbour (current 2026-12-26)
 
-Target **4:30–4:55**. The detailed briefing is stricter than the earlier
-briefing's ±10% remark: under 5 minutes is fine, over 5 minutes loses 10–20%.
-Record one continuous screen + camera take; live deployment is ready.
+**Master shot list:** `VIDEO-SCRIPT.md` (4:50, 4:40–4:55 target; hard stop 5:00).  
+**Click/setup checklist:** `VIDEO-RUNBOOK.md`.  
+**Azure/rubric evidence map:** `AZURE-EVIDENCE-MAP.md`.
 
-| Time | Shot | Evidence to show |
-|---|---|---|
-| 0:00–0:20 | Camera on, title | Name/ID; FrameHarbour; "deployed solution demonstration, not a CW1 slide replay" |
-| 0:20–0:50 | What was built / Azure resources | Resource group: Storage (`$web` + private `media`), Cosmos `frameharbour/assets` `/eventID`, five native Logic Apps, two API connections, Function App (inspect/translate/insights/qna), Translator, Language + Search, App Insights, Monitor alerts/action group (optional) |
-| 0:50–1:25 | Code + native architecture | `js/app.js` five REST calls / `X-Event-ID` / `makeThumbnail`; native workflow JSON: IUPS Create original blob → Create preview blob → Create document (V3); RAI Get all documents (V3); RIPS Get; UIPS Get → Replace; DIPS Get → Delete original blob → Delete preview blob → Delete document (V2) |
-| 1:25–2:55 | Live CRUD on JPEGs | Upload modal → auto-inspect + new asset opens in full-size detail lightbox; RAI refresh, 12 of 51 → Load more 24 → 36 → 48 → 51; RIPS lightbox large preview + `#asset=` deep link; UIPS edit caption/status → 200; DIPS delete → 204; show original, preview and document gone; keep five URIs visible (`URI-TABLE.md`) |
-| 2:55–3:50 | Advanced features (20%) | Auto/manual Inspect: Function JPEG parser fills width/height/size through UIPS; Translate: Azure AI Translator, Welsh caption, save through UIPS; Azure AI Language insights: sentiment + key phrases, click chip filters gallery; Custom QnA Gallery help: FAQ answer + confidence, default no-match; explain value |
-| 3:50–4:15 | CI/CD + auto-deploy + health | GitHub repo, latest green Actions run (build + deploy + static smoke + read-only cloud health; e.g. `51803298605`), steps, artifact; scoped `$web` SAS fallback (OIDC blocked); optional Monitor alerts; native run history + `Connected` API connections |
-| 4:15–4:40 | CW1 differences / limitations / reflection | Regions (policy); native connectors; browser-generated preview (CW1 said photographer export, no server transcoding); static read SAS (to 21 Jan 2027) not identity; Wave 1 compensation/allowlist/ETag; residual crash window; focused reflection on resource boundaries |
-| 4:40–4:55 | Close, face on | Four advanced features + five CRUD operations verified; AI acknowledgment; thank you |
+## Objective
 
-## Recording rules
+Maximise 80+ evidence per second: **Implementation 35% + Azure Resources 35% +
+Advanced Features 20% + Video 10%**. The video is the only submission; system
+completeness alone is not a mark until it is shown and explained.
 
-- One continuous take; no CW1 slide replay; face visible at start and close.
-- Keep the five endpoint URIs readable; show one asset in both Blob and Cosmos.
-- Do not show SAS query strings, trigger signatures, account/Cosmos/Translator
-  keys, connection strings, or `.local`/`dev/tmp` files on camera.
-- Current gallery: **59 licensed Unsplash demo JPEGs across 2 events** (51 wedding + 8 conference; `Demo · ...`); 118 Blob objects; 59 Cosmos docs / 2 partitions; statuses 55 published / 3 draft / 1 archived; not client work; replace with own if available; state licensed demo if retained.
-- Show actual resources and actual run history; do not claim undeployed work.
-- Hard stop before **5:00**; trim before uploading.
+## Coverage priorities (in order)
+
+1. **One asset, full CRUD** — upload temp JPEG (auto-inspect), RAI/tabs/multi-event,
+   RIPS, UIPS `If-Match`, DIPS delete, gallery restored; no seeded asset touched.
+2. **Four advanced features on the same selected asset** — inspector (auto +
+   manual), Translator, Language insights, contextual Custom QnA with task
+   actions; client view read-only demonstration.
+3. **Azure synthesis** — resource group; native Logic Apps + Blob/Cosmos;
+   Functions; Translator/Language/Search; Key Vault + Managed Identity;
+   Log Analytics + 8 alerts + budget; GitHub Actions deploy/health/E2E/reconcile.
+4. **CW1 differences + limitations + focused reflection** — regions; previews
+   browser-generated; Functions/Key Vault/Log Analytics beyond Labs 1–6; 59
+   licensed demo photos; no Entra/RBAC/owner; client view UI-only; backend manual;
+   validation structural; events/retention/staging open; lesson + next steps.
+5. **Video craft** — face at open/close, clear audio, roadmap, causal chains,
+   strong close, AI acknowledgment; strictly ≤5:00 (over 5:00 = 10–20% penalty).
+
+## Deliberately cut / optional (B-round)
+
+- Mention in Azure block: Key Vault/MI, 8 alerts/Log Analytics/budget, CI E2E
+  14 checks + reconciliation; backend manual host-first deploy in reflection.
+- Optional one clause: axe WCAG A/AA, load probe cold finding, uptime.
+- **Do not** spend screen time on: uptime workflow, alert test-notification error,
+  budget currency, individual 8 alerts, cold-load details, server binary
+  validation attempt, events/retention roadmap detail, CDN/DR, staging.
+- Do not add more features before recording; marginal marks now come from
+  rehearsal and execution.
+
+## Timeline
+
+| When | Action |
+|---|---|
+| Now→Dec 30 | Read master script/runbook; verify current numbers; two timed rehearsals (no recording pressure); fix only blockers (None known; do not change architecture). |
+| Dec 31–Jan 3 | Record 2 takes at 4:40–4:55; pick best; verify no secrets/overclaims; backup. |
+| Jan 4–5 | Submit early via Blackboard/Panopto; complete AI declaration; keep video backup; final live data check. |
+| Jan 6, 12:00 noon | **Hard deadline** (Ulster/Blackboard time); do not upload at the last minute. |
 
 ## Pre-record checklist
 
-- [ ] Event names/dates/venues confirmed (FrameHarbour Demo Event 2026-11-20 Belfast; FrameHarbour Demo Conference 2026-10-15 Belfast); static site current via auto-deploy; `npm run test:health` green (both events) before recording
-- [x] **59 licensed demo JPEGs uploaded** (51 wedding: 4×1400px + 47×2400px; 8 conference: 1600px wide; 720px previews); 118 Blobs / 59 docs in 2 partitions; 12/page Load more → 51 verified; statuses 48/2/1 + 7/1/0; multi-event switch tested; bulk upload + auto-inspect tested — replace with own if available
-- [x] Native five-endpoint CRUD + thumbnail preview + 12→51 pagination + bulk/drop tested; [ ] full rehearsal done twice before recording
-- [x] All 59 inspected + saved via UIPS (51/51 and 8/8 inspected in hero); Translate tested and saved; captions enriched/represented; seeded status distribution 55/3/1
-- [ ] API connections `Connected`; native workflow run history to show
-- [x] GitHub Actions connected and successful; auto-deploy + static smoke + per-event health + **12-check browser E2E** green; latest verified `51936874857` (use latest at recording)
-- [ ] `URI-TABLE.md` open/visible; resources names match live RG
-- [x] Contextual Photo help + QnA no-match tested; insights tested (`golden aisle lights`, `Demo`, `dusk`); real contact mailto verified; client view verified
-- [ ] `VIDEO-RUNBOOK.md` followed; optional cuts decided
-- [ ] Camera/microphone checked; timer visible; stop before 5:00
-- [ ] AI acknowledgment and focused reflection rehearsed
-- [ ] No secrets, SAS, trigger signatures, test fixture, or undisclosed stock data on screen; demo photos labelled
+- [ ] `npm run test:health` PASS (both events; 59 docs/118 blobs baseline).
+- [ ] No `E2E-*`/temp assets; wedding 51 (48/2/1), conference 8 (7/1/0);
+      `$web` 6; media 118.
+- [ ] Latest CI green (build → deploy → smoke → health → E2E 14 → reconcile);
+      record the actual run ID visible on the day.
+- [ ] Key Vault references + MI visible; translate/insights/qna 200; 8 alerts;
+      budget; Log Analytics rows; no secret values on screen.
+- [ ] `VIDEO-RUNBOOK.md` tab set prepared; clean browser profile, zoom 100%;
+      face/mic/1080p/timer.
+- [ ] Two rehearsals timed; target 4:40–4:55; backup take; AI wording true.
+- [ ] Final watch: ≤5:00; full CRUD; four advanced; resource group/URIs; honest
+      limitations; focused reflection; face at open/close; no secrets.
 
-## Optional Wave 1 proof points (only if time allows)
+## Honest limitations to state (do not hide)
 
-- In the UIPS step, mention Save sends `If-Match`; stale ETag → `412` reload.
-- In DIPS, mention both blob deletes skip missing files, so retry converges.
-- In reflection, mention IUPS compensation (deletes written blobs) and UIPS
-  allowlist/ETag; still not one transaction.
-
-## Azure Monitor (optional, only if time allows)
-
-In the Azure Resources section, optionally show the action group
-`frameharbour-alerts` and the five failure alerts (`RunsFailed > 4 / 15m`);
-say they alert the owner on a failure spike, with the handled-4xx caveat.
-See `MONITORING.md`. Do not let it push the video over 5:00.
+- No Entra login/RBAC/owner; client view is UI-only; read SAS is capability, mailto out-of-band.
+- Backend Functions manual deploy (CI blocked by tenant/Kudu); no staging/rollback/CDN/DR.
+- No server-side JPEG/malware validation; structural validation only.
+- No events entity/ownership/consent/retention/audit; multi-event is config + 2 partitions.
+- No transactions/idempotency; compensation + ETag + read-only reconciliation only.
+- 59 licensed Unsplash demo photos (51 wedding + 8 conference), not client work;
+  conference authors unresolved; demo data and event metadata.
+- 8 alerts configured/enabled; test notification blocked by Free subscription;
+  budget currency unverified; KQL is Function error logs not strict 5xx-only.
+- Bounded read probe only: warm c3/36 36/36; cold c6/60 58/60 with 2 RAI timeouts;
+  not capacity-certified for 3,000 assets/120 clients.

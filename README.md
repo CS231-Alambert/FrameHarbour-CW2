@@ -184,7 +184,9 @@ INTERACTION-SPEC.md         every control, expected behaviour and verification s
 azure-pipelines.yml        Azure DevOps build pipeline
 tests/                     mock CRUD smoke test
 VIDEO-PLAN.md              CW2 recording plan
-VIDEO-SCRIPT.md            5-minute narration/action script
+VIDEO-SCRIPT.md            5-minute narration/action script (4:50 master plan)
+AZURE-EVIDENCE-MAP.md      B → Azure proof map + 80+ rubric coverage matrix
+VIDEO-RUNBOOK.md           click/setup checklist, cut list, do-not-claim/redaction
 ENVIRONMENT.md             env files, allowed regions, Node/runtime and secret constraints
 GitHub repository         https://github.com/CS231-Alambert/FrameHarbour-CW2
 GAP-REGISTER.md            missing items / implementation deviations
