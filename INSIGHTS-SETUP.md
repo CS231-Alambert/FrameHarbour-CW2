@@ -54,9 +54,12 @@ Resource facts (live, 2026-12-26):
   `ERR_NAME_NOT_RESOLVED`. Use the full `...20261222-6a2ad.cognitiveservices.azure.com`
   host (the `-6a2ad` suffix is Azure's generated custom subdomain).
 - This is a **REST API base, not a website**: opening the root URL in a browser
-  is not a supported page (it may 404/401 even with the correct hostname). It
-  is called server-side by the `insights` Function with the Key Vault key; the
-  user-facing path is the live site → `Analyze caption`.
+  shows a **blank page** — observed `GET /` returns `HTTP 200` with a 0-byte
+  `application/json` body. That is expected, not a failed deployment. The data
+  path `/language/:analyze-text?api-version=2023-04-01` requires `POST` +
+  `Ocp-Apim-Subscription-Key` (without a key it correctly returns `HTTP 401`).
+  It is called server-side by the `insights` Function with the Key Vault key;
+  the user-facing path is the live site → `Analyze caption`.
 - Function App settings: `LANGUAGE_ENDPOINT`, `LANGUAGE_KEY` (Key Vault ref);
   `CORS_ORIGIN` = static site origin. Raw Language key is not in app settings
   or the browser; `language-key` lives in `frameharbour-kv-20261226`.
