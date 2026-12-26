@@ -115,7 +115,7 @@ three chips and that analysis succeeds.
 | Language | UI hard-codes `language=en`; captions should be English; other languages need changing/validating |
 | Persistence | none; insights are suggestions, not saved caption metadata |
 | Model | pre-trained Azure AI Language text analytics; not generative, not image recognition/captioning, not trained on FrameHarbour |
-| Scores | `confidenceScores` returned by Azure; current UI shows label only (scores available for future display) |
+| Scores | `confidenceScores` returned by Azure; UI shows the winning label + rounded confidence (e.g. `neutral · 93% confidence`); no bar/graph |
 | Security | Language key behind Key Vault reference + Function MI; Function endpoint itself is anonymous capability URL (documented boundary); CORS restricted |
 
 ## 6. Evidence / tests
@@ -126,7 +126,7 @@ three chips and that analysis succeeds.
   header; PASS in `npm test` / `test:local`.
 - E2E `Language insights` check: opens `51-aisle-lights.jpg`, clicks
   `Analyze caption`, waits for chips, asserts `golden aisle lights`/`dusk`
-  present; PASS in local + CI (`E2E 22 checks`).
+  present; PASS in local + CI (`E2E 23 checks`).
 - Live evidence above; CI green `51956715365` (`12d0b74`) at time of writing.
 - Screenshots: `demo-assets/detail-ask-v2.png` shows the UI section.
 

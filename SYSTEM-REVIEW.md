@@ -12,7 +12,7 @@ mobile layout, tests/CI and documentation claims.
 - Ran live **cloud health** (read-only) — PASS.
 - Ran **local test suite** (`npm run test:local`, includes UI-language audit,
   unit mocks, smoke) — PASS.
-- Ran **live Chrome-CDP E2E** — `E2E PASS — 22 checks` (after this review's
+- Ran **live Chrome-CDP E2E** — `E2E PASS — 23 checks` (after this review's
   focus-trap fix; was 21 before).
 - Real-mouse CDP download test: `Page.downloadWillBegin` + progress completed;
   `51-aisle-lights.jpg` saved at 2,508,008 B.
@@ -34,13 +34,13 @@ mobile layout, tests/CI and documentation claims.
 | Multi-event (`evt-cw2-demo` 51; `evt-cw2-conference` 8), status tabs 48/2/1 & 7/1/0, search, pagination | E2E PASS; live screenshots |
 | Inspector auto/manual + canonical metadata | E2E 320×200 fixture; live 2400×3600 2.4 MB; QnA canonical assertions |
 | Translator (Welsh/Irish/French/Spanish) | live 200 across languages; E2E Irish; FAQ pairs 4/17 updated; 20-pair QnA redeployed |
-| Language insights | live 200; key phrases `golden aisle lights`, `Demo`, `dusk`; neutral 0.93; E2E |
+| Language insights | live 200; key phrases `golden aisle lights`, `Demo`, `dusk`; UI `neutral · 93% confidence`; E2E |
 | Custom QnA + RIPS verification | forged context ignored; canonical context; 20 curated pairs; E2E direct forged test + contextual actions |
 | Ask UX | related questions, no-match suggestions + contact, loading/guard, aria-live; E2E; axe 0 violations |
-| Review delete | focus/highlight Delete; toast `nothing was deleted`; no DIPS; modal open; 51 photos; E2E; now in main video script |
+| Review delete | first-class `Review delete` button beside Delete + QnA action; focus/highlight Delete; toast `nothing was deleted`; no DIPS; modal open; 51 photos; hidden in client view; E2E; in main video script |
 | Contact fallback | dialog from no-match/Access/footer; selectable email; copy feedback + fallback; mailto prefilled; E2E |
-| Download feedback | persistent card with streamed bytes/done state/manual blob link; real file saved; E2E 22 |
-| Accessibility | axe admin/client 0 WCAG A/AA; manual extra states 0; modal focus trap now; 22 checks |
+| Download feedback | persistent card with streamed bytes/done state/manual blob link; real file saved; E2E 23 |
+| Accessibility | CI axe admin/detail/client 0 WCAG A/AA; manual extra states 0; focus trap + inert background; 23 checks |
 | Security of AI keys | 4 Key Vault refs via MI (`translator-key`, `language-key`, `qna-key`, `rips-url`); no raw keys in browser |
 | Observability/budget | Log Analytics/KQL, 8 alerts, budget, uptime workflow, CI reconciliation — configured/verified where possible; test email blocked, currency unverified |
 | No Chinese UI/log copy | runtime audit test + E2E body check; only planning docs/chat are Chinese |
@@ -52,14 +52,14 @@ mobile layout, tests/CI and documentation claims.
 1. **No video recorded yet.** The only submission is a ≤5 min video; current
    state is not submittable without it. Deadline Wed 6 Jan 2027, 12:00 noon.
    - Mitigation: record from `VIDEO-RUNBOOK.md` at 4:40–4:55; use
-     `VIDEO-SCRIPT.md` (4:55, 738 words, Advanced 62s, Review delete now main);
+     `VIDEO-SCRIPT.md` (4:55, 740 words, Advanced 62s, Review delete now main);
      captions/labels per `VIDEO-CAPTION-PLAN.md`.
-2. **Review was only optional in the previous video plan.** The system exposes
-   it as QnA `Review delete` under `Delete impact`, but it was not in the main
-   62s block.
-   - **Fixed in plan:** main Advanced #4 now shows `Delete impact → Review
-     delete` at 3:19–3:46 with the "nothing is deleted until click + confirm"
-     line; runbook/caption plan aligned.
+2. **Review was only optional in the previous video plan.** The system exposed
+   it only as a QnA action under `Delete impact`.
+   - **Fixed in plan + UI:** main Advanced #4 now shows the first-class `Review
+     delete` button beside Delete and `Delete impact → Review delete` at
+     3:19–3:46, with the "nothing is deleted until click + confirm" line;
+     runbook/caption plan aligned.
 
 ### P1 — known product boundaries (documented, not hidden; do not overclaim)
 
@@ -101,10 +101,11 @@ mobile layout, tests/CI and documentation claims.
 11. **Fixed — modal keyboard focus escaped.** Tab from last control went to
     `<body>`/footer; Shift+Tab from close went to footer Contact. Added focus
     trap for the topmost open modal (`Tab`/`Shift+Tab` wrap), preserving Esc
-    order (contact → detail/upload). E2E `Modal keyboard focus trap` PASS (22).
-    Residual: background is not marked `inert`/`aria-hidden` for screen readers,
-    and full focus-trap audit across every modal/state is manual; note as
-    accessibility polish, not blocker.
+    order (contact → detail/upload). **Also fixed**: background `main`/header/
+    footer and lower modals are now `inert` when a modal is open, so screen
+    readers and pointer clicks cannot reach behind it. E2E asserts both; axe
+    detail modal scan now in CI. Residual: real screen-reader/keyboard pass
+    still manual; no automated axe for contact/download states (manual 0).
 12. **Fixed — toast hidden behind modal.** `.toast-area` z-index 50 < `.modal`
     100; raised to 210; download center 220; download cards now provide
     persistent feedback. Residual: automatic multi-file downloads can still be
@@ -114,22 +115,23 @@ mobile layout, tests/CI and documentation claims.
     grid `Save` / `Download selected`, with support for manual fallback.
     JS cannot confirm whether the OS saved the file; card reports fetched bytes
     and "Download triggered", not fake "Saved".
-14. **Open (low) — Review discoverability.** `Review delete` only appears in the
-    QnA Delete-impact answer; no top-level/nav entry. The intro says "Delete
-    help never deletes automatically"; video now demonstrates it. If you want
-    it more prominent in UI, consider renaming the chip to `Review delete` or
-    adding a Delete-adjacent preview action (not done; changes E2E/docs).
-15. **Open (low) — mobile nav.** At ≤860 px the main nav is hidden (Gallery/
-    Upload/Access/Help); primary hero buttons still reach Browse/Upload/Access,
-    but Help has no mobile nav shortcut. No horizontal overflow at 390/413 px
-    emulation; detail stacks cleanly. Real-device/keyboard/SR testing not done.
-16. **Open (low) — axe coverage.** CI axe covers admin gallery + client view
-    only; manual scan covered detail/QnA/download/contact with 0 violations but
-    leaves `color-contrast`/`aria-prohibited-attr` incomplete (manual review).
-    Could add detail-modal axe to E2E; not done to keep CI scope/time stable.
+14. **Resolved — Review discoverability.** Added a first-class **`Review delete`**
+    button beside Delete in the detail actions (admin only), using the same
+    `focusDeleteButton` safety action as the QnA `Review delete`. Client view
+    hides it; E2E tests both paths; video shows it. Still not moderation/
+    approval/undo; scope unchanged.
+15. **Resolved (low) — mobile nav.** At ≤860 px the header now wraps and shows
+    Gallery/Upload/Access/Help as a row; 390 px check: no horizontal overflow;
+    header ~151 px tall. Screenshot `review-mobile-main-v2.png`. Real-device/
+    screen-reader testing still not done.
+16. **Improved — axe coverage.** CI now scans admin gallery + **detail modal** +
+    client view; manual scans covered QnA/download card/contact with 0
+    violations. `color-contrast`/`aria-prohibited-attr` remain incomplete items
+    for manual review (overlays/disabled controls); contact/download states are
+    manual-only. Not a blocker.
 17. **Open (low) — docs drift.** Some current docs still cite older CI run IDs
     or historical check counts (EVIDENCE is chronological, by design). Current
-    counts updated to 22 checks; video CI slide should show the latest actual
+    counts updated to 23 checks; video CI slide should show the latest actual
     green run at record time (verify in GitHub Actions before recording).
 18. **Open (low) — `aria-live` scope of download cards.** Each card has
     `role=status` + `aria-live`; multiple cards could announce repeatedly. Not
@@ -155,15 +157,15 @@ mobile layout, tests/CI and documentation claims.
 
 | Criterion | Review judgement |
 |---|---|
-| **Implementation 35%** | Strong core: native 5 Logic Apps, ETag/If-Match/412, allowlists, compensation, multi-event, statuses, client gating, real actions, 22-check E2E. Deductions for no identity, demo data, manual backend deploy, upload validation gap if judged as production system. |
+| **Implementation 35%** | Strong core: native 5 Logic Apps, ETag/If-Match/412, allowlists, compensation, multi-event, statuses, client gating, real actions, 23-check E2E. Deductions for no identity, demo data, manual backend deploy, upload validation gap if judged as production system. |
 | **Azure 35%** | Strong composition: Blob/Cosmos/Logic Apps/Functions/Translator/Language/Search/Key Vault/MI/Log Analytics/alerts/budget/GitHub Actions; 4 KV refs, MI verified; no staging/DR/availability test; budget currency unverified; alert email untested. |
 | **Advanced 20%** | Differentiated: four features on one asset, Inspector auto loop, Translator server-side, Insights clickable search, QnA RIPS-verified canonical metadata + task actions + client gating; Review delete safety; E2E all four + forged context; honest curated/non-generative boundary. |
-| **Video 10%** | **Not recorded — critical.** Script now 4:55/738 words; Advanced 62s labeled #1–#4 + Review delete; 22-check E2E line; captions/labels plan; must rehearse and hit ≤5:00 with face + AI acknowledgment. |
+| **Video 10%** | **Not recorded — critical.** Script now 4:55/740 words; Advanced 62s labeled #1–#4 + Review delete; 23-check E2E line; captions/labels plan; must rehearse and hit ≤5:00 with face + AI acknowledgment. |
 
 ## 5. Verdict
 
 **Systemically: CW2-complete, functionally verified, advanced features genuinely
-integrated and honestly bounded.** The strongest evidence is the live 22-check
+integrated and honestly bounded.** The strongest evidence is the live 23-check
 E2E (Inspector auto, Translator, insights, QnA RIPS verification/forgery,
 Review delete, Ask no-match/contact, download feedback, axe, temp CRUD) plus
 the real-mouse download check and 0-violation axe scans on detail/QnA/contact.

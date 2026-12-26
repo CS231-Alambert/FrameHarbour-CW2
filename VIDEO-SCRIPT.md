@@ -7,7 +7,7 @@ Optimised for 80+ descriptors: **Implementation 35% + Azure Resources 35% +
 Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
 `AZURE-EVIDENCE-MAP.md`. Click setup: `VIDEO-RUNBOOK.md`. Current numbers:
 **59 docs / 2 events / 118 blobs / 55 published + 3 draft + 1 archived; 7 metric
-+ 1 KQL alerts; budget 20; 22-check E2E; 20 QnA pairs; latest green CI
++ 1 KQL alerts; budget 20; 23-check E2E; 20 QnA pairs; latest green CI
 `51943541876`.**
 
 Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
@@ -165,15 +165,15 @@ demos.** Spoken signposts use **First / Second / Third / Fourth** (not
 click one; filtered result; clear.
 > “**Third, Language insights:** key phrases and sentiment from Azure AI
 > Language; the chips are interactive — clicking one filters the gallery;
-> sentiment is neutral here.” [CUT] click detail.
+> sentiment is neutral at 93% confidence.” [CUT] click detail.
 
 ### 3:19–3:46 — Contextual Photo help QnA + Review delete + client view — Advanced #4 (27s)
 **[SCREEN]** Scroll to Photo help; click **How do I download?** → filled answer
 (`51-aisle-lights.jpg`, `2400×3600 px`, `2.4 MB`); **Download original** action
 visible (don’t click; real download + card verified by E2E/real-mouse test).
-Click **Edit caption** → action focuses `editCaption`. Click **Delete impact**
-→ answer; click **Review delete** → Delete button highlights briefly, **nothing
-is deleted**. Then Access → **Preview client view** (`?event=…&view=client`):
+Click **Edit caption** → action focuses `editCaption`. Note **Review
+delete** beside Delete; click **Delete impact** → answer; click **Review delete**
+→ Delete button highlights briefly, **nothing is deleted**. Then Access → **Preview client view** (`?event=…&view=client`):
 upload/edit/delete hidden; read-only File/Caption/Status; count 48.
 **[OPTIONAL if ahead]** free-text edit caption → no action + italic read-only note.
 
@@ -208,11 +208,11 @@ context boundary; role-aware UI; teachable.
 
 **[SCREEN]** GitHub Actions latest green run (check Actions at record time; do not show a stale run ID):
 build → deploy static → smoke → health → E2E step → reconciliation step green.
-Optional 3s `E2E PASS — 22 checks` / `RECONCILE PASS`. No secrets/URLs.
+Optional 3s `E2E PASS — 23 checks` / `RECONCILE PASS`. No secrets/URLs.
 
 **[SAY]**
 > “A push validates, tests and builds; on main it auto-deploys to `$web` with a
-> scoped SAS, runs per-event health, twenty-two Chrome checks — Inspector,
+> scoped SAS, runs per-event health, twenty-three Chrome checks — Inspector,
 > Translator, insights, QnA, axe, and a temporary upload/edit/delete that cleans
 > up — then reconciles 59
 > docs against 118 Blobs. SAS fallback because the tenant blocks OIDC; Functions

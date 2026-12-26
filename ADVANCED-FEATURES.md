@@ -11,7 +11,7 @@ for the 62-second Advanced block in `VIDEO-SCRIPT.md` and the answer to
 |---|---|---|---|---|---|---|---|
 | 1 | **JPEG Inspector** | Azure Function `inspect` | HEAD + range GET of original Blob; JPEG SOF parser returns width/height/size/contentType | **Automatic after IUPS upload**, persists via UIPS (ETag); manual `Inspect image`; QnA `Inspect image now`; dimensions drive hero `inspected`, detail meta and QnA placeholders | Real metadata instead of trusting browser; enables correct “original vs preview” and size/dimension help; closes upload→Blob→inspect→Cosmos loop | Missing/bad JPEG → auto-inspect fallback; manual retry; UIPS If-Match; E2E 320×200 auto-inspect; unit test | Browser still accepts MIME/size; IUPS direct call not binary-validated; malformed JPEG not quarantined |
 | 2 | **Translator** | Azure Function `translate` → **Azure AI Translator** | Server-side caption translation; `cy` Welsh / `ga` Irish / `fr` French / `es` Spanish | Detail **Translate caption**; result fills caption field; user must **Save** to persist via UIPS; QnA `Translate caption` action calls same path | Multilingual client captions with no translator key in browser; demonstrates a real Azure AI service integrated into the caption lifecycle | Key Vault + MI; non-empty caption guard; errors don't write Cosmos; E2E Irish live; unit test; Key Vault refs | 4 languages, no batch, not auto-saved; Function anonymous |
-| 3 | **Language insights** | Azure Function `insights` → **Azure AI Language** | Key phrases + sentiment/confidence for caption | Detail **Analyze caption**; chips are clickable and filter gallery via search; QnA `Analyze caption now` | Turns captions into searchable topics and gives photographers sentiment feedback; connects AI output to browsing/search | English language; empty-caption guard; chips only, no DB write; E2E chips `golden aisle lights`, `Demo`, `dusk`; live neutral sentiment; unit test | English-leaning; sentiment may be neutral/low-confidence; analysis not stored |
+| 3 | **Language insights** | Azure Function `insights` → **Azure AI Language** | Key phrases + sentiment/confidence for caption; UI pill shows label + rounded confidence (e.g. `neutral · 93% confidence`) | Detail **Analyze caption**; chips are clickable and filter gallery via search; QnA `Analyze caption now` | Turns captions into searchable topics and gives photographers sentiment feedback; connects AI output to browsing/search | English language; empty-caption guard; chips only, no DB write; E2E chips `golden aisle lights`, `Demo`, `dusk`; live neutral sentiment; unit test | English-leaning; sentiment may be neutral/low-confidence; analysis not stored |
 | 4 | **Contextual Custom QnA** | Azure Function `qna` → **Azure AI Language + Azure AI Search**; 20 curated pairs (14 platform + 6 Photo help) | Selects FAQ answer, fills selected-photo metadata, offers task actions; **server re-reads asset via RIPS** | Photo help inside lightbox; context chip; chips for Download/Edit/Translate/Inspect/Delete impact; actions call real task paths; client view suppresses mutating actions; RIPS verification makes metadata canonical | Self-service help tied to the selected asset and the task the user is trying to do; strongest “expert integration” evidence: AI answer + canonical asset + action + role boundary | RIPS re-read with `id`+`eventID`; forged context ignored (`verified:true`); fallback `verified:false` if RIPS unavailable; 20 pairs + no-match default; placeholder fallback; Review delete never deletes; delete impact wording; E2E + unit; 1.0 runtime confidence | Curated FAQ, not generative; context is verified for asset metadata but not user identity; client view is UI-only; Functions anonymous; RIPS fallback unverified |
 
 ## 2. Causal chains to say out loud (the “expert” part)
@@ -44,7 +44,7 @@ for the 62-second Advanced block in `VIDEO-SCRIPT.md` and the answer to
 | Language insights | caption → `["golden aisle lights","Demo","dusk"]`, sentiment neutral | E2E chips; live runtime; `insights.test` |
 | QnA | 20 pairs, confidence 1.0; `51-aisle-lights` answer 2400×3600, 2.4 MB; forged context → canonical RIPS; meta `asset verified via RIPS`; related questions; no-match suggestions + contact; actions; client read-only | E2E contextual QnA + forged-context rejection + Review delete + Ask no-match UX + client gating; `qna.test` incl. server-verification mock; runtime deployment |
 
-E2E is currently **22 checks** (`E2E PASS — 22 checks`); it covers all four
+E2E is currently **23 checks** (`E2E PASS — 23 checks`); it covers all four
 advanced features at the UI/API boundary, plus axe (0 WCAG A/AA), Ask related /
 no-match / contact UX, Review delete safety, UI-language hygiene, temp CRUD
 cleanup and browser hygiene. Local tests now include `tests/ui-language.test.mjs`.
@@ -78,7 +78,7 @@ Typical CW2 submissions may show 1–2 standalone Functions. Our case for
   never reaches the browser; Save persists through UIPS.”
 - **3:07–3:19 — Third, Language insights** (Advanced #3): analyze; chips; click
   filter; “key phrases and sentiment; chips drive gallery search; sentiment is
-  neutral here.”
+  neutral at 93% confidence.”
 - **3:19–3:46 — Fourth, Custom QnA** (Advanced #4): Download answer filled; meta
   `asset verified via RIPS`; show Edit action; **Delete impact → Review delete**
   (Delete highlights only; nothing deleted until separate click + confirm);
@@ -149,22 +149,24 @@ asset metadata, fallback, E2E/unit evidence, Key Vault/MI.
 ### Review delete — what "Review" means
 
 There is **no content-moderation/approval workflow** in FrameHarbour. The
-"Review" control is the QnA safety action **`Review delete`** on the
-`Delete impact` / "What happens if I delete this photo?" answer:
+"Review" control is a **first-class `Review delete` button beside Delete** in
+the detail actions (admin only), and the same safety action **`Review delete`**
+on the QnA `Delete impact` / "What happens if I delete this photo?" answer:
 
-1. User asks via the Delete impact chip or free text.
+1. User clicks **`Review delete`** beside Delete, or asks via the Delete impact chip/free text.
 2. QnA returns the consequence (original Blob + 720px preview + Cosmos document,
    cannot be undone, never auto-deletes) and offers **`Review delete`**.
 3. Clicking it scrolls to and focuses the **Delete** button, highlights it for
    2.6s, and shows toast `Review the Delete button — nothing was deleted`.
 4. **No DIPS/API call is made**; the lightbox stays open and the gallery count
    remains 51. Only a deliberate click on Delete → confirm performs DIPS delete.
-5. Client view suppresses this mutating action (UI-only presentation boundary).
+5. Client view suppresses the direct button and the QnA action (UI-only presentation boundary).
 6. E2E asserts focus/highlight, toast, modal open, count unchanged; unit guards
    and action mapping remain. It is not an undo/recycle-bin feature.
-7. **Video:** now in the main Advanced #4 block (3:19–3:46) — `Delete impact →
-   Review delete` highlight with the “nothing deleted until click + confirm”
-   line; not just optional; runbook/E2E aligned.
+7. **Video:** now in the main Advanced #4 block (3:19–3:46) — the `Review delete`
+   button is visible beside Delete in the detail actions, and `Delete impact →
+   Review delete` highlights Delete with the “nothing deleted until click +
+   confirm” line; not just optional; runbook/E2E aligned.
 
 
 ## 8. Download feedback & question-chip clarity (2026-12-26)
@@ -192,10 +194,28 @@ Diagnosis:
 4. Real-mouse CDP verification: `Page.downloadWillBegin` +
    `downloadProgress completed`; file `51-aisle-lights.jpg` saved at
    **2,508,008 bytes**; card visible with manual blob link. E2E adds
-   `Download original feedback` check → **22 checks**; card/links/dismiss
+   `Download original feedback` check → **23 checks**; card/links/dismiss
    verified. Screenshot `demo-assets/download-card-v1.png`.
 
 Limits: browser download policy can still block automatic downloads (multiple
 files); the persistent card + manual `Download file` link is the guarantee, and
 JS cannot know whether the OS saved the file — the card reports fetched bytes and
 "Download triggered", not a fabricated "saved to disk".
+
+
+## 9. Post-review polish (2026-12-26, later)
+
+- **Review delete is now first-class:** `#reviewDeleteBtn` sits beside Delete in
+  the detail actions (admin only), wired to the same `focusDeleteButton` safety
+  action as the QnA `Review delete`; E2E verifies both the direct button and the
+  QnA path, and that the button is hidden in client view.
+- **Modal layers:** background `main`/`site-header`/`site-footer` become `inert`
+  while any modal is open; lower modals become inert when a contact dialog is
+  on top; focus is restored on close. E2E asserts inert + focus wrap; axe scan
+  added for the detail modal (0 WCAG A/AA violations).
+- **AI insights confidence:** pill now shows `Sentiment: neutral · 93% confidence`
+  using the Azure `confidenceScores`; E2E asserts the confidence text.
+- **Mobile navigation:** at ≤860px the header wraps and `Gallery / Upload /
+  Access / Help` is visible as a row (previously hidden); 390px check shows no
+  horizontal overflow. Screenshot `review-mobile-main-v2.png`.
+- E2E now **23 checks**; review report updated.

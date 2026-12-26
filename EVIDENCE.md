@@ -988,9 +988,20 @@ letter spacing in detail words; improve Ask; explain Review.
 ## System review & Review-in-video (2026-12-26)
 
 - Added `SYSTEM-REVIEW.md`: method, verified flows, P0–P3 findings, rubric lens, verdict.
-- **Review delete in main video plan:** QnA Advanced #4 now explicitly shows `Delete impact → Review delete` (3:19–3:46) with spoken line "nothing is deleted until you click and confirm"; timings shifted: QnA 27s (3:19–3:46), integration 3:46–3:50, CI 3:50–4:11, reflection 4:11–4:38, close 4:38–4:55; script ~738 words; runbook/caption plan/Advanced dossier aligned. `Review` remains a QnA safety preview, not a moderation/approval module.
+- **Review delete in main video plan:** QnA Advanced #4 now explicitly shows `Delete impact → Review delete` (3:19–3:46) with spoken line "nothing is deleted until you click and confirm"; timings shifted: QnA 27s (3:19–3:46), integration 3:46–3:50, CI 3:50–4:11, reflection 4:11–4:38, close 4:38–4:55; script ~740 words; runbook/caption plan/Advanced dossier aligned. `Review` remains a QnA safety preview, not a moderation/approval module.
 - **Review finding fixed — modal keyboard focus:** previous Tab from last detail control went to body/footer, Shift+Tab from close went to footer Contact. Added focus trap for topmost open modal on Tab/Shift+Tab; Esc order remains contact → detail/upload. E2E new `Modal keyboard focus trap` PASS; **E2E 22 checks**.
 - **Additional axe audit (manual, not CI):** admin, detail modal, detail after QnA, detail + download card, contact dialog → 0 WCAG A/AA violations; `aria-prohibited-attr` and `color-contrast` incomplete items left for manual review. Added `role=region` to download center live region.
 - **Mobile review:** emulated 390×844 (~413 CSS px): no horizontal overflow; main/detail screenshots `demo-assets/review-mobile-main.png`, `review-mobile-detail.png`; detail stacks; header nav hidden at mobile (low finding); real-device/SR testing not done.
 - **Verified:** health read-only PASS; local test suite PASS; live E2E 22 PASS; real-mouse download 2,508,008 B; all advanced flows. P0 remains **no video recorded**; P1 boundaries (identity/client view UI-only, demo data, manual backend deploy, no server-side binary validation, no retention/scale/DR) documented; do not overclaim.
 - Current state: E2E 22 checks; docs counts updated; `SYSTEM-REVIEW.md` added; latest code CI to be recorded in final answer.
+
+## Post-review polish round (2026-12-26, later)
+
+User said there is plenty of time, so the three recommended polish items + extra depth were implemented:
+
+1. **First-class Review delete**: `<button id="reviewDeleteBtn">Review delete</button>` beside Delete in detail actions (admin-only; `.admin-only` hidden in client view), wired to the same `focusDeleteButton` safety action as QnA `Review delete` (scroll/focus/highlight Delete; toast `Review the Delete button — nothing was deleted`; no DIPS; gallery count 51). E2E tests direct button before QnA path; client view asserts hidden. Review still safety preview only (no approval/moderation/undo).
+2. **Modal layers / a11y**: background `main`, `.site-header`, `.site-footer` and lower modals get `inert` while a modal is open; topmost modal traps Tab/Shift+Tab; focus restored on close; Esc order contact → detail/upload. E2E asserts inert + focus wrap + direct Review; new CI `a11yScan('detail modal')` → 0 WCAG A/AA violations. Manual axe earlier: QnA/download card/contact 0 violations (color-contrast/aria-prohibited-attr incomplete for manual review).
+3. **AI insights depth**: pill displays winning label + confidence from Azure `confidenceScores`: `Sentiment: neutral · 93% confidence`; E2E asserts text; `INSIGHTS-SETUP.md` updated (was "label only").
+4. **Mobile nav**: at ≤860px header wraps and shows Gallery/Upload/Access/Help row; 390×844 emulation: innerWidth/docWidth 390, no overflow, header ~151px; screenshot `review-mobile-main-v2.png`. Desktop detail screenshot `review-detail-v3.png` shows Review delete button, confidence pill, visible toast.
+5. Docs updated: `SYSTEM-REVIEW.md` findings #11/#14/#15/#16 resolved or improved, E2E count 23; `ADVANCED-FEATURES.md` §7/§9; `INTERACTION-SPEC.md`; `QNA-SETUP.md`; README/HIGHEST; video script 740 words, Review button/confidence lines.
+- **E2E 23 checks PASS** (local/live); health PASS; latest CI after push recorded in final answer.

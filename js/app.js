@@ -634,12 +634,25 @@
 
   var lastFocused = null;
 
+  function syncModalLayers() {
+    var open = $('.modal:not([hidden])').get();
+    var top = open.length ? open[open.length - 1] : null;
+    $('main, .site-header, .site-footer').each(function () {
+      if (open.length) this.setAttribute('inert', ''); else this.removeAttribute('inert');
+    });
+    $('.modal').each(function () {
+      if (this.hidden) { this.removeAttribute('inert'); return; }
+      if (this !== top) this.setAttribute('inert', ''); else this.removeAttribute('inert');
+    });
+  }
+
   function openModal(id) {
     var modal = document.getElementById(id);
     if (!modal || !modal.hidden) return;
     lastFocused = document.activeElement;
     modal.hidden = false;
     document.body.classList.add('modal-open');
+    syncModalLayers();
     var close = modal.querySelector('.modal-close');
     if (close) {
       try { close.focus(); } catch (error) { /* noop */ }
@@ -651,6 +664,7 @@
     if (!modal || modal.hidden) return;
     modal.hidden = true;
     if (!document.querySelector('.modal:not([hidden])')) document.body.classList.remove('modal-open');
+    syncModalLayers();
     if (id === 'detailModal') {
       state.activeId = null;
       renderDetail(null);
@@ -1136,8 +1150,10 @@
     var phrases = payload && Array.isArray(payload.keyPhrases) ? payload.keyPhrases : [];
     var sentiment = String((payload && payload.sentiment) || 'neutral').toLowerCase();
     if (!['positive', 'neutral', 'negative'].includes(sentiment)) sentiment = 'neutral';
+    var scores = payload && payload.confidenceScores ? payload.confidenceScores : {};
+    var confidence = Math.round((Number(scores[sentiment]) || 0) * 100);
     $('<span class="insight-sentiment ' + sentiment + '"></span>')
-      .text('Sentiment: ' + sentiment)
+      .text('Sentiment: ' + sentiment + (confidence > 0 ? ' · ' + confidence + '% confidence' : ''))
       .appendTo($el.insightsResult);
     phrases.slice(0, 10).forEach(function (phrase) {
       $('<button type="button" class="insight-chip"></button>')
@@ -1622,6 +1638,7 @@
     });
     $('#detailClose').on('click', function () { closeModal('detailModal'); });
     $('#uploadClose').on('click', function () { closeModal('uploadModal'); });
+    $('#reviewDeleteBtn').on('click', focusDeleteButton);
     $('#contactClose, #contactCloseBtn').on('click', function () { closeModal('contactModal'); });
     $('#copyContactEmail').on('click', copyContactEmail);
     $('#contactMailto').on('click', function () {

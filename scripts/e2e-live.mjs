@@ -487,7 +487,14 @@ async function run() {
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
   await cdp.waitFor(`document.activeElement && document.activeElement.id === 'detailClose'`, 'Tab wraps to modal close');
-  pass('Modal keyboard focus trap', 'Tab and Shift+Tab stay inside the open dialog');
+  const inertOpen = await cdp.evaluate(`({
+    main: document.querySelector('main').hasAttribute('inert'),
+    header: document.querySelector('.site-header').hasAttribute('inert'),
+    footer: document.querySelector('.site-footer').hasAttribute('inert')
+  })`);
+  assert(inertOpen.main && inertOpen.header && inertOpen.footer, 'open modal makes background inert, got ' + JSON.stringify(inertOpen));
+  pass('Modal keyboard focus trap', 'Tab/Shift+Tab stay inside; background main/header/footer inert');
+  await a11yScan('detail modal');
 
   // 4a. Language insights (advanced feature 3) — analyze the current caption.
   await cdp.evaluate(`document.querySelector('#insightsBtn').click()`);
@@ -503,6 +510,7 @@ async function run() {
   })`);
   assert(insights.chips.length >= 2, 'Language insights returned key-phrase chips, got ' + JSON.stringify(insights.chips));
   assert(insights.chips.some((c) => /golden aisle lights|dusk/i.test(c)), 'insight chips include caption phrases, got ' + insights.chips);
+  assert(insights.result.includes('Sentiment: neutral') && /% confidence/.test(insights.result), 'insights shows sentiment confidence, got ' + insights.result);
   pass('Language insights', insights.chips.join(', '));
 
   // 4b. Translator (advanced feature 2) — server-side Irish translation; form-only, not saved.
@@ -559,6 +567,16 @@ async function run() {
   pass('contextual Photo help + action', detail.name + '; download answer filled; Edit caption focuses field');
 
   // 4c. Review delete is a safety preview only: highlight/focus Delete, never call DIPS.
+  // First the first-class Review delete button beside Delete; then the QnA action.
+  await cdp.evaluate(`document.querySelector('#reviewDeleteBtn').click()`);
+  await cdp.waitFor(`document.activeElement && document.activeElement.id === 'deleteAssetBtn' && document.querySelector('#deleteAssetBtn').classList.contains('attention')`, 'direct Review delete highlights Delete');
+  const directReview = await cdp.evaluate(`({
+    modalOpen: !document.querySelector('#detailModal').hidden,
+    counts: document.querySelector('#eventCounts').textContent,
+    toast: [...document.querySelectorAll('.fh-toast')].map(e => e.textContent).join(' | ')
+  })`);
+  assert(directReview.modalOpen && directReview.counts.includes('51 photos'), 'direct Review delete must not delete or close the lightbox');
+  assert(directReview.toast.includes('nothing was deleted'), 'direct Review delete toast states nothing was deleted, got ' + directReview.toast);
   await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="What happens if I delete this photo?"]').click()`);
   await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelector('#assetFaqAnswer').textContent.includes('Review delete')`, 'delete-impact answer', 45000);
   const reviewActions = await cdp.evaluate(`[...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent)`);
@@ -572,7 +590,7 @@ async function run() {
   })`);
   assert(reviewState.modalOpen && reviewState.counts.includes('51 photos'), 'Review delete must not delete or close the lightbox');
   assert(reviewState.toast.includes('nothing was deleted'), 'Review delete toast states nothing was deleted, got ' + reviewState.toast);
-  pass('Review delete (safety preview)', 'Delete focused/highlighted; no DIPS; gallery still 51');
+  pass('Review delete (safety preview)', 'direct button + QnA action focus/highlight Delete; no DIPS; gallery still 51');
 
   // 4d. Ask no-match UX: explicit fallback, suggested questions and real contact link.
   await cdp.evaluate(`(() => { const q = document.querySelector('#assetFaqQuestion'); q.value = 'What is the weather today?'; q.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#assetFaqForm').requestSubmit(); })()`);
@@ -609,13 +627,6 @@ async function run() {
   await cdp.waitFor(`document.querySelector('#contactModal').hidden`, 'contact dialog closes');
   assert(await cdp.evaluate(`!document.querySelector('#detailModal').hidden`), 'closing contact dialog returns to the open lightbox');
 
-  // Access & privacy button uses the same dialog instead of depending on mailto.
-  await cdp.evaluate(`document.querySelector('#contactPhotographer').click()`);
-  await cdp.waitFor(`!document.querySelector('#contactModal').hidden`, 'contact dialog opens from Access button');
-  const accessMailto = await cdp.evaluate(`document.querySelector('#contactMailto').getAttribute('href')`);
-  assert(accessMailto.includes('subject=FrameHarbour%20access%20request'), 'access contact prefills access subject, got ' + accessMailto);
-  await cdp.evaluate(`document.querySelector('#contactCloseBtn').click()`);
-  await cdp.waitFor(`document.querySelector('#contactModal').hidden`, 'contact dialog closes from Close button');
   pass('Ask no-match UX', 'default answer + ' + noMatch.suggestions.length + ' suggestions + contact dialog (copy/open) verified');
 
   const cjk = await cdp.evaluate(`(document.body.innerText.match(/[\\u4e00-\\u9fff]/g) || []).join('')`);
@@ -624,6 +635,14 @@ async function run() {
 
   await cdp.evaluate(`document.querySelector('#detailClose').click()`);
   await cdp.waitFor(`document.querySelector('#detailModal').hidden`, 'detail closed');
+
+  // Access & privacy button uses the same contact dialog (background is no longer inert).
+  await cdp.evaluate(`document.querySelector('#contactPhotographer').click()`);
+  await cdp.waitFor(`!document.querySelector('#contactModal').hidden`, 'contact dialog opens from Access button');
+  const accessMailto = await cdp.evaluate(`document.querySelector('#contactMailto').getAttribute('href')`);
+  assert(accessMailto.includes('subject=FrameHarbour%20access%20request'), 'access contact prefills access subject, got ' + accessMailto);
+  await cdp.evaluate(`document.querySelector('#contactCloseBtn').click()`);
+  await cdp.waitFor(`document.querySelector('#contactModal').hidden`, 'contact dialog closes from Close button');
 
   // 5. Client view: read-only UI, filtered to published, no admin actions.
   const clientUrl = base + '?event=' + encodeURIComponent(primary.id) + '&view=client';
@@ -662,11 +681,13 @@ async function run() {
     clientFile: document.querySelector('#clientFileName').textContent,
     clientCaption: document.querySelector('#clientCaption').textContent,
     clientStatus: document.querySelector('#clientStatus').textContent,
+    reviewDisplay: getComputedStyle(document.querySelector('#reviewDeleteBtn')).display,
     chips: [...document.querySelectorAll('#assetFaqExamples .insight-chip')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent.trim())
   })`);
   assert(clientDetail.formDisplay === 'none', 'client detail edit form hidden');
   assert(clientDetail.fieldsDisplay === 'grid', 'client read-only fields shown');
   assert(clientDetail.clientFile === clientDetail.name && clientDetail.clientCaption && clientDetail.clientStatus === 'published', 'client read-only metadata populated');
+  assert(clientDetail.reviewDisplay === 'none', 'Review delete hidden in client view, got ' + clientDetail.reviewDisplay);
   assert(JSON.stringify(clientDetail.chips) === JSON.stringify(['How do I download?', 'Preview vs original']), 'client Photo help chips, got ' + clientDetail.chips);
   await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="How do I download this photo?"]').click()`);
   await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelectorAll('#assetFaqAnswer .qna-actions button').length === 1`, 'client download answer', 45000);
