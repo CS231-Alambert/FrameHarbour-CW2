@@ -388,7 +388,8 @@ async function run() {
     footerHidden: document.querySelector('#footerContactWrap').hidden,
     footerHref: document.querySelector('#footerContact').getAttribute('href'),
     previewHref: document.querySelector('#previewClientLink').getAttribute('href'),
-    copyLabel: document.querySelector('#copyLinkBtn').textContent.trim()
+    copyLabel: document.querySelector('#copyLinkBtn').textContent.trim(),
+    bootToasts: [...document.querySelectorAll('.fh-toast')].map(e => e.textContent)
   })`);
   assert(adminInit.title === primary.name, 'admin title is primary event');
   assert(adminInit.meta.includes('20 Nov 2026') && adminInit.meta.includes('Belfast'), 'admin event meta');
@@ -402,6 +403,7 @@ async function run() {
   assert(adminInit.contactHref === expectedMailto && adminInit.footerHref === expectedMailto, 'mailto links use the configured contact email');
   assert(adminInit.previewHref === '?event=' + primary.id + '&view=client', 'preview client link targets current event');
   assert(adminInit.copyLabel === 'Copy client link', 'copy button label is Copy client link');
+  assert(adminInit.bootToasts.length === 0, 'no developer/bootstrap warning toast on live load, got ' + JSON.stringify(adminInit.bootToasts));
   pass('admin initial state', '51 photos; tabs 48/2/1; 2 events; contact mailto; 12 cards');
 
   // 2. Status tabs + search.

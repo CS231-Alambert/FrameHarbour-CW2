@@ -64,12 +64,16 @@ and the native Blob/Cosmos connector workflow design.
 - [x] GitHub Actions connected and successful (artifact `frameharbour-web`)
 - [x] **Auto-deploy to Azure `$web` on main push** (scoped container SAS secret) + post-deploy static smoke + read-only cloud health (2026-12-25; run `51802029840`)
 - [x] Read-only health check `npm run test:health` (RAI pagination, RIPS guards/ETag)
-- [x] 51 captions enriched through ETag-safe UIPS updates (mangled `01` caption fixed; `rings` search still 3; AI insights chips meaningful)
+- [x] **59 licensed demo photos across 2 events**: 51 wedding (`evt-cw2-demo`) + 8 conference (`evt-cw2-conference`); all licensed, inspected and captioned (`Demo · ...`); 59 originals/59 previews/118 Blobs/59 Cosmos docs; ring search still 3
+- [x] **Multi-event switcher**: event selector in hero; RAI `eventID`, RIPS/UIPS/DIPS `X-Event-ID`, IUPS `eventID/eventName/eventDate` all follow the selected event; `?event=...` URL; 51 vs 8 photos, per-event tabs
+- [x] **Status distribution**: first event 48 published / 2 draft (`04-holding-hands.jpg`, `20-confetti-dance.jpg`) / 1 archived (`42-hall-gathering.jpg`); second event 7 published / 1 draft (`conf-08-conference-dinner.jpg`); total 55/3/1; tabs and client filtering exercised
+- [x] **Real Access contact**: `contactEmail=2455943464@qq.com` (config only, not committed); `Email the photographer` and footer contact now live mailto with access-request subject
+- [x] **Automated browser E2E in CI**: zero-dependency Chrome-CDP `scripts/e2e-live.mjs` (12 checks) runs in the deploy job after health: admin/status/search, multi-event switch, contextual Photo help + action, client view, copy client link, temporary UI upload → auto-inspect → edit → delete, cleanup, 0 JS exceptions; latest green run `51936874857`
 - [x] RAI optional continuation pagination (`limit`, `continuation`, `X-Continuation-Token`, `X-Page-Count`); UI remains full-list for 51
-- [x] Orphan audit: 0 data orphans (51↔102), 0 unreferenced Blobs, 0 workflow drift; removed unused Bootstrap JS/example configs from `$web`, dead CSS/JS, stale evidence/temp files — `ORPHAN-AUDIT.md`
+- [x] Orphan audit: data graph closed (now 59 docs ↔ 118 blobs), 0 unreferenced Blobs, 0 workflow drift; removed unused Bootstrap JS/example configs from `$web`, dead CSS/JS, stale evidence/temp files — `ORPHAN-AUDIT.md`
 - [x] Azure Monitor action group + five failure-spike alerts (`RunsFailed > 4 / 15m`); see `MONITORING.md`
 - [x] Wave 1 workflow hardening (2026-12-25): IUPS validation + compensation; UIPS allowlist + ETag/412; DIPS skip-missing retries; RAI/RIPS 400/502 JSON+CORS; cloud contract test + browser conflict reload verified
-- [ ] Real-data video recording — follow `VIDEO-RUNBOOK.md` (current 51 docs, four advanced features, auto-deploy, monitoring, cut list)
+- [ ] Real-data video recording — follow `VIDEO-RUNBOOK.md` (now 59 docs across 2 events, statuses 55/3/1, four advanced features, client view, auto-deploy + browser E2E, monitoring, cut list)
 
 ## Open in VS Code
 
@@ -90,14 +94,14 @@ Key tasks (`Terminal → Run Task…`):
 - **FH: Open live site in browser**
 
 Pushing to `main` triggers the automatic build → deploy → static smoke →
-read-only cloud health pipeline; see `AUTO-DEPLOY.md`.
+read-only cloud health (both events) → browser E2E pipeline; see `AUTO-DEPLOY.md`.
 
 The `test:cloud` script now verifies the existing gallery is unchanged by ID:
 it creates one temporary asset, runs RIPS/UIPS/thumbnail checks, DIPS-deletes
 only that asset and confirms the original IDs remain. It is safe for the demo
 gallery (but adds/removes a temporary asset briefly). Since Wave 1 it also
 asserts 400 guards, UIPS allowlist/validation, ETag/412, 201 Location/ETag and
-404 contracts; the live suite ends at 51 docs and 102 media Blob objects.
+404 contracts; the live suite restores the gallery to its baseline (currently 59 docs / 118 media Blob objects, 2 events).
 
 ## Run locally (mock only — do not overwrite live config)
 
@@ -125,11 +129,11 @@ Copy `js/config.example.js` to `js/config.js` for Azure, or
 
 - replace the five `endpoints.*` values with the actual Logic App trigger URLs;
 - set `mediaBase` to `https://<storage-account>.blob.core.windows.net`;
-- set `event.id` to the real event partition key;
+- set `event.id` to the real event partition key and `events[]` to all switchable events (first = default; `event` is kept as fallback);
 - set `event.name/date/venue` to the real event (or empty, then use the RAI values);
 - set `inspectUrl` and `translateUrl` to the deployed Function App;
 - set `user.id/user.name` to the uploader;
-- set `contactEmail` for the access request;
+- set `contactEmail` for the access request (live config uses `2455943464@qq.com`; it is gitignored, not in the repo);
 - leave `mediaSas` empty unless the media container is private; never commit a SAS.
 
 Each Logic App Consumption workflow has its own trigger URL, so the config keeps

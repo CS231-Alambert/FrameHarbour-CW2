@@ -77,16 +77,18 @@ State the native implementation:
 
 ## 1:30–2:55 — Live CRUD demonstration (show the URI table)
 
-Use the live gallery (currently 51 licensed Unsplash demo photos; 4×1400 px +
-47×2400 px; captions `Demo · ...`; replace with your own if available and say so).
+Use the live gallery (currently **59 licensed Unsplash demo photos across 2 events**:
+51 wedding + 8 conference; captions `Demo · ...`; authors of the conference batch
+not resolved locally; replace with your own if available and say so).
 Keep the five URIs visible.
 
 1. **IUPS**: open `Upload photos` modal; upload a JPEG; show `POST /assets`, `201`, modal closes and the new asset detail lightbox opens.
-2. **RAI**: close lightbox; refresh/show `GET /assets?eventID=...`, returned array; show `12 of 51`, Load more → `24 → 36 → 48 → 51`; Published filter returns all; search `rings` → 3 matches (optional).
+2. **RAI + status/multi-event**: close lightbox; show `GET /assets?eventID=evt-cw2-demo`, returned array; `12 of 51`, Load more → `24 → 36 → 48 → 51`; tabs `All 51 / Published 48 / Draft 2 / Archived 1`; click Draft → 2 cards (`04-holding-hands.jpg`, `20-confetti-dance.jpg`), Archived → 1 (`42-hall-gathering.jpg`), back to All; switch the hero **Event** select to **FrameHarbour Demo Conference** → `8 photos`, tabs `8 / 7 / 1 / 0`, URL `?event=evt-cw2-conference`; switch back; search `rings` → 3 matches.
 3. **RIPS**: open a card (image or title) → full-size detail lightbox with large preview/fields; show `GET /assets/{id}` with `X-Event-ID`; note `#asset=...` deep link.
 4. **UIPS**: edit caption/status in the lightbox; Save; show `PUT /assets/{id}` with `X-Event-ID`, `If-Match`, `200`; close and show updated card. *(If time, one sentence: a stale `If-Match` gets `412` and the UI reloads the latest version.)*
 5. **DIPS**: delete from the lightbox; show `DELETE /assets/{id}` with `X-Event-ID`, `204`; modal closes, card disappears. Mention both blob deletes skip missing files so a retry converges.
-6. Show the same asset in Cosmos DB (document with `filePath`/`fileLocator`, `thumbPath`/`thumbFilePath`) and both Blob objects (original and preview); after delete show all three gone.
+6. Show Cosmos DB (document with `eventID`/`filePath`/`fileLocator`/`thumbPath`/`thumbFilePath`; two partitions `evt-cw2-demo` and `evt-cw2-conference`) and both Blob objects (original and preview); after delete of the test asset show all three gone. Mention 59 docs / 118 blobs / statuses 55 published, 3 draft, 1 archived; event switching routes RAI eventID and RIPS/UIPS/DIPS `X-Event-ID` to the selected partition.
+7. **Access contact / client view (optional, 10–15s):** Access shows `Email the photographer` + footer Contact (`mailto:2455943464@qq.com`); `Copy client link` copies `?event=evt-cw2-demo&view=client`; preview shows read-only metadata/Photo help with no upload/edit/delete controls. Say it is a UI presentation mode, not server-side authorisation.
 
 ## 2:55–3:50 — Advanced features
 
@@ -130,12 +132,15 @@ the default no-match answer.
 
 ## 3:50–4:15 — CI/CD, auto-deploy and health
 
-Show the GitHub repository + the latest green GitHub Actions run (build + deploy + static smoke + read-only cloud health, e.g. `51803298605`; check the actual latest) + published `frameharbour-web` artifact. Optionally show Azure Monitor action group/alerts. Explain:
+Show the GitHub repository + the latest green GitHub Actions run (build + deploy + static smoke + per-event read-only health + **12-check browser E2E**, e.g. `51936874857`; check the actual latest) + published `frameharbour-web` artifact. Show the E2E step green and `E2E PASS — 12 checks`. Optionally show Azure Monitor action group/alerts. Explain:
 
 > "The GitHub Actions workflow validates the static front end, materialises the
 > runtime config from the FRAMEHARBOUR_CONFIG secret, runs the tests, archives
 > the site, then on main auto-deploys the artifact to Azure `$web`, smoke-checks
-> the live HTML and runs a read-only cloud health check. OIDC app registration
+> the live HTML, runs read-only health for both event partitions, then runs a
+> real headless-Chrome browser E2E: admin/status/search, multi-event switching,
+> contextual Photo help, client view, copy client link, and a temporary upload →
+> auto-inspect → edit → delete round trip with cleanup. OIDC app registration
 > was blocked by the student tenant, so deployment uses a scoped, expiring
 > `$web` SAS secret — not an account key. `js/config.js` is never committed."
 
@@ -148,13 +153,16 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
 - Private media uses a static read-only SAS valid to 21 Jan 2027; no identity service is in the CW1 Labs 1–6 scope, so access is a time-limited capability, not authentication.
 - DIPS Blob-first order is preserved; both blob deletes skip missing objects, so a retry after partial failure can still remove the document.
 - Wave 1 hardening: IUPS validates required/safe fields before writing and compensates on later failure; UIPS uses a field allowlist and ETag/If-Match (stale → 412); RAI/RIPS return 400/404/502 with a JSON error contract; still not one transaction across Blob + Cosmos.
+- **Multi-event + statuses**: event is no longer a single static partition; two real events share the same five native workflows and client; `/eventID` partitioning is exercised; seeded statuses 55/3/1 make the filters demonstrable. Still config-driven, not an events table/ownership model.
+- **Client view is presentation only**; API trigger URLs remain capability credentials. **E2E is live against production**, uses an `E2E-` temp namespace and cleans up in `finally`; no staging environment yet.
 - Preview: CW1 described photographer-exported previews; this implementation
   generates a max-720 px JPEG preview in the browser and uploads it as `Thumb`
   to `media/thumbs/`. No server-side transcoding is performed. The gallery uses
   the real preview URL, not the original.
 - If retaining the current gallery: state that the 51 photos are **licensed
   Unsplash demo photographs**, not client work (captions say `Demo · ...`);
-  current set has 51 originals + 51 previews: 46.0 MB originals, 3.0 MB previews.
+  current set has 59 originals + 59 previews: 48.6 MB originals, 3.6 MB previews;
+  statuses 55 published / 3 draft / 1 archived across 2 event partitions.
 
 ## 4:40–4:55 — Close (face visible)
 
@@ -178,14 +186,14 @@ Do not say the workflow is unrun: it has a successful run using the real secret.
 
 - [ ] Face visible at start and end.
 - [ ] 4:30–4:55 total; hard stop before **5:00** (no ±10% assumption).
-- [ ] Real licensed photos (currently 51 Unsplash demo photos, `Demo ·` captions — disclose if retained); no mock/fixture/test image in the gallery.
-- [ ] Five Logic Apps URIs readable; API connections and native workflow run history shown; current counts 51 docs / 51 originals / 51 previews.
+- [ ] Real licensed photos (currently 59 Unsplash demo photos across 2 events, `Demo ·` captions — disclose if retained); no mock/fixture/test image in the gallery.
+- [ ] Five Logic Apps URIs readable; API connections and native workflow run history shown; current counts 59 docs / 59 originals / 59 previews in 2 partitions; statuses 55/3/1.
 - [ ] Blob object + Cosmos document for the same asset.
 - [ ] Four advanced features shown (auto/manual inspector, translator, Azure AI Language insights, Custom QnA), clearly labelled.
-- [ ] CI/CD shown only with a real current green run; auto-deploy + static smoke + read-only cloud health visible (optional Azure Monitor alerts).
+- [ ] CI/CD shown only with a real current green run; auto-deploy + static smoke + per-event health + **browser E2E** visible (optional Azure Monitor alerts).
 - [ ] No keys, SAS, trigger signatures, or passwords on screen.
 - [ ] No CW1 slide replay; focused reflection and AI acknowledgment included.
 - [ ] Detail lightbox open/close (X/Escape/backdrop) and upload modal shown cleanly.
 - [ ] One Wave 1 hardening point explained: IUPS validation/compensation, UIPS allowlist/ETag 412 (connector If-Match verified), or DIPS skip-missing retry.
-- [ ] Optional: RAI pagination one-liner (limit/continuation 5 pages = 51 unique; UI fetches all 51 for search) or Azure Monitor alert mention — only if time stays under 5:00.
+- [ ] Optional: RAI pagination one-liner (limit/continuation: 5 pages = 51 unique + 1 page = 8; UI fetches all per event for search) or Azure Monitor alert mention — only if time stays under 5:00.
 - [ ] Follow `VIDEO-RUNBOOK.md` for exact pre-record checks and the cut list.

@@ -11,9 +11,9 @@ remain the requirement sources.
 | # | Gap | Severity | Current state | Action |
 |---|---|---|---|---|
 | A1 | **No recorded video** | Critical — video is the only submission | Script/plan ready; no recording | Record 4:30–4:55, camera on, show CRUD + resources + URIs + advanced + CI + limitations/reflection/AI |
-| A2 | **GitHub Actions run** | ✅ Resolved | CI + **auto-deploy** green with real `FRAMEHARBOUR_CONFIG`; e.g. runs `51802029840`, `51802854776`, `51803298605`, `51811835760` (build + deploy + static smoke + cloud health); artifact `frameharbour-web`. Repo: https://github.com/CS231-Alambert/FrameHarbour-CW2 | Show latest green run + artifact in video |
-| A3 | **Real photos + real event data** | Critical for "real deployment" and video | ✅ **51 licensed Unsplash demo JPEGs** staged in `../demo-assets/photos/` with `SOURCES.md` + `DATA-MANIFEST.csv`, all uploaded (46,005,453 B originals; 3,002,431 B previews; 51 docs; all inspected; 12/page 12→24→36→48→51; bulk upload/drag-drop/auto-inspect); captions enriched, natural descriptions prefixed `Demo · ...` (51/51 updated via UIPS with If-Match; mojibake fixed). Event still `FrameHarbour Demo Event`/`evt-cw2-demo`, demo venue `Belfast`. Not student's own photos | Prefer replacing with own JPEGs + real event values; if retaining, disclose licensed Unsplash demo photos in video |
-| A4 | **Record from current live deployment** | High | Site 200; 5 native workflows; 2 connected API connections; Function App has inspect/translate/insights/qna; QnA 20 pairs; 51 docs/102 blobs; 5 Monitor alerts; auto-deploy/health green (checked 2026-12-25) | Use current resource names/URLs only; never show old `frameharbour-rg` resources |
+| A2 | **GitHub Actions run** | ✅ Resolved | CI + **auto-deploy + per-event health + 12-check browser E2E** green; latest `51936874857` (`9cdbc0a`); earlier `51936533504` failed only E2E clipboard expectation, `51936475993` YAML step-name quote; artifact `frameharbour-web`. Repo: https://github.com/CS231-Alambert/FrameHarbour-CW2 | Show latest green run + E2E step + artifact in video |
+| A3 | **Real photos + real event data** | Critical for "real deployment" and video | ✅ **59 licensed Unsplash demo JPEGs across 2 events**: 51 wedding (`evt-cw2-demo`, 48 published/2 draft/1 archived) + 8 conference (`evt-cw2-conference`, 7 published/1 draft); 59 originals 48,597,286 B + 59 previews 3,559,722 B live; 118 blobs/59 docs; all inspected; 12/page; bulk upload/auto-inspect; captions `Demo · ...`; conference authors unresolved honestly; demos not student's own | Prefer replacing with own JPEGs + real events; if retaining, disclose both licensed demo events in video |
+| A4 | **Record from current live deployment** | High | Site 200; 5 native workflows; 2 connections; Functions inspect/translate/insights/qna; QnA 20; **59 docs/118 blobs in 2 events**; statuses 55/3/1; real contact mailto; 5 alerts; auto-deploy + health + E2E green (`51936874857`, checked 2026-12-26) | Use current resource names/URLs/counts only; never show old `frameharbour-rg` resources or pre-multi-event counts |
 | A5 | **AI acknowledgment** | High (declaration + academic integrity) | Generic wording in `HIGHEST-MARKS-ASSESSMENT.md §7`; closing section added to `VIDEO-SCRIPT.md` | Edit to true use, say it in video, repeat in Blackboard declaration/comment |
 | A6 | **CW1 feedback: focused reflection** | Medium (video quality; CW1 feedback) | Video script now has a focused reflection on resource boundaries, orphan window, SAS vs identity | Rehearse naturally; don't overrun |
 
@@ -45,16 +45,17 @@ remain the requirement sources.
 
 See `PRODUCTION-READINESS.md` for the full launch assessment. Main items:
 no identity/roles (C5), static read SAS (C3), input trust mostly client-side,
-no events/retention/erasure model, no monitoring alerts/SLOs, CI builds but
-manual deploy (auto-deploy is bonus), create not atomic across stores, manual
-inspect, no browser E2E in CI, no configured contact email. These are stated
-limitations / post-submission roadmap; do not fake them in the demo.
+no events table/ownership/retention/erasure (multi-event switching is live via
+config), no SLO suites/budget alerts, staging/rollback; create not atomic across
+stores; **browser E2E in CI and real contact mailto are now done (2026-12-26)**;
+client view is UI-only, not server authorisation. These are stated limitations /
+post-submission roadmap; do not fake them in the demo.
 
 ## D. Complete / verified
 
 - Front end adapted from Lab 9 Bootstrap/jQuery; gallery, upload, tabs/search/sort/select/grid/list/detail/edit/delete/cover/load-more.
 - Real thumbnail previews: browser-generated 720 px JPEGs in `/media/thumbs/`; DIPS removes original + preview + document.
-- 51 licensed demo photos live; measured 102 Blob objects (51 originals + 51 previews), 49,007,884 B total (46,005,453 B originals + 3,002,431 B previews); 51 Cosmos docs all inspected; 12/page 12→24→36→48→51 verified; bulk upload, drag-drop and auto-inspect verified.
+- **59 licensed demo photos live across 2 events**; measured **118 Blob objects** (59 originals + 59 previews), 48,597,286 B originals + 3,559,722 B live previews; **59 Cosmos docs** (2 partitions) all inspected; statuses 55/3/1; 12/page; multi-event switch, status tabs, search, bulk upload/auto-inspect and client view verified; browser E2E in CI (12 checks, temp cleanup) green.
 - Missing-asset RIPS/UIPS/DIPS now return 404 (not 502); UIPS replace failure → 409; cloud smoke includes 404 contract and preserves existing gallery IDs.
 - All visible controls (tabs, search, sort, select, downloads, nav, details, upload validation, contact visibility) audited; see `INTERACTION-SPEC.md`.
 - Five native Logic Apps with real Blob/Cosmos connectors; API connections Connected.

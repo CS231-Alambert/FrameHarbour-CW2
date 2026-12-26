@@ -170,6 +170,19 @@ contains `inspect`, `translate`, `insights`, `qna`).
 
 Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help inside the lightbox; answer filled from `51-aisle-lights.jpg` + `Download original` action).
 
+## Client view / multi-event note (2026-12-26)
+
+- QnA is platform-level (same 20 pairs for both events), but Photo help context
+  uses the currently selected asset from either `evt-cw2-demo` or
+  `evt-cw2-conference`; switching event clears the detail/FAQ state.
+- In client view (`?event=<id>&view=client`) only `Download this photo` and
+  `Preview vs original` chips are shown; the answer may only offer `Download
+  original` / `Open Access & privacy` (or no action for edit/translate/inspect/
+  delete/analyze questions). Mutating questions show the italic note
+  `Read-only client view: this action is available to the photographer.`
+- Copy client link is event-aware: `…/?event=evt-cw2-demo&view=client`.
+- E2E asserts both contextual Photo help (admin) and client read-only QnA.
+
 ## Limits
 
 - FAQ answers come only from `faq/frameharbour-faq.json` (20 pairs: 14 platform +

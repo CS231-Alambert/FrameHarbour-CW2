@@ -100,3 +100,11 @@ Say:
 - Do not show SAS/signature/connection keys.
 - Do not say the Blob `FileLocator` field is used directly: Blob V2 returns an
   encoded value, so the workflow builds the URL from the account endpoint + Path.
+
+## Multi-event and client view (2026-12-26)
+
+- `eventList()` / `currentEvent()` / `initEvent()` read `CFG.events[]` and `?event=`; `clientViewHref()` / `clientGalleryUrl()` build `?event=<id>&view=client`. `switchEvent()` closes detail, sets `state.eventId`, updates URL, resets state, renders and loads RAI. `loadSeq` guards stale RAI responses.
+- `apiRequest` uses `currentEvent().id` for RAI eventID and RIPS/UIPS/DIPS `X-Event-ID`; `uploadFiles` uses current event name/date/ID; `renderEventHeader` uses current event config for title/meta/cover/upload label/preview href; client view filters RAI to published.
+- Client view: `applyViewMode()` toggles `body.client-view`, CSS hides `.admin-only` and shows `.client-only`; detail edit form is admin-only, read-only client fields are populated in `renderDetail`; `qnaActionFor` limits client actions to Download original / Access; mutating questions show the italic read-only note; event switch and copy/preview hidden.
+- `scripts/e2e-live.mjs`: zero-dependency CDP harness (headless Chrome/Edge, free port, temp profile); helpers `Cdp`, `navigate`, `connectBrowser`, `cleanupE2E`; 12 checks incl. temporary UI upload→inspect→edit→delete; cleanup in `finally`; runs in deploy job after health. `scripts/cloud-health.mjs` loops both events for RAI/pagination/RIPS checks.
+- Data: 59 docs/118 blobs, statuses 55/3/1; manifest status column; second event sources/previews; see `EVIDENCE.md`, `ORPHAN-AUDIT.md §10`.

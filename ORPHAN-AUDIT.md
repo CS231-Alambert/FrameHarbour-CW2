@@ -184,3 +184,27 @@ remote/CI artifact keeps orphans even though the local repo is clean.
 - All five live workflows action/trigger definitions equal local generator.
 - `$web` object count = 6; `media` object count = 102; Cosmos docs = 51.
 - Final live/CI run recorded in `EVIDENCE.md` and `AUTO-DEPLOY.md` (`51814607711`, remote `2e8c141`; post-cleanup browser smoke: 0 broken resources, 0 exceptions, Photo help works without Bootstrap JS).
+
+
+## 10. Post-multi-event re-audit (2026-12-26)
+
+The audit above was the **pre-multi-event** snapshot (51 wedding docs, 102 blobs,
+all published). After adding the second event, statuses and E2E, the data graph
+was audited again with the same method:
+
+| Check | Current result |
+|---|---|
+| Cosmos documents | **59**; partitions `evt-cw2-demo` 51 + `evt-cw2-conference` 8; 59 unique ids |
+| Status distribution | **55 published / 3 draft / 1 archived** (first event 48/2/1; second 7/1/0) |
+| Blob objects | **118**: 59 originals + 59 thumbs (both partitions); no other prefixes |
+| Unreferenced / missing blobs | **0 / 0** |
+| Field/path/size/inspect audit | **0 problems**; all 59 inspected; original sizeBytes sum = blob sum = **48,597,286 B**; live thumbs **3,559,722 B** |
+| Manifest | **59 rows**; file set = docs; caption/width/height/bytes/status/eventID all match (0 mismatches); `status` column added |
+| Local dataset | 59 root JPGs + 59 previews; no missing/extra |
+| QnA/Function/workflow | QnA 20 pairs = local; 4 handlers = dirs; 5 workflows = generator; health covers both events; 0 drift |
+| E2E temporary assets | `E2E-\d+.jpg` only; cleanup verified after each local/CI run; final RAI first event back to 51; no E2E asset left |
+| Static `$web` | 6 objects = artifact (no change; example configs/bootstrap absent) |
+
+`ORPHAN-AUDIT.md` earlier numbers describe the first-event snapshot, not the
+current total; use this section for current counts. New second-event rows have
+manifest/local/live matches and two Blob objects each (original + preview).

@@ -17,7 +17,7 @@ video evidence.
 | QnA source | `faq/frameharbour-faq.json`, `QNA-SETUP.md` | 20 curated FAQ pairs (14 platform + 6 contextual Photo help); project `frameharbour` / deployment `production`; docs for Search/Language setup |
 | Orphan audit | `ORPHAN-AUDIT.md` | data/resource/static/definition/code/temp orphans; findings and cleanup evidence (2026-12-25/26) |
 | Recording runbook | `VIDEO-RUNBOOK.md` | pre-record checks, tab setup, exact click sequence, cut list, secret redaction, post-record checklist |
-| CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py`, `scripts/cloud-health.mjs`, `AUTO-DEPLOY.md`, `MONITORING.md`, `scripts/cloud-health.mjs` | GitHub Actions builds/tests/artifact; main push auto-deploys to `$web` via scoped SAS secret, static smoke + read-only cloud health; Azure Monitor action group + five failure alerts documented in `MONITORING.md` |
+| CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py`, `scripts/cloud-health.mjs`, `scripts/e2e-live.mjs`, `AUTO-DEPLOY.md`, `MONITORING.md` | GitHub Actions builds/tests/artifact; main push auto-deploys to `$web` via scoped SAS secret, static smoke + per-event read-only cloud health + **12-check Chrome-CDP browser E2E** (temp asset cleanup); Azure Monitor action group + five failure alerts documented in `MONITORING.md` |
 
 ## B. Reproduction / deployment files — needed to rebuild the live system
 
@@ -39,6 +39,7 @@ tracked PowerShell for them.
 | `tests/functions.test.mjs`, `tests/translator.test.mjs` | Unit guards |
 | `tests/smoke.mjs` | Mock CRUD smoke |
 | `tests/cloud-logic.test.mjs` | **Non-destructive** live cloud CRUD smoke: creates/deletes only its own temp asset, checks existing gallery IDs unchanged |
+| `scripts/e2e-live.mjs` | Zero-dependency live browser E2E (Chrome/Edge CDP): admin/status/multi-event/QnA/client/copy link/temp CRUD/hygiene; runs in CI deploy job; `npm run test:e2e` |
 | `tests/fixtures/test.jpg` | Test fixture only — never final gallery data |
 | `tests/insights.test.mjs`, `tests/qna.test.mjs` | Language insights / Custom QnA guards + mocked parsing/CORS |
 | `scripts/test-with-mock.mjs`, `npm run test:local` | Auto-start mock + run local suite |
@@ -62,11 +63,11 @@ sees the video; do not submit these files.
 
 | Location | Content |
 |---|---|
-| `..\demo-assets\photos\` (sibling of project, not in GitHub) | 51 licensed Unsplash wedding/event JPEGs, `previews/`, `SOURCES.md`, `DATA-MANIFEST.csv`, `gallery-preview.png` |
-| Azure Blob `frameharbour20261120/media/` | 51 originals (`originals/evt-cw2-demo/...`) + 51 previews (`thumbs/evt-cw2-demo/...`) |
-| Azure Cosmos `frameharbour/assets` | 51 asset documents, `/eventID` = `evt-cw2-demo` |
+| `..\demo-assets\photos\` (sibling of project, not in GitHub) | **59 licensed Unsplash demo JPEGs** (51 wedding + 8 conference/venue), `previews/` (59), `SOURCES.md`, `DATA-MANIFEST.csv` (59 rows incl. status/eventID), screenshots outside (`gallery-preview.png`, `conference-preview.png`, `client-view-preview.png`, etc.) |
+| Azure Blob `frameharbour20261120/media/` | **118 objects**: 59 originals + 59 previews, under `originals/evt-cw2-demo/` (51), `thumbs/evt-cw2-demo/` (51), `originals/evt-cw2-conference/` (8), `thumbs/evt-cw2-conference/` (8) |
+| Azure Cosmos `frameharbour/assets` | **59 asset documents** in 2 partitions: `evt-cw2-demo` (51) + `evt-cw2-conference` (8); statuses 55 published / 3 draft / 1 archived |
 
-The 51 photos are **demo media**, not files that must be committed to the repo.
+The 59 photos are **demo media**, not files that must be committed to the repo. The first event has 48 published / 2 draft / 1 archived; the second has 7 published / 1 draft.
 They are already uploaded/inspected in Azure. If you use your own photos, upload
 them through the live UI and keep a source/manifest record; do not commit client
 photos.

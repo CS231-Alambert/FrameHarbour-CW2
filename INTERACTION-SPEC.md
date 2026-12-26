@@ -26,13 +26,14 @@ Tested on the live site 2026-12-22 with Edge/CDP after the fixes below.
 | `Upload photos` | Opens the upload modal | ✅ |
 | `Request access` | Anchor scroll to Access & privacy section (does not pretend to submit an online request) | ✅ anchor |
 | Cover | First RAI asset's real preview; placeholder if gallery empty | ✅ |
-| Event title/meta/count | From live RAI + event config; `51 photos · 43.9 MB originals`; updates after upload/delete | ✅ |
+| Event title/meta/count | From selected event config + live RAI; wedding `51 photos · 43.9 MB originals`, conference `8 photos · 2.5 MB originals`; updates after upload/delete | ✅ |
+| `Event` select (admin only) | Switches `state.eventId`, `?event=`, RAI/IUPS/RIPS/UIPS/DIPS event fields; resets gallery, cover, counts, tabs, title/meta; hidden in client view | ✅ E2E: conference 8/tabs 7-1-0, back to 51; old links default to first event |
 
 ## C. Gallery toolbar
 
 | Control | Expected interaction | Verified |
 |---|---|---|
-| Tabs `All / Published / Draft / Archived` | Filters by document `status`, resets pagination, updates count/empty state, updates `aria-selected` | ✅ Published 12 of 51 first page; Draft/Archived 0 with empty state |
+| Tabs `All / Published / Draft / Archived` | Filters by document `status`, resets pagination, updates count/empty state, updates `aria-selected`; client view hides Draft/Archived and loads published only | ✅ Wedding **All 51 / Published 48 / Draft 2 / Archived 1**; conference **8 / 7 / 1 / 0**; E2E asserts draft names (04, 20) and archived (42); client 48/7 |
 | Sort `Newest / Oldest / File name` | Reorders current filtered set client-side; resets first page | ✅ oldest starts 01…; name starts 01…; newest starts 12… |
 | `Select` | Enters selection mode: checkboxes become visible, button becomes `Done`, `aria-pressed=true`; leaving mode clears selection and hides checkboxes | ✅ |
 | `Grid / List` | Toggles gallery layout class and `aria-pressed`; same data | ✅ `.gallery-grid.list-view` |
@@ -79,13 +80,13 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 | Control | Expected interaction | Verified |
 |---|---|---|
 | Access section | Dedicated Access & privacy section: link type, actual SAS expiry (from `se`), client abilities, privacy/demo note, honest no-login photographer-controls limitation | ✅ expiry shows `Expires 21 Jan 2027`; link state shows actual date |
-| `Email the photographer` | **Hidden unless `contactEmail` is configured** (no fake config toast); when configured, real `mailto:` with access-request subject | ✅ hidden with current empty config; code path present |
+| `Email the photographer` | Real `mailto:` with access-request subject when `contactEmail` is configured (no fake endpoint) | ✅ **live `2455943464@qq.com`**; visible admin + client; E2E asserts href; out-of-band email, no approval workflow |
 | Footer `Privacy & access` | Anchor to Access panel | ✅ `#accessCard` |
-| Footer `Contact` | Same `mailto:` as above; hidden when no email configured | ✅ hidden with current config |
+| Footer `Contact` | Same `mailto:` as above | ✅ visible with same mailto; E2E asserts `footerContactWrap` visible/href |
 
-> To show the email action, set a real contact address in the gitignored
-> `js/config.js` (`contactEmail`) and redeploy via `infra/03-static-site.ps1`.
-> Do not put a fake/placeholder address in a public demo.
+> `contactEmail` is configured in gitignored `js/config.js` as `2455943464@qq.com`
+> (not committed). It is a real out-of-band mailto, not a tracked access-request
+> workflow; say so in the video.
 
 ## F2. Gallery help (Custom QnA)
 
@@ -126,27 +127,18 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 
 ## F5. UI polish (2026-12-25)
 
-- Tabs show real counts: All 51 / Published 51 / Draft 0 / Archived 0; counts
-  are derived from RAI assets and update after upload/save/delete; filtering
-  Draft shows `No matching photos` and `Showing 0 of 0 matching assets`.
-- Hero shows `51 photos · 43.9 MB originals · 51/51 inspected`; inspected count
-  is derived from width>0 && height>0 and updates when a new asset is
-  auto-inspected (52/52 etc).
+- Tabs show real counts from RAI: current wedding **All 51 / Published 48 / Draft 2 / Archived 1**; conference **8 / 7 / 1 / 0**; Draft shows the two draft cards, Archived the one archived card; client view loads published only (48 / 7).
+- Hero shows the selected event: wedding `51 photos · 43.9 MB originals · 51/51 inspected`; conference `8 photos · 2.5 MB originals · 8/8 inspected`; inspected count derived from width>0 && height>0 and updates after upload/delete (E2E 51→52→51).
 - Gallery thumbnails use `loading="lazy"` + `decoding="async"`; cover stays
   eager.
-- Access has a real `Copy gallery link` button: copies origin+pathname (no
-  asset hash), shows `Gallery link copied` toast; falls back to textarea copy
-  when Clipboard API is unavailable, with an explicit error toast if both fail.
-- Edge/CDP verification: counts/labels correct; lazy attrs present; Draft filter
-  0 cards + empty message; All restores 12 of 51; clipboard permission granted
-  → toast `Gallery link copied`, clipboard `https://frameharbour20261120.z7.web.core.windows.net/`.
-  Screenshot updated: `../demo-assets/gallery-preview.png`.
+- Access has `Copy client link` (admin only): copies `origin + pathname + ?event=<current>&view=client` (no asset hash), toast `Client gallery link copied`; falls back to explicit error toast `Could not copy client link — copy the address bar URL` if clipboard unavailable (headless Linux CI); `Preview client view` opens same event `?event=…&view=client`.
+- Edge/CDP + **CI Chrome E2E**: counts/labels correct; lazy attrs; Draft 2, Archived 1; All 51; search rings 3; event switch; clipboard on Windows asserts exact URL, CI Linux verifies explicit fallback + preview href; E2E 12 checks PASS. Screenshots updated: `../demo-assets/gallery-preview.png`, `conference-preview.png`, `client-view-preview.png`.
 
 ## F6. Client view / photographer view (presentation mode, 2026-12-26)
 
-- URL: default = photographer/admin view; `?view=client` = read-only client presentation.
-  `Copy client link` (Access, admin only) copies `origin + pathname + ?view=client`;
-  `Preview client view` (admin only) opens `?view=client` in the same tab.
+- URL: default = photographer/admin view; `?event=<id>&view=client` = read-only client presentation for that event (old `?view=client` defaults to first event).
+  `Copy client link` (Access, admin only) copies `origin + pathname + ?event=<current>&view=client`;
+  `Preview client view` (admin only) opens `?event=<current>&view=client` in the same tab; event switch is hidden in client view.
 - Client view hides (CSS `.admin-only`): nav Upload, hero Upload photos, Draft/Archived
   tabs, Copy client link / Preview client view, the whole detail edit form (file
   name/caption/translate/insights/status/Save/Inspect/Delete), admin Photo-help

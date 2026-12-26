@@ -685,3 +685,110 @@ Probe workflow `frameharbour-probe-expr` deleted.
   PRODUCTION-READINESS L1 say so; identity/roles remain roadmap.
 - Screenshots: `../demo-assets/client-view-preview.png` (read-only lightbox) and
   updated `gallery-preview.png` (`Copy client link`, new toast).
+
+## Multi-event, status distribution, real contact email and CI browser E2E (2026-12-26)
+
+### Second event + statuses + contact
+
+- **Second event** `evt-cw2-conference` = **FrameHarbour Demo Conference**, 15 Oct
+  2026, Belfast; **8** licensed Unsplash conference/venue images downloaded
+  2026-12-26 (image URLs in `../demo-assets/photos/SOURCES.md`; authors unresolved
+  locally and recorded honestly; local 720px previews generated with Pillow;
+  actual captions matched to image content after contact-sheet review):
+  `conf-01-keynote-audience.jpg` (1600×1067), `conf-02-stage-presenter.jpg`
+  (1600×1143), `conf-03-main-hall.jpg` (1600×1068), `conf-04-workshop-table.jpg`
+  (1600×1200), `conf-05-gallery-panel.jpg` (1600×1067),
+  `conf-06-conference-screening.jpg` (1600×1067),
+  `conf-07-evening-confetti.jpg` (1600×1068),
+  `conf-08-conference-dinner.jpg` (1600×1067).
+- Uploaded through live IUPS into partition `evt-cw2-conference` (8 originals +
+  8 previews in `originals/evt-cw2-conference/` + `thumbs/evt-cw2-conference/`),
+  Inspector Function read real dimensions, UIPS persisted them with If-Match;
+  `conf-08-conference-dinner.jpg` set to `draft`.
+- **Status distribution** via ETag-safe UIPS on first event: `04-holding-hands.jpg`
+  and `20-confetti-dance.jpg` → draft; `42-hall-gathering.jpg` → archived; other
+  48 published. Second event: 7 published + 1 draft. Total 59 docs = **55
+  published / 3 draft / 1 archived**. Stored `_etag` changed on each update;
+  `rings` search still 3/3.
+- **Real contact**: `contactEmail` set to `2455943464@qq.com` in gitignored live
+  config; Edge/CDP verified `#contactPhotographer` visible, href
+  `mailto:2455943464@qq.com?subject=FrameHarbour%20access%20request`, footer
+  contact visible with same mailto, and contact visible in client view.
+- **Manifest/SOURCES**: `DATA-MANIFEST.csv` now 59 rows and has `status` column;
+  `SOURCES.md` updated counts/totals/second-event table; local originals 59
+  (48,597,286 B), local previews 59 (3,596,242 B); live previews 3,559,722 B.
+- **Data re-audit (post multi-event)**: SDK cross-partition query = 59 docs / 2
+  partitions (`evt-cw2-demo` 51, `evt-cw2-conference` 8), ids unique; Cosmetic
+  Blob list = 118 (59 originals + 59 thumbs; no other prefixes); 0 problems
+  (fields, inspected, contentType, status values, paths, sizeBytes, locator);
+  0 unreferenced blobs, 0 missing; originals sum = doc sizeBytes sum = 48,597,286;
+  manifest file set = docs; captions/width/height/bytes/status/eventID match
+  (0 mismatches); local 59 + previews 59 = docs, no extras.
+
+### UI / multi-event browser verification (Edge/CDP)
+
+- Admin default: options `evt-cw2-demo`, `evt-cw2-conference`; hero
+  `51 photos · 43.9 MB originals · 51/51 inspected`; tabs `All 51`, `Published 48`,
+  `Draft 2`, `Archived 1`; contact visible + mailto; preview href
+  `?event=evt-cw2-demo&view=client`.
+- Search rings `Showing 3 of 3`; Published `Showing 12 of 48`; Draft `Showing 2 of
+  2` (`04-holding-hands.jpg`, `20-confetti-dance.jpg`); Archived `Showing 1 of 1`
+  (`42-hall-gathering.jpg`).
+- Switch event → title `FrameHarbour Demo Conference`, meta `15 Oct 2026 · Belfast`,
+  `8 photos · 2.5 MB originals · 8/8 inspected`, tabs `8/7/1/0`, 8 cards, URL
+  `/?event=evt-cw2-conference`, toast `Switched to FrameHarbour Demo Conference`;
+  switch back restores 51.
+- Client view `?event=evt-cw2-conference&view=client`: 7 photos/7 inspected;
+  event switch hidden; contact visible; client note visible; no JS exceptions.
+- Contact mailto verified in admin + client; E2E verifies both.
+
+### Automated browser E2E in CI
+
+- Added `scripts/e2e-live.mjs` — zero npm dependencies; launches system
+  Chrome/Edge with `--headless=new --remote-debugging-port=<free port>` and drives
+  CDP directly; auto-detects browser path; temporary user-data dir; optional
+  failure screenshot; guaranteed cleanup via DIPS in `finally`; removes stale
+  `E2E-\d+.jpg` assets before starting.
+- `npm run test:e2e`; deploy job step **Automated browser E2E - Chrome CDP
+  admin, multi-event, QnA, client, temp CRUD** runs after per-event health;
+  failure screenshot artifact `e2e-failure` uploaded if failure.
+- **12 checks**: admin initial state (51, tabs 48/2/1, 2 events, contact mailto,
+  preview link), search rings 3/3, status tabs (draft names 04/20; archived 42),
+  multi-event switch (conference 8, tabs 7/1/0, URL/meta) + back, contextual Photo
+  help (download answer filled from 51-aisle-lights.jpg; Edit caption action
+  focuses `editCaption`), client view (48 published; upload/hero event switch/
+  Draft/Archived/Copy/Preview hidden; read-only fields + Photo help; edit
+  question actions `[]` + read-only note), copy client link, temp UI upload
+  (fixture `tests/fixtures/test.jpg`, 320×200) → auto-inspect persisted 320×200 →
+  UIPS caption edit persisted in Cosmos → DIPS delete → RIPS 404 → gallery back to
+  51, hygiene 0 JS exceptions / 0 failed resources / 0 console errors.
+- Local Edge run: **E2E PASS — 12 checks**. Clipboard branch asserted exact
+  `https://…/?event=evt-cw2-demo&view=client`.
+- CI history: run `51936475993` failed before jobs — YAML parser error from colon
+  in step name (fixed by renaming step and validating YAML); run `51936533504`:
+  build/deploy/health green, E2E 8 checks PASS then failed on headless Linux
+  clipboard toast expectation (fixed E2E: accept explicit fallback toast when no
+  system clipboard, and assert preview link); run `51936874857` on `9cdbc0a`:
+  **success**, E2E step success (green), E2E failure artifact skipped.
+- CI/CD: `.github/workflows/build.yml` deploy job now:
+  upload → smoke → cloud health (both events) → browser E2E → failure artifact.
+  `FRAMEHARBOUR_CONFIG` GitHub secret updated via encrypted API with the new
+  `events[]` + `contactEmail` so auto-deploy artifacts carry current config
+  (verified live site after deploy: 2 events, 48/2/1 tabs, contact mailto).
+
+### Screenshots
+
+- `../demo-assets/gallery-preview.png` — refreshed admin gallery (48/2/1 tabs,
+  event selector, Copy client link); `conference-preview.png` — conference event;
+  `client-view-preview.png` — read-only lightbox (pre-multi-event URL note: now
+  includes `?event=...`).
+
+### Live UX fix found while refreshing screenshots
+
+- Fresh gallery screenshot exposed a boot toast on the **live** site:
+  `mediaSas is set in config.js; keep it out of source control.` That warning is
+  useful only when a developer runs with live config locally; showing it to
+  gallery visitors was wrong. Moved behind `localhost`/`127.0.0.1` check.
+  Re-deployed; Edge load now has `toasts=[]`; `gallery-preview.png` refreshed.
+- E2E now asserts **no boot toast** on live initial load (would catch this
+  regression), alongside existing hygiene checks.

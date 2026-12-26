@@ -177,6 +177,28 @@ All five Logic Apps iterated and redeployed without changing URIs:
   roadmap. 0 JS exceptions; browser verified admin ↔ client; screenshots
   `../demo-assets/client-view-preview.png` and refreshed `gallery-preview.png`.
 
+## Multi-event, status distribution, contact email and CI browser E2E (2026-12-26)
+
+> Supersedes single-event/51-published counts in the dated sections above for the
+> **current** live state.
+
+- **Two events** in `js/config.js` → `events[]`:
+  - `evt-cw2-demo` — FrameHarbour Demo Event, 20 Nov 2026, Belfast, **51** photos.
+  - `evt-cw2-conference` — FrameHarbour Demo Conference, 15 Oct 2026, Belfast, **8** photos (8 licensed Unsplash conference/venue images, downloaded 2026-12-26, manifest + SOURCES + local previews).
+- Hero **event switcher** (`#eventSelect`, admin only): changing it updates `state.eventId`, `?event=<id>`, RAI list eventID, RIPS/UIPS/DIPS `X-Event-ID`, IUPS `eventID/eventName/eventDate`, hero title/meta/counts, cover, tabs, footer; `loadAssets` sequence guard prevents stale responses. `?event=evt-cw2-conference` deep links to the second event; old links default to first event.
+- **Status distribution** applied via ETag-safe UIPS:
+  - first event: **48 published / 2 draft** (`04-holding-hands.jpg`, `20-confetti-dance.jpg`) **/ 1 archived** (`42-hall-gathering.jpg`);
+  - second event: **7 published / 1 draft** (`conf-08-conference-dinner.jpg`);
+  - totals: **59 docs = 55 published / 3 draft / 1 archived**; admin tabs All 51 / Published 48 / Draft 2 / Archived 1 (and 8 / 7 / 1 / 0 for conference); client view filters to published (48 / 7).
+- **Real contact**: `contactEmail` = `2455943464@qq.com` in live `js/config.js` (gitignored; not in repo/GitHub source). `Email the photographer` + footer `Contact` now visible with `mailto:…?subject=FrameHarbour%20access%20request`; available in admin + client views.
+- **Data re-audit**: 59 Cosmos docs in 2 partitions (`evt-cw2-demo` 51, `evt-cw2-conference` 8); 118 media blobs (59 originals + 59 thumbs; 0 unreferenced, 0 missing); originals/doc sum **48,597,286 B**, live thumbs **3,559,722 B**; manifest 59 rows / local 59 JPGs + 59 previews exact; all inspected, captions non-empty, paths/sizes match; status counts 55/3/1.
+- **Cloud health** now loops both events: per-event RAI list, RAI continuation pagination (51 = 5 pages; 8 = 1 page), RIPS 200+ETag, 404, missing-header 400; RAI guard once.
+- **Automated browser E2E** `scripts/e2e-live.mjs` (zero npm deps; headless Chrome/Edge via CDP; `npm run test:e2e`): **12 checks** — admin initial 51/tabs 48/2/1/2 events/contact mailto, search rings 3, status tabs (draft 2, archived 1), multi-event switch + back, contextual Photo help + Edit-caption focus, client view read-only (48 published, hidden controls, read-only Photo help, no edit action), copy client link (clipboard or explicit fallback), UI temp upload → auto-inspect 320×200 → UIPS edited caption persists → DIPS delete → RIPS 404 → gallery restored 51, browser hygiene (0 JS exceptions/0 failed resources/0 console errors), guaranteed E2E temp cleanup.
+- **CI**: deploy job now runs build → auto-deploy → smoke → per-event health → **browser E2E** → failure-screenshot artifact. Latest green run **`51936874857`** on `9cdbc0a` (earlier failures were YAML quoting of the step name and headless Linux clipboard expectation; fixed). Local E2E also PASS 12 checks; Chrome path auto-detected on ubuntu-latest.
+- **Screenshots**: `../demo-assets/gallery-preview.png`, `conference-preview.png`, `client-view-preview.png` updated; `../demo-assets/photos/SOURCES.md` + `DATA-MANIFEST.csv` include second event; `../demo-assets/photos/DATA-MANIFEST.csv` now has `status` column.
+- **UX fix (from screenshot review)**: the `mediaSas is set in config.js` developer warning toast used to show on the live site. It is now limited to `localhost`/`127.0.0.1`; after redeploy toasts on live initial load are empty; E2E asserts no boot toast. Screenshots refreshed fresh.
+- **Docs**: `INTERACTION-SPEC.md` (event switch + client link event param), `ARCHITECTURE.md`, `HIGHEST-MARKS-ASSESSMENT.md`, `PRODUCTION-READINESS.md` (L9 resolved, L10 resolved, L4 multi-event but still no events entity), `AUTO-DEPLOY.md`, `CI-CD-SETUP.md`, `ORPHAN-AUDIT.md` (post-multi-event re-audit), `EVIDENCE.md`, `VIDEO-RUNBOOK.md`/`VIDEO-SCRIPT.md` updated.
+
 ## Live deployment (checked 2026-12-22)
 
 | Resource | Actual name |

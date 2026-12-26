@@ -21,20 +21,20 @@ Record one continuous screen + camera take; live deployment is ready.
 - Keep the five endpoint URIs readable; show one asset in both Blob and Cosmos.
 - Do not show SAS query strings, trigger signatures, account/Cosmos/Translator
   keys, connection strings, or `.local`/`dev/tmp` files on camera.
-- Current gallery: 51 licensed Unsplash demo JPEGs (`Demo · ...`); 102 Blob objects; 51 Cosmos docs; not client work; replace with own if available; state licensed demo if retained.
+- Current gallery: **59 licensed Unsplash demo JPEGs across 2 events** (51 wedding + 8 conference; `Demo · ...`); 118 Blob objects; 59 Cosmos docs / 2 partitions; statuses 55 published / 3 draft / 1 archived; not client work; replace with own if available; state licensed demo if retained.
 - Show actual resources and actual run history; do not claim undeployed work.
 - Hard stop before **5:00**; trim before uploading.
 
 ## Pre-record checklist
 
-- [ ] Event name/date/venue confirmed; static site current via auto-deploy; `npm run test:health` green before recording
-- [x] 51 licensed demo JPEGs uploaded (4×1400px + 47×2400px originals, 720px previews); gallery/Blob/Cosmos populated; 12/page Load more → 51 verified; bulk upload + drag-drop + auto-inspect tested — replace with own if available
+- [ ] Event names/dates/venues confirmed (FrameHarbour Demo Event 2026-11-20 Belfast; FrameHarbour Demo Conference 2026-10-15 Belfast); static site current via auto-deploy; `npm run test:health` green (both events) before recording
+- [x] **59 licensed demo JPEGs uploaded** (51 wedding: 4×1400px + 47×2400px; 8 conference: 1600px wide; 720px previews); 118 Blobs / 59 docs in 2 partitions; 12/page Load more → 51 verified; statuses 48/2/1 + 7/1/0; multi-event switch tested; bulk upload + auto-inspect tested — replace with own if available
 - [x] Native five-endpoint CRUD + thumbnail preview + 12→51 pagination + bulk/drop tested; [ ] full rehearsal done twice before recording
-- [x] All 51 inspected + saved via UIPS (51/51 inspected in hero); Translate tested and saved; captions enriched and 01 mojibake fixed
+- [x] All 59 inspected + saved via UIPS (51/51 and 8/8 inspected in hero); Translate tested and saved; captions enriched/represented; seeded status distribution 55/3/1
 - [ ] API connections `Connected`; native workflow run history to show
-- [x] GitHub Actions connected and successful; auto-deploy + static smoke + read-only cloud health green (latest at recording; e.g. `51803298605`)
+- [x] GitHub Actions connected and successful; auto-deploy + static smoke + per-event health + **12-check browser E2E** green; latest verified `51936874857` (use latest at recording)
 - [ ] `URI-TABLE.md` open/visible; resources names match live RG
-- [x] QnA example + no-match tested on live site; enriched caption insights tested (`golden aisle lights`, `Demo`, `dusk`)
+- [x] Contextual Photo help + QnA no-match tested; insights tested (`golden aisle lights`, `Demo`, `dusk`); real contact mailto verified; client view verified
 - [ ] `VIDEO-RUNBOOK.md` followed; optional cuts decided
 - [ ] Camera/microphone checked; timer visible; stop before 5:00
 - [ ] AI acknowledgment and focused reflection rehearsed

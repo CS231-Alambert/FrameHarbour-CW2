@@ -2,8 +2,9 @@
 
 Status: **live and verified 2026-12-25**. A push to `main` now builds, tests,
 uploads the static site to Azure Storage `$web`, checks the deployed HTML/assets
-and runs a read-only cloud API health check. No manual `03-static-site.ps1`
-step is needed for normal changes.
+runs per-event read-only cloud API health checks, then automated headless-Chrome
+browser E2E (`scripts/e2e-live.mjs`). No manual `03-static-site.ps1` step is
+needed for normal changes.
 
 ## Workflow
 
@@ -25,8 +26,15 @@ File: `.github/workflows/build.yml` (GitHub Actions).
    - `curl` smoke check: `index.html` contains `info-section`, `js/app.js`
      contains `If-Match`, `js/config.js` contains `qnaUrl` (markers only —
      no secret values printed);
-   - read-only cloud health: `node --dns-result-order=ipv4first
-     scripts/cloud-health.mjs --config deploy-site/js/config.js`.
+   - per-event read-only cloud health: `node --dns-result-order=ipv4first
+     scripts/cloud-health.mjs --config deploy-site/js/config.js` (RAI/RIPS/
+     pagination for both events);
+   - **automated browser E2E**: `node scripts/e2e-live.mjs --base "$SITE_URL"
+     --config "$E2E_CONFIG" --screenshot-dir e2e-artifacts` — 12 checks: admin
+     state/status tabs/search, multi-event switch, contextual Photo help,
+     client view, copy client link, temporary UI upload → auto-inspect → edit
+     → delete, hygiene; temp `E2E-<ts>.jpg` asset is cleaned up in `finally`;
+     failure screenshot artifact `e2e-failure`.
 
 `workflow_dispatch` on `main` also runs build + deploy. Push to other branches /
 PRs run build only. A failed deploy does not roll back `$web`; the previous
@@ -77,6 +85,15 @@ storage key if the local copy was ever exposed). The read SAS in config remains
 valid to 2027-01-21; see `infra/sas.md`.
 
 If deployment must be disabled, remove the `deploy` job or change its `if:`.
+
+**2026-12-26 update:** the deploy job now also runs per-event health and the
+12-check browser E2E. Latest green run: **`51936874857`** (`9cdbc0a`); earlier
+E2E-related failures: `51936475993` (workflow YAML quote in step name — no jobs
+started), `51936533504` (build/deploy/health passed; E2E passed 8 checks then
+timed out on headless-Linux clipboard success toast; E2E now accepts explicit
+fallback toast and still asserts preview link; local Windows asserts clipboard).
+The GitHub secret `FRAMEHARBOUR_CONFIG` was updated to include `events[]` and
+`contactEmail` so deploy artifacts carry both events and real contact.
 Manual fallback remains `infra/03-static-site.ps1` (uses current account key).
 
 ## Verification (2026-12-25)
@@ -101,9 +118,10 @@ Manual fallback remains `infra/03-static-site.ps1` (uses current account key).
 ## Local commands
 
 ```powershell
-npm run test:health     # read-only: RAI/RIPS/guards; no temp assets
+npm run test:health     # read-only: both events RAI/RIPS/pagination/guards; no temp assets
 npm run test:cloud      # complete live contract test; creates & deletes one temp asset
-npm run test:local      # mock + unit/contract tests (51 gallery not touched)
+npm run test:local      # mock + unit/contract tests (live gallery not touched)
+npm run test:e2e        # live Chrome/Edge CDP E2E; uploads/deletes one E2E- temp asset and cleans up
 ```
 
 ## Limits
@@ -114,6 +132,9 @@ npm run test:local      # mock + unit/contract tests (51 gallery not touched)
   `$web`; add a cleanup/sync step if the file set shrinks.
 - No staging environment/rollback beyond re-running a previous commit; no
   deployment approval gate.
-- `scripts/cloud-health.mjs` is read-only and verifies RAI/RIPS guards/ETag; it
+- `scripts/cloud-health.mjs` is read-only and verifies both events’ RAI/RIPS
+  guards/ETag/pagination; browser E2E is not read-only (temporary `E2E-` asset)
+  but cleans up via DIPS in `finally`, removes stale `E2E-\d+.jpg` first, and
+  verifies the gallery is restored. `scripts/cloud-health.mjs`; it
   does not exercise writes, DIPS, Functions, QnA or the browser UI. The full
   `test:cloud` remains a manual pre-recording check.

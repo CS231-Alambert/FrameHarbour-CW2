@@ -1556,7 +1556,9 @@
     if (!CFG.event || !CFG.event.id) {
       showToast('Set event.id in js/config.js before uploading.', true);
     }
-    if (String(CFG.mediaSas || '').trim()) {
+    // Developer-only guard: the live site needs a read SAS in config, so never
+    // show this warning to gallery visitors on the deployed hostname.
+    if (String(CFG.mediaSas || '').trim() && /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)) {
       showToast('mediaSas is set in config.js; keep it out of source control.', true);
     }
     var problems = configProblems();
