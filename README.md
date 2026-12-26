@@ -86,6 +86,7 @@ and the native Blob/Cosmos connector workflow design.
 - [x] **Screenshot visual review (2026-12-26)**: reviewed 12 walkthrough + mobile screenshots; fixed localized Chinese native file button → custom English `Choose JPEG files`; capped/deduped/cleared toasts; cleared stale translate/insights status copy; E2E 24 (adds picker assertion); report `VISUAL-REVIEW.md`
 - [x] **Final highest-band audit (2026-12-26)**: `FINAL-AUDIT.md`; files traversed, stale current docs refreshed; verdict: Implementation/Advanced strong, Azure 70–79 (not "flawless"), **Video absent → not yet 80+ / not submittable**; calibrated 78–84 with clean video
 - [x] **Runtime & Translator code audit (2026-12-27)**: deployed `$web` only 6 runtime objects; dev/mock/tests/example configs 404; build excludes them; live config 5 valid endpoints 0 placeholders; Functions make real Azure calls (no canned); `TRANSLATOR_ENDPOINT=https://api.cognitive.microsofttranslator.com`, region `eastasia`, Key Vault key ref; live Irish 200; see `CODE-AUDIT.md` / `TRANSLATOR-SETUP.md`
+- [x] **Expert/teachable talk guide (2026-12-27)**: `EXPERT-TEACHABLE.md`; Advanced QnA + integration lines now state the design rule (never trust browser context → RIPS re-read, verified only on id+event match), deterministic/testable curated help, one-asset-journey value, reusable rule; script 4:55 maintained
 - [ ] Real-data video recording — follow `VIDEO-RUNBOOK.md` (now 59 docs across 2 events, statuses 55/3/1, four advanced features, client view, auto-deploy + browser E2E, monitoring, cut list)
 
 ## Open in VS Code
@@ -198,6 +199,7 @@ VIDEO-SCRIPT.md            5-minute narration/action script (4:50 master plan)
 ADVANCED-FEATURES.md       four advanced features quality dossier + 62s talk track
 SYSTEM-REVIEW.md           end-to-end review: verified flows, findings, rubric lens, verdict
 FINAL-AUDIT.md             file traversal vs CW2 80+ rubric: verdict (not yet 80+; video absent)
+EXPERT-TEACHABLE.md        how to make expert-level/value/teachable concrete + ready Advanced lines
 LINK-AUDIT.md              file/link/artifact audit: 0 missing local Markdown links; public URLs + CI verified
 CODE-AUDIT.md              runtime vs mock/placeholder/canned-data audit; real Function calls + Translator base
 TRANSLATOR-SETUP.md        Translator v3 global endpoint/region/Key Vault + how to present it

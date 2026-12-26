@@ -25,6 +25,7 @@ video evidence.
 | Runtime code audit | `CODE-AUDIT.md` | 2026-12-27: deployed runtime vs mocks/placeholders/canned data; function-by-function real calls; Translator base |
 | Translator setup/presentation | `TRANSLATOR-SETUP.md` | live endpoint/region/Key Vault, code path, how to show Translator base in video; root 404 expected |
 | File & link audit | `LINK-AUDIT.md` | 2026-12-26: all Markdown links, bare URLs, artifacts/screenshots, project paths, secrets and repo state checked |
+| Expert-level/teachable talk guide | `EXPERT-TEACHABLE.md` | rubric phrases demystified; 5-beat template; per-feature rules/failure/proof/value/boundary; marker’s 5 questions; ready Advanced lines |
 | Final highest-band audit | `FINAL-AUDIT.md` | 2026-12-26 file traversal + 80+ rubric verdict: met/partial/not met, drift fixed, remaining actions |
 | System review report | `SYSTEM-REVIEW.md` | 2026-12-26 end-to-end self-review: verified flows, P0–P3 findings, rubric lens, verdict |
 | Caption/annotation plan | `VIDEO-CAPTION-PLAN.md` | burned-in English captions + sparse Advanced #1–#4 labels/callouts + do-not-claim traps + post-record workflow |

@@ -178,13 +178,12 @@ Delete button. Click **Delete impact** → answer; click **Review delete** → t
 upload/edit/delete hidden; read-only File/Caption/Status; count 48.
 **[OPTIONAL if ahead]** free-text edit caption → no action + italic read-only note.
 
-> “**Fourth, Custom QnA — where the pieces come together** — Azure AI Language
-> and Search, 20 curated pairs. It fills the selected photo’s metadata and links
-> to real tasks. Delete impact opens a review dialog — nothing is deleted until
-> **Delete permanently**. The Function **re-reads the
-> asset through RIPS**, so metadata is canonical — forged browser context is
-> ignored. In client view, mutating actions are suppressed — a UI presentation
-> mode, not server authorisation.”
+> “**Fourth, Custom QnA — where it comes together.** 20 curated pairs, **not
+> generative — deterministic and testable**. The **rule I’d teach**: never trust
+> browser context — the Function **re-reads the asset via RIPS** and marks it
+> verified only on an id and event match; forged context is ignored. Delete
+> impact opens the **Review dialog**; **Cancel keeps the photo**. Client view
+> suppresses mutations — presentation only, not authorisation.”
 
 **[CUT]** client free-text answer or related-question chips to save 4–6s.
 **Never cut** all four demos, QnA filled answer/action, **Review delete
@@ -197,9 +196,10 @@ context boundary; role-aware UI; teachable.
 
 ### 3:46–3:50 — Integration sentence (4s)
 
-> “So this is not four separate demos: Inspector feeds asset metadata, insights
-> feed search, and QnA uses canonical metadata to trigger the real tasks — that
-> is the integration.”
+> “So this is not four separate demos: Inspector feeds metadata, insights feed
+> search, QnA triggers real tasks. The **value is one asset journey** from upload
+> to safe deletion — and the **reusable rule** is RIPS-verified metadata plus
+> testable, curated help.”
 
 **[COVERS]** Advanced “expertly integrated”; connects features back to core.
 

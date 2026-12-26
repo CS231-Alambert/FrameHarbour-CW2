@@ -81,11 +81,14 @@ Typical CW2 submissions may show 1–2 standalone Functions. Our case for
   neutral at 93% confidence.”
 - **3:19–3:46 — Fourth, Custom QnA** (Advanced #4): Download answer filled; meta
   `asset verified via RIPS`; show Edit action; **Delete impact → Review delete**
-  (Delete highlights only; nothing deleted until separate click + confirm);
-  preview client view; read-only note; “20 curated pairs, not generative.”
+  (review dialog; Cancel keeps photo; only Delete permanently calls DIPS);
+  preview client view; read-only note; “20 curated pairs, not generative —
+  deterministic and testable”; “the rule I’d teach: never trust browser context —
+  RIPS re-read, verified only on id+event match; forged context ignored.”
 - **3:46–3:50 — Integration sentence:** “So this isn’t four separate demos:
-  Inspector feeds asset metadata, insights feed search, and QnA uses canonical
-  metadata to trigger the real tasks — that’s the integration.”
+  Inspector feeds metadata, insights feed search, QnA triggers real tasks. The
+  value is one asset journey from upload to safe deletion — and the reusable
+  rule is RIPS-verified metadata plus testable, curated help.”
 
 **Do not claim:** generative QnA; batch translation; 100% context trust; secure
 client view/identity; all production roadmap done. Do say: curated, server-verified
