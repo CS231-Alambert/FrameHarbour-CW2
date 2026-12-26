@@ -19,8 +19,8 @@ Master narration/timing: `VIDEO-SCRIPT.md` (4:50 target). Azure proof map:
 - Key Vault `frameharbour-kv-20261226`; Function MI `de9b04ca-3ce3-410f-b79c-69446d9040ff`;
   secrets `translator-key`, `language-key`, `qna-key`, `rips-url`; app settings are Key Vault refs.
 - CI: build + auto-deploy + static smoke + two-event health + **24-check E2E**
-  (axe admin/client) + **read-only reconciliation**; latest pre-recording green
-  **`51971034303`** (`82f34e1`); uptime dispatch `51943717706`.
+  (axe admin/client) + **read-only reconciliation**; latest verified green at audit
+  **`51975532507`** (`5de5ffa`); **recheck latest Actions run on recording day**; uptime dispatch `51943717706`.
 - Demo photos are **licensed Unsplash**, not Da Liu’s/client’s; 8 conference
   author names unresolved locally. Disclose.
 
@@ -58,8 +58,7 @@ npm run test:health
 1. **Live site** (clean profile) — default wedding gallery, All tab, search empty.
 2. **Architecture / URI table** — `ARCHITECTURE.md` + `URI-TABLE.md` (or a clean
    diagram showing the five URIs and resources; **not** old `architecture/out`).
-3. **VS Code** — `js/app.js` endpoint functions and/or a native workflow JSON
-   action name; no config/secrets.
+3. **VS Code** — `js/app.js` endpoint mapping and/or native workflow JSON action name; **optional 2s code glimpse**: `functions/qna/index.js` `verifyContext` (RIPS re-read, id+event match, `verified` flag). No config/secrets.
 4. **Azure Portal**:
    - Resource group `frameharbour-cw2-rg` → Overview/list.
    - Function App `frameharbour-inspect-20261120` → Identity; Configuration →

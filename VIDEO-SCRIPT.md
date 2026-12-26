@@ -30,7 +30,7 @@ Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
 
 ## 0:20–0:44 — Architecture, code and five URIs (24s)  [COVERS: Implementation; Azure; teachable]
 
-**[SCREEN]** `ARCHITECTURE.md` diagram / `URI-TABLE.md` with five URIs readable:
+**[SCREEN]** `ARCHITECTURE.md` diagram / `URI-TABLE.md` with five URIs readable (use actual Logic App names from deployed-backend table; never show `?sig=`/SAS). Optional 2s brief code glimpse: `js/app.js` endpoint mapping:
 `POST /assets`, `GET /assets?eventID=`, `GET /assets/{id}`, `PUT /assets/{id}`,
 `DELETE /assets/{id}`. For ~5s show `js/app.js` endpoint calls or a native
 workflow action name; no secrets.
@@ -168,7 +168,7 @@ click one; filtered result; clear.
 > sentiment is neutral at 93% confidence.” [CUT] click detail.
 
 ### 3:19–3:46 — Contextual Photo help QnA + Review delete + client view — Advanced #4 (27s)
-**[SCREEN]** Scroll to Photo help; click **How do I download?** → filled answer
+**[SCREEN]** Scroll to Photo help; (optional 2s: `functions/qna/index.js` `verifyContext`) click **How do I download?** → filled answer
 (`51-aisle-lights.jpg`, `2400×3600 px`, `2.4 MB`); **Download original** action
 visible (don’t click; real download + card verified by E2E/real-mouse test).
 Click **Edit caption** → action focuses `editCaption`; the actions row has **one**

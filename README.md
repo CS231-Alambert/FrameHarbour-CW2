@@ -200,6 +200,7 @@ ADVANCED-FEATURES.md       four advanced features quality dossier + 62s talk tra
 SYSTEM-REVIEW.md           end-to-end review: verified flows, findings, rubric lens, verdict
 FINAL-AUDIT.md             file traversal vs CW2 80+ rubric: verdict (not yet 80+; video absent)
 EXPERT-TEACHABLE.md        how to make expert-level/value/teachable concrete + ready Advanced lines
+VIDEO-QUALITY-BASIS.md     sourcebook of video-quality rules/tips (CW2/FTUG/rubric/transcripts/PPTs/labs/CW1)
 LINK-AUDIT.md              file/link/artifact audit: 0 missing local Markdown links; public URLs + CI verified
 CODE-AUDIT.md              runtime vs mock/placeholder/canned-data audit; real Function calls + Translator base
 TRANSLATOR-SETUP.md        Translator v3 global endpoint/region/Key Vault + how to present it
