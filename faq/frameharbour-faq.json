@@ -32,10 +32,10 @@
   {
     "id": 4,
     "source": "FrameHarbour FAQ",
-    "answer": "Open a photo, choose Welsh, French or Chinese (Simplified) under Translate caption, and click Translate. Review the translated caption and click Save to keep it.",
+    "answer": "Open a photo, choose Welsh, Irish, French or Spanish under Translate caption, and click Translate. Review the translated caption and click Save to keep it.",
     "questions": [
       "How do I translate a caption?",
-      "Can I translate captions into Welsh or French?",
+      "Can I translate captions into Welsh, Irish, French or Spanish?",
       "How does caption translation work?"
     ]
   },
@@ -164,10 +164,10 @@
   {
     "id": 17,
     "source": "FrameHarbour Photo Help",
-    "answer": "Translate {{fileName}}: choose Welsh, French or Chinese under Translate caption, click Translate, then click Save to persist the translated caption. Current caption: \"{{caption}}\". Translation is done server-side by Azure AI Translator.",
+    "answer": "Translate {{fileName}}: choose Welsh, Irish, French or Spanish under Translate caption, click Translate, then click Save to persist the translated caption. Current caption: \"{{caption}}\". Translation is done server-side by Azure AI Translator.",
     "questions": [
       "How do I translate this photo's caption?",
-      "Can I translate this caption into Welsh?",
+      "Can I translate this caption into Welsh, Irish, French or Spanish?",
       "Translate this photo's caption"
     ]
   },

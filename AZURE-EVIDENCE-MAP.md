@@ -24,8 +24,8 @@ archived; 7 metric alerts + 1 KQL alert; 8 alerts; budget 20; latest green CI
 | **B5 reconciliation** | **GitHub Actions** Node reads Azure RAI + Storage media via read+list `MEDIA_AUDIT_SAS`; no Azure resource/Job | CI log `RECONCILE PASS`; Storage `media` 118 blobs; Cosmos 59 docs, 2 partitions; 0 missing / 0 unreferenced | Read-only script in CI, not Azure-native reconciliation; no auto-repair; no idempotency key/outbox/transaction; cross-store crash window remains. |
 | **B6 input security** | **None added** | None | Native multipart byte-inspection probe failed (502) and was deleted; no server-side JPEG magic/decode/malware scanning; direct IUPS still accepts non-JPEG bytes; browser checks MIME/extension/20MB. Needs upload proxy/APIM/Function gateway + validator/Defender for Storage; not done. |
 | **B7 events / retention / compliance** | **None added** | Cosmos has 2 event partitions only | Multi-event = config `events[]` + 2 real partitions; no `events` container/ownership/membership, consent, retention/erasure/export, audit log; demo photos only; no DPA/privacy notice. Not done. |
-| **B8 tests / accessibility** | GitHub Actions Chrome-CDP E2E against live Azure site/APIs + axe-core 4.10.2; no Azure Test Plans/Load Testing | CI log: 17 checks, axe admin gallery + client view 0 WCAG A/AA violations; Function calls produce Log Analytics `FunctionAppLogs` | Tests run in GitHub/local; Azure is the target; axe only admin gallery + client view (not detail modal); only Chrome/Edge headless; no Firefox/Safari, security/pen-test, chaos, coverage. |
-| **B9 advanced features** | **Strong Azure-native:** Functions (`inspect`, `translate`, `insights`, `qna`), Azure AI Translator, Azure AI Language, Azure AI Search, Key Vault + MI; integrated with Blob/Cosmos/UIPS. **QnA context is now server-verified through RIPS** (`verified:true`, canonical metadata; forged browser context ignored); E2E covers Inspector auto, Translator, insights and QnA (17 checks) | Function App endpoints; Translator/Language/Search resources; Key Vault references + MI (`translator-key`, `language-key`, `qna-key`, `rips-url`); live responses; meta `asset verified via RIPS` | QnA is curated 20 pairs, not generative; if RIPS is unavailable it falls back to sanitised browser context (`verified:false`); insights English; no batch translate; Functions anonymous. Show all 4 working on the same asset, not as a list. |
+| **B8 tests / accessibility** | GitHub Actions Chrome-CDP E2E against live Azure site/APIs + axe-core 4.10.2; no Azure Test Plans/Load Testing | CI log: 20 checks, axe admin gallery + client view 0 WCAG A/AA violations; Function calls produce Log Analytics `FunctionAppLogs` | Tests run in GitHub/local; Azure is the target; axe only admin gallery + client view (not detail modal); only Chrome/Edge headless; no Firefox/Safari, security/pen-test, chaos, coverage. |
+| **B9 advanced features** | **Strong Azure-native:** Functions (`inspect`, `translate`, `insights`, `qna`), Azure AI Translator, Azure AI Language, Azure AI Search, Key Vault + MI; integrated with Blob/Cosmos/UIPS. **QnA context is now server-verified through RIPS** (`verified:true`, canonical metadata; forged browser context ignored); E2E covers Inspector auto, Translator, insights and QnA (20 checks) | Function App endpoints; Translator/Language/Search resources; Key Vault references + MI (`translator-key`, `language-key`, `qna-key`, `rips-url`); live responses; meta `asset verified via RIPS` | QnA is curated 20 pairs, not generative; if RIPS is unavailable it falls back to sanitised browser context (`verified:false`); insights English; no batch translate; Functions anonymous. Show all 4 working on the same asset, not as a list. |
 | **B10 docs / teachability** | No Azure resource | Docs, architecture, evidence, scripts | `architecture/*.puml` remain design snapshot; current proof is `ARCHITECTURE.md` + docs. Video must use current numbers; not old run IDs. |
 | **B11 CDN / DR / lifecycle** | Budget + Key Vault recovery (90d) + expiring SAS (read 2027-01-21; deploy/audit 2027-06-30); uptime is GitHub Actions | Cost Management budget; Key Vault/Storage settings | No Front Door/CDN/custom domain, multi-region/backup DR, auto-teardown; rotation/cleanup manual. Don't claim high availability/DR. |
 
@@ -67,7 +67,7 @@ archived; 7 metric alerts + 1 KQL alert; 8 alerts; budget 20; latest green CI
    Monitor is wired to the same resources the app uses.”
 4. **CI chain (3:47–4:07)**  
    “A push runs tests, builds, auto-deploys to `$web` with a scoped expiring
-   SAS, smoke-checks the live HTML, runs per-event health, then a 17-check real
+   SAS, smoke-checks the live HTML, runs per-event health, then a 20-check real
    Chrome E2E with axe WCAG checks and a temp upload→edit→delete that cleans up,
    then a read-only reconciliation of 59 docs against 118 blobs. I use the SAS
    because the student tenant blocks Entra app registration/OIDC.”
@@ -107,7 +107,7 @@ Open/prepare these, do **not** type secrets or show values:
 - **Cosmos** `frameharbour-cosmos-jp-20261120` → `frameharbour` → `assets`: Data
   Explorer; 59 docs / two `eventID` partitions. Do not open Keys.
 - **GitHub Actions** run `51943541876` (or current latest): E2E step green,
-  reconciliation step green; `E2E PASS — 17 checks`; `RECONCILE PASS`.
+  reconciliation step green; `E2E PASS — 20 checks`; `RECONCILE PASS`.
   GitHub is not Azure; say “GitHub Actions deploys to Azure and runs these gates.”
 - **Uptime workflow** `51943717706` optional; it is GitHub-scheduled, not Azure
   Monitor availability test.
@@ -157,7 +157,7 @@ Open/prepare these, do **not** type secrets or show values:
 ## 7. Mapping to the final score
 
 - **Implementation 35%**: live full CRUD + auto-inspect + ETag/allowlist/
-  compensation + multi-event/status + client view + 17-check E2E/CI evidence;
+  compensation + multi-event/status + client view + 20-check E2E/CI evidence;
   gaps: stock demo data, no identity, backend not CI-deployed, no server-side
   binary validation.
 - **Azure Resources 35%**: strongest area — 5 Logic Apps/native connectors,

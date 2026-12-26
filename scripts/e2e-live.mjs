@@ -495,10 +495,10 @@ async function run() {
   assert(insights.chips.some((c) => /golden aisle lights|dusk/i.test(c)), 'insight chips include caption phrases, got ' + insights.chips);
   pass('Language insights', insights.chips.join(', '));
 
-  // 4b. Translator (advanced feature 2) — server-side Welsh translation; form-only, not saved.
+  // 4b. Translator (advanced feature 2) — server-side Irish translation; form-only, not saved.
   const captionBefore = await cdp.evaluate(`document.querySelector('#editCaption').value`);
   await cdp.evaluate(`(() => {
-    const lang = document.querySelector('#translateLang'); lang.value = 'cy'; lang.dispatchEvent(new Event('change', { bubbles: true }));
+    const lang = document.querySelector('#translateLang'); lang.value = 'ga'; lang.dispatchEvent(new Event('change', { bubbles: true }));
     document.querySelector('#translateBtn').click();
   })()`);
   await cdp.waitFor(`document.querySelector('#translateStatus').textContent.includes('Translated')`, 'Translator returned', 45000);
@@ -516,13 +516,15 @@ async function run() {
     status: document.querySelector('#assetFaqStatus').textContent,
     text: document.querySelector('#assetFaqAnswer .qna-answer-text').textContent,
     meta: document.querySelector('#assetFaqAnswer .qna-meta').textContent,
-    actions: [...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent)
+    actions: [...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent),
+    related: [...document.querySelectorAll('#assetFaqAnswer .qna-related .insight-chip')].map(e => e.textContent)
   })`);
   assert(qDownload.text.includes('Download original') && qDownload.text.includes(detail.name), 'download answer filled with file name');
   assert(qDownload.text.includes('2400×3600'), 'download answer uses canonical inspected dimensions, got ' + qDownload.text.slice(0, 180));
   assert(qDownload.meta.includes('FrameHarbour Photo Help') && qDownload.meta.includes('uses ' + detail.name), 'answer meta uses selected asset');
   assert(qDownload.meta.includes('asset verified via RIPS'), 'QnA context server-verified via RIPS, meta=' + qDownload.meta);
   assert(JSON.stringify(qDownload.actions) === JSON.stringify(['Download original']), 'download action offered');
+  assert(qDownload.related.length >= 1, 'related questions offered after answer, got ' + JSON.stringify(qDownload.related));
   await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="How do I edit this photo\\'s caption?"]').click()`);
   await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelector('#assetFaqAnswer').textContent.includes('Edit ')`, 'contextual edit answer', 45000);
   const qEdit = await cdp.evaluate(`({ actions: [...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent), text: document.querySelector('#assetFaqAnswer .qna-answer-text').textContent })`);
@@ -530,6 +532,39 @@ async function run() {
   await cdp.evaluate(`document.querySelector('#assetFaqAnswer .qna-actions button').click()`);
   await cdp.waitFor(`document.activeElement && document.activeElement.id === 'editCaption'`, 'Edit caption action focuses the field');
   pass('contextual Photo help + action', detail.name + '; download answer filled; Edit caption focuses field');
+
+  // 4c. Review delete is a safety preview only: highlight/focus Delete, never call DIPS.
+  await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="What happens if I delete this photo?"]').click()`);
+  await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelector('#assetFaqAnswer').textContent.includes('Review delete')`, 'delete-impact answer', 45000);
+  const reviewActions = await cdp.evaluate(`[...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent)`);
+  assert(JSON.stringify(reviewActions) === JSON.stringify(['Review delete']), 'delete-impact offers Review delete only, got ' + JSON.stringify(reviewActions));
+  await cdp.evaluate(`document.querySelector('#assetFaqAnswer .qna-actions button').click()`);
+  await cdp.waitFor(`document.activeElement && document.activeElement.id === 'deleteAssetBtn' && document.querySelector('#deleteAssetBtn').classList.contains('attention')`, 'Review delete focuses/highlights Delete');
+  const reviewState = await cdp.evaluate(`({
+    modalOpen: !document.querySelector('#detailModal').hidden,
+    counts: document.querySelector('#eventCounts').textContent,
+    toast: [...document.querySelectorAll('.fh-toast')].map(e => e.textContent).join(' | ')
+  })`);
+  assert(reviewState.modalOpen && reviewState.counts.includes('51 photos'), 'Review delete must not delete or close the lightbox');
+  assert(reviewState.toast.includes('nothing was deleted'), 'Review delete toast states nothing was deleted, got ' + reviewState.toast);
+  pass('Review delete (safety preview)', 'Delete focused/highlighted; no DIPS; gallery still 51');
+
+  // 4d. Ask no-match UX: explicit fallback, suggested questions and real contact link.
+  await cdp.evaluate(`(() => { const q = document.querySelector('#assetFaqQuestion'); q.value = 'What is the weather today?'; q.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#assetFaqForm').requestSubmit(); })()`);
+  await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('No strong match')`, 'no-match answer', 45000);
+  const noMatch = await cdp.evaluate(`({
+    suggestions: [...document.querySelectorAll('#assetFaqAnswer .qna-suggestions .insight-chip')].map(e => e.textContent),
+    contact: (document.querySelector('#assetFaqAnswer .qna-contact') || {}).getAttribute ? document.querySelector('#assetFaqAnswer .qna-contact').getAttribute('href') : '',
+    actions: document.querySelectorAll('#assetFaqAnswer .qna-actions button').length
+  })`);
+  assert(noMatch.suggestions.length >= 2, 'no-match shows suggested questions, got ' + JSON.stringify(noMatch.suggestions));
+  assert(/^mailto:/.test(noMatch.contact), 'no-match shows real contact link, got ' + noMatch.contact);
+  assert(noMatch.actions === 0, 'no-match has no task action');
+  pass('Ask no-match UX', 'default answer + ' + noMatch.suggestions.length + ' suggestions + contact mailto');
+
+  const cjk = await cdp.evaluate(`(document.body.innerText.match(/[\\u4e00-\\u9fff]/g) || []).join('')`);
+  assert(cjk === '', 'UI must not show Chinese prompts/log text; found: ' + cjk);
+  pass('UI language hygiene', 'no Chinese characters in visible UI/prompts');
 
   await cdp.evaluate(`document.querySelector('#detailClose').click()`);
   await cdp.waitFor(`document.querySelector('#detailModal').hidden`, 'detail closed');

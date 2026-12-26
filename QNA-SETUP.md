@@ -205,6 +205,16 @@ Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help insid
 - Function App settings: `TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`, `RIPS_GET_URL` are Key Vault references; Key Vault secrets: `translator-key`, `language-key`, `qna-key`, `rips-url`.
 - Tests: unit verified-context path + E2E forged-context check + E2E meta `asset verified via RIPS`. Still curated 20-pair FAQ; no generative answers; Function anonymous; RIPS URL is a trigger capability stored server-side (not in browser).
 
+## Ask UX (2026-12-26)
+
+- Related questions from the matched FAQ's alternative `questions` render under the answer; click = fill input + ask.
+- No-match: amber status, default answer, up to 3 visible suggested questions, and `Email the photographer` mailto; no task action; old answer cleared on error.
+- `Asking…` disabled button, duplicate-submit guard, `aria-live` answer regions, `aria-busy`, input focus on empty submit; suggestions label; placeholders.
+- Gallery help says 20 pairs; Photo help explains RIPS-verified metadata.
+- E2E 20 checks includes Ask no-match (suggestions + contact), Review delete safety, UI-language hygiene; local `ui-language.test.mjs` scans runtime UI/Function copy/FAQ/logs for CJK.
+- Languages now **Welsh (cy), Irish (ga), French (fr), Spanish (es)**; FAQ pairs 4/17 updated to match, QnA authoring patched and production redeployed; project remains **20 pairs, IDs 1–20** (duplicate IDs 21/22 created during a failed authoring attempt were deleted; verified count 20).
+- E2E Translator now runs Irish; live values: `Taispeántas · Soilse an aisle órga ag lonrú ag luí na gréine`.
+
 ## Limits
 
 - FAQ answers come only from `faq/frameharbour-faq.json` (20 pairs: 14 platform +

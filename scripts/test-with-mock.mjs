@@ -39,6 +39,7 @@ try {
     ['tests/translator.test.mjs'],
     ['tests/insights.test.mjs'],
     ['tests/qna.test.mjs'],
+    ['tests/ui-language.test.mjs'],
     ['tests/smoke.mjs'],
   ];
   for (const args of steps) {

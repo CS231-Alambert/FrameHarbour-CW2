@@ -892,3 +892,55 @@ Probe workflow `frameharbour-probe-expr` deleted.
 - Added `ADVANCED-FEATURES.md`: per-feature Azure service/Function, integration point, value, defensive design/tests, honest limits, 62-second talk track; positions Advanced as the teacher's quality-tier lens.
 - Reweighted `VIDEO-SCRIPT.md` to 4:55: **Advanced block 62s (2:46–3:48)**, labelled Advanced #1–#4, with RIPS canonical verification, QnA actions/client gating, an explicit integration sentence ("not four demos"), and a 17-check E2E line; 728 spoken words. Runbook/evidence map/plan aligned.
 - No new code in this docs-only framing step; live state: 59 docs / 118 blobs / 8 alerts / E2E 17 PASS / latest green CI `51949933396` (`8384ed6`).
+
+## UI/UX & Ask refinement round (2026-12-26)
+
+User feedback: no Chinese prompts/log text; adjust Translate languages; tighten
+letter spacing in detail words; improve Ask; explain Review.
+
+### No Chinese prompts/log text
+- Runtime CJK audit: zero Chinese in `index.html`, `js/app.js`, `css`, Functions,
+  `faq/frameharbour-faq.json`, dev/scripts (only planning docs contain Chinese).
+- New `tests/ui-language.test.mjs` scans runtime UI, Function copy, FAQ and
+  logs for CJK; wired into `npm test` and `test:local`; PASS.
+- E2E new check `UI language hygiene`: `document.body.innerText` contains no
+  CJK after answers/no-match; PASS.
+- QnA answer/meta/no-match all English; browser console 0 errors.
+
+### Translate languages
+- Options changed to **Welsh (cy), Irish (ga), French (fr), Spanish (es)**;
+  Chinese/`zh-Hans` removed. Live Translator tested 200 for cy/ga/fr/es/de/zh
+  before selecting; Irish production caption: `Taispeántas · Soilse an aisle
+  órga ag lonrú ag luí na gréine`.
+- FAQ pairs 4 and 17 updated to “Welsh, Irish, French or Spanish”; authoring
+  `PATCH` operations (`replace`) applied; a first malformed attempt created
+  duplicates IDs 21/22; deleted via authoring `PATCH op=delete`; verified count
+  exactly **20 pairs IDs 1–20**; `PUT deployments/production` succeeded;
+  runtime QnA pair 4/17 verified returning new language text.
+- E2E Translator now selects Irish and asserts non-empty changed caption +
+  Save-to-persist; PASS. Docs/script/runbook/caption plan updated.
+
+### Detail typography
+- Computed detail eyebrows were `letter-spacing: 2px` (`ASSET DETAIL`,
+  `PHOTO HELP · CONTEXTUAL QNA`); changed `.eyebrow` to **0.6px**, `.event-switch`
+  to 0.5px, `.access-label` to 0.03em. Live computed check shows 0.6px; screenshots
+  `demo-assets/detail-top-v2.png`, `detail-ask-v2.png`, `detail-nomatch-v2.png`,
+  `help-ask-v2.png`.
+
+### Ask UX
+- Matching answers now show **Related questions** (from QnA `questions`);
+  clicking fills + asks. No-match shows amber notice, default answer, 3 visible
+  suggested questions and real `mailto:` contact; no task action.
+- `Asking…` button state, duplicate-submit guard, aria-busy/live regions,
+  input focus on empty submit, suggestion labels, better placeholders, Gallery
+  help says 20 pairs, Photo help says RIPS-verified metadata.
+- E2E checks: related questions present, Ask no-match UX (3 suggestions +
+  contact), plus existing QnA action/client tests; E2E is now **20 checks**,
+  local `E2E PASS — 20 checks`; local suite PASS (incl. UI language audit).
+
+### Review delete
+- Explained/verified: QnA `Review delete` only focuses/highlights Delete and
+  toast says nothing deleted; no DIPS call; modal stays open; count 51.
+- New E2E check `Review delete (safety preview)` asserts focus/attention class,
+  toast, modal open, gallery still 51; PASS. There is no moderation/approval
+  workflow (not implemented; not claimed).

@@ -65,7 +65,7 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 | Detail preview/name/meta | RIPS result; real 720 px preview; actual bytes, MIME, dimensions, status | ✅ e.g. 434.3 KB · 2400×1600 |
 | File name | Editable; `Save` persists through UIPS | ✅ |
 | Caption | Editable; `Save` persists through UIPS | ✅ |
-| Translate language + `Translate` | Calls Function → Translator server-side; fills caption with translation; requires Save to persist | ✅ Welsh (and French/Chinese options wired) |
+| Translate language + `Translate` | Calls Function → Translator server-side; fills caption with translation; requires Save to persist | ✅ Welsh / Irish / French / Spanish options; E2E Irish live; Save required |
 | Status select | draft/published/archived; `Save` persists; tabs reflect change | ✅ |
 | `Save` | UIPS `PUT /assets/{id}` + `X-Event-ID` + `If-Match` (current RIPS `_etag`); toast/`Saved.`; gallery refresh. On 409/412: toast + reload latest asset, do not keep stale draft | ✅ normal save; concurrent external update → stale Save → 412 → UI reloaded `external concurrent update wins`; API unchanged |
 | `Inspect image` | Same `inspectAndPersist` helper as auto-inspect: JPEG Function → UIPS metadata with `If-Match`; keeps unsaved form drafts; 409/412 reloads latest | ✅ auto and manual both 320×200; draft "Draft stays" preserved; inspect after conflict reload succeeded |
@@ -132,7 +132,7 @@ photos / Adjust the filter, search term or sort order.”; `Load more` hidden.
 - Gallery thumbnails use `loading="lazy"` + `decoding="async"`; cover stays
   eager.
 - Access has `Copy client link` (admin only): copies `origin + pathname + ?event=<current>&view=client` (no asset hash), toast `Client gallery link copied`; falls back to explicit error toast `Could not copy client link — copy the address bar URL` if clipboard unavailable (headless Linux CI); `Preview client view` opens same event `?event=…&view=client`.
-- Edge/CDP + **CI Chrome E2E**: counts/labels correct; lazy attrs; Draft 2, Archived 1; All 51; search rings 3; event switch; clipboard on Windows asserts exact URL, CI Linux verifies explicit fallback + preview href; E2E 17 checks PASS. Screenshots updated: `../demo-assets/gallery-preview.png`, `conference-preview.png`, `client-view-preview.png`.
+- Edge/CDP + **CI Chrome E2E**: counts/labels correct; lazy attrs; Draft 2, Archived 1; All 51; search rings 3; event switch; clipboard on Windows asserts exact URL, CI Linux verifies explicit fallback + preview href; E2E 20 checks PASS. Screenshots updated: `../demo-assets/gallery-preview.png`, `conference-preview.png`, `client-view-preview.png`.
 
 ## F6. Client view / photographer view (presentation mode, 2026-12-26)
 

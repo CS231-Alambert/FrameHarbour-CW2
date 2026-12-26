@@ -49,6 +49,7 @@ tracked PowerShell for them.
 | `.github/workflows/uptime.yml` | Scheduled (30m) read-only synthetic availability probe: static homepage + per-event cloud health |
 | `scripts/e2e-live.mjs` | Zero-dependency live browser E2E (Chrome/Edge CDP): admin/status/multi-event/QnA/client/copy link/temp CRUD/hygiene; runs in CI deploy job; `npm run test:e2e` |
 | `tests/fixtures/test.jpg` | Test fixture only — never final gallery data |
+| `tests/ui-language.test.mjs` | runtime UI/Function/FAQ/log CJK audit (no Chinese prompts/logs) |
 | `tests/insights.test.mjs`, `tests/qna.test.mjs` | Language insights / Custom QnA guards + mocked parsing/CORS + **QnA RIPS verified-context test** |
 | `scripts/test-with-mock.mjs`, `npm run test:local` | Auto-start mock + run local suite |
 | `dev/mock-server.mjs` | Local mock harness; not Azure evidence |

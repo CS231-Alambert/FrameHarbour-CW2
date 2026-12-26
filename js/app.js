@@ -1149,9 +1149,9 @@
   }
 
   function qnaContextFor(asset) {
-    // Use the editor's current (possibly unsaved) caption/name/status so the
-    // answer describes what the user is looking at; dimensions/size still come
-    // from the stored inspector metadata.
+    // id + eventID let the QnA Function re-read the asset via RIPS and use
+    // canonical stored metadata; these editor values are the fallback snapshot
+    // (and preserve unsaved input if RIPS is unavailable).
     return {
       id: asset.id,
       eventID: currentEvent().id,
@@ -1259,7 +1259,38 @@
     return null;
   }
 
-  function renderQnaAnswer($answer, payload, asset, scope) {
+  function qnaVisibleSuggestions(scope) {
+    var box = scope === 'asset' ? $el.assetFaqExamples : $('#helpCard .faq-examples');
+    var seen = {};
+    return box.find('.insight-chip').filter(function () {
+      return this.getClientRects().length > 0;
+    }).map(function () {
+      return String($(this).attr('data-question') || '').trim();
+    }).get().filter(function (q) {
+      if (!q || seen[q]) return false;
+      seen[q] = true;
+      return true;
+    });
+  }
+
+  function addQnaFollowups($answer, kind, label, questions, ui, asset, scope) {
+    if (!questions || !questions.length) return;
+    var $wrap = $('<div class="' + (kind === 'related' ? 'qna-related' : 'qna-suggestions') + '"></div>');
+    $('<span class="qna-related-label"></span>').text(label).appendTo($wrap);
+    questions.forEach(function (q) {
+      $('<button type="button" class="insight-chip"></button>')
+        .text(q)
+        .on('click', function () {
+          if (!ui || !ui.input) return;
+          ui.input.val(q).trigger('input').focus();
+          submitQna(q, ui, asset, scope);
+        })
+        .appendTo($wrap);
+    });
+    $wrap.appendTo($answer);
+  }
+
+  function renderQnaAnswer($answer, payload, asset, scope, question, ui) {
     $answer.empty();
     $('<div class="qna-answer-text"></div>').text(payload.answer).appendTo($answer);
     var score = Math.round((Number(payload.confidenceScore) || 0) * 100);
@@ -1284,48 +1315,79 @@
         .text('Read-only client view: this action is available to the photographer.')
         .appendTo($answer);
     }
+    var asked = String(question || '').trim().toLowerCase();
+    if (payload.matched) {
+      var related = (payload.questions || []).map(function (q) { return String(q || '').trim(); })
+        .filter(function (q) { return q && q.toLowerCase() !== asked; })
+        .slice(0, 3);
+      addQnaFollowups($answer, 'related', 'Related questions', related, ui, asset, scope);
+    } else {
+      var suggestions = (ui && ui.suggestions ? ui.suggestions : []).filter(function (q) {
+        return q && q.toLowerCase() !== asked;
+      }).slice(0, 3);
+      addQnaFollowups($answer, 'suggest', 'Try one of these', suggestions, ui, asset, scope);
+      if (String(CFG.contactEmail || '').trim()) {
+        var $contact = $('<div class="qna-suggestions"></div>');
+        $('<span class="qna-related-label"></span>').text('Still stuck?').appendTo($contact);
+        $('<a class="qna-contact"></a>')
+          .attr('href', 'mailto:' + String(CFG.contactEmail).trim() + '?subject=' + encodeURIComponent('FrameHarbour help request'))
+          .text('Email the photographer')
+          .appendTo($contact);
+        $contact.appendTo($answer);
+      }
+    }
     $answer.prop('hidden', false);
   }
 
   function submitQna(question, ui, asset, scope) {
+    question = String(question || '').trim();
     if (!question) {
       setStatus(ui.status, 'Type a question first.', 'error');
+      if (ui.input) ui.input.focus();
       return;
     }
     if (!String(CFG.qnaUrl || '').trim()) {
       setStatus(ui.status, 'Set qnaUrl in js/config.js first.', 'error');
       return;
     }
+    if (ui.btn.prop('disabled')) return;
     var url = String(CFG.qnaUrl).replace(/\/+$/, '') + '?question=' + encodeURIComponent(question);
     if (asset) url += '&context=' + encodeURIComponent(JSON.stringify(qnaContextFor(asset)));
-    ui.btn.prop('disabled', true);
+    ui.btn.prop('disabled', true).text('Asking…');
+    ui.answer.attr('aria-busy', 'true');
     setStatus(ui.status, scope === 'asset' ? 'Looking for help with this photo…' : 'Searching the FrameHarbour FAQ…');
     $.ajax({ url: url, method: 'GET', headers: { Accept: 'application/json' }, timeout: 30000 })
       .done(function (data) {
         try {
           var payload = unwrap(data);
           if (!payload || !payload.answer) throw new Error('FAQ returned no answer');
-          renderQnaAnswer(ui.answer, payload, asset, scope);
+          renderQnaAnswer(ui.answer, payload, asset, scope, question, ui);
           setStatus(ui.status,
             payload.matched ? (scope === 'asset' ? 'Answered using this photo.' : 'Answered from the FAQ.') : 'No strong match; contact the photographer for help.',
-            payload.matched ? 'success' : 'error');
+            payload.matched ? 'success' : 'notice');
         } catch (error) {
           setStatus(ui.status, 'Question failed: ' + error.message, 'error');
         }
       })
       .fail(function (xhr, status, error) {
         var payload = unwrap(xhr.responseText || '');
+        ui.answer.empty().prop('hidden', true);
         setStatus(ui.status, 'Question failed: ' + ((payload && payload.error) || error || status), 'error');
       })
-      .always(function () { ui.btn.prop('disabled', false); });
+      .always(function () {
+        ui.btn.prop('disabled', false).text('Ask');
+        ui.answer.attr('aria-busy', 'false');
+      });
   }
 
   function askQuestion(event) {
     if (event) event.preventDefault();
-    submitQna(String($el.qnaQuestion.val() || '').trim(), {
+    submitQna($el.qnaQuestion.val(), {
       btn: $el.qnaBtn,
       status: $el.qnaStatus,
-      answer: $el.qnaAnswer
+      answer: $el.qnaAnswer,
+      input: $el.qnaQuestion,
+      suggestions: qnaVisibleSuggestions('gallery')
     }, null, 'gallery');
   }
 
@@ -1336,10 +1398,12 @@
       setStatus($el.assetFaqStatus, 'Select a photo first.', 'error');
       return;
     }
-    submitQna(String($el.assetFaqQuestion.val() || '').trim(), {
+    submitQna($el.assetFaqQuestion.val(), {
       btn: $el.assetFaqBtn,
       status: $el.assetFaqStatus,
-      answer: $el.assetFaqAnswer
+      answer: $el.assetFaqAnswer,
+      input: $el.assetFaqQuestion,
+      suggestions: qnaVisibleSuggestions('asset')
     }, asset, 'asset');
   }
 

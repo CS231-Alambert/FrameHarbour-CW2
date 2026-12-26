@@ -7,7 +7,7 @@ Optimised for 80+ descriptors: **Implementation 35% + Azure Resources 35% +
 Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
 `AZURE-EVIDENCE-MAP.md`. Click setup: `VIDEO-RUNBOOK.md`. Current numbers:
 **59 docs / 2 events / 118 blobs / 55 published + 3 draft + 1 archived; 7 metric
-+ 1 KQL alerts; budget 20; 17-check E2E; 20 QnA pairs; latest green CI
++ 1 KQL alerts; budget 20; 20-check E2E; 20 QnA pairs; latest green CI
 `51943541876`.**
 
 Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
@@ -155,9 +155,9 @@ demos.** Spoken signposts use **First / Second / Third / Fourth** (not
 > saves through UIPS.” [CUT] re-running Inspect.
 
 ### 2:56–3:07 — Translator — Advanced #2 (11s)
-**[SCREEN]** Welsh; **Translate**; translation appears (e.g. `Goleuadau eil aur`).
+**[SCREEN]** Irish; **Translate**; translation appears (e.g. `Taispeántas · Soilse an aisle órga…`).
 > “**Second, Translator:** server-side Azure AI Translator through a Function;
-> Welsh, French or Chinese; the key never reaches the browser; Save persists
+> Welsh, Irish, French or Spanish; the key never reaches the browser; Save persists
 > through UIPS.” [CUT] Save.
 
 ### 3:07–3:19 — Language insights — Advanced #3 (12s)
@@ -205,11 +205,11 @@ context boundary; role-aware UI; teachable.
 
 **[SCREEN]** GitHub Actions latest green run (`51943541876` or current latest):
 build → deploy static → smoke → health → E2E step → reconciliation step green.
-Optional 3s `E2E PASS — 17 checks` / `RECONCILE PASS`. No secrets/URLs.
+Optional 3s `E2E PASS — 20 checks` / `RECONCILE PASS`. No secrets/URLs.
 
 **[SAY]**
 > “A push validates, tests and builds; on main it auto-deploys to `$web` with a
-> scoped SAS, runs per-event health, seventeen Chrome checks — Inspector,
+> scoped SAS, runs per-event health, twenty Chrome checks — Inspector,
 > Translator, insights, QnA, axe, and a temporary upload/edit/delete that cleans
 > up — then reconciles 59
 > docs against 118 Blobs. SAS fallback because the tenant blocks OIDC; Functions

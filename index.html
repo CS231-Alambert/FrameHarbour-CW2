@@ -145,15 +145,16 @@
         <section id="helpCard" class="panel help-panel" aria-labelledby="helpHeading">
           <p class="eyebrow">SELF-SERVICE FAQ · CUSTOM QNA</p>
           <h2 id="helpHeading">Gallery help</h2>
-          <p class="small muted mb-2">Ask about downloads, access, captions, uploads or privacy. Answers come from the FrameHarbour Custom QnA project (14 curated FAQ pairs, confidence-scored).</p>
+          <p class="small muted mb-2">Ask about downloads, access, captions, uploads or privacy. Answers come from the FrameHarbour Custom QnA project (20 curated FAQ pairs, confidence-scored). For help with a specific photo, open that photo and use Photo help.</p>
           <form id="qnaForm">
             <label class="form-label" for="qnaQuestion">Your question</label>
             <div class="qna-row">
-              <input id="qnaQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="How do I download my photos?" autocomplete="off">
-              <button id="qnaBtn" class="btn btn-primary btn-sm" type="submit">Ask</button>
+              <input id="qnaQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="Ask a question — e.g. How do I download my photos?" autocomplete="off" enterkeyhint="send" aria-describedby="qnaStatus">
+              <button id="qnaBtn" class="btn btn-primary btn-sm" type="submit" aria-label="Ask a question">Ask</button>
             </div>
           </form>
-          <div class="faq-examples" aria-label="Example questions">
+          <p class="qna-suggest-label">Suggested questions</p>
+          <div class="faq-examples" aria-label="Suggested questions about the gallery">
             <button type="button" class="insight-chip" data-question="How do I download my photos?">Downloading photos</button>
             <button type="button" class="insight-chip admin-only" data-question="How do I edit a caption or file name?">Editing a caption</button>
             <button type="button" class="insight-chip admin-only" data-question="How do I translate a caption?">Translating a caption</button>
@@ -163,7 +164,7 @@
             <button type="button" class="insight-chip" data-question="Who can see my gallery?">Privacy</button>
           </div>
           <p id="qnaStatus" class="form-status" role="status"></p>
-          <div id="qnaAnswer" class="qna-answer" hidden></div>
+          <div id="qnaAnswer" class="qna-answer" role="region" aria-live="polite" aria-label="Gallery help answer" hidden></div>
         </section>
       </div>
     </section>
@@ -216,8 +217,9 @@
               <label class="form-label" for="translateLang">Translate caption</label>
               <select id="translateLang" class="form-select form-select-sm">
                 <option value="cy">Welsh</option>
+                <option value="ga">Irish</option>
                 <option value="fr">French</option>
-                <option value="zh-Hans">Chinese (Simplified)</option>
+                <option value="es">Spanish</option>
               </select>
               <button id="translateBtn" class="btn btn-outline-dark btn-sm" type="button">Translate</button>
             </div>
@@ -252,8 +254,9 @@
             </div>
             <span id="assetFaqContext" class="asset-faq-context"></span>
           </div>
-          <p class="small muted mb-2">Answers use this photo's saved metadata and can trigger the matching task. Delete help never deletes automatically.</p>
-          <div class="faq-examples" id="assetFaqExamples">
+          <p class="small muted mb-2">Answers use this photo's stored metadata, verified through RIPS, and can trigger the matching task. Delete help never deletes automatically.</p>
+          <p class="qna-suggest-label">Suggested questions</p>
+          <div class="faq-examples" id="assetFaqExamples" aria-label="Suggested questions about this photo">
             <button type="button" class="insight-chip" data-question="How do I download this photo?">Download this photo</button>
             <button type="button" class="insight-chip admin-only" data-question="How do I edit this photo's caption?">Edit caption</button>
             <button type="button" class="insight-chip admin-only" data-question="How do I translate this photo's caption?">Translate caption</button>
@@ -263,11 +266,11 @@
           </div>
           <form id="assetFaqForm" class="qna-row">
             <label class="sr-only" for="assetFaqQuestion">Ask about this photo</label>
-            <input id="assetFaqQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="Ask about this photo…" autocomplete="off">
-            <button id="assetFaqBtn" class="btn btn-outline-dark btn-sm" type="submit">Ask</button>
+            <input id="assetFaqQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="Ask about this photo — e.g. how do I download the original?" autocomplete="off" enterkeyhint="send" aria-describedby="assetFaqStatus">
+            <button id="assetFaqBtn" class="btn btn-outline-dark btn-sm" type="submit" aria-label="Ask about this photo">Ask</button>
           </form>
           <p id="assetFaqStatus" class="form-status" role="status"></p>
-          <div id="assetFaqAnswer" class="qna-answer" hidden></div>
+          <div id="assetFaqAnswer" class="qna-answer" role="region" aria-live="polite" aria-label="Photo help answer" hidden></div>
         </div>
       </div>
     </div>
