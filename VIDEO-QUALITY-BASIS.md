@@ -195,7 +195,7 @@ additional marking rules.
 
 | PPT | Relevant content / exact lines | Video use |
 |---|---|---|
-| **Week 1** Module Introduction | CW1 50% / CW2 50%; CW2 “Each student will individually submit **5 mins video** of the built solution” (`week1_dump.txt:6`); “Please be aware of the declaration about submission of CW” (`:7`); Plagiarism/Turnitin slide (`:48`) | Repeats formal rules; face/declaration/integrity; no new content |
+| **Week 1** Module Introduction | CW1 50% / CW2 50%; CW2 “Each student will individually submit **5 mins video** of the built solution” (`week1_dump.txt:12`); “Please be aware of the declaration about submission of CW” (`:14`); Plagiarism/Turnitin slide (`:96`) | Repeats formal rules; face/declaration/integrity; no new content |
 | **Week 6** Beyond Basic Storage / Functions / Logic Apps / Advanced | Functions vs Logic Apps; trigger/actions; Translator `Language –Translator` slide 59 (`week6_dump.txt:576-579`); Cognitive Services overview | Explains why Inspector/Translator/Insights are “advanced Azure features”; use terms “Function”, “Logic Apps”, “Translator”, “Text Analytics”, “QnA” correctly; don’t claim vision/LLM |
 | **Week 10** Open Source Licences & CI/CD | CI = build + test; CD = automated release; GitHub Actions event→workflow→actions; Azure Pipelines alternative (`week10_dump.txt:83-114,140-157,195-206`) | Supports GitHub Actions as valid CI/CD; show build/test/deploy run, not just a badge; detailed guidance explicitly accepts GitHub Actions |
 | **Week 11** Advanced Azure Services–Cognition | Content Safety, Language (Language detection, QnA, Text Analytics sentiment/key phrases, CLU), Speech, Vision/Face (`week11_dump.txt:4-22,124-143,152-176,217-225`); QnA is for **static information**, same answer for same question (`:135-143`); sentiment has labels + confidence (`:162-166`) | Backs curated deterministic QnA and key-phrase+sentiment with confidence; don’t claim generative; don’t claim image vision (our Insights is text-only) |
@@ -259,12 +259,12 @@ narration.
 
 ## 7. Low-authority notes (use as tips only; do not cite as rules)
 
-`课后总结（权威性低）/02-时间计划.md:51-54` suggests recording early, uploading
+`课后总结（权威性低）/02-时间计划_CW1与CW2.md:51-54` suggests recording early, uploading
 by 01-05, and a rough 5-minute structure (15s intro → 2m CRUD → 1m backend/URIs →
-1m advanced → 45s CI/differences/close). `03-模块手册速查.md:32,49-59,93` repeats
+1m advanced → 45s CI/differences/close). `03-模块手册速查_规则要点.md:32,49-59,93` repeats
 ≤5:00, show resources/URIs/advanced/differences, AI declaration, Turnitin.
-`16-Week7...:51` suggested growing advanced features from 2 to 3; it is a plan
-note, not a lecturer rule; final project has 4. `01-...md:81` tips saving lab
+`16-Week7与Lab07要点_CW1CW2衔接.md:51` suggested growing advanced features from 2 to 3; it is a plan
+note, not a lecturer rule; final project has 4. `01-第1周准备_门户2FA与Azure学生账户.md:81` tips saving lab
 screenshots for portal evidence. These are useful reminders but **lower
 authority than brief/rubric/transcripts**; where they conflict, follow formal
 sources (e.g. strict ≤5:00, 4 advanced features, GitHub Actions accepted).
