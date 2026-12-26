@@ -843,3 +843,32 @@ Probe workflow `frameharbour-probe-expr` deleted.
 - **Accessibility**: vendored axe-core 4.10.2 (`tests/vendor/axe.min.js` + MPL license); E2E injects axe via Runtime.evaluate and scans admin gallery and client view (WCAG 2 A/AA tags). Found `color-contrast` serious on `.tab-count` (published count) — fixed opacity 0.7→1. Re-scan: **no WCAG A/AA violations** on both views; E2E now **14 checks** (`E2E PASS — 14 checks` local after Function fix).
 - **Temporary probes**: `frameharbour-probe-form` Logic App created for multipart file-shape inspection, returned 502/no response, deleted; workflow count back to 5. B6 server-side binary validation not implemented.
 - **Still missing / blocked**: identity/RBAC/owner (Entra refused), backend Functions CD in GitHub (Kudu/OIDC), server-side JPEG/malware validation, events entity/retention/consent/audit, staging/rollback/approval, idempotency/reconciliation auto-repair, CDN/DR. Full B matrix: `PRODUCTION-ROADMAP.md`.
+
+## Advanced depth upgrade — QnA server-side RIPS verification (2026-12-26)
+
+- User prioritised the four advanced features as the key video/scoring focus.
+- `functions/qna/index.js`: reads `id` + `eventID`; when `RIPS_GET_URL` is configured,
+  calls RIPS `GET /assets/{id}` with `X-Event-ID`, requires returned id/eventID to
+  match, and replaces browser context with canonical stored fileName/caption/status/
+  width/height/sizeBytes/contentType; returns `verified: true`, `verifiedAgainst:'RIPS'`;
+  falls back to sanitised browser snapshot (`verified:false`) on missing config/error.
+- Key Vault secret `rips-url` created; Function setting `RIPS_GET_URL=@Microsoft.KeyVault(...)`
+  added; app settings now 19 with Key Vault refs for `TRANSLATOR_KEY`, `LANGUAGE_KEY`,
+  `QNA_KEY`, `RIPS_GET_URL`; MI policy get/list; Function deployed host-first zip.
+- Live spoof test: browser context `{fileName:'spoofed-name.jpg', caption:'spoofed caption',
+  status:'archived', width:1, height:1, sizeBytes:1, contentType:'text/plain'}` for
+  `51-aisle-lights.jpg` → QnA 200 `verified:true`, canonical `context` =
+  `51-aisle-lights.jpg / 2400×3600 / 2.4 MB / published`; answer includes canonical
+  dimensions, ignores spoofed values.
+- Client `qnaContextFor` sends `eventID`; answer meta shows `asset verified via RIPS`.
+- Unit `tests/qna.test.mjs` adds mocked verified path (forged context → canonical
+  2400×3600, 2.3 MB for 2,400,000 B, canonical caption; no SPOOFED).
+- E2E adds **Language insights** (`golden aisle lights`, `Demo`, `dusk`), **Translator**
+  (Welsh live, form-only, 'Save to persist'), **QnA forged-context rejection** check,
+  and asserts QnA meta `asset verified via RIPS` + canonical `2400×3600`; count now
+  **17 checks**, local `E2E PASS — 17 checks`; all prior checks still pass.
+- Video map/script updated: advanced block framed as scoring focus; QnA line includes
+  RIPS re-verification; CI line says 17 checks; CW1 differences include second event,
+  statuses, client view and contact.
+- Still curated 20-pair QnA (not generative); no batch translate; insights English;
+  Functions anonymous; fallback unverified if RIPS unavailable; no user identity.

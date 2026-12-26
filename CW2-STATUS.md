@@ -228,9 +228,20 @@ All five Logic Apps iterated and redeployed without changing URIs:
 - **Reconciliation**: `scripts/reconcile.mjs` + CI step using read+list `MEDIA_AUDIT_SAS` secret; 59 docs ↔ 118 blobs; 0 missing/unreferenced; no writes.
 - **Load probe**: warmed c3/36 → 36/36, 5.4 req/s, p50 510ms, p95 753ms; cold c6/60 → 58/60, 2 RAI timeouts (10.6s, 45s) → real finding, not capacity certification; no 3,000-asset soak.
 - **Backend deploy**: CI Functions action failed (Kudu 401 / publish creds REDACTED); job/secret removed. Manual `infra/deploy-functions.ps1` + `scripts/pack_functions.py` (host-first zip) works and verified all handlers 200; Compress-Archive folder-first zip caused host-no-functions; fixed/documented. Logic Apps/Key Vault/MI/alerts/budget remain manual.
-- **A11y**: axe-core 4.10.2 in E2E (admin + client) → 0 WCAG A/AA violations after `.tab-count` contrast fix; **E2E 14 checks**.
+- **A11y**: axe-core 4.10.2 in E2E (admin + client) → 0 WCAG A/AA violations after `.tab-count` contrast fix; **E2E 17 checks**.
 - **Not done/blocked**: Entra/RBAC/owner (tenant refused), server-side binary validation (native probe 502, deleted), events/retention/consent, staging/rollback, CDN/DR, KQL strict 5xx/availability/SLO. See `PRODUCTION-ROADMAP.md` B-round.
 - **Final CI**: post-B-round run in `EVIDENCE` / latest Actions; `51938795698` was pre-B-round.
+
+## Advanced depth upgrade — QnA server-side RIPS verification (2026-12-26, later)
+
+- User prioritised Advanced (20%) as the key video/scoring differentiator.
+- **QnA no longer trusts browser context**: Function takes selected `id`+`eventID`, calls RIPS `GET /assets/{id}` with `X-Event-ID`; only if returned document matches both does it use canonical fileName/caption/status/width/height/sizeBytes/contentType and return `verified:true` / `verifiedAgainst:'RIPS'`; otherwise fallback to sanitised snapshot (`verified:false`).
+- RIPS URL is a Key Vault secret `rips-url` + Function setting `RIPS_GET_URL=@Microsoft.KeyVault(...)`; KV secrets now `translator-key`, `language-key`, `qna-key`, `rips-url`; app settings 19 with 4 KV refs; MI get/list.
+- Live spoof test: forged name/caption/status/size/type for 51-aisle-lights → canonical context `51-aisle-lights.jpg / 2400×3600 / 2.4 MB / published`; forged values ignored; `verified:true`.
+- UI meta: `asset verified via RIPS`; client `qnaContextFor` sends eventID.
+- **E2E now 17 checks** (adds Language insights, Translator, forged-context rejection; asserts canonical dimensions/meta); local `E2E PASS — 17 checks`; unit `qna.test.mjs` verified-context mock added; local tests PASS.
+- Video map/script: advanced block is the scoring focus; QnA RIPS verification line added; CI mentions 17 checks; CW1 differences include second event, statuses, client view, contact.
+- Still curated 20-pair QnA (not generative), no batch translate, English insights, anonymous Functions; RIPS fallback unverified; no user identity.
 
 ## Live deployment (checked 2026-12-22)
 

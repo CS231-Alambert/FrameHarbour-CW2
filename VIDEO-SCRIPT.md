@@ -7,7 +7,7 @@ Optimised for 80+ descriptors: **Implementation 35% + Azure Resources 35% +
 Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
 `AZURE-EVIDENCE-MAP.md`. Click setup: `VIDEO-RUNBOOK.md`. Current numbers:
 **59 docs / 2 events / 118 blobs / 55 published + 3 draft + 1 archived; 7 metric
-+ 1 KQL alerts; budget 20; 14-check E2E; 20 QnA pairs; latest green CI
++ 1 KQL alerts; budget 20; 17-check E2E; 20 QnA pairs; latest green CI
 `51943541876`.**
 
 Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
@@ -140,10 +140,12 @@ causal chains.
 
 ---
 
-## 2:55–3:43 — Four advanced features on the same asset (48s)  [COVERS: Advanced 20%]
+## 2:55–3:43 — Four advanced features on the same asset (48s)  [COVERS: Advanced 20% — scoring focus]
 
 Open **`51-aisle-lights.jpg`** (existing seeded asset): caption
-`Demo · golden aisle lights glowing at dusk`, 2400×3600, 2.4 MB.
+`Demo · golden aisle lights glowing at dusk`, 2400×3600, 2.4 MB. **Frame this block as
+expert integration: four Azure services on one selected asset, not four separate
+demos.**
 
 ### 2:55–3:04 — Inspector (9s)
 > “Feature one, inspector: this width and height came from the Function parsing
@@ -171,8 +173,10 @@ hidden; read-only File/Caption/Status; count 48; free-text edit caption → no a
 
 > “Feature four: Custom QnA on Azure AI Language and Search — 20 curated pairs.
 > Photo help fills the selected photo’s metadata and links to its task: download,
-> edit, translate or inspect; delete help never deletes. In client view, mutating
-> actions are suppressed — a UI presentation mode, not server authorisation.”
+> edit, translate or inspect; delete help never deletes. The Function re-reads
+> the asset through RIPS, so metadata is canonical — forged browser context is
+> ignored. In client view, mutating actions are suppressed — a UI presentation
+> mode, not server authorisation.”
 
 **[CUT]** Edit-caption focus or client free-text answer to save 5–8s. **Never cut**
 all four demos, QnA filled answer/action, or client boundary sentence.
@@ -186,12 +190,13 @@ context boundary; role-aware UI; teachable.
 
 **[SCREEN]** GitHub Actions latest green run (`51943541876` or current latest):
 build → deploy static → smoke → health → E2E step → reconciliation step green.
-Optional 3s `E2E PASS — 14 checks` / `RECONCILE PASS`. No secrets/URLs.
+Optional 3s `E2E PASS — 17 checks` / `RECONCILE PASS`. No secrets/URLs.
 
 **[SAY]**
 > “A push validates, tests and builds; on main it auto-deploys to `$web` with a
-> scoped SAS, runs per-event health, fourteen Chrome checks including axe and a
-> temporary upload, inspect, edit and delete that cleans up, then reconciles 59
+> scoped SAS, runs per-event health, seventeen Chrome checks — Inspector,
+> Translator, insights, QnA, axe, and a temporary upload/edit/delete that cleans
+> up — then reconciles 59
 > docs against 118 Blobs. SAS fallback because the tenant blocks OIDC; Functions
 > are a manual host-first zip because Kudu credentials are unavailable.”
 

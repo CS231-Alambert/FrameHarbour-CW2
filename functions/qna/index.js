@@ -43,6 +43,7 @@ function readContext(req) {
   const sizeBytes = Math.max(0, Math.min(200000000, Number(raw.sizeBytes) || 0));
   const context = {
     id: clamp(raw.id, 80),
+    eventID: clamp(raw.eventID, 80),
     fileName: clamp(raw.fileName, 180),
     caption: clamp(raw.caption, 180),
     status: clamp(raw.status, 24),
@@ -53,6 +54,44 @@ function readContext(req) {
   };
   const hasAny = context.fileName || context.caption || context.status || width || height || sizeBytes || context.contentType;
   return hasAny ? context : null;
+}
+
+// Server-side context verification: when the browser supplies both the selected
+// asset id and eventID, re-read the asset through RIPS and use canonical stored
+// metadata for the answer. If RIPS is not configured or the asset cannot be
+// verified, fall back to the sanitised browser snapshot (verified: false).
+async function verifyContext(ctx) {
+  if (!ctx || !ctx.id || !ctx.eventID) return { ctx, verified: false };
+  const base = String(process.env.RIPS_GET_URL || '').trim();
+  if (!base) return { ctx, verified: false };
+  try {
+    const url = base
+      .replace('{id}', encodeURIComponent(ctx.id))
+      .replace('{eventID}', encodeURIComponent(ctx.eventID));
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json', 'X-Event-ID': ctx.eventID },
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!response.ok) return { ctx, verified: false };
+    const doc = await response.json();
+    if (!doc || String(doc.id) !== String(ctx.id) || String(doc.eventID) !== String(ctx.eventID)) {
+      return { ctx, verified: false };
+    }
+    const canonical = {
+      id: clamp(doc.id, 80),
+      eventID: clamp(doc.eventID, 80),
+      fileName: clamp(doc.fileName, 180) || ctx.fileName,
+      caption: clamp(doc.caption, 180),
+      status: clamp(doc.status, 24) || 'published',
+      width: Math.max(0, Math.min(100000, Number(doc.width) || 0)),
+      height: Math.max(0, Math.min(100000, Number(doc.height) || 0)),
+      sizeBytes: Math.max(0, Math.min(200000000, Number(doc.sizeBytes) || 0)),
+      contentType: clamp(doc.contentType, 60) || 'image/jpeg'
+    };
+    return { ctx: canonical, verified: true };
+  } catch (error) {
+    return { ctx, verified: false };
+  }
 }
 
 function fillAnswer(template, ctx) {
@@ -89,7 +128,13 @@ module.exports = async function (context, req) {
     const question = String((req.query && req.query.question) || (req.body && req.body.question) || '').trim();
     if (!question) throw new Error('Missing question');
     if (question.length > 300) throw new Error('Question is too long');
-    const assetContext = readContext(req);
+    let assetContext = readContext(req);
+    let verified = false;
+    if (assetContext) {
+      const checked = await verifyContext(assetContext);
+      assetContext = checked.ctx;
+      verified = checked.verified;
+    }
 
     const endpoint = String(process.env.QNA_ENDPOINT || '').replace(/\/+$/, '');
     const key = process.env.QNA_KEY;
@@ -127,7 +172,11 @@ module.exports = async function (context, req) {
         source: best.source || 'FrameHarbour FAQ',
         questions: Array.isArray(best.questions) ? best.questions : [],
         contextual: !!assetContext && /\{\{\w+\}\}/.test(rawAnswer),
+        verified: verified,
+        verifiedAgainst: verified ? 'RIPS' : null,
         context: assetContext ? {
+          id: assetContext.id,
+          eventID: assetContext.eventID,
           fileName: assetContext.fileName,
           dimensions: assetContext.width > 0 && assetContext.height > 0 ? assetContext.width + '×' + assetContext.height : '',
           size: assetContext.sizeBytes > 0 ? formatBytes(assetContext.sizeBytes) : '',

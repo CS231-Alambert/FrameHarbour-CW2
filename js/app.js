@@ -1139,6 +1139,7 @@
     // from the stored inspector metadata.
     return {
       id: asset.id,
+      eventID: currentEvent().id,
       fileName: String($el.editFileName.val() || asset.fileName || ''),
       caption: String($el.editCaption.val() || ''),
       status: String($el.editStatus.val() || asset.status || ''),
@@ -1253,6 +1254,7 @@
         : 'FAQ match · confidence ' + score + '% · ' + (payload.source || 'FrameHarbour FAQ'))
       : 'No strong FAQ match — showing the default answer';
     if (payload.contextual) meta += ' · uses ' + ((asset && asset.fileName) || 'selected photo');
+    if (payload.verified) meta += ' · asset verified via RIPS';
     $('<div class="qna-meta"></div>').text(meta).appendTo($answer);
     var action = qnaActionFor(payload, asset, scope);
     if (action) {

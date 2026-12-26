@@ -111,12 +111,15 @@ contains `inspect`, `translate`, `insights`, `qna`).
   `51-aisle-lights.jpg · 2400×3600 px · 2.4 MB · published`.
 - Chips: `Download this photo`, `Edit caption`, `Translate caption`,
   `Inspect details`, `Delete impact`; free-text input also accepted.
-- The browser sends `context` JSON (selected asset id, current editor
+- The browser sends `context` JSON (selected asset id + eventID, current editor
   fileName/caption/status, stored width/height/sizeBytes/contentType) with the
   question. The Function fills `{{fileName}}`, `{{caption}}`, `{{dimensions}}`,
-  `{{size}}`, `{{status}}`, `{{contentType}}`; fallbacks are used when context is
-  absent/invalid. The asset context is a client-supplied display snapshot, not
-  an authorisation/validation source.
+  `{{size}}`, `{{status}}`, `{{contentType}}`. **Since 2026-12-26, with
+  `RIPS_GET_URL` configured, the Function re-reads the selected asset via RIPS
+  and uses canonical stored metadata (`verified:true`), ignoring forged browser
+  fields; if RIPS is unavailable it falls back to the sanitised snapshot
+  (`verified:false`).** It is still not an authorisation source; user-edited
+  unsaved caption/status are replaced by canonical values when verified.
 - Answers are task-linked with action buttons:
   | Matched FAQ | Action button | Behaviour |
   |---|---|---|
@@ -192,6 +195,15 @@ Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help insid
 - QnA endpoint/project/deployment names remain non-secret app settings.
 - Verified after change: translate/insights/qna HTTP 200; QnA contextual answer
   still includes `51-aisle-lights.jpg` dimensions/size; no client-side key.
+
+## Server-side context verification (2026-12-26)
+
+- Client sends `id` + `eventID` alongside fileName/caption/status/width/height/size/contentType.
+- If `RIPS_GET_URL` (Key Vault secret `rips-url`, Function setting Key Vault reference) is configured, the Function calls RIPS `GET /assets/{id}` with `X-Event-ID` and, only if the returned document matches both id and eventID, replaces the browser snapshot with **canonical stored** fileName/caption/status/width/height/sizeBytes/contentType.
+- Response now includes `verified: true` and `verifiedAgainst: "RIPS"`; asset UI meta shows `asset verified via RIPS`. A forged browser context with wrong name/status/size/type is ignored (E2E + unit test cover this).
+- If RIPS is not configured/unreachable/returns mismatch, Function falls back to the sanitised browser snapshot with `verified:false`; answer still works; no raw placeholder leakage. The selected-asset key is `id`+`eventID`; user-edited unsaved form values are not used when verified.
+- Function App settings: `TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`, `RIPS_GET_URL` are Key Vault references; Key Vault secrets: `translator-key`, `language-key`, `qna-key`, `rips-url`.
+- Tests: unit verified-context path + E2E forged-context check + E2E meta `asset verified via RIPS`. Still curated 20-pair FAQ; no generative answers; Function anonymous; RIPS URL is a trigger capability stored server-side (not in browser).
 
 ## Limits
 

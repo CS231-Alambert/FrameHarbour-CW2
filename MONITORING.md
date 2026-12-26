@@ -54,7 +54,7 @@ or workflow Run Failed without a handled Response) would remove that noise.
   `('owner', 'Liu-D5@ulster.ac.uk')`.
 - `az monitor metrics alert list -g frameharbour-cw2-rg` → **six** alerts: five Logic Apps (`RunsFailed > 4`, 15m, severity 2) + `frameharbour-fn-5xx` (Function App `Http5xx > 2`, 15m, severity 2); all enabled and linked to the action group.
 - Budget `frameharbour-monthly-budget` verified via ARM GET: amount 20, monthly, 2026-12-01 → 2027-12-31, actual_80 + forecast_100 recipients owner email + action group.
-- Key Vault `frameharbour-kv-20261226` + Function system-assigned MI verified; 3 Function secrets are Key Vault references; translate/insights/qna 200.
+- Key Vault `frameharbour-kv-20261226` + Function system-assigned MI verified; 4 Function secrets (`translator-key`, `language-key`, `qna-key`, `rips-url`) are Key Vault references; translate/insights/qna 200.
 - Initial attempt to create one alert with all five scopes was rejected:
   `Alerts are currently not supported with multi resource level for
   Microsoft.Logic/workflows` — solved with one alert per workflow.
@@ -97,7 +97,7 @@ az monitor action-group delete -n frameharbour-alerts -g frameharbour-cw2-rg
   No test email/threshold breach was triggered. Amount is in billing currency;
   confirm currency/limits in Cost Management before relying on it.
 - **Secrets hardened:** Key Vault `frameharbour-kv-20261226` (East Asia) stores
-  `translator-key`, `language-key`, `qna-key`; Function App has system-assigned
+  `translator-key`, `language-key`, `qna-key`, `rips-url`; Function App has system-assigned
   Managed Identity `de9b04ca-3ce3-410f-b79c-69446d9040ff` with Key Vault access
   policy `get/list`; Function settings `TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`
   are `@Microsoft.KeyVault(SecretUri=…)` references. Verified translate/insights/

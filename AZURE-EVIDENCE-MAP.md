@@ -24,8 +24,8 @@ archived; 7 metric alerts + 1 KQL alert; 8 alerts; budget 20; latest green CI
 | **B5 reconciliation** | **GitHub Actions** Node reads Azure RAI + Storage media via read+list `MEDIA_AUDIT_SAS`; no Azure resource/Job | CI log `RECONCILE PASS`; Storage `media` 118 blobs; Cosmos 59 docs, 2 partitions; 0 missing / 0 unreferenced | Read-only script in CI, not Azure-native reconciliation; no auto-repair; no idempotency key/outbox/transaction; cross-store crash window remains. |
 | **B6 input security** | **None added** | None | Native multipart byte-inspection probe failed (502) and was deleted; no server-side JPEG magic/decode/malware scanning; direct IUPS still accepts non-JPEG bytes; browser checks MIME/extension/20MB. Needs upload proxy/APIM/Function gateway + validator/Defender for Storage; not done. |
 | **B7 events / retention / compliance** | **None added** | Cosmos has 2 event partitions only | Multi-event = config `events[]` + 2 real partitions; no `events` container/ownership/membership, consent, retention/erasure/export, audit log; demo photos only; no DPA/privacy notice. Not done. |
-| **B8 tests / accessibility** | GitHub Actions Chrome-CDP E2E against live Azure site/APIs + axe-core 4.10.2; no Azure Test Plans/Load Testing | CI log: 14 checks, axe admin gallery + client view 0 WCAG A/AA violations; Function calls produce Log Analytics `FunctionAppLogs` | Tests run in GitHub/local; Azure is the target; axe only admin gallery + client view (not detail modal); only Chrome/Edge headless; no Firefox/Safari, security/pen-test, chaos, coverage. |
-| **B9 advanced features** | **Strong Azure-native:** Functions (`inspect`, `translate`, `insights`, `qna`), Azure AI Translator, Azure AI Language, Azure AI Search, Key Vault + MI; integrated with Blob/Cosmos/UIPS | Function App endpoints; Translator/Language/Search resources; Key Vault references + MI; live responses | QnA is curated 20 pairs, context is browser-supplied snapshot, not generative; insights English; no batch translate; Functions anonymous. Show all 4 working, not just list. |
+| **B8 tests / accessibility** | GitHub Actions Chrome-CDP E2E against live Azure site/APIs + axe-core 4.10.2; no Azure Test Plans/Load Testing | CI log: 17 checks, axe admin gallery + client view 0 WCAG A/AA violations; Function calls produce Log Analytics `FunctionAppLogs` | Tests run in GitHub/local; Azure is the target; axe only admin gallery + client view (not detail modal); only Chrome/Edge headless; no Firefox/Safari, security/pen-test, chaos, coverage. |
+| **B9 advanced features** | **Strong Azure-native:** Functions (`inspect`, `translate`, `insights`, `qna`), Azure AI Translator, Azure AI Language, Azure AI Search, Key Vault + MI; integrated with Blob/Cosmos/UIPS. **QnA context is now server-verified through RIPS** (`verified:true`, canonical metadata; forged browser context ignored); E2E covers Inspector auto, Translator, insights and QnA (17 checks) | Function App endpoints; Translator/Language/Search resources; Key Vault references + MI (`translator-key`, `language-key`, `qna-key`, `rips-url`); live responses; meta `asset verified via RIPS` | QnA is curated 20 pairs, not generative; if RIPS is unavailable it falls back to sanitised browser context (`verified:false`); insights English; no batch translate; Functions anonymous. Show all 4 working on the same asset, not as a list. |
 | **B10 docs / teachability** | No Azure resource | Docs, architecture, evidence, scripts | `architecture/*.puml` remain design snapshot; current proof is `ARCHITECTURE.md` + docs. Video must use current numbers; not old run IDs. |
 | **B11 CDN / DR / lifecycle** | Budget + Key Vault recovery (90d) + expiring SAS (read 2027-01-21; deploy/audit 2027-06-30); uptime is GitHub Actions | Cost Management budget; Key Vault/Storage settings | No Front Door/CDN/custom domain, multi-region/backup DR, auto-teardown; rotation/cleanup manual. Don't claim high availability/DR. |
 
@@ -37,7 +37,7 @@ archived; 7 metric alerts + 1 KQL alert; 8 alerts; budget 20; latest green CI
 |---|---|---|---|---|
 | **Implementation 35%** | exceptional / innovative; all components expertly integrated & functional; teachable | One asset: upload → auto-inspect → RAI/tabs/event switch → RIPS/edit/save → delete; temp asset only, gallery restored; multi-event/status/client view; Key Vault/MI; E2E/reconciliation | “Native Logic Apps own the five CRUD endpoints; Functions only enrich; ETag/If-Match + allowlist + compensation + retryable delete; one asset goes end-to-end; no mock.” Explain why each boundary exists | 0:00–0:20, 0:20–2:12, 3:47–4:07 |
 | **Use of Azure Resources 35%** | masterful use; flawless deployment & integration; how resources combine; teachable | Resource group: Storage, Cosmos, 5 Logic Apps, 2 connections, Function App, Translator, Language, Search, Key Vault, Log Analytics, alerts; Function MI + Key Vault refs; Log Analytics/KQL; 8 alerts; budget; GitHub Actions + `$web` + health/E2E/reconcile | “Resources combine through a closed loop: `$web` → Logic Apps → Blob+Cosmos; upload → auto-inspect; Functions read keys via MI/Key Vault; diagnostics → Log Analytics → KQL alert → action group; budget; CI deploys/gates.” Name URIs and show native connector actions | 0:20–0:50, 2:12–2:57, 3:47–4:07 |
-| **Advanced Features 20%** | multiple; integrated at expert level; significant value; teachable | 4 demos: auto/manual inspect (`320×200`); translate Welsh; insights `golden aisle lights`/`Demo`/`dusk`; contextual Photo help with `Download original` / `Edit caption` action, then client view read-only QnA | “Inspector is automatic after upload; Translator/Language/QnA are server-side Functions; QnA fills the selected photo's real metadata and links to a task; client view gates mutating actions; 20 curated pairs, not generative, context browser snapshot.” | 2:57–3:47 |
+| **Advanced Features 20%** | multiple; integrated at expert level; significant value; teachable | 4 demos: auto/manual inspect (`320×200`); translate Welsh; insights `golden aisle lights`/`Demo`/`dusk`; contextual Photo help with `Download original` / `Edit caption` action, meta `asset verified via RIPS`, then client view read-only QnA | “Inspector is automatic after upload; Translator/Language/QnA are server-side Functions; QnA **re-verifies the selected asset through RIPS**, fills canonical metadata and links to a task; client view gates mutating actions; 20 curated pairs, not generative.” | 2:55–3:43 |
 | **Video 10%** | exemplary/publishable/teachable; structured; reflection | Face at open + close; clean desktop; clear audio; timer; every section shown, no dead air | Clear roadmap; why choices; honest limitations; focused reflection; AI acknowledgment | Whole 4:50; reflection 4:07–4:35; close 4:35–4:50 |
 
 **Coverage rule:** every 80+ phrase must have both a **visible** artifact and a
@@ -65,7 +65,7 @@ archived; 7 metric alerts + 1 KQL alert; 8 alerts; budget 20; latest green CI
    Monitor is wired to the same resources the app uses.”
 4. **CI chain (3:47–4:07)**  
    “A push runs tests, builds, auto-deploys to `$web` with a scoped expiring
-   SAS, smoke-checks the live HTML, runs per-event health, then a 14-check real
+   SAS, smoke-checks the live HTML, runs per-event health, then a 17-check real
    Chrome E2E with axe WCAG checks and a temp upload→edit→delete that cleans up,
    then a read-only reconciliation of 59 docs against 118 blobs. I use the SAS
    because the student tenant blocks Entra app registration/OIDC.”
@@ -105,7 +105,7 @@ Open/prepare these, do **not** type secrets or show values:
 - **Cosmos** `frameharbour-cosmos-jp-20261120` → `frameharbour` → `assets`: Data
   Explorer; 59 docs / two `eventID` partitions. Do not open Keys.
 - **GitHub Actions** run `51943541876` (or current latest): E2E step green,
-  reconciliation step green; `E2E PASS — 14 checks`; `RECONCILE PASS`.
+  reconciliation step green; `E2E PASS — 17 checks`; `RECONCILE PASS`.
   GitHub is not Azure; say “GitHub Actions deploys to Azure and runs these gates.”
 - **Uptime workflow** `51943717706` optional; it is GitHub-scheduled, not Azure
   Monitor availability test.
@@ -119,7 +119,7 @@ Open/prepare these, do **not** type secrets or show values:
 
 | B-round item | Screen time | What to show/say | Rubric payoff |
 |---|---|---|---|
-| Key Vault + MI + Key Vault references | ~12s in Azure block | Function Identity + 3 KV ref lines; Key Vault access policy | Azure 35% “how resources combine”; production credibility |
+| Key Vault + MI + Key Vault references | ~12s in Azure block | Function Identity + 4 KV ref lines (includes `RIPS_GET_URL`); Key Vault access policy | Azure 35% “how resources combine”; production credibility |
 | 8 alerts + Log Analytics + KQL | ~13s | Alert rules list / one KQL alert; Log Analytics logs open | Azure 35% monitoring/observability; teachable causal chain |
 | Budget | ~3s in same block | Cost Management budget name/80-100 notifications | Azure 35% cost guard; not a separate rubric line |
 | CI E2E 14 + axe + reconciliation | ~15s | Latest run steps; E2E and reconciliation green; one clause for axe | Implementation 35% + Azure “flawless deployment”; quality evidence |
@@ -137,14 +137,15 @@ Open/prepare these, do **not** type secrets or show values:
 2. **Show causal chains, not inventory**: one resource relation per sentence
    (“Key Vault ref → MI → Function”, “diagnostic → workspace → KQL → action
    group”, “upload → Blob → Cosmos → inspect → UIPS”).
-3. **One-sentence limitation per gap**, not a lecture: identity, backend CI,
+3. **QnA verification is a depth differentiator**: show `asset verified via RIPS`; say forged browser context is ignored; fallback unverified if RIPS unavailable.
+4. **One-sentence limitation per gap**, not a lecture: identity, backend CI,
    server-side validation, events/retention, staging/CDN/DR, demo data.
-4. **Cut in this order if over time**: uptime → budget detail → individual alert
+5. **Cut in this order if over time**: uptime → budget detail → individual alert
    names (say “eight alerts”) → Log Analytics query rows → Translator save →
    insights sentiment detail → region policy clause → CW1 secondary differences.
    Never cut: full CRUD, 4 advanced demos, URIs, resource group, Key Vault/MI,
    reflection, AI acknowledgment, face at open/close.
-5. **Do not claim**: secure client view/auth, Entra/RBAC, server-side JPEG
+6. **Do not claim**: secure client view/auth, Entra/RBAC, server-side JPEG
    validation, events/retention compliance, CDN/DR, capacity certification, test
    email receipt, or “all B completed”. Say “implemented”, “blocked at tenant”,
    or “not done / production roadmap” precisely.
@@ -154,7 +155,7 @@ Open/prepare these, do **not** type secrets or show values:
 ## 7. Mapping to the final score
 
 - **Implementation 35%**: live full CRUD + auto-inspect + ETag/allowlist/
-  compensation + multi-event/status + client view + 14-check E2E/CI evidence;
+  compensation + multi-event/status + client view + 17-check E2E/CI evidence;
   gaps: stock demo data, no identity, backend not CI-deployed, no server-side
   binary validation.
 - **Azure Resources 35%**: strongest area — 5 Logic Apps/native connectors,
@@ -164,7 +165,7 @@ Open/prepare these, do **not** type secrets or show values:
   static read SAS/OIDC fallback, no CDN/DR.
 - **Advanced 20%**: four features working on same asset; contextual QnA +
   actions + client gating is the strongest “expert integration” claim; depth is
-  lab-grade and QnA is curated/context client-supplied.
+  lab-grade; QnA is curated but its selected-asset context is now server-verified through RIPS (forged context ignored; fallback unverified).
 - **Video 10%**: target 4:40–4:55; face/clear audio, roadmap, causal
   explanations, honest focused reflection, AI acknowledgment; over 5:00 loses
   10–20%.

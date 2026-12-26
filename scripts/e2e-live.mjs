@@ -478,6 +478,38 @@ async function run() {
   })`);
   assert(detail.editVisible !== 'none', 'admin detail edit form visible');
   assert(detail.context.includes(detail.name) && detail.context.includes('published'), 'Photo help context matches selected asset, got ' + detail.context);
+
+  // 4a. Language insights (advanced feature 3) — analyze the current caption.
+  await cdp.evaluate(`document.querySelector('#insightsBtn').click()`);
+  await cdp.waitFor(
+    `document.querySelector('#insightsStatus').textContent.includes('Analyzed') && document.querySelectorAll('#insightsResult .insight-chip').length > 0`,
+    'Language insights rendered',
+    45000
+  );
+  const insights = await cdp.evaluate(`({
+    status: document.querySelector('#insightsStatus').textContent,
+    chips: [...document.querySelectorAll('#insightsResult .insight-chip')].map((e) => e.textContent.trim()),
+    result: document.querySelector('#insightsResult').textContent.replace(/\\s+/g, ' ').trim()
+  })`);
+  assert(insights.chips.length >= 2, 'Language insights returned key-phrase chips, got ' + JSON.stringify(insights.chips));
+  assert(insights.chips.some((c) => /golden aisle lights|dusk/i.test(c)), 'insight chips include caption phrases, got ' + insights.chips);
+  pass('Language insights', insights.chips.join(', '));
+
+  // 4b. Translator (advanced feature 2) — server-side Welsh translation; form-only, not saved.
+  const captionBefore = await cdp.evaluate(`document.querySelector('#editCaption').value`);
+  await cdp.evaluate(`(() => {
+    const lang = document.querySelector('#translateLang'); lang.value = 'cy'; lang.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector('#translateBtn').click();
+  })()`);
+  await cdp.waitFor(`document.querySelector('#translateStatus').textContent.includes('Translated')`, 'Translator returned', 45000);
+  const translation = await cdp.evaluate(`({
+    status: document.querySelector('#translateStatus').textContent,
+    value: document.querySelector('#editCaption').value
+  })`);
+  assert(translation.value && translation.value !== captionBefore, 'Translator changed caption field, got ' + translation.value);
+  assert(translation.status.includes('Save to persist'), 'Translator tells user to Save via UIPS');
+  pass('Translator', translation.value.slice(0, 60));
+
   await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="How do I download this photo?"]').click()`);
   await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelector('#assetFaqAnswer').textContent.includes(${JSON.stringify(detail.name)})`, 'contextual download answer', 45000);
   const qDownload = await cdp.evaluate(`({
@@ -487,7 +519,9 @@ async function run() {
     actions: [...document.querySelectorAll('#assetFaqAnswer .qna-actions button')].map(e => e.textContent)
   })`);
   assert(qDownload.text.includes('Download original') && qDownload.text.includes(detail.name), 'download answer filled with file name');
+  assert(qDownload.text.includes('2400×3600'), 'download answer uses canonical inspected dimensions, got ' + qDownload.text.slice(0, 180));
   assert(qDownload.meta.includes('FrameHarbour Photo Help') && qDownload.meta.includes('uses ' + detail.name), 'answer meta uses selected asset');
+  assert(qDownload.meta.includes('asset verified via RIPS'), 'QnA context server-verified via RIPS, meta=' + qDownload.meta);
   assert(JSON.stringify(qDownload.actions) === JSON.stringify(['Download original']), 'download action offered');
   await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="How do I edit this photo\\'s caption?"]').click()`);
   await cdp.waitFor(`document.querySelector('#assetFaqStatus').textContent.includes('Answered') && document.querySelector('#assetFaqAnswer').textContent.includes('Edit ')`, 'contextual edit answer', 45000);
@@ -590,6 +624,32 @@ async function run() {
   }
   const previewHref = await cdp.evaluate(`document.querySelector('#previewClientLink').getAttribute('href')`);
   assert(previewHref === '?event=' + primary.id + '&view=client', 'preview client href includes event');
+
+  // 6b. QnA must not blindly trust a forged browser context: function re-reads
+  // the selected asset through RIPS and uses canonical stored metadata.
+  {
+    const current = await apiList(cfg, primary.id);
+    const asset = current.find((a) => a.fileName === '51-aisle-lights.jpg');
+    assert(asset && asset.id, '51-aisle-lights present for context-verification check');
+    const forged = {
+      id: asset.id,
+      eventID: primary.id,
+      fileName: 'SPOOFED-NAME.jpg',
+      caption: 'SPOOFED CAPTION',
+      status: 'archived',
+      width: 1,
+      height: 1,
+      sizeBytes: 1,
+      contentType: 'text/plain'
+    };
+    const qnaUrl = String(cfg.qnaUrl).replace(/\/+$/, '') + '?question=' + encodeURIComponent('How do I download this photo?') + '&context=' + encodeURIComponent(JSON.stringify(forged));
+    const response = await fetch(qnaUrl, { signal: AbortSignal.timeout(45000) });
+    const payload = await response.json();
+    assert(response.ok && payload.verified === true && payload.verifiedAgainst === 'RIPS', 'QnA context verified via RIPS, got ' + JSON.stringify({ status: response.status, verified: payload.verified, against: payload.verifiedAgainst }));
+    assert(payload.context && payload.context.fileName === '51-aisle-lights.jpg' && payload.context.dimensions === '2400×3600' && payload.context.size === '2.4 MB' && payload.context.status === 'published', 'QnA uses canonical RIPS metadata, got ' + JSON.stringify(payload.context));
+    assert(!String(payload.answer).includes('SPOOFED') && !JSON.stringify(payload.context).includes('SPOOFED'), 'forged client metadata must not reach answer');
+    pass('QnA server-side context verification', 'forged name/caption/status/size ignored; canonical RIPS metadata used');
+  }
 
   // 7. Full CRUD round trip through the real UI + Azure Functions/Logic Apps.
   const tempName = 'E2E-' + Date.now() + '.jpg';

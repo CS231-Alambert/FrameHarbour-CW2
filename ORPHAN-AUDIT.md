@@ -218,7 +218,7 @@ Added and verified used; not orphans:
   `language-key`, `qna-key`; Function App MI has get/list; self policy used only
   for setup. Both policies are required for operation/administration.
 - Function App system-assigned Managed Identity `de9b04ca-3ce3-410f-b79c-69446d9040ff`
-  — required by the three Key Vault references.
+  — required by the four Key Vault references (`TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`, `RIPS_GET_URL`).
 - Metric alert `frameharbour-fn-5xx` — scoped Function App, linked to
   `frameharbour-alerts`; 6 alerts total, all enabled/used.
 - Cost budget `frameharbour-monthly-budget` — subscription scope; notifications
@@ -229,7 +229,7 @@ Added and verified used; not orphans:
 
 ## 12. B-round resources (2026-12-26, later)
 
-- **Used / not orphan**: Key Vault `frameharbour-kv-20261226`; Function system-assigned MI; Log Analytics workspace `frameharbour-logs-20261226`; Function diagnostic setting `frameharbour-fn-logs`; scheduled-query alert `frameharbour-fn-errors-log`; metric alert `frameharbour-fn-latency`; existing `frameharbour-fn-5xx`; action group `frameharbour-alerts`; monthly budget; existing 5 Logic Apps. Total alerts = **7 metric + 1 scheduled query**.
+- **Used / not orphan**: Key Vault `frameharbour-kv-20261226` with secrets `translator-key`, `language-key`, `qna-key`, `rips-url`; Function system-assigned MI; Log Analytics workspace `frameharbour-logs-20261226`; Function diagnostic setting `frameharbour-fn-logs`; scheduled-query alert `frameharbour-fn-errors-log`; metric alert `frameharbour-fn-latency`; existing `frameharbour-fn-5xx`; action group `frameharbour-alerts`; monthly budget; existing 5 Logic Apps. Total alerts = **7 metric + 1 scheduled query**.
 - **Temporary probes deleted**: `frameharbour-probe-form` (multipart byte-inspection probe) deleted; five production Logic Apps remain. Probe failure meant native IUPS magic-byte validation was not implemented (B6 remains).
 - **Deprecated secret deleted**: `AZURE_FUNCTIONAPP_PUBLISH_PROFILE` removed after Kudu 401/REDACTED credentials; active secrets = `FRAMEHARBOUR_CONFIG`, `AZURE_WEB_DEPLOY_SAS`, `MEDIA_AUDIT_SAS` (all used; last only read+list reconciliation).
 - **Function package**: current release is deterministic host-first zip; all 4 handlers tested 200; `dist/functions.zip` is local build artifact only.

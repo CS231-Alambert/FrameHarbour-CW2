@@ -28,6 +28,20 @@ let seenBody = null;
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (url, options) => {
   seenUrl = String(url);
+  if (String(url).includes('rips.example')) {
+    if (options.headers['X-Event-ID'] !== 'evt-cw2-demo') throw new Error('missing RIPS event header');
+    return new Response(JSON.stringify({
+      id: 'asset-1',
+      eventID: 'evt-cw2-demo',
+      fileName: '51-aisle-lights.jpg',
+      caption: 'Demo · canonical stored caption',
+      status: 'published',
+      width: 2400,
+      height: 3600,
+      sizeBytes: 2400000,
+      contentType: 'image/jpeg'
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
   seenBody = JSON.parse(options.body);
   if (options.headers['Ocp-Apim-Subscription-Key'] !== 'test-key') throw new Error('missing server key');
   const noMatch = seenBody.question.toLowerCase().includes('weather');
@@ -92,5 +106,38 @@ if (context.res.body.id !== 15 || context.res.body.source !== 'FrameHarbour Phot
   console.error('Unexpected contextual QnA metadata', context.res.body);
   process.exit(1);
 }
+
+// Server-side verification: with RIPS_GET_URL configured, a forged browser
+// context (wrong name/status/size/type) is replaced by canonical RIPS metadata.
+process.env.RIPS_GET_URL = 'https://rips.example/assets/{id}';
+context = { res: null, log: quiet.log };
+await qna(context, {
+  method: 'GET',
+  query: {
+    question: 'How do I download this photo?',
+    context: JSON.stringify({
+      id: 'asset-1',
+      eventID: 'evt-cw2-demo',
+      fileName: 'SPOOFED.jpg',
+      caption: 'SPOOFED',
+      status: 'archived',
+      width: 1,
+      height: 1,
+      sizeBytes: 1,
+      contentType: 'text/plain'
+    })
+  },
+  body: null
+});
+const verified = context.res && context.res.body;
+if (!verified || verified.verified !== true || verified.verifiedAgainst !== 'RIPS' || !verified.context || verified.context.fileName !== '51-aisle-lights.jpg' || verified.context.status !== 'published') {
+  console.error('Expected verified canonical context, got', context.res);
+  process.exit(1);
+}
+if (!verified.answer.includes('51-aisle-lights.jpg') || !verified.answer.includes('2400×3600 px') || !verified.answer.includes('2.3 MB') || !verified.answer.includes('published') || verified.answer.includes('SPOOFED') || !verified.answer.includes('canonical stored caption')) {
+  console.error('Verified answer should use canonical metadata only:', verified.answer);
+  process.exit(1);
+}
+console.log('PASS QnA server-side RIPS context verification (forged context replaced by canonical metadata)');
 globalThis.fetch = originalFetch;
 console.log('PASS QnA runtime parsing, default answer, contextual placeholders, project/deployment and CORS');

@@ -30,7 +30,7 @@ File: `.github/workflows/build.yml` (GitHub Actions).
      scripts/cloud-health.mjs --config deploy-site/js/config.js` (RAI/RIPS/
      pagination for both events);
    - **automated browser E2E**: `node scripts/e2e-live.mjs --base "$SITE_URL"
-     --config "$E2E_CONFIG" --screenshot-dir e2e-artifacts` — 14 checks: admin
+     --config "$E2E_CONFIG" --screenshot-dir e2e-artifacts` — 17 checks: admin
      state/status tabs/search, multi-event switch, contextual Photo help,
      client view, copy client link, temporary UI upload → auto-inspect → edit
      → delete, hygiene; temp `E2E-<ts>.jpg` asset is cleaned up in `finally`;
@@ -87,12 +87,12 @@ valid to 2027-01-21; see `infra/sas.md`.
 If deployment must be disabled, remove the `deploy` job or change its `if:`.
 
 **2026-12-26 update:** the deploy job now also runs per-event health and the
-14-check browser E2E. Latest green run: **`51936874857`** (`9cdbc0a`); earlier
+17-check browser E2E. Latest green run: **`51936874857`** (`9cdbc0a`); earlier
 E2E-related failures: `51936475993` (workflow YAML quote in step name — no jobs
 started), `51936533504` (build/deploy/health passed; E2E passed 8 checks then
 timed out on headless-Linux clipboard success toast; E2E now accepts explicit
 fallback toast and still asserts preview link; local Windows asserts clipboard).
-**B-round additions (2026-12-26):** CI now also runs read-only `scripts/reconcile.mjs` after E2E (uses `MEDIA_AUDIT_SAS`); E2E is **14 checks** (axe WCAG A/AA on admin + client added). Backend Functions deployment from GitHub was attempted and failed Kudu 401 with REDACTED publish creds; job/secret removed; use `infra/deploy-functions.ps1` (host-first deterministic zip) manually. `.github/workflows/uptime.yml` runs a 30-minute synthetic read-only probe. Alerting is now 7 metric + 1 KQL + budget + Log Analytics; see `MONITORING.md`.
+**B-round additions (2026-12-26):** CI now also runs read-only `scripts/reconcile.mjs` after E2E (uses `MEDIA_AUDIT_SAS`); E2E is **17 checks** (axe WCAG A/AA on admin + client added). Backend Functions deployment from GitHub was attempted and failed Kudu 401 with REDACTED publish creds; job/secret removed; use `infra/deploy-functions.ps1` (host-first deterministic zip) manually. `.github/workflows/uptime.yml` runs a 30-minute synthetic read-only probe. Alerting is now 7 metric + 1 KQL + budget + Log Analytics; see `MONITORING.md`.
 
 The GitHub secret `FRAMEHARBOUR_CONFIG` was updated to include `events[]` and
 `contactEmail` so deploy artifacts carry both events and real contact.
