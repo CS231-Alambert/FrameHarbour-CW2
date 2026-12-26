@@ -72,9 +72,31 @@ jobs:
           path: dist/frameharbour-web.zip
           if-no-files-found: error
 
+  deploy-functions:
+    name: Deploy Functions (backend)
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Backend CD for the four Functions (inspect/translate/insights/qna). Uses
+      # the Function App scoped publish profile (not an account key / not OIDC).
+      # Logic Apps, Key Vault, MI, alerts and budget remain documented manual
+      # bootstrap because the student tenant blocks OIDC / app registration.
+      - name: Deploy Function App package
+        uses: Azure/functions-action@v1
+        with:
+          app-name: frameharbour-inspect-20261120
+          package: functions
+          publish-profile: ${{ secrets.AZURE_FUNCTIONAPP_PUBLISH_PROFILE }}
+          scm-do-build-during-deployment: false
+          enable-oryx-build: false
+
   deploy:
     name: Deploy static site to Azure $web
-    needs: build
+    needs: [build, deploy-functions]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
@@ -141,6 +163,11 @@ jobs:
           SITE_URL: https://frameharbour20261120.z7.web.core.windows.net/
           E2E_CONFIG: deploy-site/js/config.js
         run: node scripts/e2e-live.mjs --base "$SITE_URL" --config "$E2E_CONFIG" --screenshot-dir e2e-artifacts
+
+      - name: Orphan reconciliation - Cosmos docs vs media blobs (read-only)
+        env:
+          MEDIA_AUDIT_SAS: ${{ secrets.MEDIA_AUDIT_SAS }}
+        run: node scripts/reconcile.mjs --config deploy-site/js/config.js --sas "$MEDIA_AUDIT_SAS"
 
       - name: Upload E2E failure screenshot
         if: failure()
