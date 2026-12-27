@@ -341,3 +341,38 @@ them disconnected.
   (verify/no-change) action can be added; not done because it would fill versions
   with no-op entries and baseline History from routine checks; current no-op skip
   is intentional and transparent in the card.
+
+
+## PDF date/time fix (2026-12-27)
+
+User noticed PDF time always `00:00`. Cause: eventDate is date-only
+(`2026-11-20`), but `formatDate()` used a date-time locale format, appending a
+fake `00:00`. Fix (`functions/report/index.js`):
+- `formatDateOnly()` for event date -> `20 Nov 2026` (UTC calendar date, no time).
+- `formatDateTime()` for `Uploaded` -> `22 Dec 2026, 11:44 UTC`.
+- Page-1 `Generated ...` and page-2 provenance now include seconds + explicit
+  **UTC**; previous page 1 lacked timezone and page 2 said GMT.
+- Live PDF verified: 200; decoded text has `Generated ... UTC`, `20 Nov 2026`,
+  `22 Dec 2026, 11:44 UTC`; **no `00:00`**; 2 pages; `/DCTDecode`; E2E 31 checks
+  (PDF assertions added: event date date-only/no 00:00, UTC timestamps).
+- Cosmetic/content only; no schema/API/advanced changes.
+
+## Baseline incident: 41-sunset-kiss deleted, re-seeded (2026-12-27)
+
+During live user testing, `41-sunset-kiss.jpg` was permanently deleted through
+the UI at **2026-12-27T15:27:13.742Z** (23:27 local; assetID
+`837be816-0be0-406b-8cbb-b455edfc0fe3`), leaving demo count 50. Activity has the
+delete event (v1, actor claimed `B01089121 / Da Liu`); DIPS removed asset+blobs;
+the app has **no restore**, so this was treated as a real permanent delete.
+To restore the demo baseline, the licensed source original+preview
+(`demo-assets/photos/41-sunset-kiss.jpg` 1,967,528 B; `previews/...` 49,623 B;
+Jakob Owens, credit in SOURCES.md) were **re-uploaded through IUPS** as a NEW
+asset **`b06b418b-0ae7-446b-bdbf-d768ec7dd1f0`**, inspected via real `/api/inspect`
+(`2400×3595`, size 1,967,528) and persisted via UIPS; new activity events
+`upload v1` + `inspect v2`. This is a **re-seed, not an app restore**; old delete
+event stays; new asset has new id and new uploadedAt (newest-first, so E2E now
+selects `51-aisle-lights.jpg` explicitly instead of assuming first card).
+Final verified: **51 demo docs (48 published/2 draft/1 archived), 51/51
+inspected; conference 8 (7/1/0), 8/8; 59 docs / 118 blobs**; original+preview
+HEAD 200; E2E **31 checks PASS**. Baseline History nuance: re-seeded 41 now has
+v1 upload/v2 inspect (real new events); other baseline assets remain unbackfilled.

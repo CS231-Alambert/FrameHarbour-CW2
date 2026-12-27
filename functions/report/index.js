@@ -75,11 +75,20 @@ function formatBytes(value) {
   return n + ' B';
 }
 
-function formatDate(value) {
+function formatDateOnly(value) {
   if (!value) return '—';
   const d = new Date(value);
   if (isNaN(d.getTime())) return String(value);
-  return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  // Event dates are date-only values (e.g. "2026-11-20"). Never append a fake
+  // 00:00 time; render the calendar date as UTC so it cannot shift by timezone.
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+function formatDateTime(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return String(value);
+  return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
 }
 
 /* pdf-lib StandardFonts use WinAnsi; keep readable text, map a few common
@@ -290,9 +299,9 @@ async function buildPdf({ doc, jpeg, translation, insights, lang }) {
   pdfDoc.setCreationDate(new Date());
 
   const langLabel = LANGS[lang] || lang;
-  const generated = new Date().toUTCString();
+  const generated = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC' }) + ' UTC';
   const eventName = pdfText(doc.eventName || 'FrameHarbour event', 120);
-  const eventDate = formatDate(doc.eventDate || doc.uploadedAt);
+  const eventDate = formatDateOnly(doc.eventDate || doc.uploadedAt);
   const fileName = pdfText(doc.fileName || doc.id, 120);
   const caption = pdfText(doc.caption || '', 1800);
   const hasInsights = insights && insights.ok;
@@ -305,7 +314,7 @@ async function buildPdf({ doc, jpeg, translation, insights, lang }) {
   p1.drawRectangle({ x: 0, y: A4[1] - 96, width: W, height: 4, color: AMBER });
   p1.drawText('FrameHarbour', { x: M, y: A4[1] - 46, size: 24, font: fontBold, color: rgb(1, 1, 1) });
   p1.drawText('EVENT PHOTO REPORT', { x: M, y: A4[1] - 63, size: 8, font: fontRegular, color: rgb(0.80, 0.88, 0.94) });
-  const generatedShort = 'Generated ' + new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const generatedShort = 'Generated ' + new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
   p1.drawText(generatedShort, { x: W - M - fontRegular.widthOfTextAtSize(generatedShort, 8.5), y: A4[1] - 46, size: 8.5, font: fontRegular, color: rgb(0.86, 0.92, 0.96) });
 
   let y = A4[1] - 128;
@@ -342,7 +351,7 @@ async function buildPdf({ doc, jpeg, translation, insights, lang }) {
   drawMetaCard(p1, fonts, M + cardW + 10, y - 46, cardW, 'MIME type', doc.contentType || 'image/jpeg');
   y -= 56;
   drawMetaCard(p1, fonts, M, y - 46, cardW, 'Status', doc.status || 'published');
-  drawMetaCard(p1, fonts, M + cardW + 10, y - 46, cardW, 'Uploaded', doc.uploadedAt ? formatDate(doc.uploadedAt) : '—');
+  drawMetaCard(p1, fonts, M + cardW + 10, y - 46, cardW, 'Uploaded', doc.uploadedAt ? formatDateTime(doc.uploadedAt) : '—');
 
   addFooter(p1, fonts, 1, 2);
 

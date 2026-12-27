@@ -523,8 +523,10 @@ async function run() {
   pass('multi-event switch back', 'primary event restored');
 
   // 4. Detail + contextual Photo help + edit-caption focus action.
-  await cdp.evaluate(`document.querySelector('.asset-title').click()`);
-  await cdp.waitFor(`!document.querySelector('#detailModal').hidden && document.querySelector('#detailName').textContent && document.querySelector('#assetFaqForm')`, 'detail modal open');
+  // Explicitly pick 51-aisle-lights (do not rely on newest-first ordering;
+  // e.g. a re-seeded demo asset can be newer).
+  await cdp.evaluate(`(() => { const t = [...document.querySelectorAll('.asset-title')].find(e => e.textContent.trim() === '51-aisle-lights.jpg'); if (t) t.click(); })()`);
+  await cdp.waitFor(`!document.querySelector('#detailModal').hidden && document.querySelector('#detailName').textContent === '51-aisle-lights.jpg' && document.querySelector('#assetFaqForm')`, '51-aisle detail modal open');
   const detail = await cdp.evaluate(`({
     name: document.querySelector('#detailName').textContent,
     meta: document.querySelector('#detailMeta').textContent,
@@ -593,6 +595,8 @@ async function run() {
   assert(reportReadable.includes('Taispeántas') && reportReadable.includes('Soilse'), 'report includes real Irish Translator output');
   assert(reportReadable.includes('golden aisle lights') && reportReadable.includes('Sentiment: neutral'), 'report includes real Language key phrases + sentiment');
   assert(!reportReadable.includes('Translation unavailable') && !reportReadable.includes('Insights unavailable'), 'report services succeeded (no unavailable placeholder)');
+  assert(reportReadable.includes('20 Nov 2026') && !reportReadable.includes('20 Nov 2026, 00:00') && !reportReadable.includes('00:00'), 'event date is date-only, no fake 00:00');
+  assert(reportReadable.includes('22 Dec 2026, 11:44 UTC') && reportReadable.includes('Generated '), 'uploaded/generated timestamps labelled UTC, got date context');
   const draftReportAsset = (await apiList(cfg, primary.id)).find((a) => a.fileName === '04-holding-hands.jpg');
   const draftReport = await apiReport(cfg, primary.id, draftReportAsset.id, 'ga');
   assert(draftReport.status === 403, 'draft photo report refused (published-only), got ' + draftReport.status);
@@ -842,8 +846,8 @@ async function run() {
   assert(client.clientNote.includes('not server-side authorisation'), 'client note discloses UI-only limitation');
   await a11yScan('client view');
 
-  await cdp.evaluate(`document.querySelector('.asset-title').click()`);
-  await cdp.waitFor(`!document.querySelector('#detailModal').hidden && document.querySelector('#clientFileName').textContent && document.querySelector('#clientCaption').textContent`, 'client detail open');
+  await cdp.evaluate(`(() => { const t = [...document.querySelectorAll('.asset-title')].find(e => e.textContent.trim() === '51-aisle-lights.jpg'); if (t) t.click(); })()`);
+  await cdp.waitFor(`!document.querySelector('#detailModal').hidden && document.querySelector('#clientFileName').textContent === '51-aisle-lights.jpg' && document.querySelector('#clientCaption').textContent`, 'client detail open');
   const clientDetail = await cdp.evaluate(`({
     name: document.querySelector('#detailName').textContent,
     formDisplay: getComputedStyle(document.querySelector('.detail-form')).display,
