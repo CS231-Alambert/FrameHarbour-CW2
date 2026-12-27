@@ -699,3 +699,32 @@ hyphens; PDF still no Demo, 2 pages, real Irish/insights; E2E 31 PASS, edge 59
 PASS, local PASS; baseline 51/8 unchanged.
 Residual em/en dashes exist only in Markdown prose/history and `infra/*.md`
 (not code); code inventory = 0 em, 0 en dashes.
+
+
+## Code quality review + fixes (2026-12-28)
+
+Added `CODE-QUALITY-REVIEW.md` (static checks, dependency audit, DOM/secrets/
+limits, strengths, fixed issues, residual risks). Checks: all JS/MJS syntax
+PASS; `npm audit --prefix functions/report --omit=dev` **0 vulnerabilities**;
+no hardcoded secrets; only safe `innerHTML=''` sink; caption limits aligned; no
+obvious unused CSS; local PASS; E2E 31; edge now **60/0**.
+Fixes from review:
+1. Root `index.html`/`css/styles.css` had 15 em dashes missed by the earlier
+   sweep; removed (code inventory now 0 em/en dashes; Markdown prose remains).
+2. `functions/activity` inspect/edit error messages were swapped (logic was
+   correct); corrected messages; added 408 to Cosmos retry list.
+3. `functions/inspect` allowlist failed open without `ALLOWED_MEDIA_HOST`;
+   now **fail closed** and Function App setting
+   `ALLOWED_MEDIA_HOST=frameharbour20261120.blob.core.windows.net` set; edge adds
+   test: other blob account → 400; real 51/temp fixture still parse; E2E 31 pass
+   after change.
+Remaining (documented, not blocking CW2): activity version race/no idempotency
+and non-atomic best-effort trail (Medium; architectural, why not audit/job log);
+report has no unit test (E2E/edge only; edge manual); E2E hardcodes 51/8 and
+filenames (brittle after data changes); `js/app.js` ~2,276-line monolith, no
+lint/typecheck, duplicated test helpers (Low); `recordActivity` `historyWarned`
+not reset (Low); 180-char snapshot clamp for direct API (Low; UI aligned);
+report any-blob-host canonical RIPS path (Low; RIPS trusted); known no-auth/
+claimed/no-restore/no-CSP boundaries. Recommendation: freeze code for video;
+post-submission journal/outbox + snapshots/restore, report unit/visual tests,
+manifest-driven E2E.

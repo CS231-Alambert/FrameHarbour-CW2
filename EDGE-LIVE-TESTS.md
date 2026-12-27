@@ -1,7 +1,7 @@
 # Live edge-case tests (manual `npm run test:edge`)
 
 Added **2026-12-28**. Complements the 31-check browser E2E with direct API
-boundary/negative checks against the live Azure deployment. **59 checks, 0
+boundary/negative checks against the live Azure deployment. **60 checks, 0
 failed** at the latest run (2026-12-28, local, after rebrand/UI cleanup).
 
 ## Run
@@ -21,7 +21,7 @@ npm run test:edge
   (7/1/0)**, 51/51 inspected, no `TEST-EDGE-*`; media blobs also verified
   separately = **118** (`az storage blob list` count, account key, read-only).
 
-## What is covered (59 checks)
+## What is covered (60 checks)
 
 | Group | Checks |
 |---|---|
@@ -38,7 +38,7 @@ npm run test:edge
 ## Result
 
 ```
-EDGE SUMMARY: 59 passed, 0 failed
+EDGE SUMMARY: 60 passed, 0 failed
 EDGE LIVE PASS
 ```
 
@@ -68,7 +68,7 @@ checks PASS**, CI run #91 success, reconcile success in CI.
 ## Extra live edge-case suite (2026-12-28)
 
 Added `scripts/edge-live.mjs` + `npm run test:edge` + `EDGE-LIVE-TESTS.md`;
-**59 checks, 0 failed, EDGE LIVE PASS** against live Azure (manual/live, not in
+**60 checks, 0 failed, EDGE LIVE PASS** against live Azure (manual/live, not in
 CI; CI stays unit/mock + 31-check browser E2E + reconcile). Covers:
 - baseline invariants (51+8, 48/2/1+7/1/0, 51 inspected, no Demo in captions/
   eventNames); RIPS missing id / wrong X-Event-ID → 404; canonical 51 = 2400×3600

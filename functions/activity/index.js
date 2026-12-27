@@ -127,7 +127,7 @@ function buildEvent(payload, now = new Date()) {
   } else if (hint === 'inspect') {
     if (before === null || after === null) return { ok: false, status: 400, error: 'inspect requires before and after snapshots' };
     for (const f of EDITABLE_FIELDS) {
-      if (before[f] !== after[f]) return { ok: false, status: 400, error: 'inspect may only change width/height/sizeBytes/contentType' };
+      if (before[f] !== after[f]) return { ok: false, status: 400, error: 'inspect may only change width/height/sizeBytes/contentType; fileName/caption/status must not change' };
     }
     changes = INSPECT_FIELDS.filter((f) => before[f] !== after[f]).map((f) => makeChange(f, before[f], after[f], 'inspect'));
     if (!changes.length) return { ok: true, skipped: true, reason: 'no changes' };
@@ -136,7 +136,7 @@ function buildEvent(payload, now = new Date()) {
     // edit / status: only the editable fields may change; server classifies.
     if (before === null || after === null) return { ok: false, status: 400, error: 'edit requires before and after snapshots' };
     for (const f of INSPECT_FIELDS) {
-      if (before[f] !== after[f]) return { ok: false, status: 400, error: 'edit may only change fileName/caption/status' };
+      if (before[f] !== after[f]) return { ok: false, status: 400, error: 'edit/status may only change fileName/caption/status; dimensions/size/type must not change' };
     }
     changes = EDITABLE_FIELDS.filter((f) => before[f] !== after[f]).map((f) => makeChange(f, before[f], after[f], hint));
     if (!changes.length) return { ok: true, skipped: true, reason: 'no changes' };
@@ -238,7 +238,7 @@ async function cosmosRequest(verb, mode, assetID, document) {
       if (response.ok) return text ? JSON.parse(text) : {};
       lastError = new Error('Activity storage HTTP ' + response.status);
       // Transient auth/rate-limit/server errors are retried; 4xx validation is not.
-      if (![401, 429, 500, 502, 503, 504].includes(response.status)) break;
+      if (![401, 408, 429, 500, 502, 503, 504].includes(response.status)) break;
     } catch (error) {
       lastError = error;
     }

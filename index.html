@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="frameharbour-build" content="wave2-ci-auto-deploy">
-  <title>FrameHarbour — private event gallery</title>
+  <title>FrameHarbour - private event gallery</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -140,7 +140,7 @@
             <a id="contactPhotographer" class="btn btn-outline-dark btn-sm" href="#accessCard" hidden>Email the photographer</a>
             <span id="accessContactNote" class="small muted">Access requests are handled out of band; contact your photographer directly.</span>
           </div>
-          <p class="small muted access-note admin-only"><strong>Photographer controls:</strong> this implementation has no server-side login or client/photographer roles; anyone with the API link can still call the gallery API. The client view hides editing controls as a presentation mode only — do not treat it as authorisation. Production roadmap: identity/roles and short-lived per-asset links.</p>
+          <p class="small muted access-note admin-only"><strong>Photographer controls:</strong> this implementation has no server-side login or client/photographer roles; anyone with the API link can still call the gallery API. The client view hides editing controls as a presentation mode only - do not treat it as authorisation. Production roadmap: identity/roles and short-lived per-asset links.</p>
           <p class="small muted access-note client-only"><strong>Read-only client view:</strong> upload, edit, delete and AI-editing controls are hidden in this presentation. This is a UI view, not server-side authorisation; API trigger URLs remain capability credentials. Identity/roles are a production roadmap item.</p>
         </section>
 
@@ -150,7 +150,7 @@
           <form id="qnaForm">
             <label class="form-label" for="qnaQuestion">Your question</label>
             <div class="qna-row">
-              <input id="qnaQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="Ask a question — e.g. How do I download my photos?" autocomplete="off" enterkeyhint="send" aria-describedby="qnaStatus">
+              <input id="qnaQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="Ask a question - e.g. How do I download my photos?" autocomplete="off" enterkeyhint="send" aria-describedby="qnaStatus">
               <button id="qnaBtn" class="btn btn-primary btn-sm" type="submit" aria-label="Ask a question">Ask</button>
             </div>
           </form>
@@ -174,8 +174,8 @@
   <footer class="site-footer">
     <div class="container-xl footer-inner">
       <span>FrameHarbour · private delivery</span>
-      <span id="footerEvent">—</span>
-      <span class="footer-provenance">Prototype gallery — 59 licensed Unsplash photographs; event names are fictional. Not client work.</span>
+      <span id="footerEvent">-</span>
+      <span class="footer-provenance">Prototype gallery - 59 licensed Unsplash photographs; event names are fictional. Not client work.</span>
       <span><a href="#accessCard">Privacy &amp; access</a><span id="footerContactWrap" hidden> · <a id="footerContact" href="#">Contact</a></span></span>
     </div>
   </footer>
@@ -197,13 +197,13 @@
           <div class="detail-top">
             <div id="detailThumb" class="detail-thumb">thumb</div>
             <div>
-              <strong id="detailName">—</strong>
-              <div id="detailMeta" class="muted small">—</div>
+              <strong id="detailName">-</strong>
+              <div id="detailMeta" class="muted small">-</div>
             </div>
             <div class="client-fields client-only">
-              <div><span class="access-label">File name</span><strong id="clientFileName">—</strong></div>
-              <div><span class="access-label">Caption</span><span id="clientCaption">—</span></div>
-              <div><span class="access-label">Status</span><span id="clientStatus">—</span></div>
+              <div><span class="access-label">File name</span><strong id="clientFileName">-</strong></div>
+              <div><span class="access-label">Caption</span><span id="clientCaption">-</span></div>
+              <div><span class="access-label">Status</span><span id="clientStatus">-</span></div>
             </div>
           </div>
           <div class="detail-form admin-only">
@@ -270,7 +270,7 @@
             <span>History</span>
             <span id="historyCount" class="history-count"></span>
           </summary>
-          <p class="history-note">Activity trail for this photo. The actor is self-reported from the browser profile (no login/RBAC), and before/after snapshots are client-claimed; this is not a security audit. Read-only — there is no restore. Client view hides this panel (UI-only visibility).</p>
+          <p class="history-note">Activity trail for this photo. The actor is self-reported from the browser profile (no login/RBAC), and before/after snapshots are client-claimed; this is not a security audit. Read-only - there is no restore. Client view hides this panel (UI-only visibility).</p>
           <p id="historyStatus" class="form-status" role="status" aria-live="polite"></p>
           <ol id="historyList" class="history-list"></ol>
         </details>
@@ -294,7 +294,7 @@
           </div>
           <form id="assetFaqForm" class="qna-row">
             <label class="sr-only" for="assetFaqQuestion">Ask about this photo</label>
-            <input id="assetFaqQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="Ask about this photo — e.g. how do I download the original?" autocomplete="off" enterkeyhint="send" aria-describedby="assetFaqStatus">
+            <input id="assetFaqQuestion" class="form-control form-control-sm" type="text" maxlength="300" placeholder="Ask about this photo - e.g. how do I download the original?" autocomplete="off" enterkeyhint="send" aria-describedby="assetFaqStatus">
             <button id="assetFaqBtn" class="btn btn-outline-dark btn-sm" type="submit" aria-label="Ask about this photo">Ask</button>
           </form>
           <p id="assetFaqStatus" class="form-status" role="status"></p>
@@ -346,13 +346,13 @@
       <p class="small muted mb-2">Nothing is deleted yet. Review what will be removed, then choose Cancel or Delete permanently.</p>
       <div class="delete-review-target">
         <span class="access-label">Photo</span>
-        <strong id="deleteReviewName">—</strong>
+        <strong id="deleteReviewName">-</strong>
         <small id="deleteReviewMeta" class="muted"></small>
       </div>
       <ul class="delete-impact-list">
         <li>The original JPEG Blob</li>
         <li>Its 720-pixel preview Blob</li>
-        <li>The Cosmos DB metadata record — caption, status, dimensions</li>
+        <li>The Cosmos DB metadata record - caption, status, dimensions</li>
       </ul>
       <p class="delete-warning"><strong>This cannot be undone.</strong> There is no undo or recycle bin. Download a copy first if you may need it.</p>
       <p id="deleteReviewStatus" class="form-status" role="status"></p>

@@ -63,7 +63,9 @@ function jpegSize(buffer) {
 
 function allowHost(hostname) {
   const allow = process.env.ALLOWED_MEDIA_HOST || '';
-  if (!allow) return hostname.endsWith('.blob.core.windows.net');
+  // Fail closed: only the configured storage host(s) are allowed. The setting is
+  // set on the Function App to frameharbour20261120.blob.core.windows.net.
+  if (!allow) return false;
   return allow.split(',').map((s) => s.trim()).filter(Boolean).some((suffix) => hostname === suffix || hostname.endsWith('.' + suffix));
 }
 

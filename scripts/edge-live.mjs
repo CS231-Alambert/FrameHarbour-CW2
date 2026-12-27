@@ -123,7 +123,9 @@ try {
   const insMissing = await inspectUrl('');
   check('Inspector missing url → 400', insMissing.status === 400, 'got ' + insMissing.status);
   const insBadHost = await inspectUrl('https://example.com/not-allowed.jpg');
-  check('Inspector disallowed host → 400', insBadHost.status === 400, 'got ' + insBadHost.status);
+  check('Inspector disallowed non-blob host → 400', insBadHost.status === 400, 'got ' + insBadHost.status);
+  const insOtherBlob = await inspectUrl('https://some-other-account.blob.core.windows.net/media/originals/x.jpg');
+  check('Inspector other blob account rejected when ALLOWED_MEDIA_HOST set → 400', insOtherBlob.status === 400, 'got ' + insOtherBlob.status);
   const insGood = await inspectUrl(mediaUrl(r51.doc.fileLocator || r51.doc.filePath));
   check('Inspector real JPEG SOF → 2400×3600', insGood.status === 200 && insGood.json.width === 2400 && insGood.json.height === 3600 && /image\/jpeg/.test(insGood.json.contentType || ''), JSON.stringify(insGood.json).slice(0, 120));
 

@@ -656,7 +656,7 @@ body.client-view .detail-modal { width: min(900px, 100%); }
 .report-row .report-hint { color: var(--muted); font-size: 11.5px; line-height: 1.4; flex: none; }
 .report-row .form-status { flex: 1 0 100%; margin: 0; min-height: 0; }
 
-/* Activity trail (admin detail only) — read-only versions, claimed actor. */
+/* Activity trail (admin detail only) - read-only versions, claimed actor. */
 .history-panel {
   margin: 0 0 18px;
   border: 1px solid var(--rule);
