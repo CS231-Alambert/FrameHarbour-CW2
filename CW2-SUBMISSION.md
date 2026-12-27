@@ -48,6 +48,7 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
   contact dialog; task actions (download/edit/translate/inspect/analyze/review
   delete); client view suppresses mutating actions; E2E + unit + forged-context
   test.
+- **CW1→CW2 difference rationale:** the activity trail is an **additive** extension from classmate feedback; the five endpoints/methods/paths, core resource classes, assets required fields and UI main blocks remain; four advanced AI features are unchanged. It is not counted as a fifth advanced feature; actor claimed/no auth/no restore. Explain this briefly in video (reflection).
 - **Activity trail + version history (Option A, 2026-12-27)**: admin detail now has an
   inline **History** panel (`<details>`, same asset detail — not an advanced page).
   Read-only versions: `v1 Uploaded`, `v2 Inspector metadata`, `v3 Edited`,

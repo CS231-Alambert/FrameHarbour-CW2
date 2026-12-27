@@ -215,3 +215,30 @@ are trimmed to keep the total at 4:55/4:50 target (see `VIDEO-SCRIPT.md`).
   build/tests (incl. `tests/activity.test.mjs`), deploy, health, **28-check E2E**,
   reconciliation. Recording day: open the current latest green run; do not rely
   on a stored ID.
+
+
+## CW1/CW2 compliance rationale (read this before recording)
+
+**Does this break CW1/CW2 requirements? No — provided it is disclosed as an
+additive CW1→CW2 difference and not oversold.**
+
+| Authority | What it says | How Option A fits |
+|---|---|---|
+| **Coursework 2 brief** (para 55; FTUG `:371`) | “If your implementation differs from your CW1 design in any way, briefly explain why.” | History/activity is a CW2 addition from classmate feedback; video reflection now explicitly says so (read-only, claimed actor, no login, no restore, additive CW2 change). |
+| **Detailed guidance** `:1–8` | Implement CW1, but changes/architecture differences are allowed **with a rationale**; “submit whatever you can present… given rationale.” | Rationale: classmate feedback asked for update history/versions; implemented as additive, read-only, admin-only trail; no change to core endpoints/flow. |
+| **Detailed guidance** `:55–64` | “Feel free to add more advanced features”; advanced features may differ from taught examples. | Core four advanced remain unchanged; activity is a fifth Function but **not counted as a fifth advanced AI feature** — it is Implementation/UX/trust. If a marker counts it, still exceeds minimum. |
+| **Coursework 2 brief** `:51–54` | Full CRUD via REST, Logic Apps/DB/Blob/CI resources, URIs, advanced features clearly demonstrated. | Five public endpoints, five Logic Apps, Blob/Cosmos assets, CI unchanged; video still shows CRUD/URIs/resources/advanced; History is an extra implementation beat, not a replacement. |
+| **Rubric 80+** Implementation/Azure | “all components expertly integrated and functional / how resources combine / teachable” | Activity adds a real Cosmos workflow + 5th Function + Key Vault ref + inline UI + tests; it reinforces integration/teachability **only if** demonstrated and described honestly. Does not auto-guarantee 80+. |
+| **CW1 design freeze** (`cw1-build/DESIGN-BASELINE-FREEZE.md`) | Core 4 resource classes, 5 endpoints, `/eventID` assets schema required fields, no identity service, UI main blocks locked; additive extensions allowed. | 4 resource classes remain (activity is a second Cosmos container in the same account); 5 endpoints/methods/paths unchanged; assets required fields unchanged; no identity added; History is inside Detail (no new main block/page); pure additive extension. |
+| **CW1 identity limitation** | No identity/RBAC/ownership; access is out-of-band capability; Limitations already declare. | Actor is **claimed**; client view hides History UI-only; no fake login/RBAC/authenticated audit; stated in UI, docs, video. |
+| **Academic integrity / honesty** | No fabricated claims/audit; AI use acknowledged. | We call it an activity trail, not security audit/WORM; no restore; token: claimed actor, client-claimed snapshots; no fake “who”. |
+
+**Video must say (now in `VIDEO-SCRIPT.md` 4:11–4:38):** History is a read-only
+activity trail from classmate feedback, claimed actor/no login/no restore, an
+additive CW2 change. Do **not** call it a fifth advanced AI feature or a
+security audit.
+
+**Risk:** 5-min budget. History beat added in CRUD (`1:25–1:52`), offsets were
+RAI multi-event (`13s`) and DIPS (`10s`); spoken words 735 (target 4:45–4:50,
+timeline map 4:55, hard stop 5:00). Rehearse; if over time, cut optional lines
+(not core CRUD/advanced/URIs/resources/AI/identity boundary). E2E is 28 checks.

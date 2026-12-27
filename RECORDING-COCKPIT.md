@@ -154,7 +154,7 @@ recording.
 | **3:19–3:46** | A live | **`functions/qna/index.js:63–95`** (2s); optional `faq:1–20` | Photo help → How do I download? filled answer + meta `asset verified via RIPS`; Edit focus; **Delete impact → Review dialog → Cancel** (photo stays, count 51); Access → Preview client view; mutating actions gone | “20 curated pairs, not generative — deterministic/testable. **The rule I’d teach:** never trust browser context — RIPS re-read; verified only on id+event match; forged context ignored. Delete impact opens Review; Cancel keeps photo. Client view = presentation only, not server authorisation.” |
 | **3:46–3:50** | A live | — | same screen; pause | “Not four separate demos: Inspector feeds metadata, insights feed search, QnA triggers real tasks. **Value = one asset journey** from upload to safe deletion; **reusable rule** = RIPS-verified metadata + testable curated help.” |
 | **3:50–4:11** | B GitHub + C | `.github/workflows/build.yml:14–16,75–77,139–148`; optional `scripts/e2e-live.mjs:921` | latest green run; steps build → deploy → smoke → health → E2E 28 → reconcile; no secrets/logs | “Front-end auto-deployed; Functions manual host-first zip; OIDC/Kudu blocked (honest boundary); 28 browser checks incl. History/activity, forged context, Review, Ask, download, temp CRUD; reconciliation 0 orphans.” |
-| **4:11–4:38** | Camera or A Access | cue only: `CW2-SUBMISSION.md:92–107`, `SYSTEM-REVIEW.md:65–98` | face/camera or Access panel/final gallery | Differences + limits + **one** focused lesson; don’t read roadmap; no overclaim |
+| **4:11–4:38** | Camera or A Access | cue only: `CW2-SUBMISSION.md:92–107`, `SYSTEM-REVIEW.md:65–98` | face/camera or Access panel/final gallery | Differences + limits + **one** focused lesson; include **History trail as additive CW2 difference (claimed actor, no login, no restore)**; don’t read roadmap; no overclaim |
 | **4:38–4:55** | Camera D | — | face visible; timer ≤4:55 | close; 5 CRUD, 4 advanced, Key Vault, 8 alerts, limits stated; **true AI acknowledgment**; thank you |
 
 **Hard cut candidates if running long:** optional code glimpse(s), client
@@ -256,7 +256,7 @@ Either way:
 3:19 RULE: 20 curated not generative · verifyContext (RIPS, id+event) · Review Cancel · client UI-only
 3:46 VALUE: not four demos → one asset journey → reusable rule
 3:50 CI: latest green build→deploy→smoke→health→E2E28→reconcile
-4:11 REFLECT: CW1 differences + limits + one lesson
+4:11 REFLECT: CW1 differences + limits (incl. History additive; claimed actor/no restore) + one lesson
 4:38 FACE: AI acknowledgment (true) · thank you · ≤4:55
 ```
 

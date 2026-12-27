@@ -1096,7 +1096,7 @@ Classmate feedback → user selected Option A. Implemented/live:
   gallery assets). E2E run also verified no history for baseline asset.
 - Frontend deployed manually before commit; CI will deploy same. Video script
   updated with History beat: 1:12–1:25 RAI; 1:25–1:52 RIPS+UIPS+History;
-  1:52–2:02 DIPS; 747 words; target 4:45–4:50, map 4:55.
+  1:52–2:02 DIPS; 735 words; target 4:45–4:50, map 4:55.
 - Budget read-only check: 20 CNY/month; currentSpend 1.48 CNY (~7.4%) at
   2026-12-27 03:22; no new Azure resources beyond activity container + KV secret
   + settings; cost negligible.

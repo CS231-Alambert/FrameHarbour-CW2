@@ -374,7 +374,7 @@ baseline assets have no backfilled history; E2E temp-asset events remain in
 activity after temp delete.
 
 Current counts supersede earlier lines where stale: **5 Functions**, **5 Key
-Vault refs**, **28-check E2E** + `tests/activity.test.mjs`, 747 spoken words
+Vault refs**, **28-check E2E** + `tests/activity.test.mjs`, 735 spoken words
 (after History beat; target 4:45–4:50, map 4:55 ceiling). Implementation/Azure
 depth slightly stronger; no change to the ~80 central estimate (80+ still
 video-dependent; no video recorded). See `ACTIVITY-TRAIL.md`,

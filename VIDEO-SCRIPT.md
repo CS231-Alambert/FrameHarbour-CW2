@@ -231,20 +231,25 @@ honesty, backend manual boundary.
 
 ---
 
-## 4:11–4:38 — CW1 differences, limitations, focused reflection (27s)  [COVERS: reflection; honesty; Video]
+## 4:11–4:38 — CW1 differences, limitations, focused reflection (27s)
+
+> **Compliance:** History is an additive CW1→CW2 difference (classmate feedback).
+> It does **not** replace the five endpoints, core four resources, required schema
+> fields or UI main blocks; four advanced features are unchanged. Say the
+> rationale on camera — CW2 brief requires differences explained.  [COVERS: reflection; honesty; Video]
 
 **[SCREEN]** Camera or Access panel / final gallery.
 
 **[SAY]**
-> “Differences: regions were restricted; previews are browser-generated;
-> Functions, Key Vault and Log Analytics go beyond Labs 1–6; I added a second
-> event, seeded statuses, a read-only client view and real contact mailto; the
-> photos are 59 licensed Unsplash demos, not client work. What I did not hide: no Entra login,
-> RBAC or owner; the read-only link is a capability plus UI client view, not
-> server authorisation. Backend deployment is manual, validation structural,
-> events and staging open. Biggest lesson: calling a link ‘read-only’ without
-> server enforcement is misleading — so I made the boundary explicit. Next:
-> Entra, APIM, short-lived SAS, server-side validation.”
+> “Differences: browser previews; Functions, Key Vault and Log Analytics exceed
+> Labs 1–6; second event, statuses, client view; and a read-only History trail
+> from classmate feedback — claimed actor, no login, no restore; an additive
+> CW2 change. Photos are 59 licensed demos. Boundaries: no Entra/RBAC/owner;
+> the read-only link is a capability plus UI client view, not server
+> authorisation; backend manual; validation structural; events/staging open.
+> Biggest lesson: calling a link ‘read-only’ without server enforcement is
+> misleading — so I made it explicit. Next: Entra, APIM, short-lived SAS,
+> server-side validation.”
 
 **[CUT]** region clause/secondary gaps; keep identity boundary, demo disclosure,
 focused lesson, next steps. Do not overrun.

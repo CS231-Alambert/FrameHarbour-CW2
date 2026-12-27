@@ -314,7 +314,7 @@ Classmate feedback → Option A implemented/live, no auth/restore/WORM:
 read-only activity trail + version history in the same admin detail (new
 Cosmos `activity` `/assetID`, 5th Function `/api/activity`, 5th Key Vault ref
 `COSMOS_KEY`/`cosmos-key`; E2E **28 checks**; unit `tests/activity.test.mjs`;
-747 spoken words/History beat; counts now 5 Functions, 5 KV refs). Event order:
+735 spoken words/History beat; counts now 5 Functions, 5 KV refs). Event order:
 `v1 Uploaded → v2 Inspector metadata → v3 Edited → v4 Status changed → v5
 Deleted`. Actor/before-after are **client-claimed**; admin-only UI/client hidden
 is UI-only; read-only/no restore; Review delete remains permanent; not a

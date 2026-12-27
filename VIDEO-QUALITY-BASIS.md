@@ -386,6 +386,6 @@ sources (e.g. strict ≤5:00, 4 advanced features, GitHub Actions accepted).
 
 `ACTIVITY-TRAIL.md` / `VIDEO-SCRIPT.md`: Option A added an admin-only inline
 History panel in the same detail (no separate page), read-only versions with
-claimed actor; 5 Functions; 5 KV refs; **28-check E2E**; 747 spoken words;
+claimed actor; 5 Functions; 5 KV refs; **28-check E2E**; 735 spoken words;
 timing map adjusted (`1:12–1:25` RAI, `1:25–1:52` RIPS+UIPS+History, `1:52–2:02`
 DIPS) while keeping the 4:55 ceiling. Not a security audit; no restore/WORM.
