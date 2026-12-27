@@ -38,6 +38,7 @@ steps:
       versionSpec: '22.x'
 
   - script: |
+      set -e
       cp js/config.example.js js/config.js
       node scripts/validate_env.mjs --mode template --config js/config.js
       test -f index.html
@@ -47,6 +48,7 @@ steps:
     workingDirectory: $(Build.SourcesDirectory)
 
   - script: |
+      set -e
       node dev/mock-server.mjs > /tmp/frameharbour-mock.log 2>&1 &
       for i in $(seq 1 20); do
         if curl -fsS http://localhost:7071/health; then break; fi
@@ -62,6 +64,7 @@ steps:
     workingDirectory: $(Build.SourcesDirectory)
 
   - script: |
+      set -e
       node --version
       python3 scripts/ci_build.py --config js/config.js
       test -f dist/frameharbour-web.zip

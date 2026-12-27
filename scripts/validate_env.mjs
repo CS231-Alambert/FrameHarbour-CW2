@@ -132,8 +132,13 @@ function validateInfra() {
   check(ignore.includes('dist/'), '.gitignore must ignore local build artifacts');
 
   const pipeline = readText('azure-pipelines.yml');
-  check(pipeline.includes('FRAMEHARBOUR_CONFIG'), 'azure-pipelines.yml must materialise config from the FRAMEHARBOUR_CONFIG secret');
-  check(pipeline.includes('ArchiveFiles@2'), 'azure-pipelines.yml must build an archive');
+  // The Azure DevOps pipeline is build-only and secret-free: it uses the
+  // committed example config and ci_build.py, while GitHub Actions handles
+  // live deployment with FRAMEHARBOUR_CONFIG. Accept either documented design.
+  const buildOnly = pipeline.includes('js/config.example.js') && pipeline.includes('ci_build.py');
+  check(pipeline.includes('FRAMEHARBOUR_CONFIG') || buildOnly,
+    'azure-pipelines.yml must either materialise config from FRAMEHARBOUR_CONFIG or use js/config.example.js for a build-only pipeline');
+  check(pipeline.includes('ArchiveFiles@2') || pipeline.includes('ci_build.py'), 'azure-pipelines.yml must build an archive');
   check(pipeline.includes('PublishPipelineArtifact@1'), 'azure-pipelines.yml must publish an artifact');
 }
 
