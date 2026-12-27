@@ -21,16 +21,19 @@ variables:
   artifactName: frameharbour-web
 
 steps:
-  # This GitHub repository uses SHA-256 object IDs. Azure DevOps' built-in
-  # GitHub checkout (buildId 1) tried to fetch the 64-character commit ID as a
-  # ref and failed ("couldn't find remote ref"); the agent git 2.56 supports
-  # SHA-256, so clone the public repo directly instead.
+  # The primary FrameHarbour-CW2 GitHub repository uses SHA-256 object IDs.
+  # Azure DevOps' built-in GitHub checkout/queue cannot handle those (build 1
+  # failed: "couldn't find remote ref" for the 64-char commit; queue API rejects
+  # 64-char IDs). This pipeline definition points at the SHA-1 mirror repo
+  # (CS231-Alambert/FrameHarbour-CW2-azure-pipelines) so it can be queued; the
+  # hosted agent's git 2.56 does support SHA-256, so with checkout:none we
+  # clone the primary public repo directly for the actual build.
   - checkout: none
 
   - script: |
       git --version
       git clone --depth 1 --branch main --single-branch https://github.com/CS231-Alambert/FrameHarbour-CW2.git "$(Build.SourcesDirectory)"
-    displayName: Clone GitHub repository (SHA-256 remote)
+    displayName: Clone primary SHA-256 GitHub repo with git
 
   - task: NodeTool@0
     displayName: Use Node 22
