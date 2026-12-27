@@ -48,7 +48,8 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
   contact dialog; task actions (download/edit/translate/inspect/analyze/review
   delete); client view suppresses mutating actions; E2E + unit + forged-context
   test.
-- **CW1→CW2 difference rationale:** the activity trail is an **additive** extension from classmate feedback; the five endpoints/methods/paths, core resource classes, assets required fields and UI main blocks remain; four advanced AI features are unchanged. It is not counted as a fifth advanced feature; actor claimed/no auth/no restore. Explain this briefly in video (reflection).
+- **CW1→CW2 difference rationale:** the activity trail and PDF report are **additive** extensions from classmate feedback; the five endpoints/methods/paths, core resource classes, assets required fields and UI main blocks remain; four advanced AI features are unchanged. It is not counted as a fifth advanced feature; actor claimed/no auth/no restore. Explain this briefly in video (reflection).
+- **PDF photo report (additive report export, 2026-12-27)**: server-side Function `/api/report` (6th handler) reads **RIPS canonical** + the **original JPEG** from Blob, calls **real Irish Translator + Language insights**, builds a **2-page PDF** with `pdf-lib` (photo, metadata, translation, insights, provenance), and downloads it from the same detail (`Download PDF report`, admin + client). **Published-only** (draft/archived 403; UI disabled); client-safe (no admin/audit data); **JPEG-only** (no PNG/HEIC upload). Additive: original download/CRUD unchanged; no AI summary/audit claim. See `PDF-REPORT.md`; E2E 29 checks.
 - **Activity trail + version history (Option A, 2026-12-27)**: admin detail now has an
   inline **History** panel (`<details>`, same asset detail — not an advanced page).
   Read-only versions: `v1 Uploaded`, `v2 Inspector metadata`, `v3 Edited`,
@@ -56,7 +57,7 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
   Cosmos container `activity` (`/assetID`); new Function `/api/activity` (5th
   handler); actor is **claimed** (configured `B01089121` / `Da Liu`, no login/RBAC),
   snapshots are client-claimed; admin-only UI, client view hides it (UI-only);
-  **read-only, no restore**; delete remains permanent. E2E 28 checks; see
+  **read-only, no restore**; delete remains permanent. E2E 29 checks; see
   `ACTIVITY-TRAIL.md`. Four advanced features remain unchanged (Inspector,
   Translator, Insights, QnA).
 - **Review delete (single entry)**: one `Delete` button → **Review delete**
@@ -69,14 +70,14 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
   link); English-only UI/custom file picker; modal focus trap + inert layers;
   mobile nav; no Chinese prompts/logs (runtime audit + E2E).
 - **Secrets**: Key Vault `frameharbour-kv-20261226` + Function system-assigned
-  MI; 5 Key Vault references (`TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`,
+  MI; 6 Key Vault references (`TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`,
   `RIPS_GET_URL`, `COSMOS_KEY`); secrets include `cosmos-key`; raw keys removed
   from app settings; browser has no AI keys.
 - **Observability/ops**: Log Analytics + Function diagnostics; 8 alerts on one
   action group; KQL Function error alert; monthly budget (80/100); GitHub
   scheduled uptime probe; CI read-only reconciliation.
 - **CI/CD**: `.github/workflows/build.yml` — validate/tests/build → auto-deploy
-  `$web` with scoped SAS → smoke → per-event health → **28-check Chrome-CDP
+  `$web` with scoped SAS → smoke → per-event health → **29-check Chrome-CDP
   browser E2E** (axe admin/detail/History/Review/client; temp CRUD cleanup;
   activity upload/inspect/edit/status/delete) →
   read-only reconciliation → failure screenshot artifact. Latest green at audit:
@@ -92,7 +93,7 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
   `ADVANCED-FEATURES.md`, `INSIGHTS-SETUP.md`, `QNA-SETUP.md`.
 - Local regression: `npm run test:local` PASS; unit tests incl. QnA RIPS
   verification + UI-language audit; read-only cloud health PASS.
-- E2E **28 checks PASS** (local + CI); `tests/activity.test.mjs` in local suite + CI.
+- E2E **29 checks PASS** (local + CI); `tests/activity.test.mjs` in local suite + CI.
 - Real-mouse download: `51-aisle-lights.jpg` 2,508,008 B saved; Download-selected
   cards + manual fallback verified.
 
@@ -101,7 +102,7 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
 Five public endpoints are native Logic Apps using Blob/Cosmos connector actions:
 IUPS Create blob + upsert document; RAI Get all documents; RIPS Get document;
 UIPS Get + Replace document; DIPS Get + Delete blob + Delete document. API
-connections hold Blob/Cosmos keys. Five Functions host Inspector, Translator,
+connections hold Blob/Cosmos keys. Six Functions host Inspector, Translator,
 insights, QnA and **activity** (history read/write). Cosmos now has `assets`
 and `activity`; activity uses a Key Vault-ref Cosmos key (claimed actor, no
 auth). See `ARCHITECTURE.md`, `ACTIVITY-TRAIL.md`, `NATIVE-CONNECTORS.md`,
@@ -122,6 +123,7 @@ auth). See `ARCHITECTURE.md`, `ACTIVITY-TRAIL.md`, `NATIVE-CONNECTORS.md`,
   UI-only; read-only/no restore; activity Function anonymous; activity container
   uses a Cosmos key via Key Vault (production: MI/RBAC). Existing baseline assets
   have no backfilled history; E2E/temp activity events remain after temp delete.
+- **PDF report boundaries**: JPEG-only, published-only, one language per PDF (UI Irish; `ga|fr|es|cy` accepted), no QnA in PDF, no saved archive, no auth/RBAC; generated in memory; uses media read SAS (expires 2027-01-21); anonymous endpoint by capability; not AI/audit/security report. See `PDF-REPORT.md`.
 - No events/retention/consent/erasure workflow (activity ≠ retention); no
   idempotency/outbox; no CDN/DR; bounded load probe only (cold 58/60 with 2 RAI
   timeouts), no soak/certified capacity; alert test-email blocked; budget is
@@ -133,7 +135,7 @@ auth). See `ARCHITECTURE.md`, `ACTIVITY-TRAIL.md`, `NATIVE-CONNECTORS.md`,
 ## Remaining steps
 
 1. Record the ≤5 min video (`VIDEO-RUNBOOK.md`, 4:55 script; Advanced 62s;
-   Review dialog; **History/activity trail beat**; 28-check E2E line; face +
+   Review dialog; **History/activity trail beat**; **PDF report beat**; 29-check E2E line; face +
    true AI acknowledgment; captions).
 2. Verify latest green Actions run ID immediately before recording; never show
    secrets/signed URLs.

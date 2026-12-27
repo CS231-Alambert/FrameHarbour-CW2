@@ -1,0 +1,9 @@
+{
+  "name": "frameharbour-report",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FrameHarbour server-side PDF photo report (canonical RIPS metadata + original JPEG + real Translator/Insights; JPEG-only)",
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  }
+}

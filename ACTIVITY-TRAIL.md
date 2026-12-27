@@ -96,9 +96,12 @@ Function settings added:
 `COSMOS_ENDPOINT=https://frameharbour-cosmos-jp-20261120.documents.azure.com:443/`,
 `COSMOS_DATABASE=frameharbour`, `COSMOS_ACTIVITY_CONTAINER=activity`,
 `COSMOS_KEY=@Microsoft.KeyVault(SecretUri=https://frameharbour-kv-20261226.vault.azure.net/secrets/cosmos-key/)`.
-Key Vault secret added: `cosmos-key`. Function App now hosts **5 handlers**
-(`inspect, translate, insights, qna, activity`); Key Vault has **5 refs**.
-`infra/deploy-functions.ps1` / `scripts/pack_functions.py` include `activity`.
+Key Vault secret added at the time: `cosmos-key`. Activity was the **5th
+handler**; after the later PDF report addition (see `PDF-REPORT.md`) Function App
+now hosts **6 handlers** (`inspect, translate, insights, qna, activity,
+report`) and Key Vault has **6 refs** (`MEDIA_READ_SAS`/`media-read-sas` added).
+`infra/deploy-functions.ps1` / `scripts/pack_functions.py` include `activity`
+(and `report` + pdf-lib since the PDF addition).
 
 ## Frontend integration
 
@@ -132,7 +135,7 @@ Key Vault secret added: `cosmos-key`. Function App now hosts **5 handlers**
   → `status`; no-op skipped; inspect dims only/rejects caption change; delete
   before→null; unsafe ID/action/body guards; snapshot allowlist/clamping;
   claimed markers. Added to `npm test`, `npm run test:local`, CI.
-- Live E2E (`scripts/e2e-live.mjs`, updated): **28 checks PASS**. New coverage:
+- Live E2E (`scripts/e2e-live.mjs`, updated): **29 checks PASS**. New coverage:
   - `accessibility history panel — no WCAG A/AA violations`
   - `Activity trail — upload + inspect` (2 versions; claimed actor; count label)
   - `Activity trail — edit + status` (caption diff; published→draft as separate
@@ -148,7 +151,7 @@ Key Vault secret added: `cosmos-key`. Function App now hosts **5 handlers**
   intended). Activity container currently also contains earlier E2E test
   events (expected audit records for deleted temp assets).
 - Live deploy: Function code deployed host-first zip; GET returned 200; POST
-  201; frontend deployed; E2E 28 PASS.
+  201; frontend deployed; E2E 29 PASS (later includes PDF report checks).
 
 ## Video / demo
 
@@ -193,12 +196,12 @@ are trimmed to keep the total at 4:55/4:50 target (see `VIDEO-SCRIPT.md`).
 
 - `functions/activity/{function.json,index.js,package.json}` (new)
 - `scripts/pack_functions.py` (include activity), `infra/deploy-functions.ps1`
-  (5 handlers comment)
+  (6 handlers comment)
 - `index.html` (History `<details>` in detail), `css/styles.css` (history styles),
   `js/app.js` (activity helpers/writes/read/UI/client gating)
 - `js/config.example.js`, `js/config.local.example.js` (`activityUrl` optional;
   live derivation from `inspectUrl`)
-- `scripts/e2e-live.mjs` (28 checks), `tests/activity.test.mjs` (new),
+- `scripts/e2e-live.mjs` (29 checks), `tests/activity.test.mjs` (new),
   `scripts/test-with-mock.mjs`, `package.json`, `.github/workflows/build.yml`
 - Docs: this file, `ARCHITECTURE.md`, `CW2-SUBMISSION.md`, `CODE-AUDIT.md`,
   `CLASSMATE-FEEDBACK.md`, `HIGHEST-MARKS-ASSESSMENT.md`, `FINAL-AUDIT.md`,
@@ -212,7 +215,7 @@ are trimmed to keep the total at 4:55/4:50 target (see `VIDEO-SCRIPT.md`).
 ## Latest verified CI (2026-12-27)
 
 - GitHub Actions **run #78, ID `52118237484`, commit `69ee0ec`** — **success**:
-  build/tests (incl. `tests/activity.test.mjs`), deploy, health, **28-check E2E**,
+  build/tests (incl. `tests/activity.test.mjs`), deploy, health, **29-check E2E**,
   reconciliation. Recording day: open the current latest green run; do not rely
   on a stored ID.
 
@@ -224,21 +227,23 @@ additive CW1→CW2 difference and not oversold.**
 
 | Authority | What it says | How Option A fits |
 |---|---|---|
-| **Coursework 2 brief** (para 55; FTUG `:371`) | “If your implementation differs from your CW1 design in any way, briefly explain why.” | History/activity is a CW2 addition from classmate feedback; video reflection now explicitly says so (read-only, claimed actor, no login, no restore, additive CW2 change). |
+| **Coursework 2 brief** (para 55; FTUG `:371`) | “If your implementation differs from your CW1 design in any way, briefly explain why.” | History/activity and the PDF report are additive CW2 additions from classmate feedback; video reflection now explicitly says so (History read-only/claimed/no restore; PDF report additive; both additive CW2 changes). |
 | **Detailed guidance** `:1–8` | Implement CW1, but changes/architecture differences are allowed **with a rationale**; “submit whatever you can present… given rationale.” | Rationale: classmate feedback asked for update history/versions; implemented as additive, read-only, admin-only trail; no change to core endpoints/flow. |
 | **Detailed guidance** `:55–64` | “Feel free to add more advanced features”; advanced features may differ from taught examples. | Core four advanced remain unchanged; activity is a fifth Function but **not counted as a fifth advanced AI feature** — it is Implementation/UX/trust. If a marker counts it, still exceeds minimum. |
 | **Coursework 2 brief** `:51–54` | Full CRUD via REST, Logic Apps/DB/Blob/CI resources, URIs, advanced features clearly demonstrated. | Five public endpoints, five Logic Apps, Blob/Cosmos assets, CI unchanged; video still shows CRUD/URIs/resources/advanced; History is an extra implementation beat, not a replacement. |
-| **Rubric 80+** Implementation/Azure | “all components expertly integrated and functional / how resources combine / teachable” | Activity adds a real Cosmos workflow + 5th Function + Key Vault ref + inline UI + tests; it reinforces integration/teachability **only if** demonstrated and described honestly. Does not auto-guarantee 80+. |
+| **Rubric 80+** Implementation/Azure | “all components expertly integrated and functional / how resources combine / teachable” | Activity adds a real Cosmos workflow + 5th Function + Key Vault ref + inline UI + tests; PDF report adds a 6th Function using RIPS/Blob/Translator/Language/PDF; they reinforce integration/teachability **only if** demonstrated and described honestly. Does not auto-guarantee 80+. |
 | **CW1 design freeze** (`cw1-build/DESIGN-BASELINE-FREEZE.md`) | Core 4 resource classes, 5 endpoints, `/eventID` assets schema required fields, no identity service, UI main blocks locked; additive extensions allowed. | 4 resource classes remain (activity is a second Cosmos container in the same account); 5 endpoints/methods/paths unchanged; assets required fields unchanged; no identity added; History is inside Detail (no new main block/page); pure additive extension. |
 | **CW1 identity limitation** | No identity/RBAC/ownership; access is out-of-band capability; Limitations already declare. | Actor is **claimed**; client view hides History UI-only; no fake login/RBAC/authenticated audit; stated in UI, docs, video. |
 | **Academic integrity / honesty** | No fabricated claims/audit; AI use acknowledged. | We call it an activity trail, not security audit/WORM; no restore; token: claimed actor, client-claimed snapshots; no fake “who”. |
 
 **Video must say (now in `VIDEO-SCRIPT.md` 4:11–4:38):** History is a read-only
 activity trail from classmate feedback, claimed actor/no login/no restore, an
-additive CW2 change. Do **not** call it a fifth advanced AI feature or a
-security audit.
+additive CW2 change; the PDF report is a second additive, client-safe,
+server-built report export. Do **not** call either a fifth AI advanced feature or
+a security audit.
 
-**Risk:** 5-min budget. History beat added in CRUD (`1:25–1:52`), offsets were
-RAI multi-event (`13s`) and DIPS (`10s`); spoken words 735 (target 4:45–4:50,
-timeline map 4:55, hard stop 5:00). Rehearse; if over time, cut optional lines
-(not core CRUD/advanced/URIs/resources/AI/identity boundary). E2E is 28 checks.
+**Current counts after the PDF report:** 6 Functions, 6 KV refs, E2E 29 checks.
+History beat is now `1:22–1:45`; PDF beat `1:45–1:54`; DIPS `1:54–2:02`; RAI
+`1:12–1:22`. Spoken words 776 (quote blocks); target 4:45–4:50, timeline map
+4:55, hard stop 5:00 — **tight; rehearse and cut optional lines if over**, not
+core CRUD/advanced/URIs/resources/AI/identity boundary.

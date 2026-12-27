@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import { spawn } from 'node:child_process';
 
 const args = parseArgs(process.argv.slice(2));
@@ -319,6 +320,47 @@ async function apiActivity(cfg, eventId, assetId) {
   return { status: response.status, json, raw: text };
 }
 
+function reportBase(cfg) {
+  const raw = String(cfg.reportUrl || cfg.inspectUrl || '');
+  return raw.replace(/\/inspect\/?(\?.*)?$/i, '/report').replace(/\/+$/, '');
+}
+
+async function apiReport(cfg, eventId, assetId, lang = 'ga') {
+  let url = addQuery(reportBase(cfg), 'assetID', assetId);
+  url = addQuery(url, 'eventID', eventId);
+  url = addQuery(url, 'lang', lang);
+  const response = await fetch(url, { headers: { Accept: 'application/pdf' }, signal: AbortSignal.timeout(120000) });
+  const buf = Buffer.from(await response.arrayBuffer());
+  return {
+    status: response.status,
+    contentType: response.headers.get('content-type') || '',
+    disposition: response.headers.get('content-disposition') || '',
+    buf
+  };
+}
+
+function pdfReadable(buf) {
+  const raw = buf.toString('latin1');
+  let i = 0;
+  let readable = '';
+  while ((i = raw.indexOf('stream', i)) >= 0) {
+    const start = raw.indexOf('\n', i);
+    const end = raw.indexOf('endstream', start);
+    if (start < 0 || end < 0) break;
+    let chunk = buf.subarray(start + 1, end);
+    if (chunk[chunk.length - 1] === 10) chunk = chunk.subarray(0, chunk.length - 1);
+    if (chunk[chunk.length - 1] === 13) chunk = chunk.subarray(0, chunk.length - 1);
+    try {
+      const inflated = zlib.inflateSync(chunk).toString('latin1');
+      readable += inflated.replace(/<([0-9A-Fa-f]{2,})>/g, (m, hex) => {
+        try { return Buffer.from(hex, 'hex').toString('latin1'); } catch (error) { return ''; }
+      });
+    } catch (error) { /* not a Flate stream (e.g. JPEG data) */ }
+    i = end + 9;
+  }
+  return readable;
+}
+
 async function cleanupE2E(cfg, eventId, fixtureName) {
   const removed = [];
   const failed = [];
@@ -510,6 +552,40 @@ async function run() {
   pass('Modal keyboard focus trap', 'Tab/Shift+Tab stay inside; background main/header/footer inert');
   await a11yScan('detail modal');
 
+  // 4.0a. Server-side PDF report (additive report export; JPEG-only). The
+  // Function reads RIPS canonical data + the original JPEG and calls real
+  // Translator/Language when available; it must not replace Download original.
+  const baselineReportAsset = (await apiList(cfg, primary.id)).find((a) => a.fileName === '51-aisle-lights.jpg');
+  assert(baselineReportAsset && baselineReportAsset.id, 'baseline asset present for PDF report');
+  const reportResponse = await apiReport(cfg, primary.id, baselineReportAsset.id, 'ga');
+  assert(reportResponse.status === 200, 'report endpoint 200, got ' + reportResponse.status);
+  assert(reportResponse.contentType.includes('application/pdf'), 'report content-type PDF, got ' + reportResponse.contentType);
+  assert(reportResponse.disposition.includes('FrameHarbour-51-aisle-lights-report.pdf'), 'report filename header, got ' + reportResponse.disposition);
+  assert(reportResponse.buf.length > 200000, 'report contains original JPEG-sized PDF, got ' + reportResponse.buf.length + ' bytes');
+  assert(reportResponse.buf.slice(0, 5).toString() === '%PDF-', 'report starts with PDF header');
+  assert(reportResponse.buf.includes(Buffer.from('/DCTDecode')), 'report embeds a JPEG image stream');
+  assert(reportResponse.buf.includes(Buffer.from('/Count 2')), 'report has 2 pages');
+  const reportReadable = pdfReadable(reportResponse.buf);
+  assert(reportReadable.includes('Taispeántas') && reportReadable.includes('Soilse'), 'report includes real Irish Translator output');
+  assert(reportReadable.includes('golden aisle lights') && reportReadable.includes('Sentiment: neutral'), 'report includes real Language key phrases + sentiment');
+  assert(!reportReadable.includes('Translation unavailable') && !reportReadable.includes('Insights unavailable'), 'report services succeeded (no unavailable placeholder)');
+  const draftReportAsset = (await apiList(cfg, primary.id)).find((a) => a.fileName === '04-holding-hands.jpg');
+  const draftReport = await apiReport(cfg, primary.id, draftReportAsset.id, 'ga');
+  assert(draftReport.status === 403, 'draft photo report refused (published-only), got ' + draftReport.status);
+  assert(!draftReport.buf.toString('utf8').includes('%PDF'), 'refused draft report did not produce a PDF');
+  const reportUi = await cdp.evaluate(`({
+    button: document.querySelector('#downloadReportBtn') ? document.querySelector('#downloadReportBtn').textContent.trim() : '',
+    visible: !!document.querySelector('#downloadReportBtn') && !!document.querySelector('#downloadReportBtn').offsetParent,
+    hint: document.querySelector('.report-hint') ? document.querySelector('.report-hint').textContent : ''
+  })`);
+  assert(reportUi.visible && reportUi.button === 'Download PDF report', 'PDF report button visible in detail, got ' + JSON.stringify(reportUi));
+  assert(reportUi.hint.includes('RIPS canonical') && reportUi.hint.includes('JPEG'), 'report hint discloses canonical + JPEG');
+  await cdp.evaluate(`document.querySelector('#downloadReportBtn').click()`);
+  await cdp.waitFor(`/PDF report generated|PDF report failed/.test(document.querySelector('#reportStatus').textContent)`, 'PDF report UI fetch completed', 120000);
+  const reportStatus = await cdp.evaluate(`({ text: document.querySelector('#reportStatus').textContent, disabled: document.querySelector('#downloadReportBtn').disabled })`);
+  assert(reportStatus.text.includes('PDF report generated') && !reportStatus.disabled, 'PDF report UI succeeded and re-enabled, got ' + JSON.stringify(reportStatus));
+  pass('PDF report — server canonical + original JPEG', reportResponse.buf.length + ' bytes; 2 pages; /DCTDecode; real Translator/Insights best-effort');
+
   // 4a. Language insights (advanced feature 3) — analyze the current caption.
   await cdp.evaluate(`document.querySelector('#insightsBtn').click()`);
   await cdp.waitFor(
@@ -689,6 +765,8 @@ async function run() {
     copyBtn: getComputedStyle(document.querySelector('#copyLinkBtn')).display,
     previewLink: getComputedStyle(document.querySelector('#previewClientLink')).display,
     historyDisplay: getComputedStyle(document.querySelector('#historyPanel')).display,
+    reportDisplay: getComputedStyle(document.querySelector('.report-row')).display,
+    reportLabel: document.querySelector('#downloadReportBtn') ? document.querySelector('#downloadReportBtn').textContent.trim() : '',
     contactHidden: document.querySelector('#contactPhotographer').hidden,
     mainChips: [...document.querySelectorAll('#helpCard .faq-examples .insight-chip')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent.trim()),
     clientNote: document.querySelector('.access-note.client-only').textContent
@@ -699,6 +777,7 @@ async function run() {
     assert(client[key] === 'none', key + ' hidden in client view, got ' + client[key]);
   }
   assert(client.historyDisplay === 'none', 'activity history hidden in client view (UI-only), got ' + client.historyDisplay);
+  assert(client.reportDisplay !== 'none' && client.reportLabel === 'Download PDF report', 'client-safe PDF report available in client view, got ' + JSON.stringify({ display: client.reportDisplay, label: client.reportLabel }));
   assert(client.contactHidden === false, 'contact email still available to client');
   assert(JSON.stringify(client.mainChips) === JSON.stringify(['Downloading photos', 'Link expiry', 'Privacy']), 'client Gallery help chips, got ' + client.mainChips);
   assert(client.clientNote.includes('not server-side authorisation'), 'client note discloses UI-only limitation');

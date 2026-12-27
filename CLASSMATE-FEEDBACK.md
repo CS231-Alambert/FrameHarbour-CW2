@@ -142,11 +142,11 @@ History in the same detail; client view hides it (UI-only). See
 `ACTIVITY-TRAIL.md` for data model/API/tests/boundaries.
 
 Outcome: Cosmos `activity` container (`/assetID`); new Function `/api/activity`
-(5th handler); Key Vault secret `cosmos-key` + `COSMOS_*` settings (5 KV refs);
+(5th handler); Key Vault secret `cosmos-key` + `COSMOS_*` settings (6 KV refs);
 inline `<details id="historyPanel">` in detail; events `v1 Uploaded → v2 Inspector
 metadata → v3 Edited → v4 Status changed → v5 Deleted`; server owns version/time/
 diff, actor+before/after claimed. Unit `tests/activity.test.mjs`; E2E now **28
 checks PASS** (history a11y 0, upload+inspect, edit+status, delete, client hidden);
 live E2E passed; baseline 51/8. Still no identity, no restore, no WORM; baseline
 assets have no backfilled history; E2E/temp activity events remain after temp
-delete. Other classmate asks (tags, stats, PDF, System view) remain deferred.
+delete. **PDF report export added (2026-12-27)** after classmate feedback: server-side `/api/report` reads RIPS canonical + original JPEG, includes real Irish Translator + Language insights, returns a 2-page PDF (admin + client detail; published-only; JPEG-only; client-safe/no audit data); see `PDF-REPORT.md`. Picture download was already live; **text export is not implemented**; tags/stats/System view remain deferred.

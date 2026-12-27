@@ -1,0 +1,182 @@
+# Server-side PDF photo report (additive report export)
+
+Implemented **2026-12-27** after the user chose to add a server-generated PDF
+report to make the demo less monotonous and to cover the “download PDF” part of
+the classmate feedback. **JPEG-only is kept** — PNG/HEIC/PDF uploads are not
+supported and the original download is unchanged.
+
+## What it is
+
+A **client-safe, server-built photo report**:
+
+- New Azure Function **`/api/report`** (6th handler; `functions/report/`).
+- Reads **RIPS canonical metadata** (`assetID` + `eventID` verified; browser
+  metadata is never trusted).
+- Reads the **original JPEG** from the private Azure Blob (`media/originals/…`),
+  validates JPEG magic `FF D8`; rejects anything else. No conversion, no PNG.
+- Calls **real Azure AI Translator** for the caption (default **Irish `ga`**;
+  endpoint accepts `ga|fr|es|cy`; UI uses `ga`).
+- Calls **real Azure AI Language** KeyPhraseExtraction + SentimentAnalysis.
+- Builds a **2-page PDF server-side** with `pdf-lib` (pure JS dependency) and
+  returns `application/pdf` with a download filename.
+- Available from the **same live asset detail** via **“Download PDF report”**
+  (admin and client view; not a new page/advanced page row).
+- **Published photos only**: draft/archived return **403**; the admin UI disables
+  the button for non-published assets. This keeps the client-safe report within
+  the same published boundary as client view (no auth/RBAC still applies).
+- **Client-safe**: no admin/audit/activity data, no claimed actor, no secrets, no
+  assetID in the PDF; not a security report. QnA is **not** included (optional
+  item not implemented); the report does not claim an AI-generated summary.
+- **Does not replace** Download original / preview / CRUD. It is an additive
+  `report export`; delete/restore semantics unchanged.
+
+## PDF content
+
+Page 1: FrameHarbour header, event name/date, caption, original JPEG in a framed
+card, metadata cards (file name, dimensions, original size, MIME type, status,
+uploaded time), footer `Page 1 of 2`.
+
+Page 2: original caption; Irish translation labelled “Azure AI Translator”;
+Language insights labelled “Azure AI Language” with key-phrase chips and
+sentiment/confidence; **Provenance & boundaries** notes (RIPS canonical + id/
+eventID check; original JPEG from private Blob; live service outputs only, no
+fabricated AI summary; client-safe / no audit/activity; does not replace original
+download or add restore). If Translator or Insights fails, the report still
+renders with a truthful “Translation unavailable…” / “Insights unavailable…”
+note — never a fake result.
+
+## API
+
+```
+GET /api/report?assetID=<id>&eventID=<eventId>[&lang=ga|fr|es|cy]
+→ 200 application/pdf
+  Content-Disposition: attachment; filename="FrameHarbour-<file>-report.pdf"
+  Cache-Control: no-store
+```
+
+Errors are JSON without secrets:
+- `400` missing/invalid `assetID`/`eventID`/`lang`
+- `403` non-published photo (`PDF report is available for published photos only.`)
+- `404` asset not found in RIPS
+- `413` original JPEG > 20 MB
+- `415` non-JPEG original (`Only JPEG originals are supported for the PDF report.`)
+- `502` RIPS/Blob unavailable or mismatched canonical identity
+- `503` report not configured (RIPS / media read SAS)
+- `500` PDF build failure
+
+`OPTIONS` → 204 CORS. GET only; anonymous capability endpoint like the other
+Functions. No auth/RBAC; report is limited to **published** assets but anyone
+with the endpoint + a published asset ID/eventID can request it — same
+capability model as client view/RIPS, not an authorization boundary.
+
+## Settings / Azure changes
+
+- Key Vault secret **`media-read-sas`** = existing read-only media SAS; Function
+  setting **`MEDIA_READ_SAS`** = Key Vault ref → **6th KV ref**.
+- Settings: `MEDIA_BASE=https://frameharbour20261120.blob.core.windows.net`,
+  `REPORT_DEFAULT_LANG=ga`; reuses existing `RIPS_GET_URL`,
+  `TRANSLATOR_*`, `LANGUAGE_*` (all KV refs).
+- Function App now hosts **6 handlers**: `inspect, translate, insights, qna,
+  activity, report`; **6 KV refs**: `TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`,
+  `RIPS_GET_URL`, `COSMOS_KEY`, `MEDIA_READ_SAS`; **6 Key Vault secrets**
+  including `cosmos-key`, `media-read-sas`.
+- No new Azure resource/container; report is in-memory (no report Blob/store),
+  no new Cosmos container, no new Logic App, same 5 endpoints and assets schema.
+- `functions/report/node_modules` contains `pdf-lib` (not committed; install with
+  `npm install --prefix functions/report --no-audit --no-fund`).
+  `scripts/pack_functions.py` packs `functions/report/**` including node_modules
+  (zip ~2.8 MB, 528 files); `infra/deploy-functions.ps1` deploys host-first.
+- Media read SAS expiry is **2027-01-21** (existing); report works while valid;
+  after expiry regenerate/secret-refresh. CW2 deadline 2027-01-06 is inside it.
+- `js/config.js` needs **no new browser secret**; `reportBase()` derives
+  `/report` from `inspectUrl` (same as activity). CI `FRAMEHARBOUR_CONFIG`
+  unchanged.
+
+## UI
+
+- `index.html`: `.report-row` inside `/api` detail area, after `.detail-layout`
+  before History: button `#downloadReportBtn` **“Download PDF report”**, hint
+  “Server-built from RIPS canonical data + the original JPEG; real Irish
+  translation and language insights are included when available.”, status
+  `#reportStatus` (`role=status aria-live=polite`).
+- Admin + client view both show the button (client-safe report). For draft/
+  archived, admin button is disabled with title “PDF report is available for
+  published photos only”.
+- `js/app.js`: `reportBase()`, `downloadReport()` fetch → blob → temporary anchor
+  download; uses `Content-Disposition` filename; 90s timeout; error message from
+  JSON; toast + status; resets on `selectAsset`/`closeModal`.
+- CSS `.report-row` / `.report-hint`; included in existing detail; axe passes.
+- E2E click waits for `PDF report generated`; direct API fetches sample report.
+
+## Verification (2026-12-27)
+
+- **Live**: GET report for `51-aisle-lights.jpg` → **200, `application/pdf`,
+  2,513,978 bytes, 2 pages**, `/DCTDecode` (original JPEG stream embedded),
+  filename `FrameHarbour-51-aisle-lights-report.pdf`.
+- **PDF text stream inflated** (`zlib`): contains real Irish output
+  `Taispeántas · Soilse an aisle órga ag lonrú ag luí na gréine`, real key phrases
+  `golden aisle lights`, `Demo`, `dusk`, and `Sentiment: neutral · positive 5% /
+  neutral 93% / negative 1%` — **not unavailable placeholders**.
+- **Bad asset** → 404 `Asset was not found in RIPS.`; **draft**
+  (`04-holding-hands.jpg`) → 403, no PDF bytes. (Published-only enforced.)
+- **E2E 29 checks PASS** (new `PDF report — server canonical + original JPEG`):
+  header/filename/2 pages/size/JPEG stream, real Irish + insights present,
+  no unavailable placeholder, draft 403/no PDF, button visible + UI fetch
+  succeeds, client view report button visible, browser hygiene 0/0/0.
+- PDF visual: page text coordinates checked — page 1 lowest content y≈149,
+  page 2 lowest y≈428 (footer at 32–46), no footer overlap; 2 pages.
+- `tests/activity.test.mjs`/local suite unchanged PASS; report has no separate
+  unit test (E2E live + direct PDF inspection + PDF stream checks cover it).
+- Latest CI after PDF report: see `EVIDENCE.md` / commit after docs push.
+
+## Compliance / CW1→CW2 rationale
+
+- **CW2 brief**: “implement CW1 design; if differs explain why”; advanced
+  features “at least two … not limited to”; no cap. This is a **second additive
+  CW1→CW2 extension** (with History) from classmate feedback → PDF report;
+  video reflection must mention it. It does not replace 5 endpoints, core four
+  resource classes, assets required fields, UI main blocks, or four AI advanced.
+- **Advanced counting**: PDF report is a **non-AI, server-side Azure Functions
+  report feature** integrating RIPS + Blob + Translator + Language + pdf-lib.
+  It can honestly be described as an **additional advanced/report feature** or
+  as Implementation; **do not call it AI/vision/audit/security report** and do
+  not rely on it as guaranteed Advanced 20% credit. Four AI advanced remain
+  Inspector, Translator, Insights, QnA; activity trail is a 5th non-AI candidate.
+- **Not overclaim**: not “AI-generated summary”; not “audit/security report”; no
+  authenticated who; no restore/undo; no WORM; no fake data; no claim that PNG or
+  QnA is in the report; report says services unavailable if they fail.
+- **JPEG**: CW2 does not mandate JPEG, but CW1 design/current implementation is
+  JPEG-only; PDF can embed JPEG/PNG, yet the serious version uses the original
+  canonical JPEG; no PNG upload support added. Keep JPEG-only.
+- **Video budget**: add a compact PDF beat (`1:46–1:54`, 8s) after History and
+  before DIPS; RAI and History/DIPS timings trimmed; total stays ≤5:00; script
+  reflection lists PDF report as additive. If over time, cut the optional PDF
+  visual first? No — if PDF is counted/presented, keep a short visual; cut
+  optional code/network/secondary lines instead. Rehearse.
+- **Published-only** is a deliberate client-safe boundary; draft/archived admin
+  reports are not provided (no auth to distinguish admin vs client). State this
+  honestly if asked. Baseline 59 assets unchanged; no backfilled report/history.
+
+## Files changed
+
+- `functions/report/{function.json,index.js,package.json,package-lock.json}`;
+  `functions/report/node_modules` (local, gitignored)
+- `scripts/pack_functions.py`, `infra/deploy-functions.ps1`
+- `index.html`, `css/styles.css`, `js/app.js`
+- `scripts/e2e-live.mjs` (29 checks; PDF checks; draft 403)
+- Azure: Key Vault secret `media-read-sas`; Function settings `MEDIA_READ_SAS`
+  (KV ref), `MEDIA_BASE`, `REPORT_DEFAULT_LANG`; deployed zip (6 handlers).
+- Docs: this file + ARCHITECTURE/CW2-SUBMISSION/CODE-AUDIT/README/PROJECT-FILES/
+  CLASSMATE-FEEDBACK/HIGHEST/FINAL/EVIDENCE/AZURE-EVIDENCE-MAP/ACTIVITY-TRAIL/
+  VIDEO-*/RECORDING-COCKPIT etc.
+
+## Limitations / roadmap
+
+- No QnA content in PDF; no text-message export; no PNG/HEIC/PDF upload; no
+  client-side report editing; no saved report archive/Blob; no report for draft/
+  archived; no auth/RBAC; report can be requested by anyone knowing a published
+  ID/eventID (capability model); anonymised endpoint; read SAS expiry; functions
+  deployment still manual; pdf-lib standard fonts (WinAnsi; Welsh `ŵ/ŷ` and
+  `œ` mapped, other unsupported chars replaced); no custom branding/fonts; no
+  multi-language PDF at once (one requested lang; UI Irish); QnA/History not in
+  report; not a security audit.

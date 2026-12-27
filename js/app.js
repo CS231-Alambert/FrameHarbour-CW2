@@ -141,6 +141,8 @@
     $el.historyCount = $('#historyCount');
     $el.historyStatus = $('#historyStatus');
     $el.historyList = $('#historyList');
+    $el.downloadReportBtn = $('#downloadReportBtn');
+    $el.reportStatus = $('#reportStatus');
     $el.contact = $('#contactPhotographer');
     $el.footerContactWrap = $('#footerContactWrap');
     $el.footerContact = $('#footerContact');
@@ -452,6 +454,15 @@
     };
   }
 
+  function reportBase() {
+    var raw = String(CFG.reportUrl || '').trim();
+    if (!raw && CFG.inspectUrl) raw = String(CFG.inspectUrl).replace(/\/inspect\/?(\?.*)?$/i, '/report');
+    raw = raw.replace(/\/+$/, '');
+    if (!raw) return '';
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(raw) && !String(CFG.reportUrl || '').trim()) return '';
+    return raw;
+  }
+
   function activitySnapshot(asset) {
     if (!asset) return null;
     return {
@@ -634,6 +645,62 @@
       });
   }
 
+  function reportDownloadName(asset, headerValue) {
+    var fromHeader = '';
+    if (headerValue) {
+      var m = /filename="?([^";]+)"?/i.exec(headerValue);
+      if (m) fromHeader = m[1];
+    }
+    if (fromHeader) return fromHeader;
+    return 'FrameHarbour-' + String((asset && asset.fileName) || 'photo').replace(/\.jpe?g$/i, '').replace(/[^A-Za-z0-9._-]+/g, '-') + '-report.pdf';
+  }
+
+  function downloadReport() {
+    if (!state.activeId) return;
+    var base = reportBase();
+    if (!base) {
+      setStatus($el.reportStatus, 'PDF report is not configured for this environment.', 'error');
+      return;
+    }
+    var asset = activeAsset() || state.currentDetail || {};
+    if (String(asset.status || 'published') !== 'published') {
+      setStatus($el.reportStatus, 'PDF report is available for published photos only.', 'notice');
+      return;
+    }
+    var url = base + '?assetID=' + encodeURIComponent(state.activeId) + '&eventID=' + encodeURIComponent(currentEvent().id || '') + '&lang=ga';
+    var btn = $el.downloadReportBtn;
+    btn.prop('disabled', true);
+    setStatus($el.reportStatus, 'Building PDF report from canonical data + original JPEG…', 'notice');
+    fetch(url, { method: 'GET', headers: { Accept: 'application/pdf' }, signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(90000) : undefined })
+      .then(function (response) {
+        if (!response.ok) {
+          return response.text().then(function (text) {
+            var msg = 'HTTP ' + response.status;
+            try { var j = JSON.parse(text); if (j && j.error) msg = j.error; } catch (error) { /* noop */ }
+            throw new Error(msg);
+          });
+        }
+        var disposition = response.headers.get('Content-Disposition') || '';
+        return response.blob().then(function (blob) {
+          var objectUrl = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = objectUrl;
+          a.download = reportDownloadName(asset, disposition);
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 30000);
+          setStatus($el.reportStatus, 'PDF report generated and download triggered.', 'success');
+          showToast('PDF report download triggered');
+        });
+      })
+      .catch(function (error) {
+        setStatus($el.reportStatus, 'PDF report failed: ' + (error && error.message ? error.message : 'request failed'), 'error');
+        showToast('PDF report failed', true);
+      })
+      .finally(function () { var current = activeAsset() || state.currentDetail || {}; btn.prop('disabled', String(current.status || 'published') !== 'published'); });
+  }
+
   // ---------------------------------------------------------------- rendering
   function filteredAssets() {
     var term = String($el.search.val() || '').trim().toLowerCase();
@@ -813,6 +880,10 @@
     }
     $el.detailEmpty.hide();
     $el.detailPanel.prop('hidden', false);
+    if ($el.downloadReportBtn && $el.downloadReportBtn.length) {
+      var reportable = String(asset.status || 'published') === 'published';
+      $el.downloadReportBtn.prop('disabled', !reportable).attr('title', reportable ? '' : 'PDF report is available for published photos only');
+    }
     $el.detailName.text(displayName(asset));
     $el.detailMeta.text([
       formatBytes(asset.sizeBytes),
@@ -888,6 +959,8 @@
     if (id === 'detailModal') {
       state.activeId = null;
       resetHistory();
+      setStatus($el.reportStatus, '');
+      if ($el.downloadReportBtn) $el.downloadReportBtn.prop('disabled', false);
       renderDetail(null);
       if (location.hash.indexOf('#asset=') === 0) history.replaceState(null, '', location.pathname + location.search);
     }
@@ -913,6 +986,8 @@
   function selectAsset(id) {
     state.activeId = id;
     resetHistory();
+    setStatus($el.reportStatus, '');
+    if ($el.downloadReportBtn) $el.downloadReportBtn.prop('disabled', false);
     setStatus($el.translateStatus, '');
     setStatus($el.insightsStatus, '');
     $el.insightsResult.empty().prop('hidden', true);
@@ -1902,6 +1977,9 @@
           loadHistory(state.activeId);
         }
       });
+    }
+    if ($el.downloadReportBtn && $el.downloadReportBtn.length) {
+      $el.downloadReportBtn.on('click', downloadReport);
     }
     $('#uploadClose').on('click', function () { closeModal('uploadModal'); });
     $('#cancelDeleteBtn, #deleteReviewClose').on('click', cancelDeleteReview);

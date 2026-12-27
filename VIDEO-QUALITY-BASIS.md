@@ -300,7 +300,7 @@ sources (e.g. strict ≤5:00, 4 advanced features, GitHub Actions accepted).
 | Backend resources / how they combine | 2:02–2:46 (`:108-141`); Portal RG + Function Identity/Configuration + Key Vault + alerts/Logs/budget | Strong; guidance #160 link-to-use-case is addressed by narrative; keep portal clicks short, narration continuous |
 | Four advanced features on same asset | 2:46–3:48 (`:143-204`); labels; RIPS verified; Review dialog Cancel; client gating; confidence; chips | Strong; updated with **rule/value/teachable** lines; show Portal resources for the AI services too (Translator/Language/Search/QnA) if time |
 | Integration + value + reusable rule | 3:46–3:50 (`:198-204`) | New explicit “one asset journey”, “reusable rule”; don’t rush; pause after “integration” |
-| CI/CD + 28-check E2E + reconcile | 3:50–4:11 (`:208-225`) | Strong; show actual latest run ID; no secrets; mention build→deploy→smoke→health→E2E→reconcile |
+| CI/CD + 29-check E2E + reconcile | 3:50–4:11 (`:208-225`) | Strong; show actual latest run ID; no secrets; mention build→deploy→smoke→health→E2E→reconcile |
 | CW1 differences + limitations + focused reflection | 4:11–4:38 (`:227-245`) | Strong; CW1 feedback asks focused reflection; current “Biggest lesson…” answers; keep one lesson, not laundry list |
 | Close + **AI acknowledgment** + face | 4:38–4:55 (`:247-257`) | Strong; **make AI sentence match actual use**; repeat in Blackboard declaration; check timer ≤4:55 (aim 4:45–4:50) |
 | ≤5:00; Panopto preferred; single video | 4:45–4:50 target; script map to 4:55 ceiling; runbook; `FINAL-AUDIT` | Guard: rehearse with timer; target 4:45–4:50; cut listed optional clauses; do not rely on +10% |
@@ -386,6 +386,19 @@ sources (e.g. strict ≤5:00, 4 advanced features, GitHub Actions accepted).
 
 `ACTIVITY-TRAIL.md` / `VIDEO-SCRIPT.md`: Option A added an admin-only inline
 History panel in the same detail (no separate page), read-only versions with
-claimed actor; 5 Functions; 5 KV refs; **28-check E2E**; 735 spoken words;
+claimed actor; 5 Functions; 5 KV refs; **29-check E2E**; 735 spoken words;
 timing map adjusted (`1:12–1:25` RAI, `1:25–1:52` RIPS+UIPS+History, `1:52–2:02`
 DIPS) while keeping the 4:55 ceiling. Not a security audit; no restore/WORM.
+
+
+## Post-audit addition (2026-12-27, second): Server-side PDF report
+
+After the user chose a serious PDF report (to make the video less monotonous;
+JPEG-only kept): `/api/report` 6th Function reads RIPS canonical + original JPEG
+from private Blob, includes real Irish Translator + Insights, returns a 2-page
+PDF (2,513,978 bytes; `/DCTDecode`; real text verified via inflated content
+streams); published-only 403 for drafts; admin+client button; client-safe/no
+audit data; additive report export. E2E **29 checks**; 6 Functions / 6 KV refs.
+Video PDF beat 1:45–1:54; RAI 1:12–1:22; RIPS+History 1:22–1:45; DIPS 1:54–2:02;
+776 spoken words; still tight vs 4:55. Not AI/audit/security report; no QnA/
+restore/WORM; JPEG-only; no PNG.

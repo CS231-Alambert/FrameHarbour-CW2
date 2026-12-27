@@ -324,3 +324,34 @@ does not change the core verdict: **80+ competitive; video still unrecorded;
 ~80 central if video is clean (78–84)**. Earlier counts (24 checks, 4 Functions,
 4 KV refs) are superseded where stale; historical sections retained.
 Latest verified CI after Option A: **run #78, ID `52118237484`, `69ee0ec`** — success (28-check E2E).
+
+
+## PDF report export (additive report export) — 2026-12-27
+
+User chose a serious server-side PDF report to make the video less monotonous;
+**JPEG-only kept**; no PNG/HEIC/PDF upload, no original-download replacement.
+Implemented/live:
+- 6th Function `/api/report` (functions/report; pdf-lib bundled in Functions zip
+  ~2.8 MB / 528 files); RIPS canonical read (id+eventID checked), original JPEG
+  from private Blob (FF D8 checked; **published-only**; drafts/archived 403),
+  real Irish Translator + real Language insights (default ga; `ga|fr|es|cy`),
+  server-side 2-page PDF (photo, metadata, translation, insights, provenance),
+  `application/pdf` download from detail button (admin + client; draft disabled).
+- 6th KV ref `MEDIA_READ_SAS` + secret `media-read-sas` (read SAS expires
+  2027-01-21); settings MEDIA_BASE, REPORT_DEFAULT_LANG=ga; **6 Functions,
+  6 KV refs, 6 secrets**; no new Azure resource/container; no report archive.
+- Client-safe: no admin/audit/activity data, no claimed actor, no assetID in PDF;
+  **not AI/audit/security report**; QnA not included; no restore/WORM. Translation/
+  Insights unavailable are shown truthfully, never faked (live services succeeded).
+- Evidence: 51-aisle report **2,513,978 bytes, 2 pages, `/DCTDecode`**; inflated
+  content streams contain real Irish `Taispeántas · Soilse an aisle órga ag lonrú
+  ag luí na gréine`, key phrases `golden aisle lights`, `Demo`, `dusk`, sentiment
+  neutral (93%); draft `04-holding-hands` → 403/no PDF; bad asset → 404.
+- E2E **29 checks PASS** (PDF header/pages/size/JPEG stream, real Irish +
+  insights text, draft 403, UI success, client button, axe 0, hygiene 0/0/0).
+- Video: PDF beat `1:45–1:54`; timing shifts RAI `1:12–1:22`, RIPS+History
+  `1:22–1:45`, DIPS `1:54–2:02`; 776 spoken words; target 4:45–4:50, map 4:55
+  (tight; rehearse). CW1→CW2 rationale includes PDF report as second additive
+  extension; docs: `PDF-REPORT.md`.
+- Latest CI after PDF report: see `EVIDENCE.md` top/last entry (recheck Actions
+  on recording day).

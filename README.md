@@ -36,10 +36,12 @@ The selected resources and endpoint contract follow CW1:
 
 In addition to the 4 advanced features, the admin asset detail now has a
 read-only **History** panel: server-assigned version/time/diff in Cosmos
-`activity` (`/assetID`), written by the 5th Function `/api/activity`. Events:
+`activity` (`/assetID`), written by the 5th Function `/api/activity`. A 6th Function `/api/report` builds the PDF export. Events:
 upload → inspector → edit/status → delete. Actor and snapshots are **claimed**
 (no login/RBAC); admin-only UI, client view hides it (UI-only); no restore.
-See `ACTIVITY-TRAIL.md`. E2E is now **28 checks**.
+See `ACTIVITY-TRAIL.md`. E2E is now **29 checks**.
+
+**PDF photo report (additive, 2026-12-27):** the same detail has **Download PDF report** (admin + client, published only): server-side `/api/report` reads **RIPS canonical + original JPEG**, includes real Irish Translator + Language insights, and returns a 2-page PDF (photo, metadata, translation, insights, provenance). JPEG-only; client-safe; original download unchanged; not AI/audit. See `PDF-REPORT.md`.
 
 ## Current state
 
@@ -81,7 +83,7 @@ and the native Blob/Cosmos connector workflow design.
 - [x] RAI optional continuation pagination (`limit`, `continuation`, `X-Continuation-Token`, `X-Page-Count`); UI remains full-list for 51
 - [x] Orphan audit: data graph closed (now 59 docs ↔ 118 blobs), 0 unreferenced Blobs, 0 workflow drift; removed unused Bootstrap JS/example configs from `$web`, dead CSS/JS, stale evidence/temp files — `ORPHAN-AUDIT.md`
 - [x] Azure Monitor action group + five failure-spike alerts (`RunsFailed > 4 / 15m`) + **Function App `Http5xx > 2 / 15m` alert** (8 alerts) + **monthly cost budget** (80% Actual / 100% Forecast); see `MONITORING.md`
-- [x] **Key Vault + system-assigned Managed Identity**: Function secrets `translator-key`, `language-key`, `qna-key`, `rips-url` moved to Key Vault references (`frameharbour-kv-20261226`); translate/insights/qna verified 200; raw keys removed from app settings; **QnA server-verifies selected asset via RIPS** (forged browser context ignored)
+- [x] **Key Vault + system-assigned Managed Identity**: Function secrets `translator-key`, `language-key`, `qna-key`, `rips-url`, `cosmos-key`, `media-read-sas` are Key Vault references (6 refs) (`frameharbour-kv-20261226`); translate/insights/qna verified 200; raw keys removed from app settings; **QnA server-verifies selected asset via RIPS** (forged browser context ignored)
 - [x] Production-roadmap matrix (`PRODUCTION-ROADMAP.md`): done vs partial vs tenant-blocked (Entra/OIDC, dynamic SAS, APIM, binary validation, reconciliation, staging, retention) — no faked identity
 - [x] Wave 1 workflow hardening (2026-12-25): IUPS validation + compensation; UIPS allowlist + ETag/412; DIPS skip-missing retries; RAI/RIPS 400/502 JSON+CORS; cloud contract test + browser conflict reload verified
 - [x] **B-round production hardening (2026-12-26)**: 8 alerts (5 Logic Apps + Function 5xx + Function latency + KQL Function errors), Log Analytics workspace + Function diagnostics, monthly budget, GitHub scheduled uptime probe, read-only CI reconciliation (docs ↔ blobs), axe WCAG A/AA in E2E (24 checks), manual host-first Function zip deploy; load probe finding documented; identity/backend CI/server-side binary validation/events/retention/staging remain blocked or not done — see `PRODUCTION-ROADMAP.md`

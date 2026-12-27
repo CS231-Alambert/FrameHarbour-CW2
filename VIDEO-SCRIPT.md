@@ -9,8 +9,9 @@ Optimised for 80+ descriptors: **Implementation 35% + Azure Resources 35% +
 Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
 `AZURE-EVIDENCE-MAP.md`. Click setup: `VIDEO-RUNBOOK.md`. Current numbers:
 **59 docs / 2 events / 118 blobs / 55 published + 3 draft + 1 archived; 7 metric
-+ 1 KQL alerts; budget 20 CNY; **28-check E2E**; 20 QnA pairs; 5 Functions /
-5 Key Vault refs; admin History trail (claimed actor, no restore).**
++ 1 KQL alerts; budget 20 CNY; **29-check E2E**; 20 QnA pairs; 6 Functions /
+6 Key Vault refs; additive History trail (claimed actor, no restore) + PDF
+report (server-built, published-only, JPEG-only).**
 
 Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
 **[COVERS]** rubric evidence · `[CUT]` = drop first if behind time.
@@ -68,7 +69,7 @@ connectors; brief code explanation; DIPS ordering.
 
 **[CUT]** network panel; just say “IUPS 201” as lightbox opens.
 
-### 1:12–1:25 — RAI, status tabs, multi-event (13s)
+### 1:12–1:22 — RAI, status tabs, multi-event (10s)
 - Close lightbox; show **51 photos · 43.9 MB · 51/51 inspected**; tabs
   **All 51 / Published 48 / Draft 2 / Archived 1**.
 - Click **Draft** (two cards: `04-holding-hands.jpg`, `20-confetti-dance.jpg`);
@@ -78,11 +79,10 @@ connectors; brief code explanation; DIPS ordering.
   `rings` returns 3” only if time).
 
 **[SAY]**
-> “Retrieve-all: RAI returns 51 wedding docs; statuses are real — 48/2/1. The
-> same workflows serve a second event, eight conference photos in their own
-> partition.”
+> “RAI returns 51 wedding docs; statuses 48/2/1; the same workflows serve eight
+> conference photos in their own partition.”
 
-### 1:25–1:52 — RIPS + UIPS + History (27s)
+### 1:22–1:45 — RIPS + UIPS + History (23s)
 - Re-open temporary asset. Show detail fields/preview.
 - Edit caption, append ` / rehearsal`; **Save**; show `PUT /assets/{id}` with
   `If-Match`, **200**, toast; caption updates on card.
@@ -94,11 +94,27 @@ connectors; brief code explanation; DIPS ordering.
 
 **[SAY]**
 > “RIPS uses the partition header. UIPS allowlists fields and If-Match makes
-> updates optimistic: stale ETag → 412 reload. History shows v1 upload, v2
-> inspector, v3 edit; the server owns version and time. Actor is claimed — no
-> login — and only this admin detail shows it; read-only, no restore.”
+> updates optimistic: stale ETag → 412 reload. History: v1 upload, v2 inspector,
+> v3 edit; server owns version and time; actor claimed — no login; admin-only,
+> read-only, no restore.”
 
-### 1:52–2:02 — DIPS, cleanup, boundary (10s)
+### 1:45–1:54 — PDF report export (9s)  [additive, non-AI; client-safe]
+- Click **Download PDF report** in the same detail (admin + client button).
+  Wait for `PDF report generated…`; cut to the downloaded PDF (or open the
+  pre-generated real `FrameHarbour-51-aisle-lights-report.pdf` if the live wait
+  runs long — it is the same endpoint output).
+- Show **page 1**: event/caption, original JPEG photo, metadata cards.
+  Show **page 2** briefly: real **Irish translation**, real **key phrases +
+  sentiment**, provenance/boundaries. **No separate page in the app.**
+- Do **not** call it AI/audit/security report; it is client-safe and contains no
+  admin/audit/History data. Draft/archived are refused (403; button disabled).
+- [CUT] page 2 full scroll if behind; keep button + page 1 + one sentence.
+
+**[SAY]**
+> “PDF report is server-built: RIPS canonical, original JPEG, real Irish
+> translation and insights; additive, client-safe, not audit.”
+
+### 1:54–2:02 — DIPS, cleanup, boundary (8s)
 - **Delete**, confirm; `DELETE /assets/{id}` **204**; modal closes; counts return
   to **51**; no temp left; seeded 51 remain.
 
@@ -108,7 +124,9 @@ connectors; brief code explanation; DIPS ordering.
 
 **[COVERS]** complete CRUD; ETag/allowlist/compensation/retry; clean test
 discipline; no orphan data; **activity trail/versions with claimed actor,
-admin-only, read-only/no restore** (not a security audit).
+admin-only, read-only/no restore** (not a security audit); **additive server-side
+PDF report** (real RIPS + JPEG + Translator + Insights; published-only,
+client-safe; not AI/audit).
 
 ---
 
@@ -233,18 +251,21 @@ honesty, backend manual boundary.
 
 ## 4:11–4:38 — CW1 differences, limitations, focused reflection (27s)
 
-> **Compliance:** History is an additive CW1→CW2 difference (classmate feedback).
-> It does **not** replace the five endpoints, core four resources, required schema
-> fields or UI main blocks; four advanced features are unchanged. Say the
-> rationale on camera — CW2 brief requires differences explained.  [COVERS: reflection; honesty; Video]
+**[COVERS: reflection; honesty; Video]**
+
+> **Compliance:** History + PDF report are additive CW1→CW2 differences (classmate
+> feedback). They do **not** replace the five endpoints, core four resources,
+> required schema fields or UI main blocks; four AI advanced features are
+> unchanged. Say the rationale on camera — CW2 brief requires differences explained.
 
 **[SCREEN]** Camera or Access panel / final gallery.
 
 **[SAY]**
 > “Differences: browser previews; Functions, Key Vault and Log Analytics exceed
-> Labs 1–6; second event, statuses, client view; and a read-only History trail
-> from classmate feedback — claimed actor, no login, no restore; an additive
-> CW2 change. Photos are 59 licensed demos. Boundaries: no Entra/RBAC/owner;
+> Labs 1–6; second event, statuses, client view; and from classmate feedback a
+> read-only History trail — claimed actor, no login, no restore — plus a
+> server-side PDF report; additive CW2 changes. Photos are 59 licensed demos.
+> Boundaries: no Entra/RBAC/owner;
 > the read-only link is a capability plus UI client view, not server
 > authorisation; backend manual; validation structural; events/staging open.
 > Biggest lesson: calling a link ‘read-only’ without server enforcement is
