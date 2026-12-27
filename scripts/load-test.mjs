@@ -83,7 +83,7 @@ for (const kind of ['RAI', 'RIPS']) {
 }
 console.log(`SUMMARY read-only load: requests=${total} concurrency=${concurrency} elapsed=${elapsed.toFixed(2)}s throughput=${(total / elapsed).toFixed(1)} req/s success=${ok.length}/${results.length} p50=${pct(results.map((r) => r.ms), 50).toFixed(0)}ms p95=${pct(results.map((r) => r.ms), 95).toFixed(0)}ms`);
 if (bad.length) {
-  console.error('LOAD FAIL — non-2xx: ' + JSON.stringify(bad.slice(0, 5)));
+  console.error('LOAD FAIL - non-2xx: ' + JSON.stringify(bad.slice(0, 5)));
   process.exit(1);
 }
 console.log('LOAD PASS (read-only synthetic probe; not a capacity certification)');

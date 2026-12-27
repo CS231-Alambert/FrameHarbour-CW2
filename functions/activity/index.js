@@ -1,4 +1,4 @@
-/* FrameHarbour activity trail (Option A) — append-only history for an asset.
+/* FrameHarbour activity trail (Option A) - append-only history for an asset.
  *
  * GET  /api/activity?assetID=<id>&eventID=<eventId>
  * POST /api/activity  { assetID, eventID, action, before, after, actor }

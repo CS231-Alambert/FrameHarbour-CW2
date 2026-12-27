@@ -1,4 +1,4 @@
-# 04 — create the Function App and deploy both advanced features.
+# 04 - create the Function App and deploy both advanced features.
 . "$PSScriptRoot\00-variables.ps1"
 
 if ($FunctionApp -like "REPLACE*") { throw "Set FunctionApp in 00-variables.ps1." }

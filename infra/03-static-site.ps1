@@ -1,4 +1,4 @@
-# 03 — upload the static front end to $web.
+# 03 - upload the static front end to $web.
 # IMPORTANT: edit js/config.js with the five Logic App trigger URLs and the real
 # event/user values before running this for the video.
 . "$PSScriptRoot\00-variables.ps1"

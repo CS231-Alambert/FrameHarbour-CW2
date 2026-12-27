@@ -1,4 +1,4 @@
-/* FrameHarbour runtime configuration — example/template.
+/* FrameHarbour runtime configuration - example/template.
  *
  * Copy this file to js/config.js, then replace:
  *   - the five Logic App trigger URLs (each has its own URL and signature);

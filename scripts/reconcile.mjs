@@ -42,7 +42,7 @@ function parseArgs(argv) {
 }
 
 function fail(message) {
-  console.error('RECONCILE FAIL — ' + message);
+  console.error('RECONCILE FAIL - ' + message);
   process.exit(1);
 }
 
@@ -118,5 +118,5 @@ const totalOriginal = docs.reduce((sum, doc) => sum + (Number(doc.sizeBytes) || 
 console.log('SUMMARY docs=' + docs.length + ' blobs=' + blobs.size + ' events=' + events.length + ' statuses=' + JSON.stringify(statusCounts) + ' originalBytes=' + totalOriginal + ' referenced=' + referenced.size + ' orphans=' + orphans.length);
 console.log('PASS per-event doc/blob sizes and paths consistent; 0 missing / 0 unreferenced');
 if (problems.length) fail(problems.slice(0, 30).join(' | '));
-console.log('RECONCILE PASS — read-only docs ↔ media graph closed');
+console.log('RECONCILE PASS - read-only docs ↔ media graph closed');
 process.exit(0);

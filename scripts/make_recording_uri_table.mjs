@@ -26,7 +26,7 @@ const rows = [
   ['DIPS', 'delete', 'DELETE', 'frameharbour-native-dips', 'X-Event-ID header; REST path /assets/{id}']
 ];
 const out = [
-  '# Recording-safe URI table (LOCAL ONLY — gitignored; do not commit)',
+  '# Recording-safe URI table (LOCAL ONLY - gitignored; do not commit)',
   '',
   'Generated from live `js/config.js` on ' + new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }) + '.',
   '**Query strings/signatures are omitted.** These are actual Logic App trigger hosts + paths, not placeholders.',
@@ -55,7 +55,7 @@ for (const [name, key, method] of [
   out.push(`| ${name} | \`${method}\` | \`https://${u.host}${u.pathname}\` |`);
 }
 out.push('', '## What to say on camera', '',
-  '- “These are the real Logic Apps and trigger hosts/paths. The query string is a signed capability URL, so I omitted it deliberately — not a placeholder; the live calls prove it works.”',
+  '- “These are the real Logic Apps and trigger hosts/paths. The query string is a signed capability URL, so I omitted it deliberately - not a placeholder; the live calls prove it works.”',
   '- RAI sends `eventID`; RIPS/UIPS/DIPS send the Cosmos partition key in `X-Event-ID`; DIPS deletes original + preview Blob, then the Cosmos document.',
   '- Never show `js/config.js`, full query strings, signatures, or any key. Never open the Translator base URL as a web page (404 expected).');
 const target = path.join(root, 'dev/tmp/recording-uri-table.md');

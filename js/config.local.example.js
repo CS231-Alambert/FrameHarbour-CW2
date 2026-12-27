@@ -1,4 +1,4 @@
-/* Local-development configuration — copy to js/config.js only when running
+/* Local-development configuration - copy to js/config.js only when running
  * dev/mock-server.mjs. Never deploy this file.
  */
 window.FRAMEHARBOUR_CONFIG = {

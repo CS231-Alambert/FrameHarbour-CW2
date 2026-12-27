@@ -34,9 +34,9 @@ const fixture = fs.readFileSync('tests/fixtures/test.jpg');
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let passCount = 0;
 const failures = [];
-function pass(name, detail = '') { passCount += 1; console.log('PASS ' + name + (detail ? ' — ' + detail : '')); }
-function check(name, cond, detail = '') { if (cond) pass(name); else { failures.push(name + (detail ? ': ' + detail : '')); console.log('FAIL ' + name + (detail ? ' — ' + detail : '')); } }
-function assert(name, cond, detail = '') { check(name, cond, detail); if (!cond) throw new Error('ASSERT: ' + name + ' — ' + detail); }
+function pass(name, detail = '') { passCount += 1; console.log('PASS ' + name + (detail ? ' - ' + detail : '')); }
+function check(name, cond, detail = '') { if (cond) pass(name); else { failures.push(name + (detail ? ': ' + detail : '')); console.log('FAIL ' + name + (detail ? ' - ' + detail : '')); } }
+function assert(name, cond, detail = '') { check(name, cond, detail); if (!cond) throw new Error('ASSERT: ' + name + ' - ' + detail); }
 
 async function fetchRetry(url, options = {}, tries = 4) {
   let last;
@@ -208,13 +208,13 @@ try {
     fd.append('Thumb', new Blob([fixture], { type: 'image/jpeg' }), 'preview.jpg');
     fd.append('fileName', tempName);
     fd.append('eventID', ev.id);
-    fd.append('eventName', 'Harbour Wedding — Belfast');
+    fd.append('eventName', 'Harbour Wedding - Belfast');
     fd.append('eventDate', ev.date || '2026-11-20');
     fd.append('userID', (C.user && C.user.id) || 'B01089121');
     fd.append('userName', (C.user && C.user.name) || 'Da Liu');
     fd.append('contentType', 'image/jpeg');
     fd.append('sizeBytes', String(fixture.length));
-    fd.append('caption', 'Edge test temp asset — safe to delete');
+    fd.append('caption', 'Edge test temp asset - safe to delete');
     const up = await fetch(C.endpoints.create, { method: 'POST', headers: { Accept: 'application/json' }, body: fd, signal: AbortSignal.timeout(60000) });
     check('IUPS creates temp asset → 201', [200, 201, 202].includes(up.status), 'got ' + up.status);
     for (let i = 0; i < 15 && !tempId; i += 1) {
@@ -250,7 +250,7 @@ try {
     const stale = await uips({ caption: 'stale ETag must fail' }, etag0);
     check('UIPS stale ETag → 412', stale.status === 412, 'got ' + stale.status + ' ' + stale.text.slice(0, 100));
     r = await rips(tempId); tempDoc = r.doc;
-    check('stale ETag did not overwrite caption', tempDoc.caption === 'Edge test temp asset — safe to delete', 'caption=' + tempDoc.caption);
+    check('stale ETag did not overwrite caption', tempDoc.caption === 'Edge test temp asset - safe to delete', 'caption=' + tempDoc.caption);
 
     // forbidden fields: allowlist should reject/ignore filePath/eventID/userID
     const curEtag = tempDoc._etag || tempDoc.etag;

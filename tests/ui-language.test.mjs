@@ -39,4 +39,4 @@ if (failures.length) {
   console.error('Chinese text found in runtime copy/logs:', failures.join(', '));
   process.exit(1);
 }
-console.log('PASS UI/log language audit — no Chinese characters in runtime UI, Function copy, FAQ or logs');
+console.log('PASS UI/log language audit - no Chinese characters in runtime UI, Function copy, FAQ or logs');

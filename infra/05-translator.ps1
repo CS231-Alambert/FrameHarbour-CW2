@@ -1,4 +1,4 @@
-# 05 — create the Azure AI Translator resource for the caption advanced feature.
+# 05 - create the Azure AI Translator resource for the caption advanced feature.
 . "$PSScriptRoot\00-variables.ps1"
 
 if ($TranslatorName -like "REPLACE*") {

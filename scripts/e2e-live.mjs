@@ -107,7 +107,7 @@ function assert(condition, message) {
 let passCount = 0;
 function pass(label, detail) {
   passCount += 1;
-  console.log('PASS ' + label + (detail ? ' — ' + detail : ''));
+  console.log('PASS ' + label + (detail ? ' - ' + detail : ''));
 }
 
 // ------------------------------------------------------------------ CDP client
@@ -580,7 +580,7 @@ async function run() {
   assert(inspectUi.status.includes('JPEG SOF') && inspectUi.meta.includes('2400×3600'), 'Inspector status + metadata visible, got ' + JSON.stringify(inspectUi));
   assert(inspectUi.historyNote.includes('no new version') && inspectUi.historyNote.includes('values unchanged'), 'Inspector card links to History and honestly explains no new version, got ' + JSON.stringify(inspectUi.historyNote));
   assert(inspectUi.historyItems === historyBeforeInspect, 'no-op recheck did not add a History event; before=' + historyBeforeInspect + ' after=' + inspectUi.historyItems);
-  pass('Inspector manual re-check — real SOF card + History linkage', '2400×3600 · 2.4 MB · image/jpeg; matches saved metadata; result card + "no new version — values unchanged"; UIPS re-save; no new History event (existing '+historyBeforeInspect+')');
+  pass('Inspector manual re-check - real SOF card + History linkage', '2400×3600 · 2.4 MB · image/jpeg; matches saved metadata; result card + "no new version - values unchanged"; UIPS re-save; no new History event (existing '+historyBeforeInspect+')');
 
   // 4.0a. Server-side PDF report (additive report export; JPEG-only). The
   // Function reads RIPS canonical data + the original JPEG and calls real
@@ -617,9 +617,9 @@ async function run() {
   await cdp.waitFor(`/PDF report generated|PDF report failed/.test(document.querySelector('#reportStatus').textContent)`, 'PDF report UI fetch completed', 120000);
   const reportStatus = await cdp.evaluate(`({ text: document.querySelector('#reportStatus').textContent, disabled: document.querySelector('#downloadReportBtn').disabled })`);
   assert(reportStatus.text.includes('PDF report generated') && !reportStatus.disabled, 'PDF report UI succeeded and re-enabled, got ' + JSON.stringify(reportStatus));
-  pass('PDF report — server canonical + original JPEG', reportResponse.buf.length + ' bytes; 2 pages; /DCTDecode; real Translator/Insights best-effort');
+  pass('PDF report - server canonical + original JPEG', reportResponse.buf.length + ' bytes; 2 pages; /DCTDecode; real Translator/Insights best-effort');
 
-  // 4a. Language insights (advanced feature 3) — analyze the current caption.
+  // 4a. Language insights (advanced feature 3) - analyze the current caption.
   await cdp.evaluate(`document.querySelector('#insightsBtn').click()`);
   await cdp.waitFor(
     `document.querySelector('#insightsStatus').textContent.includes('Analyzed') && document.querySelectorAll('#insightsResult .insight-chip').length > 0`,
@@ -636,7 +636,7 @@ async function run() {
   assert(insights.result.includes('Sentiment: neutral') && /% confidence/.test(insights.result), 'insights shows sentiment confidence, got ' + insights.result);
   pass('Language insights', insights.chips.join(', '));
 
-  // 4b. Translator (advanced feature 2) — server-side Irish translation; form-only, not saved.
+  // 4b. Translator (advanced feature 2) - server-side Irish translation; form-only, not saved.
   const captionBefore = await cdp.evaluate(`document.querySelector('#editCaption').value`);
   await cdp.evaluate(`(() => {
     const lang = document.querySelector('#translateLang'); lang.value = 'ga'; lang.dispatchEvent(new Event('change', { bubbles: true }));
@@ -949,7 +949,7 @@ async function run() {
   // 7. Full CRUD round trip through the real UI + Azure Functions/Logic Apps.
   const tempName = 'E2E-' + Date.now() + '.jpg';
   const tempCaption = 'E2E temporary upload for CI browser test';
-  const editedCaption = 'E2E edited caption — safe to delete';
+  const editedCaption = 'E2E edited caption - safe to delete';
   await cdp.evaluate(`document.querySelector('.hero-actions a[data-open-upload]').click()`);
   await cdp.waitFor(`!document.querySelector('#uploadModal').hidden`, 'upload modal open');
   const uploadEvent = await cdp.evaluate(`document.querySelector('#uploadEventLabel').textContent`);
@@ -995,7 +995,7 @@ async function run() {
   assert(trail.text.includes('Actor (claimed): Da Liu') && trail.text.includes('client-claimed'), 'history shows claimed actor and disclosure');
   assert(trail.countLabel.includes(String(trail.count)), 'history count label matches rendered items, got ' + trail.countLabel);
   await a11yScan('history panel');
-  pass('Activity trail — upload + inspect', trail.versions.join(' ') + '; claimed actor; ' + trail.count + ' versions');
+  pass('Activity trail - upload + inspect', trail.versions.join(' ') + '; claimed actor; ' + trail.count + ' versions');
 
   await cdp.evaluate(`(() => { const c = document.querySelector('#editCaption'); c.value = ${JSON.stringify(editedCaption)}; c.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#saveAssetBtn').click(); })()`);
   await cdp.waitFor(`document.querySelector('#detailStatus').textContent.includes('Saved.')`, 'save temp caption', 45000);
@@ -1023,7 +1023,7 @@ async function run() {
   assert(statusTrail.text.includes('published') && statusTrail.text.includes('draft'), 'status before/after visible in history');
   const afterStatus = (await apiList(cfg, primary.id)).filter((a) => a.id === tempId);
   assert(afterStatus.length === 1 && afterStatus[0].status === 'draft', 'status draft persisted after status save');
-  pass('Activity trail — edit + status', 'caption diff + published→draft recorded as separate versions');
+  pass('Activity trail - edit + status', 'caption diff + published→draft recorded as separate versions');
 
   await cdp.evaluate(`document.querySelector('#deleteAssetBtn').click()`);
   await cdp.waitFor(`!document.querySelector('#deleteModal').hidden && document.querySelector('#deleteReviewName').textContent.includes(${JSON.stringify(tempName)})`, 'Review delete dialog for temp asset');
@@ -1052,7 +1052,7 @@ async function run() {
   const deleteEvent = deletedTrail.events[deletedTrail.events.length - 1];
   assert(deleteEvent.action === 'delete' && deleteEvent.after === null && deleteEvent.actorClaimed === true, 'delete event shape/claimed actor, got ' + JSON.stringify({ action: deleteEvent.action, after: deleteEvent.after, claimed: deleteEvent.actorClaimed }));
   assert(deletedTrail.events.some((e) => e.version === 5 && e.action === 'delete'), 'delete is version 5 after upload/inspect/edit/status');
-  pass('Activity trail — delete', 'delete event retained for ' + tempName + '; claimed actor; no restore');
+  pass('Activity trail - delete', 'delete event retained for ' + tempName + '; claimed actor; no restore');
 
   // 8. Browser hygiene.
   const badFailures = cdp.failedRequests.filter((entry) => !/\/favicon\.ico\b/.test(entry));
@@ -1065,10 +1065,10 @@ async function run() {
 
 try {
   await run();
-  console.log('E2E PASS — ' + passCount + ' checks');
+  console.log('E2E PASS - ' + passCount + ' checks');
 } catch (error) {
   mainError = error;
-  console.error('E2E FAIL — ' + error.message);
+  console.error('E2E FAIL - ' + error.message);
   if (browserHandle) {
     await screenshot('e2e-failure.png');
     try { console.error('Browser exceptions: ' + JSON.stringify(browserHandle.cdp.exceptions)); } catch (e) { /* noop */ }

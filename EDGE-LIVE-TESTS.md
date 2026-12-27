@@ -95,3 +95,22 @@ CI; CI stays unit/mock + 31-check browser E2E + reconcile). Covers:
 - Local suites after: `npm run test:local` PASS; `cloud-health` PASS; E2E 31
   PASS; latest CI before this docs commit #91 success; this commit will produce
   a new CI run.
+
+
+## Code dash cleanup (2026-12-28)
+
+Per user request ("代码里不要有非必要的破折号"): removed **all em dash (U+2014) and
+en dash (U+2013) characters from source code** (19 files, 67 chars) across
+`js/app.js`, `functions/report`, `functions/activity`, `scripts/e2e-live.mjs`,
+`scripts/edge-live.mjs`, `scripts/reconcile.mjs`, `scripts/load-test.mjs`,
+`tests/ui-language.test.mjs`, `infra/*.ps1`, `js/config*.js`, `faq*.json`,
+`scripts/make_recording_uri_table.mjs`; replaced with ASCII `-` or ordinary
+punctuation in comments. JS `--`, CSS `--var`, CLI flags untouched; PDF
+sanitizer regex now uses Unicode escapes (`[\u2013\u2014]`, no literal dash
+chars). Event display name is now ASCII **`Harbour Wedding - Belfast`** (51
+Cosmos eventName + config + GitHub secret updated 16:26:07Z + docs/video);
+`Harbour Design Summit 2026` unchanged. PDF report text/provenance uses ASCII
+hyphens; PDF still no Demo, 2 pages, real Irish/insights; E2E 31 PASS, edge 59
+PASS, local PASS; baseline 51/8 unchanged.
+Residual em/en dashes exist only in Markdown prose/history and `infra/*.md`
+(not code); code inventory = 0 em, 0 en dashes.

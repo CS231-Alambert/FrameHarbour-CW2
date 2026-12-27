@@ -543,7 +543,7 @@
   }
 
   function historyValue(field, value) {
-    if (value === null || value === undefined || value === '') return '—';
+    if (value === null || value === undefined || value === '') return '-';
     if (field === 'sizeBytes') return formatBytes(value);
     return String(value);
   }
@@ -758,7 +758,7 @@
       $('#expiryBadge').text(daysLeft + 'd').attr('title', 'Read-only gallery link · valid until ' + expiryLabel);
     }
     $el.footerEvent.text(title + (date ? ' · ' + formatDate(date) : ''));
-    document.title = 'FrameHarbour — ' + title;
+    document.title = 'FrameHarbour - ' + title;
     $('#previewClientLink').attr('href', clientViewHref());
     $('#uploadEventLabel').text(event.name || title);
 
@@ -904,7 +904,7 @@
         asset.status || 'published'
       ].filter(Boolean).join(' · '));
     }
-    if ($el.clientFileName) $el.clientFileName.text(asset.fileName || '—');
+    if ($el.clientFileName) $el.clientFileName.text(asset.fileName || '-');
     if ($el.clientCaption) $el.clientCaption.text(asset.caption || '(empty caption)');
     if ($el.clientStatus) $el.clientStatus.text(asset.status || 'published');
     $el.editFileName.val(asset.fileName || '');
@@ -1261,7 +1261,7 @@
     }).catch(function (error) {
       if (/HTTP (409|412)/.test(error.message)) {
         setStatus($el.detailStatus, 'This asset changed elsewhere. Reloading the latest version…', 'error');
-        showToast('Asset changed elsewhere — reloaded latest version', true);
+        showToast('Asset changed elsewhere - reloaded latest version', true);
         selectAsset(state.activeId);
         return;
       }
@@ -1289,7 +1289,7 @@
 
   function cancelDeleteReview() {
     closeModal('deleteModal');
-    showToast('Review closed — nothing was deleted');
+    showToast('Review closed - nothing was deleted');
   }
 
   function confirmDeleteAsset() {
@@ -1348,7 +1348,7 @@
       complete: function (result) {
         $card.addClass('done');
         $progress.prop('hidden', false).val(100);
-        $state.text('Download triggered — ' + formatBytes(result.size) + ' ready. Check your browser Downloads; if no file appears, use Download file.');
+        $state.text('Download triggered - ' + formatBytes(result.size) + ' ready. Check your browser Downloads; if no file appears, use Download file.');
         $actions.prepend(
           $('<a class="btn btn-primary btn-sm"></a>')
             .attr({ href: result.objectUrl, download: result.fileName })
@@ -1452,7 +1452,7 @@
       });
     });
     chain.then(function () {
-      if (downloaded && !fallback) showToast('Download triggered for ' + downloaded + ' original' + (downloaded === 1 ? '' : 's') + ' — see download cards');
+      if (downloaded && !fallback) showToast('Download triggered for ' + downloaded + ' original' + (downloaded === 1 ? '' : 's') + ' - see download cards');
       else if (downloaded) showToast('Download triggered for ' + downloaded + '; ' + fallback + ' fallback link' + (fallback === 1 ? '' : 's') + ' shown');
       else showToast('Could not auto-download; fallback link shown', true);
     });
@@ -1582,12 +1582,12 @@
       var changed = ['width', 'height', 'sizeBytes', 'contentType'].filter(function (field) {
         return beforeInspect && String(beforeInspect[field] === undefined ? '' : beforeInspect[field]) !== String(updated[field] === undefined ? '' : updated[field]);
       });
-      var resultLine = 'Dimensions ' + updated.width + ' × ' + updated.height + ' px · ' + formatBytes(updated.sizeBytes) + ' · ' + (updated.contentType || 'image/jpeg') + ' — ' +
+      var resultLine = 'Dimensions ' + updated.width + ' × ' + updated.height + ' px · ' + formatBytes(updated.sizeBytes) + ' · ' + (updated.contentType || 'image/jpeg') + ' - ' +
         (changed.length ? 'updated ' + changed.join(', ') + ' and saved via UIPS.' : 'matches saved metadata; re-saved via UIPS.');
       if ($el.inspectResultBody) $el.inspectResultBody.text(resultLine);
       if ($el.inspectWhen) $el.inspectWhen.text('Checked ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
       if ($el.inspectResult) $el.inspectResult.prop('hidden', false);
-      setStatus($el.detailStatus, 'Inspector parsed ' + updated.width + '×' + updated.height + ' from JPEG SOF' + (changed.length ? '' : ' — matches saved metadata') + '; saved via UIPS.', 'success');
+      setStatus($el.detailStatus, 'Inspector parsed ' + updated.width + '×' + updated.height + ' from JPEG SOF' + (changed.length ? '' : ' - matches saved metadata') + '; saved via UIPS.', 'success');
       showToast('Inspector: ' + updated.width + '×' + updated.height + ' verified');
       if ($el.inspectHistory) $el.inspectHistory.text('Activity trail: recording Inspector event…');
       recordActivity('inspect', beforeInspect, updated).then(function (saved) {
@@ -1595,7 +1595,7 @@
           if (saved && saved.saved) {
             $el.inspectHistory.text('History: recorded as v' + saved.version + ' · ' + historyActionLabel('inspect') + '.');
           } else if (saved && saved.skipped) {
-            $el.inspectHistory.text('History: no new version — values unchanged; Inspector re-checks only add a version when metadata changes.');
+            $el.inspectHistory.text('History: no new version - values unchanged; Inspector re-checks only add a version when metadata changes.');
           } else {
             $el.inspectHistory.text('History: not recorded (Inspector still succeeded; see History status).');
           }
@@ -1606,7 +1606,7 @@
     }).catch(function (error) {
       if (/HTTP (409|412)/.test(error && error.message ? error.message : '')) {
         setStatus($el.detailStatus, 'This asset changed elsewhere. Reloading the latest version…', 'error');
-        showToast('Asset changed elsewhere — reloaded latest version', true);
+        showToast('Asset changed elsewhere - reloaded latest version', true);
         selectAsset(state.activeId);
         return;
       }
@@ -1665,7 +1665,7 @@
         if ([15, 20, 1, 11].indexOf(id) !== -1) {
           return { label: 'Download original', run: function () {
             downloadAsset(asset).then(function () {
-              showToast('Download triggered for ' + (asset.fileName || 'this photo') + ' — see download card');
+              showToast('Download triggered for ' + (asset.fileName || 'this photo') + ' - see download card');
             }).catch(function (error) {
               showToast('Download failed: ' + error.message, true);
             });
@@ -1683,7 +1683,7 @@
         case 11:
           return { label: 'Download original', run: function () {
             downloadAsset(asset).then(function () {
-              showToast('Download triggered for ' + (asset.fileName || 'this photo') + ' — see download card');
+              showToast('Download triggered for ' + (asset.fileName || 'this photo') + ' - see download card');
             }).catch(function (error) {
               showToast('Download failed: ' + error.message, true);
             });
@@ -1760,7 +1760,7 @@
       ? (scope === 'asset'
         ? 'Photo help · confidence ' + score + '% · ' + (payload.source || 'FrameHarbour Photo Help')
         : 'FAQ match · confidence ' + score + '% · ' + (payload.source || 'FrameHarbour FAQ'))
-      : 'No strong FAQ match — showing the default answer';
+      : 'No strong FAQ match - showing the default answer';
     if (payload.contextual) meta += ' · uses ' + ((asset && asset.fileName) || 'selected photo');
     if (payload.verified) meta += ' · asset verified via RIPS';
     $('<div class="qna-meta"></div>').text(meta).appendTo($answer);
@@ -1926,7 +1926,7 @@
       return ok;
     }
     function done(ok) {
-      showToast(ok ? 'Client gallery link copied' : 'Could not copy client link — copy the address bar URL', !ok);
+      showToast(ok ? 'Client gallery link copied' : 'Could not copy client link - copy the address bar URL', !ok);
     }
     if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
       navigator.clipboard.writeText(url).then(function () { done(true); }).catch(function () { done(fallback()); });
@@ -1971,7 +1971,7 @@
       return ok;
     }
     function done(ok) {
-      var message = ok ? 'Email address copied: ' + contact : 'Could not copy automatically — the address is selected; press Ctrl+C (or long-press to copy).';
+      var message = ok ? 'Email address copied: ' + contact : 'Could not copy automatically - the address is selected; press Ctrl+C (or long-press to copy).';
       var field = document.getElementById('contactEmailValue');
       if (field) {
         try { field.focus(); field.select(); } catch (error) { /* noop */ }
@@ -2119,9 +2119,9 @@
       var asset = state.assets.filter(function (a) { return a.id === id; })[0];
       if (!asset) return;
       downloadAsset(asset).then(function () {
-        showToast('Download triggered for ' + (asset.fileName || 'original') + ' — see download card');
+        showToast('Download triggered for ' + (asset.fileName || 'original') + ' - see download card');
       }).catch(function () {
-        showToast('Download failed — see the download card for a fallback link', true);
+        showToast('Download failed - see the download card for a fallback link', true);
       });
     });
     $('#clearSelection').on('click', function () {

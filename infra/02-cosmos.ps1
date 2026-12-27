@@ -1,4 +1,4 @@
-# 02 — create the Cosmos DB serverless account, database and assets container.
+# 02 - create the Cosmos DB serverless account, database and assets container.
 . "$PSScriptRoot\00-variables.ps1"
 
 if ($CosmosAccount -like "REPLACE*") {

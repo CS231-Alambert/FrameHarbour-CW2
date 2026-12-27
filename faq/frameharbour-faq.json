@@ -185,7 +185,7 @@
   {
     "id": 19,
     "source": "FrameHarbour Photo Help",
-    "answer": "Deleting {{fileName}} removes its original Blob, its 720px preview and its Cosmos metadata record. This cannot be undone. Current status: {{status}}. Download a copy first if you might need it. This help answer will not delete the photo automatically — use the Delete button and confirm.",
+    "answer": "Deleting {{fileName}} removes its original Blob, its 720px preview and its Cosmos metadata record. This cannot be undone. Current status: {{status}}. Download a copy first if you might need it. This help answer will not delete the photo automatically - use the Delete button and confirm.",
     "questions": [
       "What happens if I delete this photo?",
       "Can I undo deleting this photo?",

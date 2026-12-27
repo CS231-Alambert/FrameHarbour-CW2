@@ -55,7 +55,7 @@ connectors; brief code explanation; DIPS ordering.
 **[SCREEN]** Live site in fresh profile. Upload modal open.
 
 ### 0:44–1:12 — IUPS + auto-inspect (28s)
-- Show current event label **“Uploading to Harbour Wedding — Belfast”**.
+- Show current event label **“Uploading to Harbour Wedding - Belfast”**.
 - Choose `tests/fixtures/test.jpg`; set custom name/caption; **Add files**.
 - Show `POST /assets` **201** (brief Network/EVIDENCE); modal closes, new asset
   opens in lightbox; counts 51→52; show **320×200**.

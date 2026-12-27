@@ -1,4 +1,4 @@
-/* FrameHarbour server-side photo report (PDF) — ADDITIVE "report export".
+/* FrameHarbour server-side photo report (PDF) - ADDITIVE "report export".
  *
  * GET /api/report?assetID=<id>&eventID=<eventId>[&lang=ga|fr|es|cy]
  *
@@ -76,7 +76,7 @@ function formatBytes(value) {
 }
 
 function formatDateOnly(value) {
-  if (!value) return '—';
+  if (!value) return '-';
   const d = new Date(value);
   if (isNaN(d.getTime())) return String(value);
   // Event dates are date-only values (e.g. "2026-11-20"). Never append a fake
@@ -85,7 +85,7 @@ function formatDateOnly(value) {
 }
 
 function formatDateTime(value) {
-  if (!value) return '—';
+  if (!value) return '-';
   const d = new Date(value);
   if (isNaN(d.getTime())) return String(value);
   return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
@@ -99,7 +99,7 @@ function pdfText(value, max = 1800) {
   let s = String(value === undefined || value === null ? '' : value)
     .replace(/\r\n?/g, '\n')
     .replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
-    .replace(/[–—]/g, '-').replace(/…/g, '...')
+    .replace(/[\u2013\u2014]/g, '-').replace(/…/g, '...')
     .replace(/\u00a0/g, ' ')
     .replace(/[ŵŷŴŶ]/g, (m) => ({ 'ŵ': 'w', 'ŷ': 'y', 'Ŵ': 'W', 'Ŷ': 'Y' }[m] || m))
     .replace(/[œŒ]/g, (m) => (m === 'œ' ? 'oe' : 'OE'));
@@ -148,7 +148,7 @@ function wrapLines(text, font, size, maxWidth, maxLines) {
     if (out.length >= maxLines) break;
   }
   const result = out.slice(0, maxLines);
-  if (!result.length) return ['—'];
+  if (!result.length) return ['-'];
   if (result.length === maxLines && pdfText(text, 4000).length > result.join(' ').length + 3) {
     result[result.length - 1] = fitText(result[result.length - 1] + ' ... more', font, size, maxWidth);
   }
@@ -292,7 +292,7 @@ async function buildPdf({ doc, jpeg, translation, insights, lang }) {
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const fonts = { regular: fontRegular, bold: fontBold, small: fontRegular };
   const image = await pdfDoc.embedJpg(new Uint8Array(jpeg));
-  pdfDoc.setTitle('FrameHarbour photo report — ' + fileNameSafe(doc.fileName));
+  pdfDoc.setTitle('FrameHarbour photo report - ' + fileNameSafe(doc.fileName));
   pdfDoc.setAuthor('FrameHarbour');
   pdfDoc.setSubject('Event photo report: canonical metadata, original JPEG, translation and caption insights');
   pdfDoc.setCreator('FrameHarbour /api/report');
@@ -351,7 +351,7 @@ async function buildPdf({ doc, jpeg, translation, insights, lang }) {
   drawMetaCard(p1, fonts, M + cardW + 10, y - 46, cardW, 'MIME type', doc.contentType || 'image/jpeg');
   y -= 56;
   drawMetaCard(p1, fonts, M, y - 46, cardW, 'Status', doc.status || 'published');
-  drawMetaCard(p1, fonts, M + cardW + 10, y - 46, cardW, 'Uploaded', doc.uploadedAt ? formatDateTime(doc.uploadedAt) : '—');
+  drawMetaCard(p1, fonts, M + cardW + 10, y - 46, cardW, 'Uploaded', doc.uploadedAt ? formatDateTime(doc.uploadedAt) : '-');
 
   addFooter(p1, fonts, 1, 2);
 
@@ -360,7 +360,7 @@ async function buildPdf({ doc, jpeg, translation, insights, lang }) {
   p2.drawRectangle({ x: 0, y: 0, width: W, height: A4[1], color: PAPER });
   p2.drawRectangle({ x: 0, y: A4[1] - 64, width: W, height: 64, color: INK });
   p2.drawRectangle({ x: 0, y: A4[1] - 67, width: W, height: 3, color: AMBER });
-  p2.drawText('Photo report — caption, translation & insights', { x: M, y: A4[1] - 39, size: 15, font: fontBold, color: rgb(1, 1, 1) });
+  p2.drawText('Photo report - caption, translation & insights', { x: M, y: A4[1] - 39, size: 15, font: fontBold, color: rgb(1, 1, 1) });
 
   let y2 = A4[1] - 104;
   const section = (title) => {
@@ -382,7 +382,7 @@ async function buildPdf({ doc, jpeg, translation, insights, lang }) {
       p2.drawText(line, { x: M, y: y2, size: 11.5, font: fontRegular, color: BODY }); y2 -= 15.5;
     }
   } else {
-    p2.drawText(pdfText('Translation unavailable for this report — ' + (translation && translation.error ? translation.error : 'not configured'), 180), { x: M, y: y2, size: 10, font: fontRegular, color: MUTED });
+    p2.drawText(pdfText('Translation unavailable for this report - ' + (translation && translation.error ? translation.error : 'not configured'), 180), { x: M, y: y2, size: 10, font: fontRegular, color: MUTED });
     y2 -= 15;
   }
   y2 -= 14;
@@ -409,7 +409,7 @@ async function buildPdf({ doc, jpeg, translation, insights, lang }) {
     p2.drawText(pdfText(line, 180), { x: M, y: y2, size: 9.5, font: fontRegular, color: BODY });
     y2 -= 15;
   } else {
-    p2.drawText(pdfText('Insights unavailable for this report — ' + (insights && insights.error ? insights.error : 'not configured'), 180), { x: M, y: y2, size: 10, font: fontRegular, color: MUTED });
+    p2.drawText(pdfText('Insights unavailable for this report - ' + (insights && insights.error ? insights.error : 'not configured'), 180), { x: M, y: y2, size: 10, font: fontRegular, color: MUTED });
     y2 -= 15;
   }
   y2 -= 18;
@@ -418,9 +418,9 @@ async function buildPdf({ doc, jpeg, translation, insights, lang }) {
   const notes = [
     'Canonical metadata read through RIPS with id + eventID check; browser values are not trusted.',
     'Original image read from the private Azure Blob: JPEG only (magic bytes checked). No PNG/HEIC conversion.',
-    'Translation and Insights are live service outputs when available; unavailable services are shown as such — no fabricated AI summary.',
+    'Translation and Insights are live service outputs when available; unavailable services are shown as such - no fabricated AI summary.',
     'Client-safe photo report: no admin/audit/activity data. It does not replace Download original and does not add restore/undo.',
-    'Prototype report — licensed Unsplash photograph; event names are fictional; not client work.',
+    'Prototype report - licensed Unsplash photograph; event names are fictional; not client work.',
     'Generated by FrameHarbour /api/report using pdf-lib; ' + generated + '.'
   ];
   for (const note of notes) {

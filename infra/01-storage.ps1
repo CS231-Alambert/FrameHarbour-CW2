@@ -1,4 +1,4 @@
-# 01 — create the Storage account, static website and media container.
+# 01 - create the Storage account, static website and media container.
 . "$PSScriptRoot\00-variables.ps1"
 
 if ($StorageAccount -like "REPLACE*") {

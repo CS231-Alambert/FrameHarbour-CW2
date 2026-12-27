@@ -6,7 +6,7 @@
 ## 0. Current live facts (use these numbers)
 
 - Site: `https://frameharbour20261120.z7.web.core.windows.net/`
-- Events: `evt-cw2-demo` **Harbour Wedding — Belfast** (20 Nov 2026, Belfast) —
+- Events: `evt-cw2-demo` **Harbour Wedding - Belfast** (20 Nov 2026, Belfast) —
   **51 wedding**; `evt-cw2-conference` **Harbour Design Summit 2026**
   (15 Oct 2026, Belfast) — **8 conference**.
 - Statuses: wedding **48 published / 2 draft / 1 archived**; conference

@@ -1,4 +1,4 @@
-# FrameHarbour Azure variables — TEMPLATE
+# FrameHarbour Azure variables - TEMPLATE
 # Copy to 00-variables.ps1 and fill in. 00-variables.ps1 is gitignored.
 #
 # Constraints checked by scripts/validate_env.mjs:
