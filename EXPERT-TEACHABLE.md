@@ -97,6 +97,23 @@ answer:
 If those five are clear, you don't need to say “expert”. The rubric descriptor is
 the marker's inference from them.
 
+## 5a. History as a design-rule example (Option A, 2026-12-27)
+
+Classmate feedback asked for audit/versions; we implemented a **read-only
+activity trail** inside the same asset detail, not a fake security audit.
+
+- **Problem:** users want to see what changed/variants; but without identity
+  “who” is not verifiable and restore would contradict “Delete permanently”.
+- **Design rule:** version/time/diff are server-owned; actor + snapshots are
+  honestly marked **claimed**; only admin detail shows History; client view hides
+  it (UI-only); read-only/no restore; delete stays permanent.
+- **Proof:** `v1 Uploaded → v2 Inspector metadata → v3 Edited → v4 Status
+  changed → v5 Deleted`; E2E 28 checks; activity unit test; axe 0.
+- **Say:** “History is an activity trail, not a security audit: server versions
+  and time, actor self-reported—no login—admin-only, read-only, no restore.”
+- **Transfer:** event-sourced trail pattern; future identity would turn claimed
+  actor into verified actor and enforce visibility server-side.
+
 ## 6. Why your “aesthetic/experience iteration” is not a weakness
 
 - You found **two Delete-labelled controls** confusing → now one Delete + Review

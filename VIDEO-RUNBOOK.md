@@ -18,7 +18,7 @@
   Function diagnostic setting `frameharbour-fn-logs`.
 - Key Vault `frameharbour-kv-20261226`; Function MI `de9b04ca-3ce3-410f-b79c-69446d9040ff`;
   secrets `translator-key`, `language-key`, `qna-key`, `rips-url`; app settings are Key Vault refs.
-- CI: build + auto-deploy + static smoke + two-event health + **24-check E2E**
+- CI: build + auto-deploy + static smoke + two-event health + **28-check E2E**
   (axe admin/client) + **read-only reconciliation**; latest verified green at audit
   **`51975532507`** (`5de5ffa`); **recheck latest Actions run on recording day**; uptime dispatch `51943717706`.
 - Demo photos are **licensed Unsplash**, not Da Liu’s/client’s; 8 conference
@@ -41,10 +41,10 @@ npm run test:health
 - [ ] Search `rings` = 3; `04-holding-hands.jpg`/`20-confetti-dance.jpg` draft;
       `42-hall-gathering.jpg` archived; `conf-08-conference-dinner.jpg` draft.
 - [ ] Latest GitHub Actions run on `main` green: **build → deploy → smoke →
-      health → E2E 24 checks → reconciliation** (`RECONCILE PASS`); open the run page.
-- [ ] Key Vault refs: `az functionapp config appsettings list` shows four
+      health → E2E 28 checks → reconciliation** (`RECONCILE PASS`); open the run page.
+- [ ] Key Vault refs: `az functionapp config appsettings list` shows five
       `@Microsoft.KeyVault(...)` settings (`TRANSLATOR_KEY`, `LANGUAGE_KEY`,
-      `QNA_KEY`, `RIPS_GET_URL`); translate/insights/qna respond 200.
+      `QNA_KEY`, `RIPS_GET_URL`, `COSMOS_KEY`); translate/insights/qna respond 200.
       8 alerts + budget + Log Analytics logs present.
 - [ ] Browser: fresh profile, 1440×900+, zoom 100%, no extensions/bookmarks/
       unrelated tabs; camera/mic checked; timer visible; face light.
@@ -62,7 +62,7 @@ npm run test:health
 4. **Azure Portal**:
    - Resource group `frameharbour-cw2-rg` → Overview/list.
    - Function App `frameharbour-inspect-20261120` → Identity; Configuration →
-     Application settings showing only the four Key Vault reference lines (`TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`, `RIPS_GET_URL`).
+     Application settings showing only the five Key Vault reference lines (`TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`, `RIPS_GET_URL`, `COSMOS_KEY`).
    - Key Vault `frameharbour-kv-20261226` → Secrets (names only); Access policies
      (MI get/list).
    - Monitor → Alerts → Alert rules (8); action group `frameharbour-alerts`.
@@ -82,11 +82,11 @@ npm run test:health
 | 0:00–0:20 | Camera on; face + thesis | FrameHarbour; 5 CRUD native Logic Apps; 4 advanced; resources; limits |
 | 0:20–0:44 | Architecture/URI table; briefly `js/app.js`/workflow JSON | 5 URIs, native connectors, `X-Event-ID`, DIPS order, Functions only enrich |
 | 0:44–1:12 | Upload `tests/fixtures/test.jpg`; custom name/caption; Add files | Uploading to Demo Event; 201; auto-inspect **320×200**; lightbox; 51→52; label inspector advanced #1 |
-| 1:12–1:29 | Close lightbox; tabs; switch event | 51, tabs 48/2/1; Draft 2; conference 8 / 7/1/0; back 51 |
-| 1:29–1:50 | Open temp asset; edit caption ` / rehearsal`; Save | RIPS; UIPS `If-Match` 200; allowlist; 412 reload; compensation/DIPS skip-missing |
-| 1:50–2:02 | Delete temp asset; confirm | DIPS 204; modal closes; count 51; no temp; seeded 51 untouched |
-| 2:02–2:14 | Portal: RG overview | one RG; Storage, Cosmos, 5 Logic Apps, connections, Functions, Translator, Language, Search, Key Vault, Log Analytics, App Insights |
-| 2:14–2:26 | Function Identity + Configuration; Key Vault access policy | System-assigned MI; 4 `@Microsoft.KeyVault(...)` refs (translator/language/qna/rips-url); translate/insights/qna 200 |
+| 1:12–1:25 | Close lightbox; tabs; switch event | 51, tabs 48/2/1; Draft 2; conference 8 / 7/1/0; back 51 |
+| 1:25–1:52 | Open temp asset; edit caption ` / rehearsal`; Save; **open History** | RIPS; UIPS `If-Match` 200; allowlist; 412 reload; compensation/DIPS skip-missing; History shows v3 Edited, v2 Inspector metadata, v1 Uploaded; `Actor (claimed): Da Liu`; read-only/no restore; **no separate page** |
+| 1:52–2:02 | Delete temp asset; confirm | DIPS 204; modal closes; count 51; no temp; seeded 51 untouched; delete event remains in activity trail |
+| 2:02–2:14 | Portal: RG overview | one RG; Storage, Cosmos (`assets`+`activity`), 5 Logic Apps, connections, Function App (5 handlers incl. activity), Translator, Language, Search, Key Vault, Log Analytics, App Insights |
+| 2:14–2:26 | Function Identity + Configuration; Key Vault access policy | System-assigned MI; 5 `@Microsoft.KeyVault(...)` refs (translator/language/qna/rips-url/cosmos-key); translate/insights/qna/activity 200 |
 | 2:26–2:38 | Monitor alert rules; KQL alert; Logs; Budget | 8 alerts, one action group; Logs→KQL; budget 80/100; **do not claim test email** |
 | 2:38–2:46 | Bridge to advanced | four Azure services add value to same asset |
 | 2:46–2:56 | Open `51-aisle-lights.jpg`; inspector (Advanced #1) | width/height from Function; auto after upload; optional Inspect |
@@ -94,7 +94,7 @@ npm run test:health
 | 3:07–3:19 | Language insights (Advanced #3; E2E-tested) | chips `golden aisle lights`, `Demo`, `dusk`; pill `Sentiment: neutral · 93% confidence`; click filter; clear |
 | 3:19–3:46 | Photo help: How do I download?; Edit caption; **Delete impact → Review delete → Review delete dialog → Cancel**; then Access → Preview client view | filled 2400×3600, 2.4 MB; meta includes `asset verified via RIPS`; action Download original; edit focus; Delete impact answer → Review delete opens dialog (photo, original Blob, 720px preview, Cosmos record, cannot be undone, Cancel/Delete permanently); click Cancel → toast `Review closed — nothing was deleted`, detail open, count 51; actions row has only one Delete; client hides mutation; read-only note; 48 photos; 20 curated pairs; context server-verified through RIPS, curated not generative. **[OPTIONAL if ahead]** client free-text read-only answer. |
 | 3:46–3:50 | Integration sentence | “Not four demos: Inspector feeds metadata, insights feed search, QnA triggers real tasks. Value = one asset journey from upload to safe deletion; reusable rule = RIPS-verified metadata + testable curated help.” |
-| 3:50–4:11 | GitHub Actions latest run | build → deploy → smoke → health → E2E 24 (Inspector/Translator/insights/QnA/axe/temp CRUD) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
+| 3:50–4:11 | GitHub Actions latest run | build → deploy → smoke → health → E2E 28 (Inspector/Translator/insights/QnA/axe/**History**/temp CRUD) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
 | 4:11–4:38 | Camera/Access; CW1 differences + limitations | regions; browser previews; Functions/Key Vault/Log Analytics beyond CW1; added second event, statuses, client view, contact mailto; 59 licensed demo photos; no Entra/RBAC/owner; client view UI-only; backend manual; validation structural; events/retention/staging open; focused lesson + next steps |
 | 4:38–4:55 | Face close; AI acknowledgment | 5 CRUD, 4 advanced, 2 events, Key Vault, 8 alerts, limits stated; true AI use; thank you; timer ≤4:55 |
 
@@ -103,6 +103,15 @@ npm run test:health
 - Show **resource/Function config**, not a browser page: `frameharbour-translator-20261120` is TextTranslation, East Asia, endpoint `https://api.cognitive.microsofttranslator.com/`; Function settings `TRANSLATOR_ENDPOINT` (same), `TRANSLATOR_REGION=eastasia`, `TRANSLATOR_KEY` = Key Vault ref.
 - Base root returns 404 by design — it is the Azure AI Translator v3 global endpoint; the working route is `POST /translate?api-version=3.0&to=ga` from `functions/translate/index.js`.
 - Do not show legacy `infra/functions-runbook.md` placeholders; do not show key values. Full detail: `TRANSLATOR-SETUP.md`, `CODE-AUDIT.md`.
+
+## History / activity trail check (2026-12-27)
+
+- 5th Function `/api/activity` live; Function App Overview shows 5 HTTP functions.
+- Key Vault shows 5 refs including `COSMOS_KEY`; secret name `cosmos-key`; do not open secret value.
+- During the temp upload/edit, open the **History** `<details>` inside detail; expect `v1 Uploaded`, `v2 Inspector metadata`, `v3 Edited`; note `Actor (claimed)` and read-only/no restore disclosure.
+- Client view: History panel hidden; do not claim server authorization or authenticated who.
+- E2E prints `E2E PASS — 28 checks`; CI deploy job includes activity history checks.
+- Baseline assets have no backfilled history; E2E/temp activity events remain in `activity` after temp delete (audit trail).
 
 ## 4. What to cut first if running long
 

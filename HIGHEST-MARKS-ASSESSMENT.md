@@ -359,3 +359,23 @@ automatically “80+ achieved”. The following are the genuine deviation risks.
   80+ plausible; strict marker on “flawless/masterful” or a rushed/missing-
   evidence video → **~72–79**. No more features will reliably change this;
   execution of evidence + honest framing is the lever.
+
+
+## Post-audit addition (2026-12-27): Activity trail (Option A)
+
+Classmate feedback → **Option A** implemented, tested, live: read-only activity
+trail/version history inside the existing admin detail (no separate page).
+`v1 Uploaded → v2 Inspector metadata → v3 Edited → v4 Status changed → v5
+Deleted`; new Cosmos `activity` (`/assetID`), 5th Function `/api/activity`, 5th
+Key Vault ref `COSMOS_KEY` (secret `cosmos-key`). Actor + snapshots are
+**claimed** (no auth/RBAC); admin-only UI, client hidden (UI-only); read-only/no
+restore; delete remains permanent; **not a security audit/WORM**. Existing
+baseline assets have no backfilled history; E2E temp-asset events remain in
+activity after temp delete.
+
+Current counts supersede earlier lines where stale: **5 Functions**, **5 Key
+Vault refs**, **28-check E2E** + `tests/activity.test.mjs`, 747 spoken words
+(after History beat; target 4:45–4:50, map 4:55 ceiling). Implementation/Azure
+depth slightly stronger; no change to the ~80 central estimate (80+ still
+video-dependent; no video recorded). See `ACTIVITY-TRAIL.md`,
+`CW2-SUBMISSION.md`, `ARCHITECTURE.md`.

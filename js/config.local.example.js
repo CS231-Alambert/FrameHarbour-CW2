@@ -25,6 +25,7 @@ window.FRAMEHARBOUR_CONFIG = {
   translateUrl: '',
   insightsUrl: '',
   qnaUrl: '',
+  activityUrl: '',
   pageSize: 12,
   contactEmail: '',
   requestTimeoutMs: 30000

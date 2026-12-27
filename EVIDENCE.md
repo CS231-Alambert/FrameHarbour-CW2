@@ -1073,3 +1073,32 @@ Earlier chat/`HIGHEST` wording “70–79 (‘good integration’)” was inaccu
 ## Advanced feature count check (2026-12-27)
 
 Searched all workspace text for a “3–4 advanced features” count: not found in either stored transcript (`guidance/cw2-detailed-guidance.txt`, `cw2-briefing-subtitles.txt`). Actual: Coursework 2 heading “at least one” vs body “Add least [at least] two” (conflict); rubric “multiple”; guidance #L61 “feel free to add more”, #L163-L166 multiple → high, one/minimum → lower but not all 20% lost; low-authority note mentions growing plan 2→3. We have 4 live integrated features; sufficient; no fifth. Added note to `FINAL-AUDIT.md` / `HIGHEST-MARKS-ASSESSMENT.md`.
+
+
+## Activity trail + version history (Option A) — 2026-12-27
+
+Classmate feedback → user selected Option A. Implemented/live:
+- Cosmos container `activity` (`/assetID`), 5th Function `/api/activity`
+  (GET history / POST append); Key Vault secret `cosmos-key` + Function setting
+  `COSMOS_KEY` (5 KV refs); `COSMOS_ENDPOINT/DATABASE/ACTIVITY_CONTAINER`.
+- Admin detail inline `<details id="historyPanel">`, same asset detail, no new
+  advanced page; versions newest-first; disclosure + claimed actor; read-only/no
+  restore; client view hidden (UI-only). Not a security audit/WORM.
+- Server-owned id/version/time/diff; actor + before/after snapshots claimed;
+  8-attempt Cosmos auth/rate retry; core CRUD unaffected by history failure.
+- Events: upload (after IUPS) → inspect (after auto/manual Inspector) → edit or
+  status (server classifies) → delete (after DIPS; retained in activity).
+- E2E extended to **28 checks**: History a11y 0; upload+inspect; edit+status;
+  delete v5 retained; client hidden; browser hygiene 0. Unit
+  `tests/activity.test.mjs` added to `npm test`, `test:local`, CI. Live E2E
+  `E2E PASS — 28 checks`; manual proof temp asset produced v1..v5; baseline
+  51/8; activity container contains E2E/temp history events by design (not
+  gallery assets). E2E run also verified no history for baseline asset.
+- Frontend deployed manually before commit; CI will deploy same. Video script
+  updated with History beat: 1:12–1:25 RAI; 1:25–1:52 RIPS+UIPS+History;
+  1:52–2:02 DIPS; 747 words; target 4:45–4:50, map 4:55.
+- Budget read-only check: 20 CNY/month; currentSpend 1.48 CNY (~7.4%) at
+  2026-12-27 03:22; no new Azure resources beyond activity container + KV secret
+  + settings; cost negligible.
+- Docs: `ACTIVITY-TRAIL.md`, `CLASSMATE-FEEDBACK.md`, `CW2-SUBMISSION.md`,
+  `ARCHITECTURE.md`, `CODE-AUDIT.md`, video docs, etc.

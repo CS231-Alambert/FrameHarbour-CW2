@@ -1,0 +1,209 @@
+# Activity trail + version history (Option A)
+
+Implemented **2026-12-27** from classmate feedback (Option A). Read-only history
+for a photo, displayed **inside the existing asset detail**; no separate
+advanced page, no restore, no fake "security audit".
+
+## What it is (and is not)
+
+**Is**
+- Append-only **activity trail** for each asset: upload, inspector metadata,
+  edits, status changes, and delete.
+- **Version history**: each event has a server-assigned per-asset `version`,
+  server timestamp, action, `before`/`after` snapshots and a field diff
+  (`changes`). UI shows newest first: `v3 Edited`, `v2 Inspector metadata`,
+  `v1 Uploaded`.
+- Admin-only `<details id="historyPanel">` inside the same detail modal; one
+  History control, no new page/route.
+- Client view hides the panel; `tests/e2e` asserts display `none` and zero
+  history items in client detail.
+
+**Is not**
+- **Not a security audit**: no authenticated actor. `actor` is the configured
+  browser profile (`B01089121` / `Da Liu`) marked **claimed**; snapshots and
+  actor are client-claimed.
+- **No server-enforced visibility**: client view hiding the panel is a UI
+  presentation boundary, not authorization. The Function is anonymous like the
+  other handlers.
+- **No restore/undo**: the trail is read-only. Review delete remains permanent
+  and cannot be undone.
+- **Not tamper-proof/WORM**: events are append-only by API design (no
+  update/delete endpoint), but the storage is not immutable storage and the
+  claimed snapshot/model must not be sold as compliance-grade audit.
+- **No backfill**: the 59 baseline assets have no prior events; history starts
+  from actions after this change. E2E/temporary test events for deleted assets
+  remain in the activity container by design (not browsable in the gallery).
+- **Not a fifth advanced AI feature**: four advanced features remain
+  Inspector, Translator, Insights, QnA. This is an Implementation/UX extension.
+
+## Storage
+
+- Cosmos DB account `frameharbour-cosmos-jp-20261120`, database `frameharbour`,
+  **new container `activity`**, partition key `/assetID`.
+- One immutable event document:
+  ```json
+  {
+    "id": "uuid",
+    "assetID": "asset-uuid",
+    "eventID": "evt-cw2-demo",
+    "version": 3,
+    "action": "edit",
+    "actor": {"id":"B01089121","name":"Da Liu","claimed":true},
+    "actorClaimed": true,
+    "snapshotSource": "client-claimed",
+    "changes": [{"field":"caption","before":"old","after":"new"}],
+    "before": { "fileName":"...", "caption":"old", "status":"published",
+                "width":320, "height":200, "sizeBytes":2739, "contentType":"image/jpeg" },
+    "after":  { "fileName":"...", "caption":"new", "status":"published",
+                "width":320, "height":200, "sizeBytes":2739, "contentType":"image/jpeg" },
+    "at": "2026-12-27T13:38:17.010Z",
+    "schemaVersion": 1
+  }
+  ```
+
+Server-authoritative: event id, per-asset incrementing version, server timestamp,
+action classification, field allowlist, diff computation, event append.
+Client-claimed: actor label, before/after snapshots. **No update/delete event
+API.** Delete event is written after DIPS removes the asset/blobs; it remains in
+the activity container (readable by direct query/E2E, not via a gallery detail).
+
+## API — `functions/activity/` (`/api/activity`)
+
+| Method | Behaviour |
+|---|---|
+| `OPTIONS` | 204 + CORS (`CORS_ORIGIN`) |
+| `GET ?assetID=&eventID=` | Returns `{assetID,eventID,count,events,actorClaimed:true,note}`; partition query, sorted by version ascending in handler; max 200 events |
+| `POST` | Validates `{assetID,eventID,action,before,after,actor}`; action hint `upload|inspect|edit|status|delete`; server computes action (edit vs status-only), changes, version; creates event (201) |
+
+Validation highlights:
+- IDs: safe `[A-Za-z0-9_.:-]`, <=80 chars; snapshot allowlist fields only
+  (`fileName,caption,status,width,height,sizeBytes,contentType`), clamped;
+  unknown fields dropped; body <=32 KB.
+- `inspect` may change only `width,height,sizeBytes,contentType`;
+  `edit/status` may change only `fileName,caption,status`; no-op diffs return
+  `200 {saved:false, skipped:true}`.
+- Action is classified server-side: only status changed → `status`; other
+  editable changes → `edit`.
+- Cosmos REST with HMAC key; **8 attempts** with backoff on 401/429/5xx; no
+  error/auth details returned to clients; `/api/activity` is anonymous and
+  uses the same capability boundary as other Functions. Cosmos key is a Key
+  Vault ref (`cosmos-key` → `COSMOS_KEY`), never in browser/code.
+- If activity write/read fails: **core upload/save/delete is unaffected**; client
+  shows `History was not recorded...` / `History unavailable (HTTP ...)`; no
+  silent fake history.
+
+Function settings added:
+`COSMOS_ENDPOINT=https://frameharbour-cosmos-jp-20261120.documents.azure.com:443/`,
+`COSMOS_DATABASE=frameharbour`, `COSMOS_ACTIVITY_CONTAINER=activity`,
+`COSMOS_KEY=@Microsoft.KeyVault(SecretUri=https://frameharbour-kv-20261226.vault.azure.net/secrets/cosmos-key/)`.
+Key Vault secret added: `cosmos-key`. Function App now hosts **5 handlers**
+(`inspect, translate, insights, qna, activity`); Key Vault has **5 refs**.
+`infra/deploy-functions.ps1` / `scripts/pack_functions.py` include `activity`.
+
+## Frontend integration
+
+`js/app.js`:
+- `activityBase()` uses `CFG.activityUrl`, else derives `.../api/activity` from
+  `inspectUrl` (`/inspect` → `/activity`). This keeps the CI `FRAMEHARBOUR_CONFIG`
+  secret unchanged; no new secret needed. Local mock has no activity route, so
+  activity is disabled unless `activityUrl` is explicitly local.
+- `recordActivity(action, beforeAsset, afterAsset)` posts `assetID/eventID/
+  action/before/after/actor`; snapshots only allowlisted fields; failure warns
+  once and does not block save/upload/delete.
+- Writes:
+  - **Upload**: after IUPS 201 → `upload` (before null, after created) → after
+    Inspector + UIPS → `inspect` (before created, after updated).
+  - **Save**: `edit`; server classifies status-only as `status`.
+  - **Manual Inspect**: `inspect`.
+  - **Delete**: `delete` event after DIPS succeeds (before snapshot, after null).
+- `selectAsset` resets history and loads it in the background (admin only);
+  `saveAsset` / `inspectAsset` refresh it; `closeModal('detailModal')` resets.
+- History UI: `<details id="historyPanel" class="history-panel admin-only">`
+  after the edit form; summary `History (N)`; disclosure note; `#historyStatus`
+  (`role=status`, `aria-live=polite`); `#historyList` newest first. Each row:
+  action, `vN`, local time, `Actor (claimed): Da Liu · B01089121`, diff rows
+  (`Caption: old → new`, `Status: published → draft`, etc.).
+- Client view: `.admin-only` hides the panel; JS never fetches history in client
+  view; E2E asserts display none + 0 items.
+
+## Verification
+
+- `tests/activity.test.mjs` (local, pure): upload diff; edit caption; status-only
+  → `status`; no-op skipped; inspect dims only/rejects caption change; delete
+  before→null; unsafe ID/action/body guards; snapshot allowlist/clamping;
+  claimed markers. Added to `npm test`, `npm run test:local`, CI.
+- Live E2E (`scripts/e2e-live.mjs`, updated): **28 checks PASS**. New coverage:
+  - `accessibility history panel — no WCAG A/AA violations`
+  - `Activity trail — upload + inspect` (2 versions; claimed actor; count label)
+  - `Activity trail — edit + status` (caption diff; published→draft as separate
+    versions; persisted status draft)
+  - `Activity trail — delete` (version 5 delete event retained; actorClaimed;
+    no restore)
+  - client view assertions: history hidden (`display:none`, 0 items)
+  - Browser hygiene still 0 exceptions / 0 failed resources / 0 console errors.
+- Live manual proof (2026-12-27, before final test polish): real E2E temp asset
+  `E2E-…jpg` produced `v1 upload → v2 inspect → v3 edit → v4 status →
+  v5 delete`; baseline `51-aisle-lights.jpg` had count 0; temp asset/blob
+  cleaned by DIPS, baseline 51/8; activity docs retained for deleted temp (as
+  intended). Activity container currently also contains earlier E2E test
+  events (expected audit records for deleted temp assets).
+- Live deploy: Function code deployed host-first zip; GET returned 200; POST
+  201; frontend deployed; E2E 28 PASS.
+
+## Video / demo
+
+Show inside the **same live asset detail** (not a separate advanced page):
+
+1. Upload E2E/temp fixture → auto-inspect; **History** panel appears as
+   `History (2)` with `v2 Inspector metadata` (width 0→320, height 0→200) and
+   `v1 Uploaded`.
+2. Edit caption → Save → history refreshes to `History (3)` with
+   `v3 Edited` and `Caption: old → new`.
+3. Say: *“This is an activity trail, not a security audit: server-assigned
+   time/version, but actor is self-reported — no login in CW1/CW2. It is
+   read-only — no restore — and only shown in this admin detail; the client
+   view hides it (UI-only).”*
+4. Delete the temp asset as before; DIPS removes asset + blobs; the trail
+   retains the delete event (not browsable in gallery).
+5. Optional: change status to draft before delete to show `Status changed` as
+   its own version (E2E covers this; video can skip to save time).
+
+Timing change: the CRUD block gets a ~8s History beat; RAI multi-event and DIPS
+are trimmed to keep the total at 4:55/4:50 target (see `VIDEO-SCRIPT.md`).
+
+## Boundaries / roadmap
+
+- Actor authentication / RBAC / per-event ownership remains blocked by tenant
+  (no Entra app registration); no fake login. If identity becomes available,
+  actor can become verified and server-enforced visibility can replace the
+  UI-only client hiding.
+- Event-level audit browser (all assets), retention/erasure, tamper-evident
+  chaining/WORM, restore/undo, and exporting history are future work and were
+  **not** added.
+- The activity container uses the Cosmos master key in a Key Vault ref for this
+  course project; production should use Function managed identity + Cosmos
+  data-plane RBAC and least privilege.
+- Existing baseline assets show “No history recorded yet” (no backfill).
+- E2E temp assets generate activity events that remain after their asset is
+  deleted; these are audit artifacts, not gallery assets. A final cleanup of
+  E2E/DEBUG activity test docs can be run before recording (direct Cosmos
+  delete; no UI/endpoint for deletion by design).
+
+## Files changed (Option A)
+
+- `functions/activity/{function.json,index.js,package.json}` (new)
+- `scripts/pack_functions.py` (include activity), `infra/deploy-functions.ps1`
+  (5 handlers comment)
+- `index.html` (History `<details>` in detail), `css/styles.css` (history styles),
+  `js/app.js` (activity helpers/writes/read/UI/client gating)
+- `js/config.example.js`, `js/config.local.example.js` (`activityUrl` optional;
+  live derivation from `inspectUrl`)
+- `scripts/e2e-live.mjs` (28 checks), `tests/activity.test.mjs` (new),
+  `scripts/test-with-mock.mjs`, `package.json`, `.github/workflows/build.yml`
+- Docs: this file, `ARCHITECTURE.md`, `CW2-SUBMISSION.md`, `CODE-AUDIT.md`,
+  `CLASSMATE-FEEDBACK.md`, `HIGHEST-MARKS-ASSESSMENT.md`, `FINAL-AUDIT.md`,
+  `VIDEO-*`, `RECORDING-COCKPIT.md`, `EXPERT-TEACHABLE.md`, `AZURE-EVIDENCE-MAP.md`,
+  `README.md`, `PROJECT-FILES.md`, etc.
+- Azure: Cosmos container `activity`; Key Vault secret `cosmos-key`; Function
+  settings `COSMOS_*`; deployed Function zip + static site; no other resources
+  changed.

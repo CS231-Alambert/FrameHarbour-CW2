@@ -102,7 +102,7 @@ clean selection/cursor at the noted lines:
 | 7 | `functions/qna/index.js` | `63–95` `verifyContext`; `170–180` verified flags | **the one code glimpse to prioritise**: never trust browser context; RIPS re-read; id+event match |
 | 8 | `.github/workflows/build.yml` | `14–16` build job; `75–77` deploy; `139–148` E2E + reconcile | show CI jobs that actually ran |
 | 9 | `faq/frameharbour-faq.json` | `1–20` only (optional) | 20 curated pairs; not generative; don’t show as the engine |
-| 10 | `scripts/e2e-live.mjs` | `848` `E2E PASS — 24 checks` (optional) | test proof; don’t scroll code |
+| 10 | `scripts/e2e-live.mjs` | `848` `E2E PASS — 28 checks` (optional) | test proof; don’t scroll code |
 
 Optional: open a native workflow **designer/run history in Portal** (e.g.
 `frameharbour-native-iups`) instead of the raw JSON; raw native workflow JSON can
@@ -145,15 +145,15 @@ recording.
 | **0:20–0:44** | Window C → A | `ARCHITECTURE.md:1–58`; **`dev/tmp/recording-uri-table.md`** (5 rows; actual names/hosts/paths; sig omitted); optional `URI-TABLE.md:18–34` for DIPS order | show 5 rows + actual Logic App names; **never placeholders or signed URLs** | “Browser is static `$web`; five URIs = five Consumption Logic Apps; RAI uses eventID; RIPS/UIPS/DIPS use X-Event-ID; Functions only enrich; DIPS deletes blobs then Cosmos.” Optional 2s `js/app.js:346` endpoint mapping |
 | **0:44–1:12** | A (live) | optional 2s `functions/inspect/index.js:41–60` | upload `tests/fixtures/test.jpg` → auto-inspect 320×200 → lightbox; count 51→52 | “Advanced one — Inspector Function; real JPEG header parsed server-side; metadata persists via UIPS; not browser dimensions.” |
 | **1:12–1:29** | A (live) | — | close lightbox; tabs 48/2/1; switch conference 8/7/1/0; back 51 | event/status evidence; no fake data |
-| **1:29–1:50** | A (live) | optional `js/app.js:346` or `1146` | open temp; caption edit → Save; show RIPS/UIPS; allowlist/ETag (optional `412` reload mention) | “Save persists; allowlist; stale ETag 412; DIPS ordering/compensation was built for partial failures.” |
-| **1:50–2:02** | A (live) | optional `js/app.js:961–1003` | Delete → Review dialog → Delete permanently; count back 51 | “DIPS 204; both blobs then Cosmos; seeded 51 untouched.” |
-| **2:02–2:46** | B Portal (brief) | `ARCHITECTURE.md`; local URI table for names; cue only: `TRANSLATOR-SETUP.md` | RG → Storage/Cosmos/5 Logic Apps/connections/Functions/Translator/Language/Search/Key Vault/Logs; Function Identity + 4 KV refs; Translator resource endpoint/East Asia; 8 alerts/budget/Logs | **Portal exists → app uses it.** “Resources are not decoration: Blob≈binary, Cosmos≈metadata/partition, Logic Apps≈REST/connectors, Functions≈enrichment, Key Vault/MI≈no keys in browser; logs/alerts/budget watch it.” Keep portal narration tied to the use case; do **not** just click through blades |
+| **1:25–1:52** | A (live) | optional `js/app.js:346` or `1146`; History panel in detail (no file) | open temp; caption edit → Save; show RIPS/UIPS/allowlist/ETag; **open History `<details>`**: `History (3)` → v3 Edited, v2 Inspector, v1 Uploaded; Actor (claimed) note; read-only/no restore | “Save persists; allowlist; stale ETag 412; History: v1 upload, v2 inspector, v3 edit; server owns version/time; actor claimed—no login; admin-only; read-only, no restore.” |
+| **1:52–2:02** | A (live) | optional `js/app.js:961–1003` | Delete → Review dialog → Delete permanently; count back 51; delete event remains in activity trail | “DIPS 204; both blobs then Cosmos; seeded 51 untouched; delete event retained in activity trail.” |
+| **2:02–2:46** | B Portal (brief) | `ARCHITECTURE.md`; local URI table for names; cue only: `TRANSLATOR-SETUP.md` | RG → Storage/Cosmos/5 Logic Apps/connections/Functions/Translator/Language/Search/Key Vault/Logs; Function Identity + 5 KV refs; Translator resource endpoint/East Asia; 8 alerts/budget/Logs | **Portal exists → app uses it.** “Resources are not decoration: Blob≈binary, Cosmos≈metadata/partition, Logic Apps≈REST/connectors, Functions≈enrichment, Key Vault/MI≈no keys in browser; logs/alerts/budget watch it.” Keep portal narration tied to the use case; do **not** just click through blades |
 | **2:46–2:56** | A live | — | open `51-aisle-lights.jpg`; show inspector 2400×3600 / 2.4 MB | Advanced #1 already shown; E2E also covers |
 | **2:56–3:07** | A live | optional 2s `functions/translate/index.js:30–65` | Translator → Irish → result; optional Save; **do not open base URL as webpage** | “Azure AI Translator v3 global endpoint, East Asia; server-side Function; key in Key Vault/MI; no key in browser; Save persists.” Optional Portal Translator resource already shown at 2:02 |
 | **3:07–3:19** | A live | optional 2s `functions/insights/index.js:55–75` | Analyze caption → `Sentiment: neutral · 93% confidence` + chips; click chip → gallery search; clear | “Key phrases + sentiment with confidence; chips become search; text analysis, not image vision; not persisted.” |
 | **3:19–3:46** | A live | **`functions/qna/index.js:63–95`** (2s); optional `faq:1–20` | Photo help → How do I download? filled answer + meta `asset verified via RIPS`; Edit focus; **Delete impact → Review dialog → Cancel** (photo stays, count 51); Access → Preview client view; mutating actions gone | “20 curated pairs, not generative — deterministic/testable. **The rule I’d teach:** never trust browser context — RIPS re-read; verified only on id+event match; forged context ignored. Delete impact opens Review; Cancel keeps photo. Client view = presentation only, not server authorisation.” |
 | **3:46–3:50** | A live | — | same screen; pause | “Not four separate demos: Inspector feeds metadata, insights feed search, QnA triggers real tasks. **Value = one asset journey** from upload to safe deletion; **reusable rule** = RIPS-verified metadata + testable curated help.” |
-| **3:50–4:11** | B GitHub + C | `.github/workflows/build.yml:14–16,75–77,139–148`; optional `scripts/e2e-live.mjs:848` | latest green run; steps build → deploy → smoke → health → E2E 24 → reconcile; no secrets/logs | “Front-end auto-deployed; Functions manual host-first zip; OIDC/Kudu blocked (honest boundary); 24 browser checks incl. forged context, Review, Ask, download, temp CRUD; reconciliation 0 orphans.” |
+| **3:50–4:11** | B GitHub + C | `.github/workflows/build.yml:14–16,75–77,139–148`; optional `scripts/e2e-live.mjs:848` | latest green run; steps build → deploy → smoke → health → E2E 28 → reconcile; no secrets/logs | “Front-end auto-deployed; Functions manual host-first zip; OIDC/Kudu blocked (honest boundary); 24 browser checks incl. forged context, Review, Ask, download, temp CRUD; reconciliation 0 orphans.” |
 | **4:11–4:38** | Camera or A Access | cue only: `CW2-SUBMISSION.md:92–107`, `SYSTEM-REVIEW.md:65–98` | face/camera or Access panel/final gallery | Differences + limits + **one** focused lesson; don’t read roadmap; no overclaim |
 | **4:38–4:55** | Camera D | — | face visible; timer ≤4:55 | close; 5 CRUD, 4 advanced, Key Vault, 8 alerts, limits stated; **true AI acknowledgment**; thank you |
 
@@ -249,13 +249,13 @@ Either way:
 0:20 FILES: ARCHITECTURE + recording-uri-table (5 rows; actual names/hosts; sig omitted) · 2s app.js
 0:44 LIVE: upload tests/fixtures/test.jpg → 320×200 → auto-inspect → 51→52
 1:12 LIVE: tabs 48/2/1 · event 8/7/1/0 · back 51
-1:29 LIVE: temp edit→Save (RIPS/UIPS; ETag) 
-1:50 LIVE: Delete → Review dialog → permanently → 51
+1:25 LIVE: temp edit→Save (RIPS/UIPS; ETag) → History v1/v2/v3 (claimed actor; read-only)
+1:52 LIVE: Delete → Review dialog → permanently → 51
 2:02 PORTAL: RG + Function KV refs + Translator endpoint/EA + alerts/Logs
 2:46 LIVE: 2400×3600; Irish translate; insights confidence+chips
 3:19 RULE: 20 curated not generative · verifyContext (RIPS, id+event) · Review Cancel · client UI-only
 3:46 VALUE: not four demos → one asset journey → reusable rule
-3:50 CI: latest green build→deploy→smoke→health→E2E24→reconcile
+3:50 CI: latest green build→deploy→smoke→health→E2E28→reconcile
 4:11 REFLECT: CW1 differences + limits + one lesson
 4:38 FACE: AI acknowledgment (true) · thank you · ≤4:55
 ```

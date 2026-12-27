@@ -1,11 +1,11 @@
-# CW2 submission summary — FrameHarbour (current state, 2026-12-26)
+# CW2 submission summary — FrameHarbour (current state, 2026-12-27)
 
 Student: **Da Liu · B01089121**  
 Module: **COM682 Cloud Native Development**  
 Project: `D:\CourseWork\CloudNativeDevelopment\cw2-frameharbour`  
 Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
 
-> Status: **engineering complete + audited; video NOT recorded yet**. The video is
+> Status: **engineering complete + audited + activity trail (Option A) added; video NOT recorded yet**. The video is
 > the only submission — nothing is submittable until it is recorded and
 > uploaded before **Wed 6 Jan 2027, 12:00 noon**. See `VIDEO-RUNBOOK.md`.
 
@@ -48,6 +48,16 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
   contact dialog; task actions (download/edit/translate/inspect/analyze/review
   delete); client view suppresses mutating actions; E2E + unit + forged-context
   test.
+- **Activity trail + version history (Option A, 2026-12-27)**: admin detail now has an
+  inline **History** panel (`<details>`, same asset detail — not an advanced page).
+  Read-only versions: `v1 Uploaded`, `v2 Inspector metadata`, `v3 Edited`,
+  `v4 Status changed` / `v5 Deleted`; server-owned version/time/diff in new
+  Cosmos container `activity` (`/assetID`); new Function `/api/activity` (5th
+  handler); actor is **claimed** (configured `B01089121` / `Da Liu`, no login/RBAC),
+  snapshots are client-claimed; admin-only UI, client view hides it (UI-only);
+  **read-only, no restore**; delete remains permanent. E2E 28 checks; see
+  `ACTIVITY-TRAIL.md`. Four advanced features remain unchanged (Inspector,
+  Translator, Insights, QnA).
 - **Review delete (single entry)**: one `Delete` button → **Review delete**
   dialog (target, impact list, cannot be undone, Cancel / Delete permanently);
   QnA `Review delete` opens the same dialog; only `Delete permanently` calls
@@ -58,14 +68,16 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
   link); English-only UI/custom file picker; modal focus trap + inert layers;
   mobile nav; no Chinese prompts/logs (runtime audit + E2E).
 - **Secrets**: Key Vault `frameharbour-kv-20261226` + Function system-assigned
-  MI; 4 Key Vault references (`TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`,
-  `RIPS_GET_URL`); raw keys removed from app settings; browser has no AI keys.
+  MI; 5 Key Vault references (`TRANSLATOR_KEY`, `LANGUAGE_KEY`, `QNA_KEY`,
+  `RIPS_GET_URL`, `COSMOS_KEY`); secrets include `cosmos-key`; raw keys removed
+  from app settings; browser has no AI keys.
 - **Observability/ops**: Log Analytics + Function diagnostics; 8 alerts on one
   action group; KQL Function error alert; monthly budget (80/100); GitHub
   scheduled uptime probe; CI read-only reconciliation.
 - **CI/CD**: `.github/workflows/build.yml` — validate/tests/build → auto-deploy
-  `$web` with scoped SAS → smoke → per-event health → **24-check Chrome-CDP
-  browser E2E** (axe admin/detail/client/Review dialog; temp CRUD cleanup) →
+  `$web` with scoped SAS → smoke → per-event health → **28-check Chrome-CDP
+  browser E2E** (axe admin/detail/History/Review/client; temp CRUD cleanup;
+  activity upload/inspect/edit/status/delete) →
   read-only reconciliation → failure screenshot artifact. Latest green at audit:
   **`51971034303`** (`82f34e1`). OIDC blocked by tenant → SAS fallback.
   Functions remain a manual host-first zip (`infra/deploy-functions.ps1`);
@@ -79,7 +91,7 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
   `ADVANCED-FEATURES.md`, `INSIGHTS-SETUP.md`, `QNA-SETUP.md`.
 - Local regression: `npm run test:local` PASS; unit tests incl. QnA RIPS
   verification + UI-language audit; read-only cloud health PASS.
-- E2E **24 checks PASS** (local + CI).
+- E2E **28 checks PASS** (local + CI); `tests/activity.test.mjs` in local suite + CI.
 - Real-mouse download: `51-aisle-lights.jpg` 2,508,008 B saved; Download-selected
   cards + manual fallback verified.
 
@@ -88,8 +100,10 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
 Five public endpoints are native Logic Apps using Blob/Cosmos connector actions:
 IUPS Create blob + upsert document; RAI Get all documents; RIPS Get document;
 UIPS Get + Replace document; DIPS Get + Delete blob + Delete document. API
-connections hold Blob/Cosmos keys. Four advanced Functions host Inspector,
-Translator, insights and QnA. See `ARCHITECTURE.md`, `NATIVE-CONNECTORS.md`,
+connections hold Blob/Cosmos keys. Five Functions host Inspector, Translator,
+insights, QnA and **activity** (history read/write). Cosmos now has `assets`
+and `activity`; activity uses a Key Vault-ref Cosmos key (claimed actor, no
+auth). See `ARCHITECTURE.md`, `ACTIVITY-TRAIL.md`, `NATIVE-CONNECTORS.md`,
 `URI-TABLE.md`.
 
 ## Honest boundaries (do not overclaim)
@@ -102,9 +116,15 @@ Translator, insights and QnA. See `ARCHITECTURE.md`, `NATIVE-CONNECTORS.md`,
   site auto-deploys only.
 - **No server-side binary/malware validation**; browser validates type/size,
   Inspector parses JPEG after upload; direct IUPS bypasses UI checks.
-- No events/retention/consent/erasure/audit entity; no idempotency/outbox;
-  no CDN/DR; bounded load probe only (cold 58/60 with 2 RAI timeouts), no soak/
-  certified capacity; alert test-email blocked; budget currency unverified.
+- **Activity trail is not a security audit**: actor/before/after are claimed,
+  no authenticated who, no server-enforced visibility; client view hiding is
+  UI-only; read-only/no restore; activity Function anonymous; activity container
+  uses a Cosmos key via Key Vault (production: MI/RBAC). Existing baseline assets
+  have no backfilled history; E2E/temp activity events remain after temp delete.
+- No events/retention/consent/erasure workflow (activity ≠ retention); no
+  idempotency/outbox; no CDN/DR; bounded load probe only (cold 58/60 with 2 RAI
+  timeouts), no soak/certified capacity; alert test-email blocked; budget is
+  20 CNY/month (confirmed via CLI) and current spend was ~1.48 CNY at audit.
 - QnA is curated/non-generative; Translator 4 languages/no batch; insights
   English-leaning; Review is safety preview only (no approval/undo).
 - **Video not recorded** — critical.
@@ -112,7 +132,8 @@ Translator, insights and QnA. See `ARCHITECTURE.md`, `NATIVE-CONNECTORS.md`,
 ## Remaining steps
 
 1. Record the ≤5 min video (`VIDEO-RUNBOOK.md`, 4:55 script; Advanced 62s;
-   Review dialog; 24-check E2E line; face + true AI acknowledgment; captions).
+   Review dialog; **History/activity trail beat**; 28-check E2E line; face +
+   true AI acknowledgment; captions).
 2. Verify latest green Actions run ID immediately before recording; never show
    secrets/signed URLs.
 3. Submit video + AI-use declaration before the deadline.

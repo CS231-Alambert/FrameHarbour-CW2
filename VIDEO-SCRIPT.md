@@ -9,8 +9,8 @@ Optimised for 80+ descriptors: **Implementation 35% + Azure Resources 35% +
 Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
 `AZURE-EVIDENCE-MAP.md`. Click setup: `VIDEO-RUNBOOK.md`. Current numbers:
 **59 docs / 2 events / 118 blobs / 55 published + 3 draft + 1 archived; 7 metric
-+ 1 KQL alerts; budget 20; 24-check E2E; 20 QnA pairs; latest green CI
-`51971034303`.**
++ 1 KQL alerts; budget 20 CNY; **28-check E2E**; 20 QnA pairs; 5 Functions /
+5 Key Vault refs; admin History trail (claimed actor, no restore).**
 
 Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
 **[COVERS]** rubric evidence · `[CUT]` = drop first if behind time.
@@ -68,7 +68,7 @@ connectors; brief code explanation; DIPS ordering.
 
 **[CUT]** network panel; just say “IUPS 201” as lightbox opens.
 
-### 1:12–1:29 — RAI, status tabs, multi-event (17s)
+### 1:12–1:25 — RAI, status tabs, multi-event (13s)
 - Close lightbox; show **51 photos · 43.9 MB · 51/51 inspected**; tabs
   **All 51 / Published 48 / Draft 2 / Archived 1**.
 - Click **Draft** (two cards: `04-holding-hands.jpg`, `20-confetti-dance.jpg`);
@@ -78,32 +78,37 @@ connectors; brief code explanation; DIPS ordering.
   `rings` returns 3” only if time).
 
 **[SAY]**
-> “Retrieve-all: RAI returns 51 wedding docs; statuses are real — 48 published,
-> two draft, one archived. The same workflows serve a second real event, eight
-> conference photos in their own Cosmos partition.”
+> “Retrieve-all: RAI returns 51 wedding docs; statuses are real — 48/2/1. The
+> same workflows serve a second event, eight conference photos in their own
+> partition.”
 
-### 1:29–1:50 — RIPS + UIPS (21s)
+### 1:25–1:52 — RIPS + UIPS + History (27s)
 - Re-open temporary asset. Show detail fields/preview.
 - Edit caption, append ` / rehearsal`; **Save**; show `PUT /assets/{id}` with
   `If-Match`, **200**, toast; caption updates on card.
-- [CUT] second save/restore — asset will be deleted.
+- Open **History** in the same detail: `History (3)` — `v3 Edited` (caption diff),
+  `v2 Inspector metadata` (width 0→320, height 0→200), `v1 Uploaded`; actor
+  shows `Da Liu (claimed)`; point at the disclosure note. No separate page.
+- [CUT] second save/restore — asset will be deleted. Do **not** claim
+  "authenticated who" or "security audit"; say claimed actor, read-only, no restore.
 
 **[SAY]**
-> “Retrieve-one uses RIPS with the partition header. UIPS uses a field allowlist
-> to stop path or owner tampering, and If-Match makes updates optimistic: a stale
-> ETag returns 412 and the UI reloads. IUPS compensates Blob writes; DIPS skips
-> missing Blobs so retries converge.”
+> “RIPS uses the partition header. UIPS allowlists fields and If-Match makes
+> updates optimistic: stale ETag → 412 reload. History shows v1 upload, v2
+> inspector, v3 edit; the server owns version and time. Actor is claimed — no
+> login — and only this admin detail shows it; read-only, no restore.”
 
-### 1:50–2:02 — DIPS, cleanup, boundary (12s)
+### 1:52–2:02 — DIPS, cleanup, boundary (10s)
 - **Delete**, confirm; `DELETE /assets/{id}` **204**; modal closes; counts return
   to **51**; no temp left; seeded 51 remain.
 
 **[SAY]**
-> “Delete uses DIPS: original, preview and document are removed. The gallery is
-> back to 51; I only deleted my temporary upload.”
+> “DIPS removes original, preview and document; gallery back to 51; only my temp
+> upload. Its delete event stays in the activity trail, not browsable in the gallery.”
 
 **[COVERS]** complete CRUD; ETag/allowlist/compensation/retry; clean test
-discipline; no orphan data.
+discipline; no orphan data; **activity trail/versions with claimed actor,
+admin-only, read-only/no restore** (not a security audit).
 
 ---
 

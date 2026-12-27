@@ -60,6 +60,7 @@ jobs:
           node tests/translator.test.mjs
           node tests/insights.test.mjs
           node tests/qna.test.mjs
+          node tests/activity.test.mjs
           node tests/smoke.mjs
 
       - name: Build artifact

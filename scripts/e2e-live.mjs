@@ -305,6 +305,20 @@ async function apiGet(cfg, eventId, id) {
   return { status: response.status, json: response.ok ? await response.json() : null };
 }
 
+function activityBase(cfg) {
+  const raw = String(cfg.activityUrl || cfg.inspectUrl || '');
+  return raw.replace(/\/inspect\/?(\?.*)?$/i, '/activity').replace(/\/+$/, '');
+}
+
+async function apiActivity(cfg, eventId, assetId) {
+  const url = addQuery(addQuery(activityBase(cfg), 'assetID', assetId), 'eventID', eventId);
+  const response = await fetch(url, { signal: AbortSignal.timeout(45000) });
+  const text = await response.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch (error) { /* leave null */ }
+  return { status: response.status, json, raw: text };
+}
+
 async function cleanupE2E(cfg, eventId, fixtureName) {
   const removed = [];
   const failed = [];
@@ -674,6 +688,7 @@ async function run() {
     eventSwitch: getComputedStyle(document.querySelector('.event-switch')).display,
     copyBtn: getComputedStyle(document.querySelector('#copyLinkBtn')).display,
     previewLink: getComputedStyle(document.querySelector('#previewClientLink')).display,
+    historyDisplay: getComputedStyle(document.querySelector('#historyPanel')).display,
     contactHidden: document.querySelector('#contactPhotographer').hidden,
     mainChips: [...document.querySelectorAll('#helpCard .faq-examples .insight-chip')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent.trim()),
     clientNote: document.querySelector('.access-note.client-only').textContent
@@ -683,6 +698,7 @@ async function run() {
   for (const key of ['uploadNav', 'uploadHero', 'draftTab', 'archivedTab', 'eventSwitch', 'copyBtn', 'previewLink']) {
     assert(client[key] === 'none', key + ' hidden in client view, got ' + client[key]);
   }
+  assert(client.historyDisplay === 'none', 'activity history hidden in client view (UI-only), got ' + client.historyDisplay);
   assert(client.contactHidden === false, 'contact email still available to client');
   assert(JSON.stringify(client.mainChips) === JSON.stringify(['Downloading photos', 'Link expiry', 'Privacy']), 'client Gallery help chips, got ' + client.mainChips);
   assert(client.clientNote.includes('not server-side authorisation'), 'client note discloses UI-only limitation');
@@ -697,6 +713,8 @@ async function run() {
     clientFile: document.querySelector('#clientFileName').textContent,
     clientCaption: document.querySelector('#clientCaption').textContent,
     clientStatus: document.querySelector('#clientStatus').textContent,
+    historyDisplay: getComputedStyle(document.querySelector('#historyPanel')).display,
+    historyItems: document.querySelectorAll('#historyList .history-item').length,
     deleteVisible: !!document.querySelector('#deleteAssetBtn').offsetParent,
     deleteDialogHidden: document.querySelector('#deleteModal').hidden,
     chips: [...document.querySelectorAll('#assetFaqExamples .insight-chip')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent.trim())
@@ -704,6 +722,7 @@ async function run() {
   assert(clientDetail.formDisplay === 'none', 'client detail edit form hidden');
   assert(clientDetail.fieldsDisplay === 'grid', 'client read-only fields shown');
   assert(clientDetail.clientFile === clientDetail.name && clientDetail.clientCaption && clientDetail.clientStatus === 'published', 'client read-only metadata populated');
+  assert(clientDetail.historyDisplay === 'none' && clientDetail.historyItems === 0, 'client detail shows no activity history, got ' + JSON.stringify({ display: clientDetail.historyDisplay, items: clientDetail.historyItems }));
   assert(clientDetail.deleteVisible === false && clientDetail.deleteDialogHidden, 'Delete/Review delete hidden in client view');
   assert(JSON.stringify(clientDetail.chips) === JSON.stringify(['How do I download?', 'Preview vs original']), 'client Photo help chips, got ' + clientDetail.chips);
   await cdp.evaluate(`document.querySelector('#assetFaqExamples [data-question="How do I download this photo?"]').click()`);
@@ -813,6 +832,24 @@ async function run() {
   assert(uploaded.context.includes(tempName) && uploaded.context.includes('published'), 'upload context uses selected asset; context=' + uploaded.context);
   pass('UI upload + auto-inspect', tempName + '; ' + uploaded.meta);
 
+  // 7a. Activity trail: upload + auto-inspect versions are server-recorded.
+  await cdp.evaluate(`(() => { const h = document.querySelector('#historyPanel'); if (h) h.open = true; })()`);
+  await cdp.waitFor(`document.querySelectorAll('#historyList .history-item').length >= 2 && document.querySelector('#historyList').textContent.includes('Uploaded') && document.querySelector('#historyList').textContent.includes('Inspector metadata')`, 'history upload + inspect versions', 45000);
+  const trail = await cdp.evaluate(`({
+    count: document.querySelectorAll('#historyList .history-item').length,
+    actions: [...document.querySelectorAll('#historyList .history-action')].map(e => e.textContent),
+    versions: [...document.querySelectorAll('#historyList .history-version')].map(e => e.textContent),
+    text: document.querySelector('#historyPanel').textContent,
+    open: document.querySelector('#historyPanel').open,
+    countLabel: document.querySelector('#historyCount').textContent
+  })`);
+  assert(trail.open && trail.count >= 2, 'history panel opens with versions, got ' + JSON.stringify(trail));
+  assert(trail.actions.includes('Uploaded') && trail.actions.includes('Inspector metadata'), 'history labels upload + inspect, got ' + JSON.stringify(trail.actions));
+  assert(trail.text.includes('Actor (claimed): Da Liu') && trail.text.includes('client-claimed'), 'history shows claimed actor and disclosure');
+  assert(trail.countLabel.includes(String(trail.count)), 'history count label matches rendered items, got ' + trail.countLabel);
+  await a11yScan('history panel');
+  pass('Activity trail — upload + inspect', trail.versions.join(' ') + '; claimed actor; ' + trail.count + ' versions');
+
   await cdp.evaluate(`(() => { const c = document.querySelector('#editCaption'); c.value = ${JSON.stringify(editedCaption)}; c.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#saveAssetBtn').click(); })()`);
   await cdp.waitFor(`document.querySelector('#detailStatus').textContent.includes('Saved.')`, 'save temp caption', 45000);
   let afterSave = (await apiList(cfg, primary.id)).filter((a) => a.fileName === tempName);
@@ -821,6 +858,25 @@ async function run() {
   assert(Number(afterSave[0].width) === 320 && Number(afterSave[0].height) === 200, 'inspected width/height persisted');
   const tempId = String(afterSave[0].id);
   pass('UI edit via UIPS If-Match', 'caption persisted, id=' + tempId);
+
+  // 7b. Activity trail: edit version + status change classified separately.
+  await cdp.waitFor(`document.querySelector('#historyList').textContent.includes('Edited') && document.querySelector('#historyList').textContent.includes(${JSON.stringify(editedCaption)})`, 'history edit version', 45000);
+  const editTrail = await cdp.evaluate(`({
+    actions: [...document.querySelectorAll('#historyList .history-action')].map(e => e.textContent),
+    text: document.querySelector('#historyList').textContent
+  })`);
+  assert(editTrail.actions.includes('Edited') && editTrail.text.includes('Caption:'), 'edit recorded with caption diff, got ' + JSON.stringify(editTrail.actions));
+  await cdp.evaluate(`(() => { const s = document.querySelector('#editStatus'); s.value = 'draft'; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#saveAssetBtn').click(); })()`);
+  await cdp.waitFor(`document.querySelector('#historyList').textContent.includes('Status changed')`, 'history status version', 45000);
+  const statusTrail = await cdp.evaluate(`({
+    actions: [...document.querySelectorAll('#historyList .history-action')].map(e => e.textContent),
+    text: document.querySelector('#historyList').textContent
+  })`);
+  assert(statusTrail.actions.includes('Status changed'), 'status change classified separately, got ' + JSON.stringify(statusTrail.actions));
+  assert(statusTrail.text.includes('published') && statusTrail.text.includes('draft'), 'status before/after visible in history');
+  const afterStatus = (await apiList(cfg, primary.id)).filter((a) => a.id === tempId);
+  assert(afterStatus.length === 1 && afterStatus[0].status === 'draft', 'status draft persisted after status save');
+  pass('Activity trail — edit + status', 'caption diff + published→draft recorded as separate versions');
 
   await cdp.evaluate(`document.querySelector('#deleteAssetBtn').click()`);
   await cdp.waitFor(`!document.querySelector('#deleteModal').hidden && document.querySelector('#deleteReviewName').textContent.includes(${JSON.stringify(tempName)})`, 'Review delete dialog for temp asset');
@@ -833,6 +889,23 @@ async function run() {
   assert(gone.status === 404, 'deleted temp asset RIPS returns 404, got ' + gone.status);
   await cdp.waitFor(`document.querySelector('#eventCounts').textContent.includes('51 photos') && document.querySelectorAll('.asset-card').length >= 1`, 'gallery restored after delete');
   pass('UI delete via DIPS', 'temp removed; RIPS 404; gallery restored to 51');
+
+  // 7c. Activity trail retains a delete event for the removed asset (read-only
+  // trail; no restore), and reports the claimed actor honestly.
+  let deletedTrail = null;
+  for (let i = 0; i < 15; i += 1) {
+    const response = await apiActivity(cfg, primary.id, tempId);
+    if (response.status === 200 && response.json && (response.json.events || []).some((e) => e.action === 'delete')) {
+      deletedTrail = response.json;
+      break;
+    }
+    await sleep(1000);
+  }
+  assert(deletedTrail && deletedTrail.count >= 5, 'activity trail includes delete event, got ' + JSON.stringify(deletedTrail && deletedTrail.count));
+  const deleteEvent = deletedTrail.events[deletedTrail.events.length - 1];
+  assert(deleteEvent.action === 'delete' && deleteEvent.after === null && deleteEvent.actorClaimed === true, 'delete event shape/claimed actor, got ' + JSON.stringify({ action: deleteEvent.action, after: deleteEvent.after, claimed: deleteEvent.actorClaimed }));
+  assert(deletedTrail.events.some((e) => e.version === 5 && e.action === 'delete'), 'delete is version 5 after upload/inspect/edit/status');
+  pass('Activity trail — delete', 'delete event retained for ' + tempName + '; claimed actor; no restore');
 
   // 8. Browser hygiene.
   const badFailures = cdp.failedRequests.filter((entry) => !/\/favicon\.ico\b/.test(entry));

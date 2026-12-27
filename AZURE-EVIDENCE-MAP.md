@@ -18,14 +18,14 @@ archived; 7 metric alerts + 1 KQL alert; 8 alerts; budget 20; latest green CI
 | B item | Azure manifestation | Portal / Azure proof | Honest boundary / do not claim |
 |---|---|---|---|
 | **B1 Entra ID / RBAC / owner / login** | **None user-facing** | Only Function App **system-assigned Managed Identity** (service identity for Key Vault), not Entra user login; no app registration, no user role assignment | CW1 explicitly excluded identity (Labs 1–6 no identity service); tenant refused app registration/OIDC. Client view is UI-only; `userID/userName` = metadata (`B01089121` / `Da Liu`), not authenticated owner; mailto is out-of-band. **Never call client view secure/authorised.** |
-| **B2 CI/CD / backend deploy / staging** | Front-end: GitHub Actions → **Azure Storage `$web`** via scoped SAS. Functions: **manual `az functionapp deployment source config-zip`** → `frameharbourfunc20261120/function-releases/<release>.zip` + `WEBSITE_RUN_FROM_PACKAGE`; 4 handlers 200. Backend CI attempt failed (Kudu 401, publish creds REDACTED; OIDC refused) | GitHub Actions run steps; Storage `$web` 6 objects; Function App Overview/Configuration; release zips in backing storage; raw Key Vault references in app settings | GitHub Actions is **not Azure**; Functions are manually deployed, not CD; Logic Apps/Key Vault/MI/alerts/budget are manual bootstrap (generator + scripts/docs); no staging/approval/rollback; `AZURE_FUNCTIONAPP_PUBLISH_PROFILE` secret deleted as unusable. |
+| **B2 CI/CD / backend deploy / staging** | Front-end: GitHub Actions → **Azure Storage `$web`** via scoped SAS. Functions: **manual `az functionapp deployment source config-zip`** → `frameharbourfunc20261120/function-releases/<release>.zip` + `WEBSITE_RUN_FROM_PACKAGE`; 5 handlers 200. Backend CI attempt failed (Kudu 401, publish creds REDACTED; OIDC refused) | GitHub Actions run steps; Storage `$web` 6 objects; Function App Overview/Configuration; release zips in backing storage; raw Key Vault references in app settings | GitHub Actions is **not Azure**; Functions are manually deployed, not CD; Logic Apps/Key Vault/MI/alerts/budget are manual bootstrap (generator + scripts/docs); no staging/approval/rollback; `AZURE_FUNCTIONAPP_PUBLISH_PROFILE` secret deleted as unusable. |
 | **B3 load / scale** | Azure Logic Apps RAI/RIPS are the targets; no Azure Load Testing resource | Logic Apps run history / App Insights traffic; cold burst timeouts visible in client log | Probe is local/Node read-only: warm c3/36 = 36/36, 5.4 req/s, p50 510ms, p95 753ms; cold c6/60 = 58/60, 2 RAI timeouts (10.6s, 45s), 1.2 req/s. **Not capacity certification**; no 3,000-asset/120-client soak; UI still full-list per event. |
-| **B4 observability / cost** | **Azure-native:** 7 metric alerts (5 Logic Apps `RunsFailed` + Function `Http5xx` + Function `HttpResponseTime`), 1 KQL scheduled-query alert (`frameharbour-fn-errors-log`), action group `frameharbour-alerts`, Log Analytics workspace `frameharbour-logs-20261226` + Function diagnostic setting `frameharbour-fn-logs`, Application Insights, monthly budget `frameharbour-monthly-budget` (20; 80% actual / 100% forecast) | Monitor → Alert rules (8), Action groups; Log Analytics → Logs (`FunctionAppLogs`; 135 rows verified in 60m); Function App → Diagnostic settings; Cost Management → Budgets | Budget currency unverified in Cost Management; `az monitor action-group test-notifications` blocked by `(Conflict) Free subscription not supported` — **no test email sent**; KQL alert is `FunctionAppLogs Level=Error`, not strict HTTP 5xx-only; no Azure availability webtest/SLO dashboard/on-call; uptime is GitHub Actions, not Azure Monitor. |
+| **B4 observability / cost** | **Azure-native:** 7 metric alerts (5 Logic Apps `RunsFailed` + Function `Http5xx` + Function `HttpResponseTime`), 1 KQL scheduled-query alert (`frameharbour-fn-errors-log`), action group `frameharbour-alerts`, Log Analytics workspace `frameharbour-logs-20261226` + Function diagnostic setting `frameharbour-fn-logs`, Application Insights, monthly budget `frameharbour-monthly-budget` (20; 80% actual / 100% forecast) | Monitor → Alert rules (8), Action groups; Log Analytics → Logs (`FunctionAppLogs`; 135 rows verified in 60m); Function App → Diagnostic settings; Cost Management → Budgets | Budget: 20 CNY/month; at audit currentSpend 1.48 CNY (CLI), ~7.4%, 80%/100% alerts; Cost Management UI showed current cost unavailable; `az monitor action-group test-notifications` blocked by `(Conflict) Free subscription not supported` — **no test email sent**; KQL alert is `FunctionAppLogs Level=Error`, not strict HTTP 5xx-only; no Azure availability webtest/SLO dashboard/on-call; uptime is GitHub Actions, not Azure Monitor. |
 | **B5 reconciliation** | **GitHub Actions** Node reads Azure RAI + Storage media via read+list `MEDIA_AUDIT_SAS`; no Azure resource/Job | CI log `RECONCILE PASS`; Storage `media` 118 blobs; Cosmos 59 docs, 2 partitions; 0 missing / 0 unreferenced | Read-only script in CI, not Azure-native reconciliation; no auto-repair; no idempotency key/outbox/transaction; cross-store crash window remains. |
 | **B6 input security** | **None added** | None | Native multipart byte-inspection probe failed (502) and was deleted; no server-side JPEG magic/decode/malware scanning; direct IUPS still accepts non-JPEG bytes; browser checks MIME/extension/20MB. Needs upload proxy/APIM/Function gateway + validator/Defender for Storage; not done. |
 | **B7 events / retention / compliance** | **None added** | Cosmos has 2 event partitions only | Multi-event = config `events[]` + 2 real partitions; no `events` container/ownership/membership, consent, retention/erasure/export, audit log; demo photos only; no DPA/privacy notice. Not done. |
-| **B8 tests / accessibility** | GitHub Actions Chrome-CDP E2E against live Azure site/APIs + axe-core 4.10.2; no Azure Test Plans/Load Testing | CI log: 24 checks, axe admin gallery + client view 0 WCAG A/AA violations; Function calls produce Log Analytics `FunctionAppLogs` | Tests run in GitHub/local; Azure is the target; axe only admin gallery + client view (not detail modal); only Chrome/Edge headless; no Firefox/Safari, security/pen-test, chaos, coverage. |
-| **B9 advanced features** | **Strong Azure-native:** Functions (`inspect`, `translate`, `insights`, `qna`), Azure AI Translator, Azure AI Language, Azure AI Search, Key Vault + MI; integrated with Blob/Cosmos/UIPS. **QnA context is now server-verified through RIPS** (`verified:true`, canonical metadata; forged browser context ignored); E2E covers Inspector auto, Translator, insights and QnA (24 checks) | Function App endpoints; Translator/Language/Search resources; Key Vault references + MI (`translator-key`, `language-key`, `qna-key`, `rips-url`); live responses; meta `asset verified via RIPS` | QnA is curated 20 pairs, not generative; if RIPS is unavailable it falls back to sanitised browser context (`verified:false`); insights English; no batch translate; Functions anonymous. Show all 4 working on the same asset, not as a list. |
+| **B8 tests / accessibility** | GitHub Actions Chrome-CDP E2E against live Azure site/APIs + axe-core 4.10.2; no Azure Test Plans/Load Testing | CI log: 28 checks, axe admin gallery + detail/History/Review/client 0 WCAG A/AA violations; Function calls produce Log Analytics `FunctionAppLogs` | Tests run in GitHub/local; Azure is the target; axe admin/detail/History/Review/client; contact/download manual only; only Chrome/Edge headless; no Firefox/Safari, security/pen-test, chaos, coverage. |
+| **B9 advanced features** | **Strong Azure-native:** Functions (`inspect`, `translate`, `insights`, `qna`, `activity`), Azure AI Translator, Azure AI Language, Azure AI Search, Key Vault + MI; integrated with Blob/Cosmos/UIPS. **QnA context is now server-verified through RIPS** (`verified:true`, canonical metadata; forged browser context ignored); E2E covers Inspector auto, Translator, insights and QnA (28 checks) | Function App endpoints; Translator/Language/Search resources; Key Vault references + MI (`translator-key`, `language-key`, `qna-key`, `rips-url`, `cosmos-key`); live responses; meta `asset verified via RIPS` | QnA is curated 20 pairs, not generative; if RIPS is unavailable it falls back to sanitised browser context (`verified:false`); insights English; no batch translate; Functions anonymous. Show all 4 working on the same asset, not as a list. |
 | **B10 docs / teachability** | No Azure resource | Docs, architecture, evidence, scripts | `architecture/*.puml` remain design snapshot; current proof is `ARCHITECTURE.md` + docs. Video must use current numbers; not old run IDs. |
 | **B11 CDN / DR / lifecycle** | Budget + Key Vault recovery (90d) + expiring SAS (read 2027-01-21; deploy/audit 2027-06-30); uptime is GitHub Actions | Cost Management budget; Key Vault/Storage settings | No Front Door/CDN/custom domain, multi-region/backup DR, auto-teardown; rotation/cleanup manual. Don't claim high availability/DR. |
 
@@ -67,7 +67,7 @@ archived; 7 metric alerts + 1 KQL alert; 8 alerts; budget 20; latest green CI
    Monitor is wired to the same resources the app uses.”
 4. **CI chain (3:47–4:07)**  
    “A push runs tests, builds, auto-deploys to `$web` with a scoped expiring
-   SAS, smoke-checks the live HTML, runs per-event health, then a 24-check real
+   SAS, smoke-checks the live HTML, runs per-event health, then a 28-check real
    Chrome E2E with axe WCAG checks and a temp upload→edit→delete that cleans up,
    then a read-only reconciliation of 59 docs against 118 blobs. I use the SAS
    because the student tenant blocks Entra app registration/OIDC.”
@@ -107,7 +107,7 @@ Open/prepare these, do **not** type secrets or show values:
 - **Cosmos** `frameharbour-cosmos-jp-20261120` → `frameharbour` → `assets`: Data
   Explorer; 59 docs / two `eventID` partitions. Do not open Keys.
 - **GitHub Actions** run `51971034303` (or current latest): E2E step green,
-  reconciliation step green; `E2E PASS — 24 checks`; `RECONCILE PASS`.
+  reconciliation step green; `E2E PASS — 28 checks`; `RECONCILE PASS`.
   GitHub is not Azure; say “GitHub Actions deploys to Azure and runs these gates.”
 - **Uptime workflow** `51943717706` optional; it is GitHub-scheduled, not Azure
   Monitor availability test.
@@ -121,11 +121,11 @@ Open/prepare these, do **not** type secrets or show values:
 
 | B-round item | Screen time | What to show/say | Rubric payoff |
 |---|---|---|---|
-| Key Vault + MI + Key Vault references | ~12s in Azure block | Function Identity + 4 KV ref lines (includes `RIPS_GET_URL`); Key Vault access policy | Azure 35% “how resources combine”; production credibility |
+| Key Vault + MI + Key Vault references | ~12s in Azure block | Function Identity + 5 KV ref lines (includes `RIPS_GET_URL`, `COSMOS_KEY`); Key Vault access policy | Azure 35% “how resources combine”; production credibility |
 | 8 alerts + Log Analytics + KQL | ~13s | Alert rules list / one KQL alert; Log Analytics logs open | Azure 35% monitoring/observability; teachable causal chain |
 | Budget | ~3s in same block | Cost Management budget name/80-100 notifications | Azure 35% cost guard; not a separate rubric line |
 | CI E2E 14 + axe + reconciliation | ~15s | Latest run steps; E2E and reconciliation green; one clause for axe | Implementation 35% + Azure “flawless deployment”; quality evidence |
-| Function manual deploy (host-first zip) | ~5s in limitations/reflection or CI | “Backend CI is blocked; I use a host-first deterministic zip script; all four handlers verified 200.” | Honest reflection; prevents “flawless” overclaim; teachable |
+| Function manual deploy (host-first zip) | ~5s in limitations/reflection or CI | “Backend CI is blocked; I use a host-first deterministic zip script; all five handlers verified 200.” | Honest reflection; prevents “flawless” overclaim; teachable |
 | Load probe finding (cold 58/60, 2 timeouts) | ~3s in limitations | “Bounded probe only; cold/6-concurrency RAI showed two timeouts; not capacity-certified.” | Reflection/limitations; avoids overclaiming scale |
 | Uptime workflow, budget notification/test failure | **Cut / optional** | Mention only as one clause if needed; not essential for rubric | Avoid clutter; honest if asked |
 | Entra/RBAC, binary validation, events/retention, staging, CDN/DR | **Spoken limitation only** | “Not implemented/blocked: identity, backend CI, server-side binary validation, events/retention, staging/CDN/DR; roadmap in PRODUCTION-ROADMAP.” | Reflection 80+; no fake claims; don’t spend screen time |
@@ -157,7 +157,7 @@ Open/prepare these, do **not** type secrets or show values:
 ## 7. Mapping to the final score
 
 - **Implementation 35%**: live full CRUD + auto-inspect + ETag/allowlist/
-  compensation + multi-event/status + client view + 24-check E2E/CI evidence;
+  compensation + multi-event/status + client view + 28-check E2E/CI evidence;
   gaps: stock demo data, no identity, backend not CI-deployed, no server-side
   binary validation.
 - **Azure Resources 35%**: strongest area — 5 Logic Apps/native connectors,
@@ -175,3 +175,19 @@ Open/prepare these, do **not** type secrets or show values:
   cleanly and the latest live state is used — **~78–84 overall, 80+ plausible
   but not guaranteed**; weak video/evidence misses → ~68–76; no video → not
   submitted. Do not trade recording time for more B-round features.
+
+
+## Activity trail / History evidence (Option A, 2026-12-27)
+
+- Cosmos `activity` container (`/assetID`), 5th Function `/api/activity`; Key Vault
+  secret `cosmos-key`, 5th KV ref `COSMOS_KEY`; Function App Overview shows 5
+  HTTP functions (`inspect, translate, insights, qna, activity`).
+- Admin detail inline `<details id="historyPanel">` (no new page); versions
+  `v1 Uploaded → v2 Inspector metadata → v3 Edited → v4 Status changed → v5
+  Deleted`; server version/time/diff; actor claimed; read-only/no restore;
+  client view hides it (UI-only). Not a security audit.
+- E2E now **28 checks** (History a11y 0; upload+inspect; edit+status; delete v5;
+  client hidden); `tests/activity.test.mjs` in local/CI. Baseline 51/8; activity
+  events from E2E temp assets remain after DIPS temp cleanup (audit artifacts).
+- Budget confirmation: 20 CNY/month; currentSpend 1.48 CNY at audit; forecast
+  field null; ~7.4% used; 80/100% notifications configured.

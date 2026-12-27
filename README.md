@@ -32,6 +32,15 @@ The selected resources and endpoint contract follow CW1:
   - DIPS `DELETE /assets/{id}` + `X-Event-ID`
 - DIPS order: **Blob first, document last**
 
+## Activity trail (Option A, 2026-12-27)
+
+In addition to the 4 advanced features, the admin asset detail now has a
+read-only **History** panel: server-assigned version/time/diff in Cosmos
+`activity` (`/assetID`), written by the 5th Function `/api/activity`. Events:
+upload → inspector → edit/status → delete. Actor and snapshots are **claimed**
+(no login/RBAC); admin-only UI, client view hides it (UI-only); no restore.
+See `ACTIVITY-TRAIL.md`. E2E is now **28 checks**.
+
 ## Current state
 
 Live deployment rebuilt on 2026-11-20:
@@ -203,6 +212,7 @@ EXPERT-TEACHABLE.md        how to make expert-level/value/teachable concrete + r
 VIDEO-QUALITY-BASIS.md     sourcebook of video-quality rules/tips (CW2/FTUG/rubric/transcripts/PPTs/labs/CW1)
 RECORDING-COCKPIT.md       exact files/lines + live actions + talk beats for recording; never-show list
 CLASSMATE-FEEDBACK.md      v2 feedback triage: existing vs new; audit/tags/stats/PDF options
+ACTIVITY-TRAIL.md          Option A implemented: read-only activity trail/versions (claimed actor, no restore; admin detail only)
 LINK-AUDIT.md              file/link/artifact audit: 0 missing local Markdown links; public URLs + CI verified
 CODE-AUDIT.md              runtime vs mock/placeholder/canned-data audit; real Function calls + Translator base
 TRANSLATOR-SETUP.md        Translator v3 global endpoint/region/Key Vault + how to present it

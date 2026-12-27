@@ -16,7 +16,7 @@ OUT = os.path.join(ROOT, "dist", "functions.zip")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
 ordered = ["host.json", "package.json"]
-for fn in ["insights", "inspect", "qna", "translate"]:
+for fn in ["activity", "insights", "inspect", "qna", "translate"]:
     for name in ["function.json", "index.js", "package.json"]:
         if fn == "translate" and name == "package.json":
             continue  # the translate handler has no local package.json (built-in fetch only)

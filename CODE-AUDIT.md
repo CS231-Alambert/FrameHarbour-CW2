@@ -16,7 +16,7 @@ Translator API base actually wired/presented?
 | Config | Live `js/config.js` loaded programmatically: 5 endpoints, 0 bad (`REPLACE`, localhost, example.com, non-HTTPS), `mediaBase` HTTPS, `mediaSas` present, 2 events. `js/app.js:1866-1877` `configProblems()` rejects placeholder endpoints and localhost on a deployed hostname (`:1869-1874`); `apiRequest` rejects `REPLACE` templates (`:258-260`) | no placeholder chain can silently run live |
 | `dev/mock-server.mjs` | Header `:1-8`: *“Local mock … development harness only. It is NOT the CW2 submission backend: the graded video must use the deployed Azure Blob + Cosmos + Logic Apps.”* Used only by `npm run dev` / `npm test` local; not imported by app/build | honest local harness, not live |
 | `tests/*` | Unit tests mock Azure HTTP responses to test parsing/CORS/guards (`tests/qna.test.mjs`, `translator.test.mjs`, `insights.test.mjs`, `functions.test.mjs`); tests only, never bundled/served | test doubles isolated |
-| E2E / walkthrough | `scripts/e2e-live.mjs` targets live base + live APIs; creates real temp upload, inspects, edits, deletes, checks RIPS 404; 24 checks. `WALKTHROUGH-REPORT.md` real browser/mouse/download; temp cleaned; baseline 51/8 | real-chain evidence |
+| E2E / walkthrough | `scripts/e2e-live.mjs` targets live base + live APIs; creates real temp upload, inspects, edits, deletes, checks RIPS 404; 28 checks. `WALKTHROUGH-REPORT.md` real browser/mouse/download; temp cleaned; baseline 51/8 | real-chain evidence |
 | Gallery data | 59 **licensed real JPEGs** (`../demo-assets/photos`), 59 docs, 118 blobs; counts computed from loaded state in `js/app.js renderEventHeader()` (`:446-460`), not hardcoded. `tests/fixtures/test.jpg` is only used for E2E/walkthrough temp asset, then DIPS-deleted; not in gallery | no synthetic/fake assets in gallery |
 
 ## 2. Function-by-function: real network calls, no fake fallback
@@ -27,6 +27,7 @@ Translator API base actually wired/presented?
 | **Translator** `functions/translate/index.js` | real `fetch(endpoint + '/translate?api-version=3.0&to=…')` (`:44`); key + region headers; response parsed from `data[0].translations[0].text`; requires `TRANSLATOR_KEY` (`:35-36`) | missing key → 400 `Translator is not configured`; non-2xx → 400 with Azure error; no text → 400 | **No** canned translation; live Irish 200 verified (see `TRANSLATOR-SETUP.md`) |
 | **Insights** `functions/insights/index.js` | two real `fetch` calls to Azure AI Language `/language/:analyze-text?api-version=2023-04-01` (`:25, :62-63`): KeyPhraseExtraction + SentimentAnalysis | missing endpoint/key → 400; Azure errors → 400 | **No** hardcoded key phrases/sentiment; live neutral 0.93 verified |
 | **QnA** `functions/qna/index.js` | real `fetch` to Azure AI Language QnA runtime (`:147`); 20-pair project; `verifyContext()` fetches RIPS (`:71`) and only uses canonical metadata if id+eventID match (`:63-95`); `verified:true/false`, `verifiedAgainst` (`:176`) | RIPS unavailable/mismatch → falls back to sanitised browser snapshot with **`verified:false`**; UI only appends `asset verified via RIPS` when true; missing QnA config → 400; no match → Azure default answer | **No** canned answers beyond the deployed 20 curated FAQ pairs (QnA service); no fake “verified” flag; fallback is explicit and E2E forged-context test rejects spoofed fields |
+| **Activity** `functions/activity/index.js` | real Cosmos REST query/create into `frameharbour/activity` with Key Vault-ref `COSMOS_KEY` (`:...`); 8-attempt auth/rate retry; server version/time/diff; actor + snapshots marked claimed; GET/POST only, no update/delete event API | missing config → 503; Cosmos unavailable → 502 after retries, core CRUD unaffected; no-op diff → skipped; unsafe IDs/body → 400; invalid JSON → 400 | **No canned history**; claimed actor/snapshot disclosed; E2E 28 checks + unit; admin-only UI, client hidden |
 | **Logic Apps** `infra/workflows-native/*.json` | 5 native workflows: Blob/Cosmos connector actions; actual trigger URLs in live `js/config.js`; health/E2E verify 201/200/200/200/204 + 404 | native connector errors / documented guards | no mock backend; `dev/mock-server` is separate and never deployed |
 
 ## 3. Translator API base — what it is and how to present it
@@ -78,6 +79,10 @@ Full note: **`TRANSLATOR-SETUP.md`**.
 - QnA curated 20 pairs, non-generative; RIPS fallback unverified if RIPS down.
 - Translator 4 languages, no batch; Insights English-leaning; Functions anonymous
   capability URLs (key only in Key Vault/MI for AI services).
+- Activity trail (Option A): **not a security audit** — actor/before/after are
+  client-claimed, no login/RBAC, UI-only client hiding, read-only/no restore,
+  no WORM; activity Function anonymous; `cosmos-key` in Key Vault (data-plane key;
+  production would use MI/RBAC). E2E 28 checks; see `ACTIVITY-TRAIL.md`.
 - No server-side binary/malware validation; browser validates type/size; Inspector
   parses JPEG after upload (not antivirus).
 - No video recorded yet — only submission missing.
@@ -85,7 +90,7 @@ Full note: **`TRANSLATOR-SETUP.md`**.
 ## 6. Reproduction commands
 
 ```text
-node scripts/e2e-live.mjs --base https://frameharbour20261120.z7.web.core.windows.net/ --config js/config.js   # 24 checks live
+node scripts/e2e-live.mjs --base https://frameharbour20261120.z7.web.core.windows.net/ --config js/config.js   # 28 checks live
 node dev/tmp/walkthrough.mjs   # full real-browser chain (local dev script; 23 checks)
 curl -s -X POST "<live translateUrl>&text=...&to=ga"   # real Function; URL in gitignored js/config.js
 az functionapp config appsettings list -n frameharbour-inspect-20261120 -g frameharbour-cw2-rg   # live endpoint/region/KV refs

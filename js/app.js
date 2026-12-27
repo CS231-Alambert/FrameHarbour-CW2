@@ -28,11 +28,17 @@
     selectMode: false,
     loading: false,
     visibleCount: PAGE_SIZE,
-    currentDetail: null
+    currentDetail: null,
+    historyEvents: [],
+    historyLoadedId: null,
+    historyLoadingId: null,
+    historyError: ''
   };
 
   var $el = {};
   var loadSeq = 0;
+  var historySeq = 0;
+  var historyWarned = false;
 
   function isClientView() {
     try { return new URLSearchParams(location.search).get('view') === 'client'; } catch (error) { return false; }
@@ -131,6 +137,10 @@
     $el.saveAssetBtn = $('#saveAssetBtn');
     $el.deleteAssetBtn = $('#deleteAssetBtn');
     $el.detailStatus = $('#detailStatus');
+    $el.historyPanel = $('#historyPanel');
+    $el.historyCount = $('#historyCount');
+    $el.historyStatus = $('#historyStatus');
+    $el.historyList = $('#historyList');
     $el.contact = $('#contactPhotographer');
     $el.footerContactWrap = $('#footerContactWrap');
     $el.footerContact = $('#footerContact');
@@ -421,6 +431,209 @@
     return apiRequest('delete', { id: id, method: 'DELETE' });
   }
 
+  // ------------------------------------------------------- activity trail (Option A)
+  // Read-only history for the selected asset. The Function stores server-owned
+  // id/version/time; actor and before/after snapshots are client-claimed (no auth).
+  function activityBase() {
+    var raw = String(CFG.activityUrl || '').trim();
+    if (!raw && CFG.inspectUrl) raw = String(CFG.inspectUrl).replace(/\/inspect\/?(\?.*)?$/i, '/activity');
+    raw = raw.replace(/\/+$/, '');
+    if (!raw) return '';
+    // The local mock has no activity route; do not generate noisy local errors
+    // unless activityUrl is explicitly configured for local development.
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(raw) && !String(CFG.activityUrl || '').trim()) return '';
+    return raw;
+  }
+
+  function activityActor() {
+    return {
+      id: String((CFG.user && CFG.user.id) || 'unknown'),
+      name: String((CFG.user && CFG.user.name) || 'Unknown')
+    };
+  }
+
+  function activitySnapshot(asset) {
+    if (!asset) return null;
+    return {
+      fileName: String(asset.fileName || ''),
+      caption: String(asset.caption || ''),
+      status: String(asset.status || 'published'),
+      width: Number(asset.width) || 0,
+      height: Number(asset.height) || 0,
+      sizeBytes: Number(asset.sizeBytes) || 0,
+      contentType: String(asset.contentType || '')
+    };
+  }
+
+  function recordActivity(action, beforeAsset, afterAsset) {
+    var asset = afterAsset || beforeAsset;
+    if (!asset || !asset.id) return Promise.resolve(null);
+    var base = activityBase();
+    if (!base) return Promise.resolve(null);
+    var payload = {
+      assetID: String(asset.id),
+      eventID: String(asset.eventID || currentEvent().id || ''),
+      action: action,
+      before: beforeAsset ? activitySnapshot(beforeAsset) : null,
+      after: afterAsset ? activitySnapshot(afterAsset) : null,
+      actor: activityActor()
+    };
+    return new Promise(function (resolve) {
+      $.ajax({
+        url: base,
+        method: 'POST',
+        contentType: 'application/json; charset=utf-8',
+        dataType: 'json',
+        data: JSON.stringify(payload),
+        timeout: 45000
+      }).done(function (data) {
+        resolve(data || null);
+      }).fail(function (xhr) {
+        // The core save/upload/delete already succeeded; history is a best-effort
+        // trail and must never silently pretend to be complete.
+        console.warn('Activity history was not recorded:', xhr && xhr.status);
+        if (state.activeId === payload.assetID) {
+          setStatus($el.historyStatus, 'History was not recorded for this change (core action succeeded).', 'error');
+        }
+        if (!historyWarned) {
+          historyWarned = true;
+          showToast('Activity history was not recorded', true);
+        }
+        resolve(null);
+      });
+    });
+  }
+
+  function historyActionLabel(action) {
+    return ({
+      upload: 'Uploaded',
+      inspect: 'Inspector metadata',
+      edit: 'Edited',
+      status: 'Status changed',
+      delete: 'Deleted'
+    })[action] || String(action || 'Event');
+  }
+
+  function historyFieldLabel(field) {
+    return ({
+      fileName: 'File name',
+      caption: 'Caption',
+      status: 'Status',
+      width: 'Width',
+      height: 'Height',
+      sizeBytes: 'Size',
+      contentType: 'Type'
+    })[field] || field;
+  }
+
+  function historyValue(field, value) {
+    if (value === null || value === undefined || value === '') return '—';
+    if (field === 'sizeBytes') return formatBytes(value);
+    return String(value);
+  }
+
+  function historyTime(value) {
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return String(value || '');
+    return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function resetHistory() {
+    historySeq += 1;
+    state.historyEvents = [];
+    state.historyLoadedId = null;
+    state.historyLoadingId = null;
+    state.historyError = '';
+    if (!$el.historyPanel || !$el.historyPanel.length) return;
+    $el.historyCount.text('');
+    $el.historyList.empty();
+    setStatus($el.historyStatus, '');
+    $el.historyPanel.prop('open', false);
+  }
+
+  function renderHistory() {
+    if (!$el.historyList || !$el.historyList.length) return;
+    var events = state.historyEvents || [];
+    $el.historyCount.text(events.length ? '(' + events.length + ')' : '');
+    $el.historyList.empty();
+    if (state.historyError) {
+      setStatus($el.historyStatus, state.historyError, 'error');
+      return;
+    }
+    if (state.historyLoadingId && !events.length) {
+      setStatus($el.historyStatus, 'Loading history…', 'notice');
+      return;
+    }
+    setStatus($el.historyStatus, '');
+    if (!events.length) {
+      $el.historyList.append($('<li class="history-empty"></li>').text('No history recorded yet for this photo.'));
+      return;
+    }
+    events.slice().sort(function (a, b) { return (Number(b.version) || 0) - (Number(a.version) || 0); }).forEach(function (event) {
+      var $item = $('<li class="history-item"></li>');
+      var $head = $('<div class="history-item-head"></div>');
+      $head.append($('<span class="history-action"></span>').text(historyActionLabel(event.action)));
+      $head.append($('<span class="history-version"></span>').text('v' + Number(event.version || 0)));
+      $head.append($('<span class="history-time"></span>').text(historyTime(event.at)));
+      $item.append($head);
+      var actor = event.actor || {};
+      $item.append($('<div class="history-actor"></div>').text('Actor (claimed): ' + String(actor.name || 'Unknown') + ' · ' + String(actor.id || 'unknown')));
+      var changes = Array.isArray(event.changes) ? event.changes : [];
+      if (changes.length) {
+        var $changes = $('<ul class="history-changes"></ul>');
+        changes.slice(0, 6).forEach(function (change) {
+          var $row = $('<li></li>');
+          $row.append($('<span class="history-change-field"></span>').text(historyFieldLabel(change.field) + ': '));
+          $row.append($('<span class="history-before"></span>').text(historyValue(change.field, change.before)));
+          $row.append('<span class="history-arrow">→</span>');
+          $row.append($('<span class="history-after"></span>').text(historyValue(change.field, change.after)));
+          $changes.append($row);
+        });
+        $item.append($changes);
+        if (changes.length > 6) $item.append($('<div class="history-more"></div>').text('+ ' + (changes.length - 6) + ' more field(s)'));
+      }
+      $el.historyList.append($item);
+    });
+  }
+
+  function loadHistory(assetID) {
+    if (!assetID || isClientView()) {
+      resetHistory();
+      return;
+    }
+    var base = activityBase();
+    if (!base) {
+      state.historyEvents = [];
+      state.historyLoadedId = null;
+      state.historyLoadingId = null;
+      state.historyError = '';
+      renderHistory();
+      if (!$el.historyStatus || !$el.historyStatus.length) return;
+      setStatus($el.historyStatus, 'History is not configured for this environment.');
+      return;
+    }
+    var seq = ++historySeq;
+    state.historyLoadingId = assetID;
+    state.historyError = '';
+    renderHistory();
+    var url = base + '?assetID=' + encodeURIComponent(assetID) + '&eventID=' + encodeURIComponent(currentEvent().id || '');
+    $.ajax({ url: url, method: 'GET', dataType: 'json', timeout: 45000 })
+      .done(function (data) {
+        if (seq !== historySeq || state.activeId !== assetID) return;
+        state.historyEvents = data && Array.isArray(data.events) ? data.events : [];
+        state.historyLoadedId = assetID;
+        state.historyLoadingId = null;
+        state.historyError = '';
+        renderHistory();
+      })
+      .fail(function (xhr) {
+        if (seq !== historySeq || state.activeId !== assetID) return;
+        state.historyLoadingId = null;
+        state.historyError = 'History unavailable (' + (xhr && xhr.status ? 'HTTP ' + xhr.status : 'network') + ').';
+        renderHistory();
+      });
+  }
+
   // ---------------------------------------------------------------- rendering
   function filteredAssets() {
     var term = String($el.search.val() || '').trim().toLowerCase();
@@ -674,6 +887,7 @@
     syncModalLayers();
     if (id === 'detailModal') {
       state.activeId = null;
+      resetHistory();
       renderDetail(null);
       if (location.hash.indexOf('#asset=') === 0) history.replaceState(null, '', location.pathname + location.search);
     }
@@ -698,6 +912,7 @@
 
   function selectAsset(id) {
     state.activeId = id;
+    resetHistory();
     setStatus($el.translateStatus, '');
     setStatus($el.insightsStatus, '');
     $el.insightsResult.empty().prop('hidden', true);
@@ -710,6 +925,7 @@
       renderDetail(local);
       openDetailFor(id);
     }
+    if (!isClientView()) loadHistory(id);
     getAsset(id).then(function (asset) {
       // Merge RIPS fields without discarding useful RAI fields.
       var merged = $.extend({}, local || {}, asset);
@@ -879,15 +1095,22 @@
           setStatus($el.uploadStatus, 'Uploading ' + (i + 1) + '/' + valid.length + ': ' + fileName + '…');
           return createAsset(formData);
         }).then(function (created) {
-          var createdId = created && (created.id || pick(created, ['id']));
+          var createdAsset = normalizeAsset(created);
+          var createdId = createdAsset && createdAsset.id;
           if (!createdId) throw new Error('IUPS returned no id');
           uploaded.push({ id: String(createdId), fileName: fileName });
-          // Advanced feature integrated into upload: inspect and persist real
-          // dimensions immediately; failure here does not fail the upload.
-          return inspectAndPersist(normalizeAsset(created)).then(function () {
-            inspected += 1;
-          }).catch(function () {
-            inspectFailed += 1;
+          // Record the upload first (as the browser-claimed initial snapshot),
+          // then let the advanced inspector update it. History failures never
+          // fail the actual upload.
+          return recordActivity('upload', null, createdAsset).then(function () {
+            // Advanced feature integrated into upload: inspect and persist real
+            // dimensions immediately; failure here does not fail the upload.
+            return inspectAndPersist(createdAsset).then(function (updated) {
+              inspected += 1;
+              return recordActivity('inspect', createdAsset, updated);
+            }).catch(function () {
+              inspectFailed += 1;
+            });
           });
         }).catch(function (error) {
           failed.push(file.name + ': ' + error.message);
@@ -926,6 +1149,7 @@
   function saveAsset() {
     if (!state.activeId) return;
     var current = state.assets.filter(function (a) { return a.id === state.activeId; })[0] || {};
+    var beforeSave = $.extend({}, current);
     var values = {
       fileName: String($el.editFileName.val() || '').trim(),
       caption: String($el.editCaption.val() || '').trim(),
@@ -940,9 +1164,13 @@
     updateAsset(state.activeId, values, current._etag).then(function (updated) {
       var index = state.assets.findIndex(function (a) { return a.id === state.activeId; });
       if (index >= 0) state.assets[index] = $.extend({}, state.assets[index], updated || {}, values);
+      var afterSave = $.extend({}, current, updated || {}, values);
       setStatus($el.detailStatus, 'Saved.', 'success');
       setStatus($el.translateStatus, '');
       showToast('Metadata updated');
+      recordActivity('edit', beforeSave, afterSave).then(function () {
+        if (state.activeId) loadHistory(state.activeId);
+      });
       loadAssets();
     }).catch(function (error) {
       if (/HTTP (409|412)/.test(error.message)) {
@@ -981,9 +1209,11 @@
   function confirmDeleteAsset() {
     var id = state.activeId;
     if (!id) { closeModal('deleteModal'); return; }
+    var beforeDelete = $.extend({}, activeAsset() || {});
     $('#confirmDeleteBtn').prop('disabled', true).text('Deleting…');
     setStatus($('#deleteReviewStatus'), 'Deleting original, preview and metadata…');
     deleteAsset(id).then(function () {
+      recordActivity('delete', beforeDelete, null);
       state.selectedIds.delete(id);
       closeModal('deleteModal');
       closeModal('detailModal');
@@ -1238,6 +1468,7 @@
       return;
     }
     var asset = state.assets.filter(function (a) { return a.id === state.activeId; })[0];
+    var beforeInspect = asset ? $.extend({}, asset) : null;
     var media = asset ? mediaUrl(asset, false) : '';
     if (!media) {
       setStatus($el.detailStatus, 'This asset has no media URL to inspect.', 'error');
@@ -1264,6 +1495,9 @@
       }
       setStatus($el.detailStatus, 'Inspected and saved metadata.', 'success');
       showToast('Image metadata inspected');
+      recordActivity('inspect', beforeInspect, updated).then(function () {
+        if (state.activeId) loadHistory(state.activeId);
+      });
       loadAssets();
     }).catch(function (error) {
       if (/HTTP (409|412)/.test(error && error.message ? error.message : '')) {
@@ -1661,6 +1895,14 @@
       openModal('uploadModal');
     });
     $('#detailClose').on('click', function () { closeModal('detailModal'); });
+    if ($el.historyPanel && $el.historyPanel.length) {
+      $el.historyPanel.on('toggle', function () {
+        if (!this.open || !state.activeId) return;
+        if (state.historyError || (!state.historyLoadingId && state.historyLoadedId !== state.activeId)) {
+          loadHistory(state.activeId);
+        }
+      });
+    }
     $('#uploadClose').on('click', function () { closeModal('uploadModal'); });
     $('#cancelDeleteBtn, #deleteReviewClose').on('click', cancelDeleteReview);
     $('#confirmDeleteBtn').on('click', confirmDeleteAsset);

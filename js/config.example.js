@@ -47,6 +47,8 @@ window.FRAMEHARBOUR_CONFIG = {
   translateUrl: 'https://<function-app>.azurewebsites.net/api/translate',
   insightsUrl: 'https://<function-app>.azurewebsites.net/api/insights',
   qnaUrl: 'https://<function-app>.azurewebsites.net/api/qna',
+  // Optional: read-only activity trail (defaults to inspectUrl with /inspect → /activity).
+  activityUrl: 'https://<function-app>.azurewebsites.net/api/activity',
 
   pageSize: 12,
   contactEmail: '',

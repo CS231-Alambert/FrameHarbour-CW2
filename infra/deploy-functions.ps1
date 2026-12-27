@@ -1,4 +1,4 @@
-# Manual backend deployment for the four Functions (inspect / translate / insights / qna).
+# Manual backend deployment for the five Functions (inspect / translate / insights / qna / activity).
 #
 # Why manual: the student tenant blocks OData/Entra app registration (OIDC) and
 # SCM publishing credentials come back REDACTED/401 (Kudu basic auth disabled),
@@ -29,5 +29,5 @@ az functionapp deployment source config-zip --resource-group $ResourceGroup --na
 if ($LASTEXITCODE -ne 0) { throw "Function zip deploy failed." }
 
 $base = (az functionapp show -n $FunctionApp -g $ResourceGroup --query "defaultHostName" -o tsv)
-Write-Host "Deployed Functions to https://$base/api/{inspect,translate,insights,qna}"
+Write-Host "Deployed Functions to https://$base/api/{inspect,translate,insights,qna,activity}"
 Write-Host "Verify with: npm run test:health  (read-only) and node scripts/e2e-live.mjs"

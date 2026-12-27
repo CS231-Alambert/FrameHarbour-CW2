@@ -246,6 +246,15 @@
             <p id="detailStatus" class="form-status" role="status"></p>
           </div>
         </div>
+        <details id="historyPanel" class="history-panel admin-only">
+          <summary>
+            <span>History</span>
+            <span id="historyCount" class="history-count"></span>
+          </summary>
+          <p class="history-note">Activity trail for this photo. The actor is self-reported from the browser profile (no login/RBAC), and before/after snapshots are client-claimed; this is not a security audit. Read-only — there is no restore. Client view hides this panel (UI-only visibility).</p>
+          <p id="historyStatus" class="form-status" role="status" aria-live="polite"></p>
+          <ol id="historyList" class="history-list"></ol>
+        </details>
         <div class="asset-faq" aria-labelledby="assetFaqHeading">
           <div class="asset-faq-head">
             <div>

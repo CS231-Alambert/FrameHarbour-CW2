@@ -306,3 +306,20 @@ Scenarios:
 ### Note on remembered “3–4 advanced features”
 
 Searched all workspace text (`guidance/*.txt`, Handbook, Coursework 2, low-authority notes, project docs) for a “3–4” count: **it is not in either stored transcript file**. The only count guidance is: brief body “at least two” (heading “at least one” conflicting), rubric “multiple”, guidance “feel free to add more” / “multiple → high” / “one → lower, not all 20% lost”; a low-authority summary mentions growing a plan from 2 to 3. Our four features satisfy any of these; a fifth is not needed and would cost video time/risk.
+
+
+## 8. Post-audit addition (2026-12-27): Activity trail (Option A)
+
+Classmate feedback → Option A implemented/live, no auth/restore/WORM:
+read-only activity trail + version history in the same admin detail (new
+Cosmos `activity` `/assetID`, 5th Function `/api/activity`, 5th Key Vault ref
+`COSMOS_KEY`/`cosmos-key`; E2E **28 checks**; unit `tests/activity.test.mjs`;
+747 spoken words/History beat; counts now 5 Functions, 5 KV refs). Event order:
+`v1 Uploaded → v2 Inspector metadata → v3 Edited → v4 Status changed → v5
+Deleted`. Actor/before-after are **client-claimed**; admin-only UI/client hidden
+is UI-only; read-only/no restore; Review delete remains permanent; not a
+security audit; baseline assets unbackfilled; E2E temp activity events remain.
+This strengthens Implementation/Azure integration/product feedback loop but
+does not change the core verdict: **80+ competitive; video still unrecorded;
+~80 central if video is clean (78–84)**. Earlier counts (24 checks, 4 Functions,
+4 KV refs) are superseded where stale; historical sections retained.

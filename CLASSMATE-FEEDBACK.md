@@ -131,3 +131,22 @@ Before coding Option A, decide these product semantics with the user:
 > accordingly rather than fake security. Could you point to the exact CRUD
 > screen/steps where you'd like a different flow? That would help more than a
 > generic "UX optimization".
+
+
+## 6. Implemented — Option A (2026-12-27)
+
+User selected **Option A**. Default semantics implemented (no extra confirmation
+requested): claimed actor; history covers upload/inspect/edit/status/delete;
+**read-only, no restore**; Review delete remains permanent; admin-only inline
+History in the same detail; client view hides it (UI-only). See
+`ACTIVITY-TRAIL.md` for data model/API/tests/boundaries.
+
+Outcome: Cosmos `activity` container (`/assetID`); new Function `/api/activity`
+(5th handler); Key Vault secret `cosmos-key` + `COSMOS_*` settings (5 KV refs);
+inline `<details id="historyPanel">` in detail; events `v1 Uploaded → v2 Inspector
+metadata → v3 Edited → v4 Status changed → v5 Deleted`; server owns version/time/
+diff, actor+before/after claimed. Unit `tests/activity.test.mjs`; E2E now **28
+checks PASS** (history a11y 0, upload+inspect, edit+status, delete, client hidden);
+live E2E passed; baseline 51/8. Still no identity, no restore, no WORM; baseline
+assets have no backfilled history; E2E/temp activity events remain after temp
+delete. Other classmate asks (tags, stats, PDF, System view) remain deferred.

@@ -1,0 +1,9 @@
+{
+  "name": "frameharbour-activity",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FrameHarbour activity trail: append-only history events for an asset (claimed actor; no authentication)",
+  "engines": {
+    "node": ">=18"
+  }
+}

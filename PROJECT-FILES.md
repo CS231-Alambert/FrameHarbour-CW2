@@ -13,7 +13,7 @@ video evidence.
 | Runtime config | `js/config.js` **gitignored** | Five native trigger URLs + read SAS + event/user/inspect/translate; never commit/show SAS/signatures |
 | Config templates | `js/config.example.js`, `js/config.local.example.js` | Examples only |
 | Native logic | `infra/workflows-native/frameharbour-native-iups.json`, `-rai.json`, `-rips.json`, `-uips.json`, `-dips.json` | Generated/deployed definitions; live workflows are `frameharbour-native-*` |
-| Functions | `functions/host.json`, `functions/package.json`, `functions/{inspect,translate,insights,qna}/...` | inspector, translator, Language insights, Custom QnA; no CRUD Function |
+| Functions | `functions/host.json`, `functions/package.json`, `functions/{inspect,translate,insights,qna,activity}/...` | inspector, translator, Language insights, Custom QnA, activity trail (history read/write); no CRUD Function |
 | QnA source | `faq/frameharbour-faq.json`, `QNA-SETUP.md` | 20 curated FAQ pairs (14 platform + 6 contextual Photo help); project `frameharbour` / deployment `production`; docs for Search/Language setup |
 | Production roadmap | `PRODUCTION-ROADMAP.md` | status matrix: Key Vault/MI, Function 5xx alert, budget, E2E, multi-event, client view; tenant-blocked identity/dynamic SAS/APIM; remaining validation/reconciliation/staging/retention |
 | Orphan audit | `ORPHAN-AUDIT.md` | data/resource/static/definition/code/temp orphans; findings and cleanup evidence (2026-12-25/26) |
@@ -22,7 +22,8 @@ video evidence.
 | Azure evidence / rubric map | `AZURE-EVIDENCE-MAP.md` | B1–B11 Azure-native vs CI/local vs missing; 80+ rubric descriptors → timestamp / on-screen proof / spoken phrase; Portal cheat sheet; overclaim guard |
 | Screenshot visual review | `VISUAL-REVIEW.md` | 12 walkthrough + mobile screenshots: fixed Chinese native file control, toast stacking, stale status copy; remaining observations/trade-offs |
 | Live walkthrough | `WALKTHROUGH-REPORT.md` + `WALKTHROUGH-LOG.txt` | 2026-12-26 full real-browser run: 23 checks, 12 screenshots, temp asset cleaned, baseline restored |
-| Classmate feedback triage | `CLASSMATE-FEEDBACK.md` | 2026-12-27: each suggestion vs live state; gaps/risks; Options A (activity trail+versions), B (tags+stats), C (defer); honest no-auth constraint; reply template |
+| Classmate feedback triage | `CLASSMATE-FEEDBACK.md` | 2026-12-27: each suggestion vs live state; gaps/risks; Options A (activity trail+versions), B (tags+stats), C (defer); honest no-auth constraint; reply template; **Option A implemented** |
+| Activity trail (Option A) | `ACTIVITY-TRAIL.md` | 2026-12-27: Cosmos `activity` (`/assetID`), `/api/activity`, inline History in detail, version events; claimed actor; no auth/no restore; read-only; 28-check E2E + unit; boundaries |
 | Runtime code audit | `CODE-AUDIT.md` | 2026-12-27: deployed runtime vs mocks/placeholders/canned data; function-by-function real calls; Translator base |
 | Translator setup/presentation | `TRANSLATOR-SETUP.md` | live endpoint/region/Key Vault, code path, how to show Translator base in video; root 404 expected |
 | File & link audit | `LINK-AUDIT.md` | 2026-12-26: all Markdown links, bare URLs, artifacts/screenshots, project paths, secrets and repo state checked |
@@ -34,7 +35,7 @@ video evidence.
 | System review report | `SYSTEM-REVIEW.md` | 2026-12-26 end-to-end self-review: verified flows, P0–P3 findings, rubric lens, verdict |
 | Caption/annotation plan | `VIDEO-CAPTION-PLAN.md` | burned-in English captions + sparse Advanced #1–#4 labels/callouts + do-not-claim traps + post-record workflow |
 | Recording runbook | `VIDEO-RUNBOOK.md` | pre-record checks, tab setup, exact click sequence, cut list, secret redaction, post-record checklist |
-| CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py`, `scripts/cloud-health.mjs`, `scripts/e2e-live.mjs`, `AUTO-DEPLOY.md`, `MONITORING.md` | GitHub Actions builds/tests/artifact; main push auto-deploys to `$web` via scoped SAS secret, static smoke + per-event read-only cloud health + **24-check Chrome-CDP browser E2E** (temp asset cleanup); Azure Monitor action group + five failure alerts documented in `MONITORING.md` |
+| CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py`, `scripts/cloud-health.mjs`, `scripts/e2e-live.mjs`, `AUTO-DEPLOY.md`, `MONITORING.md` | GitHub Actions builds/tests/artifact; main push auto-deploys to `$web` via scoped SAS secret, static smoke + per-event read-only cloud health + **28-check Chrome-CDP browser E2E** (temp asset cleanup); Azure Monitor action group + five failure alerts documented in `MONITORING.md` |
 
 ## B. Reproduction / deployment files — needed to rebuild the live system
 
@@ -111,7 +112,7 @@ source artifacts to show in the video:
 1. `index.html`, `css/styles.css`, `js/app.js`, `js/config.js` (don't show secrets)
 2. `infra/workflows-native/frameharbour-native-iups.json`
 3. `infra/workflows-native/frameharbour-native-dips.json`
-4. `functions/inspect/index.js`, `functions/translate/index.js`
+4. `functions/inspect/index.js`, `functions/translate/index.js`, `functions/qna/index.js`, `functions/activity/index.js`
 5. `.github/workflows/build.yml`
 
 Everything else supports rebuild, testing, evidence or the video narrative.
