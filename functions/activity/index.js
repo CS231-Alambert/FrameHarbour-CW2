@@ -209,7 +209,7 @@ async function cosmosRequest(verb, mode, assetID, document) {
   const resourceLink = `dbs/${cfg.db}/colls/${cfg.container}`;
   const url = `${cfg.endpoint}/${resourceLink}/docs`;
   let lastError = null;
-  for (let attempt = 1; attempt <= 8; attempt += 1) {
+  for (let attempt = 1; attempt <= 10; attempt += 1) {
     try {
       const date = new Date().toUTCString();
       let headers;
@@ -242,7 +242,8 @@ async function cosmosRequest(verb, mode, assetID, document) {
     } catch (error) {
       lastError = error;
     }
-    await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+    // Small jitter avoids synchronised retries from parallel page calls.
+    await new Promise((resolve) => setTimeout(resolve, 600 * attempt + Math.floor(Math.random() * 300)));
   }
   throw lastError || new Error('Activity storage request failed');
 }

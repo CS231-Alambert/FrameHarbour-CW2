@@ -557,6 +557,10 @@ async function run() {
   // 4.0b. Manual Inspector: all seeded assets are already inspected, so a
   // re-check returns the same real JPEG SOF values. The result must be visibly
   // structured (not just a toast/one-line status) and prove what was parsed.
+  // Baseline 51-aisle may legitimately have user activity (e.g. a caption edit);
+  // assert a no-op Inspector re-check does not ADD an event, not that baseline is empty.
+  await cdp.waitFor(`!document.querySelector('#historyStatus').textContent.includes('Loading history') && (document.querySelector('#historyList .history-item') || document.querySelector('#historyList .history-empty'))`, 'baseline history loaded before Inspector check', 30000);
+  const historyBeforeInspect = await cdp.evaluate(`document.querySelectorAll('#historyList .history-item').length`);
   const inspectBefore = await cdp.evaluate(`({ hidden: document.querySelector('#inspectResult').hidden, meta: document.querySelector('#detailMeta').textContent })`);
   assert(inspectBefore.hidden && inspectBefore.meta.includes('2400×3600'), 'Inspector result initially hidden; baseline meta 2400×3600, got ' + JSON.stringify(inspectBefore));
   await cdp.evaluate(`document.querySelector('#inspectBtn').click()`);
@@ -575,8 +579,8 @@ async function run() {
   assert(inspectUi.badge === 'JPEG SOF' && /^Checked /.test(inspectUi.when), 'Inspector badge/time visible, got ' + JSON.stringify(inspectUi));
   assert(inspectUi.status.includes('JPEG SOF') && inspectUi.meta.includes('2400×3600'), 'Inspector status + metadata visible, got ' + JSON.stringify(inspectUi));
   assert(inspectUi.historyNote.includes('no new version') && inspectUi.historyNote.includes('values unchanged'), 'Inspector card links to History and honestly explains no new version, got ' + JSON.stringify(inspectUi.historyNote));
-  assert(inspectUi.historyItems === 0, 'no-op recheck did not fabricate a History event, got ' + inspectUi.historyItems);
-  pass('Inspector manual re-check — real SOF card + History linkage', '2400×3600 · 2.4 MB · image/jpeg; matches saved metadata; result card + "no new version — values unchanged"; UIPS re-save; no fake History event');
+  assert(inspectUi.historyItems === historyBeforeInspect, 'no-op recheck did not add a History event; before=' + historyBeforeInspect + ' after=' + inspectUi.historyItems);
+  pass('Inspector manual re-check — real SOF card + History linkage', '2400×3600 · 2.4 MB · image/jpeg; matches saved metadata; result card + "no new version — values unchanged"; UIPS re-save; no new History event (existing '+historyBeforeInspect+')');
 
   // 4.0a. Server-side PDF report (additive report export; JPEG-only). The
   // Function reads RIPS canonical data + the original JPEG and calls real

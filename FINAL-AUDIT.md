@@ -504,3 +504,23 @@ Final verified: **51 demo docs (48 published/2 draft/1 archived), 51/51
 inspected; conference 8 (7/1/0), 8/8; 59 docs / 118 blobs**; original+preview
 HEAD 200; E2E **31 checks PASS**. Baseline History nuance: re-seeded 41 now has
 v1 upload/v2 inspect (real new events); other baseline assets remain unbackfilled.
+
+
+## Baseline 51 caption edit + E2E history assertion fix + CI #88 (2026-12-27)
+
+During user live testing, `51-aisle-lights.jpg` caption was edited at
+**2026-12-27T15:25:40Z** (23:25 local) from `Demo · golden aisle lights glowing at
+dusk` to `Demo · golden aisle lights glowing at dusk, not at once`; activity has
+`edit v1` (actor claimed Da Liu). It is a genuine user edit (UIPS), not a bug;
+baseline remains 51 docs and 51/51 inspected; History on 51 legitimately has 1
+event.
+CI **#88** (`148ffe0`) failed E2E because the new manual-Inspector assertion
+assumed baseline History was 0 (`no-op recheck did not fabricate a History
+event, got 1`); the no-op did NOT add an event — the 1 existing event was the
+caption edit. Fix: E2E now waits for History to load, captures
+`historyBeforeInspect`, and asserts the count is unchanged after the no-op
+re-check. Local E2E `31 checks PASS` (inspector pass reports `existing 1`).
+A single local run also saw a transient `/api/activity` 502 during browser
+hygiene (best-effort GET; core/History checks passed); rerun was green. Hardened
+`functions/activity` Cosmos retry from 8 to 10 attempts with jitter (600ms*attempt
++ 0–300ms); no schema/semantics change. Docs/E2E counts remain 31.
