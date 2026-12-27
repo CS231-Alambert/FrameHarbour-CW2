@@ -18,8 +18,8 @@
       <nav class="main-nav" aria-label="Main navigation">
         <a class="active" href="#gallerySection">Gallery</a>
         <a class="admin-only" href="#uploadModal" data-open-upload>Upload</a>
-        <a href="#accessCard" title="Jump to sharing, client link and privacy">Sharing</a>
-        <a href="#helpCard" title="Jump to Gallery help (QnA)">Help &amp; FAQ</a>
+        <!-- Sharing controls live beside the event (hero); Gallery QnA is reached
+             via the contextual "Ask a question" action and the help card below. -->
       </nav>
       <div class="header-actions">
         <label class="search-wrap" for="searchInput">
@@ -55,7 +55,10 @@
         <div class="hero-actions">
           <a class="btn btn-primary" href="#gallerySection">Browse gallery</a>
           <a class="btn btn-outline-dark admin-only" href="#uploadModal" data-open-upload>Upload photos</a>
-          <a id="accessLink" class="btn btn-link" href="#accessCard">Request access</a>
+          <button id="copyLinkBtn" class="btn btn-outline-dark admin-only" type="button" title="Copy the read-only client gallery link">Copy client link</button>
+          <a id="previewClientLink" class="btn btn-outline-dark admin-only" href="?view=client" title="Open the read-only client view">Preview client view</a>
+          <button id="askHelpBtn" class="btn btn-link" type="button" title="Ask the Gallery QnA a question">Ask a question</button>
+          <a id="accessLink" class="btn btn-link client-only" href="#accessCard">Request access</a>
         </div>
       </div>
     </section>
@@ -133,8 +136,6 @@
             </div>
           </div>
           <div class="access-actions">
-            <button id="copyLinkBtn" class="btn btn-outline-dark btn-sm admin-only" type="button">Copy client link</button>
-            <a id="previewClientLink" class="btn btn-outline-dark btn-sm admin-only" href="?view=client">Preview client view</a>
             <a id="contactPhotographer" class="btn btn-outline-dark btn-sm" href="#accessCard" hidden>Email the photographer</a>
             <span id="accessContactNote" class="small muted">Access requests are handled out of band; contact your photographer directly.</span>
           </div>

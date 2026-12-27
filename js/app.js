@@ -143,6 +143,7 @@
     $el.historyList = $('#historyList');
     $el.downloadReportBtn = $('#downloadReportBtn');
     $el.reportStatus = $('#reportStatus');
+    $el.askHelpBtn = $('#askHelpBtn');
     $el.contact = $('#contactPhotographer');
     $el.footerContactWrap = $('#footerContactWrap');
     $el.footerContact = $('#footerContact');
@@ -1988,6 +1989,20 @@
     }
     if ($el.downloadReportBtn && $el.downloadReportBtn.length) {
       $el.downloadReportBtn.on('click', downloadReport);
+    }
+    if ($el.askHelpBtn && $el.askHelpBtn.length) {
+      $el.askHelpBtn.on('click', function () {
+        var target = document.getElementById('helpCard');
+        if (location.hash !== '#helpCard') location.hash = '#helpCard';
+        if (target && target.scrollIntoView) {
+          var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        }
+        setTimeout(function () {
+          var input = document.getElementById('qnaQuestion');
+          if (input) { try { input.focus({ preventScroll: true }); } catch (error) { input.focus(); } }
+        }, 450);
+      });
     }
     $('#uploadClose').on('click', function () { closeModal('uploadModal'); });
     $('#cancelDeleteBtn, #deleteReviewClose').on('click', cancelDeleteReview);

@@ -439,3 +439,34 @@ Fix (static UI only; no new pages/flows):
 
 
 - Latest verified CI after Sharing/Help nav fix: CI **#83**, run **`52125554593`**, commit **`d795a07`** — **success** (activity unit + build/deploy/health + **30-check E2E** incl. Sharing/Help nav + PDF report + reconciliation).
+
+
+## IA simplification after feedback: no Sharing/Help top-nav items (2026-12-27)
+
+User felt "Sharing" was low-importance and "Help" did nothing. The previous
+label/highlight fix did not solve the underlying issue: both were top-level
+anchors to cards whose real value is contextual. Superseding change:
+- **Top nav is now Gallery + Upload only** (client view: Gallery; Upload hidden).
+  No Sharing / Help & FAQ top-nav entries; no new page/modal.
+- **Copy client link** + **Preview client view** moved into the event **hero**
+  beside Browse/Upload (admin-only), where client-link sharing actually happens.
+  **Ask a question** (hero, both views) scrolls to Gallery help, sets `#helpCard`,
+  outlines the card and focuses `#qnaQuestion` (immediate action, not a dead
+  jump). Gallery help QnA card + suggested questions remain below the gallery;
+  contextual Photo help (with RIPS-verified metadata + task actions) remains
+  inside detail. QnA advanced feature is unchanged.
+- **Access & privacy** card remains below gallery and is linked from the footer
+  ("Privacy & access"); client hero keeps **Request access** (client-only).
+  It still shows link type/expiry/client permissions/privacy + honest no-RBAC /
+  UI-only-client-view disclosure; admin no longer sees "Request access".
+- Hero admin actions: Browse gallery · Upload photos · Copy client link ·
+  Preview client view · Ask a question. Client: Browse gallery · Ask a question ·
+  Request access.
+- CSS target highlight + 88px scroll margin retained; hashchange active sync
+  remains for Gallery.
+- E2E remains **30 checks** (old nav check replaced by `Contextual sharing + Ask
+  a question`: top nav Gallery/Upload; hero copy/preview visible; Request access
+  hidden admin; Ask lands in viewport, outlines help card, focuses QnA input;
+  footer Privacy & access link reaches Access card with honesty note).
+  axe 0; browser hygiene 0/0/0; baseline 51/8.
+- Recorded in this note; earlier "Sharing / Help & FAQ nav fix" note is superseded.

@@ -742,29 +742,40 @@ async function run() {
   await cdp.evaluate(`document.querySelector('#detailClose').click()`);
   await cdp.waitFor(`document.querySelector('#detailModal').hidden`, 'detail closed');
 
-  // 6a. Top-nav "Sharing" / "Help & FAQ" must visibly land on the existing
-  // Access card / Gallery help card (not dead links or ambiguous labels).
-  await cdp.evaluate(`window.scrollTo(0, 0); document.querySelector('.main-nav a[href="#accessCard"]').click()`);
-  await cdp.waitFor(`location.hash === '#accessCard' && (() => { const r = document.querySelector('#accessCard').getBoundingClientRect(); return r.top > 40 && r.top < window.innerHeight - 60; })()`, 'Sharing nav lands on Access card');
-  const sharingNav = await cdp.evaluate(`({
-    hash: location.hash,
-    active: document.querySelector('.main-nav a.active') ? document.querySelector('.main-nav a.active').textContent.trim() : '',
-    outline: getComputedStyle(document.querySelector('#accessCard')).outlineStyle,
-    title: document.querySelector('.main-nav a[href="#accessCard"]').getAttribute('title'),
-    expiry: document.querySelector('#accessExpiry').textContent
+  // 6a. IA simplification after user feedback: top nav is Gallery + Upload only.
+  // Sharing controls sit in the event hero; "Ask a question" is a contextual
+  // QnA entry that lands + focuses the Gallery help input (no dead nav links).
+  await cdp.evaluate(`window.scrollTo(0, 0)`);
+  const heroActions = await cdp.evaluate(`({
+    nav: [...document.querySelectorAll('.main-nav a')].filter(a => getComputedStyle(a).display !== 'none').map(a => a.textContent.trim()),
+    copyVisible: !!document.querySelector('#copyLinkBtn') && !!document.querySelector('#copyLinkBtn').offsetParent,
+    previewVisible: !!document.querySelector('#previewClientLink') && !!document.querySelector('#previewClientLink').offsetParent,
+    askVisible: !!document.querySelector('#askHelpBtn') && !!document.querySelector('#askHelpBtn').offsetParent,
+    accessLinkDisplay: getComputedStyle(document.querySelector('#accessLink')).display,
+    copyLabel: document.querySelector('#copyLinkBtn').textContent.trim(),
+    previewLabel: document.querySelector('#previewClientLink').textContent.trim(),
+    askLabel: document.querySelector('#askHelpBtn').textContent.trim()
   })`);
-  assert(sharingNav.hash === '#accessCard' && sharingNav.active === 'Sharing' && sharingNav.outline !== 'none', 'Sharing nav target active/outlined, got ' + JSON.stringify(sharingNav));
-  assert(sharingNav.title.includes('client link') && sharingNav.title.includes('privacy') && sharingNav.expiry.includes('Expires'), 'Sharing nav purpose/expiry visible, got ' + JSON.stringify(sharingNav));
-  await cdp.evaluate(`document.querySelector('.main-nav a[href="#helpCard"]').click()`);
-  await cdp.waitFor(`location.hash === '#helpCard' && (() => { const r = document.querySelector('#helpCard').getBoundingClientRect(); return r.top > 40 && r.top < window.innerHeight - 80; })()`, 'Help & FAQ nav lands on Gallery help');
-  const helpNav = await cdp.evaluate(`({
+  assert(JSON.stringify(heroActions.nav) === JSON.stringify(['Gallery', 'Upload']), 'top nav is Gallery + Upload only, got ' + JSON.stringify(heroActions.nav));
+  assert(heroActions.copyVisible && heroActions.previewVisible && heroActions.copyLabel === 'Copy client link' && heroActions.previewLabel === 'Preview client view', 'sharing controls sit in the event hero, got ' + JSON.stringify(heroActions));
+  assert(heroActions.askVisible && heroActions.askLabel === 'Ask a question' && heroActions.accessLinkDisplay === 'none', 'Ask entry visible; admin does not see Request access, got ' + JSON.stringify(heroActions));
+  await cdp.evaluate(`document.querySelector('#askHelpBtn').click()`);
+  await cdp.waitFor(`location.hash === '#helpCard' && (() => { const r = document.querySelector('#helpCard').getBoundingClientRect(); return r.top > 40 && r.top < window.innerHeight - 80; })() && document.activeElement && document.activeElement.id === 'qnaQuestion'`, 'Ask a question lands + focuses Gallery help');
+  const askEntry = await cdp.evaluate(`({
     hash: location.hash,
-    active: document.querySelector('.main-nav a.active') ? document.querySelector('.main-nav a.active').textContent.trim() : '',
     outline: getComputedStyle(document.querySelector('#helpCard')).outlineStyle,
-    qnaVisible: !!document.querySelector('#qnaQuestion') && !!document.querySelector('#qnaQuestion').offsetParent
+    focused: document.activeElement ? document.activeElement.id : '',
+    qnaVisible: !!document.querySelector('#qnaQuestion') && !!document.querySelector('#qnaQuestion').offsetParent,
+    chips: document.querySelectorAll('#helpCard .faq-examples .insight-chip').length
   })`);
-  assert(helpNav.hash === '#helpCard' && helpNav.active === 'Help & FAQ' && helpNav.outline !== 'none' && helpNav.qnaVisible, 'Help & FAQ nav lands on QnA form, got ' + JSON.stringify(helpNav));
-  pass('Sharing + Help & FAQ nav', 'visible labels; jump reveals target in viewport; amber target outline; QnA form reachable');
+  assert(askEntry.hash === '#helpCard' && askEntry.outline !== 'none' && askEntry.focused === 'qnaQuestion' && askEntry.qnaVisible && askEntry.chips >= 1, 'Ask entry focuses QnA input and highlights help card, got ' + JSON.stringify(askEntry));
+  // Access & privacy card remains reachable from the footer, with the honest
+  // boundary copy + request-access path; no longer a top-level nav item.
+  await cdp.evaluate(`document.querySelector('.site-footer a[href="#accessCard"]').click()`);
+  await cdp.waitFor(`location.hash === '#accessCard' && (() => { const r = document.querySelector('#accessCard').getBoundingClientRect(); return r.top > 40 && r.top < window.innerHeight - 60; })()`, 'footer Privacy & access link lands on Access card');
+  const accessEntry = await cdp.evaluate(`({ outline: getComputedStyle(document.querySelector('#accessCard')).outlineStyle, expiry: document.querySelector('#accessExpiry').textContent, note: document.querySelector('#accessCard .access-note.admin-only').textContent })`);
+  assert(accessEntry.outline !== 'none' && accessEntry.expiry.includes('Expires') && accessEntry.note.includes('no server-side login'), 'Access & privacy card reachable/outlined with honesty note, got ' + JSON.stringify(accessEntry));
+  pass('Contextual sharing + Ask a question', 'top nav Gallery/Upload; client link controls in hero; Ask focuses QnA + highlights help; Access card via footer');
 
   // Access & privacy button uses the same contact dialog (background is no longer inert).
   await cdp.evaluate(`document.querySelector('#contactPhotographer').click()`);
