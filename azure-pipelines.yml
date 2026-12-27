@@ -1,7 +1,9 @@
-# Azure DevOps build pipeline for FrameHarbour.
+# Azure DevOps build-only pipeline for FrameHarbour.
 # Brief requirement 5: GitHub repository connected to an Azure DevOps pipeline
-# that produces a working build. Automatic deployment is optional.
-
+# that produces a working build. Automatic deployment is optional/bonus and is
+# handled separately by GitHub Actions (scoped SAS to $web); this pipeline does
+# NOT hold Azure credentials, does not deploy, and uses the committed example
+# config for a deterministic, secret-free build.
 trigger:
   branches:
     include:
@@ -22,63 +24,41 @@ steps:
   - checkout: self
     displayName: Checkout GitHub repository
 
-  # js/config.js is gitignored because it contains trigger signatures/SAS.
-  # Supply the real content through the FRAMEHARBOUR_CONFIG pipeline variable
-  # (secret), or the build uses the committed example file.
+  - task: NodeTool@0
+    displayName: Use Node 22
+    inputs:
+      versionSpec: '22.x'
+
   - script: |
-      if [ -n "$FRAMEHARBOUR_CONFIG" ]; then
-        printf '%s' "$FRAMEHARBOUR_CONFIG" > js/config.js
-      else
-        cp js/config.example.js js/config.js
-        echo "WARNING: FRAMEHARBOUR_CONFIG not set; artifact uses placeholder config."
-      fi
-    displayName: Materialise runtime configuration
-    env:
-      FRAMEHARBOUR_CONFIG: $(FRAMEHARBOUR_CONFIG)
+      cp js/config.example.js js/config.js
+      node scripts/validate_env.mjs --mode template --config js/config.js
+      test -f index.html
+      test -f js/app.js
+      echo "Static front end and template config present (build-only; no secrets)."
+    displayName: Prepare example config and validate template
+
+  - script: |
+      node dev/mock-server.mjs > /tmp/frameharbour-mock.log 2>&1 &
+      for i in $(seq 1 20); do
+        if curl -fsS http://localhost:7071/health; then break; fi
+        sleep 1
+      done
+      node tests/functions.test.mjs
+      node tests/translator.test.mjs
+      node tests/insights.test.mjs
+      node tests/qna.test.mjs
+      node tests/activity.test.mjs
+      node tests/smoke.mjs
+    displayName: Tests (unit, contract and mock smoke)
 
   - script: |
       node --version
-      node scripts/validate_env.mjs --mode azure
-      test -f index.html
-      test -f js/app.js
-      test -f js/config.js
-      echo "Static front end and Azure environment config present."
-    displayName: Validate static front end and environment
-
-  - task: ArchiveFiles@2
+      python3 scripts/ci_build.py --config js/config.js
+      test -f dist/frameharbour-web.zip
     displayName: Build static site artifact
-    inputs:
-      rootFolderOrFile: $(Build.SourcesDirectory)
-      includeRootFolder: false
-      archiveType: zip
-      archiveFile: $(Build.ArtifactStagingDirectory)/$(artifactName).zip
-      replaceExistingArchive: true
-      include:
-        index.html
-        css/**
-        js/**
 
   - task: PublishPipelineArtifact@1
     displayName: Publish working build
     inputs:
-      targetPath: $(Build.ArtifactStagingDirectory)/$(artifactName).zip
+      targetPath: dist/frameharbour-web.zip
       artifact: $(artifactName)
-
-  # Optional automatic deployment to Blob static website.
-  # Requires an Azure Resource Manager service connection named
-  # frameharbour-azure and the Storage Blob Data Contributor role.
-  #
-  # - task: AzureCLI@2
-  #   displayName: Deploy to $web
-  #   inputs:
-  #     azureSubscription: frameharbour-azure
-  #     scriptType: bash
-  #     scriptLocation: inlineScript
-  #     inlineScript: |
-  #       unzip -q $(Build.ArtifactStagingDirectory)/$(artifactName).zip -d $(Build.ArtifactStagingDirectory)/site
-  #       az storage blob upload-batch \
-  #         --account-name $(STORAGE_ACCOUNT) \
-  #         --destination '$web' \
-  #         --source $(Build.ArtifactStagingDirectory)/site \
-  #         --overwrite \
-  #         --auth-mode login
