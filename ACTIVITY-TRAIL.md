@@ -252,3 +252,6 @@ core CRUD/advanced/URIs/resources/AI/identity boundary.
 ## CI after PDF report (2026-12-27)
 
 - Run **#81**, ID `52122788747`, commit `68c7b54` — **success** (30-check E2E incl. PDF report + activity checks; latest verified).
+
+
+- Latest verified CI after Sharing/Help nav fix: CI **#83**, run **`52125554593`**, commit **`d795a07`** — **success** (activity unit + build/deploy/health + **30-check E2E** incl. Sharing/Help nav + PDF report + reconciliation).

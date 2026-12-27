@@ -436,3 +436,6 @@ Fix (static UI only; no new pages/flows):
 - E2E **30 checks PASS** (new `Sharing + Help & FAQ nav`: labels, jump reveals
   target in viewport, amber outline, active state, QnA reachable); axe still 0;
   browser hygiene 0/0/0. Baseline 51/8 unchanged.
+
+
+- Latest verified CI after Sharing/Help nav fix: CI **#83**, run **`52125554593`**, commit **`d795a07`** — **success** (activity unit + build/deploy/health + **30-check E2E** incl. Sharing/Help nav + PDF report + reconciliation).
