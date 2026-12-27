@@ -234,15 +234,15 @@ context boundary; role-aware UI; teachable.
 
 **[SCREEN]** GitHub Actions latest green run (check Actions at record time; do not show a stale run ID):
 build → deploy static → smoke → health → E2E step → reconciliation step green.
-Optional 3s `E2E PASS — 24 checks` / `RECONCILE PASS`. No secrets/URLs.
+Optional 3s `E2E PASS — 31 checks` / `RECONCILE PASS`. No secrets/URLs.
 
 **[SAY]**
-> “A push validates, tests and builds; on main it auto-deploys to `$web` with a
-> scoped SAS, runs per-event health, twenty-four Chrome checks — Inspector,
-> Translator, insights, QnA, axe, and a temporary upload/edit/delete that cleans
-> up — then reconciles 59
-> docs against 118 Blobs. SAS fallback because the tenant blocks OIDC; Functions
-> are a manual host-first zip because Kudu credentials are unavailable.”
+> “A push tests and builds; main auto-deploys `$web` with a scoped SAS, runs
+> health and thirty-one Chrome checks: Inspector, Translator, insights, QnA, axe,
+> temp CRUD; then reconciles 59 docs to 118 Blobs. The brief says Azure DevOps;
+> the lecturer's follow-up said Git or GitHub Actions, so this is GitHub Actions.
+> SAS because tenant OIDC is blocked; Functions are a manual zip because Kudu is
+> unavailable.”
 
 **[CUT]** zoom E2E log; just show green steps. Keep auto-deploy, gates, SAS/OIDC
 honesty, backend manual boundary.
@@ -309,7 +309,7 @@ focused reflection; AI acknowledgment; face at open/close; ≤5:00.
 
 - [ ] No `E2E-*`/temp assets; wedding 51 (48/2/1), conference 8 (7/1/0);
       59 docs, 118 blobs, `$web` 6.
-- [ ] Latest CI green; E2E 24; reconciliation PASS; Key Vault refs + MI;
+- [ ] Latest CI green; E2E 31; reconciliation PASS; Key Vault refs + MI;
       translate/insights/qna 200; 8 alerts; budget; Log Analytics logs.
 - [ ] Face, mic, 1080p, timer; clean browser; Portal tabs pre-opened; no
       `js/config.js`, `dev/tmp`, secrets or signed URLs.

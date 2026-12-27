@@ -16,14 +16,19 @@ submitted; no code, PPT or documentation.
 - Video: `VIDEO-PLAN.md`, `VIDEO-SCRIPT.md`, `CODE-WALKTHROUGH.md`
 - REST URIs: `URI-TABLE.md`
 
-## Authority (correct order)
+## Authority (corrected 2026-12-28)
 
-1. `guidance/cw2-detailed-guidance.txt` (latest lecturer CW2 explanation)
-2. `CourseHandbook-Requirement/Coursework 2.docx` + Handbook CW2 section/rubric
-3. `guidance/cw2-briefing-subtitles.txt` (earlier; adds face + brief code explanation)
-4. CW1 final deck + CW1 brief (design baseline)
+1. `CourseHandbook-Requirement/Coursework 2.docx` + Handbook CW2 section/rubric + FTUG Module Guide p.12–13 (formal)
+2. CW1 final deck + CW1 brief (design baseline)
+3. `guidance/cw2-detailed-guidance.txt` — lecturer's spoken follow-up **subtitles** (clarification only, not formal brief/rubric text; do not treat as overriding #1)
+4. `guidance/cw2-briefing-subtitles.txt` (earlier; adds face + brief code explanation)
 5. CW1 feedback from Dec 22 (strengths; improve concluding reflection)
 6. Practical Labs 6/8/7/10/11/12
+
+CI/CD: formal brief names **Azure DevOps Pipelines** for front-end; lecturer's detailed
+follow-up subtitles said Git/GitHub Actions; we use GitHub Actions and disclose the
+deviation/rationale; rubric only names "CI/CD pipeline" (not tool). Front-end auto-deploy
+bonus achieved; backend Functions manual zip (tenant blocks OIDC/Kudu).
 7. `cw1-build/*` internal synthesis; low-authority sample/prototype
 
 ## Media scope — resolved

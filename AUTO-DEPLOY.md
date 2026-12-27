@@ -140,3 +140,31 @@ npm run test:e2e        # live Chrome/Edge CDP E2E; uploads/deletes one E2E- tem
   verifies the gallery is restored. `scripts/cloud-health.mjs`; it
   does not exercise writes, DIPS, Functions, QnA or the browser UI. The full
   `test:cloud` remains a manual pre-recording check.
+
+
+## Source correction: detailed guidance is lecturer subtitles, not formal brief (2026-12-28)
+
+User asked whether `guidance/cw2-detailed-guidance.txt` is official requirement
+wording. **It is not.** `guidance/README.md` and `BRIEFING-NOTES.md` identify it as
+a copy of the lecturer's spoken follow-up subtitles
+(`CW2_Explanation_2026-11-20_19-53-24.txt`), while the formal requirements are
+`Coursework 2.docx` + rubric and the FTUG Module Guide p.12–13. Formal brief
+requires the **front-end CI/CD build pipeline using Azure DevOps Pipelines
+connected to a GitHub repository** (auto-deploy is a bonus, not required); the
+detailed-guidance subtitles say "Git or GitHub Actions". The rubric names only
+"your CI/CD pipeline", not a tool.
+Therefore: our **GitHub Actions** pipeline is a **deviation from the formal
+brief's Azure DevOps wording**, supported by the lecturer's later spoken
+clarification; it is not formally equivalent and must be disclosed/rationalized,
+not claimed as "authority #1". Docs authority hierarchy in `CW2-SUBMISSION.md`,
+`CW2-STATUS.md`, `FINAL-AUDIT.md`, `HIGHEST-MARKS-ASSESSMENT.md` corrected.
+Video CI block now states: brief names Azure DevOps; lecturer follow-up said
+Git/GitHub Actions; this is GitHub Actions. Front-end auto-deploy bonus achieved;
+6 Functions remain manual host-first zip (Kudu/OIDC blocked; not a hard front-end
+requirement). Also fixed stale video-script `E2E 24` → `E2E 31`/`thirty-one`,
+runbook 5→6 KV refs, cockpit 29→31 browser checks; word count 786; 4:55 map.
+No code/pipeline change; CI green #94 remains; latest after this docs commit TBD.
+If a build-only Azure DevOps pipeline is desired to match formal brief wording,
+it can be added if Azure DevOps org/sign-in is accessible (no Azure service
+connection needed for build-only); full auto-deploy/backend CD still blocked by
+tenant Entra/OIDC/Kudu. Not done yet; user to decide.

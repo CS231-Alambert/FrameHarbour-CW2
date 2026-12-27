@@ -53,7 +53,7 @@ rubric table), `CourseHandbook-Requirement/handbook_dump.txt:978-1065,1091-1200`
 
 | Question | Authority finding | Implication |
 |---|---|---|
-| Is a CI/CD pipeline required? | Handbook: “Set up a CI/CD build pipeline for your **front-end** using Azure DevOps Pipelines connected to a GitHub repository … produce a working build.” Detailed guidance: “**Implementation using CI/CD using Git or GitHub Actions.**” | GitHub Actions is explicitly accepted in the later detailed guidance (authority #1). Our pipeline builds/tests/deploys + health + 24-check E2E + reconciliation. |
+| Is a CI/CD pipeline required? | Formal brief: “Set up a CI/CD build pipeline for your **front-end** using **Azure DevOps Pipelines** connected to a GitHub repository … produce a working build.” Detailed guidance is **lecturer’s spoken follow-up subtitles** (not formal brief/rubric): “Implementation using CI/CD using Git or GitHub Actions.” Rubric only names “your CI/CD pipeline” (no tool). | Front-end pipeline required; we use **GitHub Actions** (auto-deploy bonus achieved) — a **disclosed deviation from formal brief Azure DevOps wording**, supported by lecturer’s spoken clarification; do not claim formal equivalence. Backend manual zip not a front-end requirement. |
 | Is automatic deployment required? | Handbook: “Automatic deployment of that pipeline to a live host is a **bonus** if you achieve it but is **not required for full marks** — Lab 10 only covers this as optional further reading.” | Front-end auto-deploy is already achieved (bonus). Backend Functions deployment being manual is **not** a requirement failure. |
 | Is IaC / staging / rollback / backend CI required? | Not mentioned anywhere in Coursework 2 brief, rubric, Handbook CW2 section or detailed guidance. | **No.** These are production-maturity extras, not CW2 criteria. Do not spend pre-recording time on them. |
 | Does “flawless deployment and integration” mean zero manual setup? | Rubric wording only; no checklist/definition. Guidance frames resources by whether/how they link to **your use case**: “Although they are correctly deployed, and functional, but there's no link of how these resources are used for your specific use case…” | “Flawless” is a holistic judgement of deployed, working, meaningfully integrated Azure resources — not an IaC/staging audit. Manual Functions deployment is a caveat to state, not automatic disqualification. |
@@ -350,7 +350,7 @@ Implemented/live:
 - E2E **29 checks PASS** (PDF header/pages/size/JPEG stream, real Irish +
   insights text, draft 403, UI success, client button, axe 0, hygiene 0/0/0).
 - Video: PDF beat `1:45–1:54`; timing shifts RAI `1:12–1:22`, RIPS+History
-  `1:22–1:45`, DIPS `1:54–2:02`; 782 spoken words; target 4:45–4:50, map 4:55
+  `1:22–1:45`, DIPS `1:54–2:02`; 786 spoken words; target 4:45–4:50, map 4:55
   (tight; rehearse). CW1→CW2 rationale includes PDF report as second additive
   extension; docs: `PDF-REPORT.md`.
 - Latest CI after PDF report: see `EVIDENCE.md` top/last entry (recheck Actions
@@ -591,7 +591,7 @@ event date, UTC times, real Irish + insights. E2E 31 checks PASS.
 `evt-cw2-conference` (URLs/APIs), `demo-assets/` source folder, old History
 snapshots for 51/41, historical EVIDENCE/docs, tests fixtures. User-facing UI,
 PDF, QnA pair 14, footer/provenance now clean with disclosure. Word count video
-script **782 spoken words**; target 4:45–4:50, map 4:55 (still tight; rehearse).
+script **786 spoken words**; target 4:45–4:50, map 4:55 (still tight; rehearse).
 
 
 ## Extra live edge-case suite (2026-12-28)
@@ -672,3 +672,18 @@ report any-blob-host canonical RIPS path (Low; RIPS trusted); known no-auth/
 claimed/no-restore/no-CSP boundaries. Recommendation: freeze code for video;
 post-submission journal/outbox + snapshots/restore, report unit/visual tests,
 manifest-driven E2E.
+
+
+## Correction 2026-12-28 — detailed guidance is subtitles, not formal brief
+
+`guidance/cw2-detailed-guidance.txt` is a copy of the lecturer's spoken follow-up
+subtitles (`CW2_Explanation_2026-11-20_19-53-24.txt`), not the formal assessment
+brief/rubric. Formal `Coursework 2.docx` names **Azure DevOps Pipelines** for the
+front-end build pipeline; the transcript says "Git or GitHub Actions". Our
+GitHub Actions pipeline is therefore a **deviation from the formal brief's tool
+wording**, defended by the lecturer's later spoken clarification (and the rubric
+does not name a tool). It is not "authority #1" and does not override the brief.
+Front-end auto-deploy bonus is achieved; Functions remain manual zip. Video CI
+block discloses this distinction. Earlier statements in this file that treated
+detailed guidance as top authority / "GitHub Actions explicitly accepted" are
+overstated and corrected by this note. No code/pipeline change was made.

@@ -9,13 +9,28 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
 > the only submission — nothing is submittable until it is recorded and
 > uploaded before **Wed 6 Jan 2027, 12:00 noon**. See `VIDEO-RUNBOOK.md`.
 
-## Authority hierarchy used
+## Authority hierarchy used (corrected 2026-12-28)
 
-1. Detailed guidance subtitles (`guidance/cw2-detailed-guidance.txt`)
-2. CW2 brief / FTUG / Module Handbook (rubric: `CourseHandbook-Requirement/handbook_dump.txt:1091-1200`)
-3. CW1 FrameHarbour design deck
-4. Lab 6/8 connector patterns + Lab 7/11/12/Azure AI Language advanced features
-5. Lab 9 sample app patterns only; `eventlens-*` low-authority reference
+1. **Official CW2 assessment brief + rubric**: `CourseHandbook-Requirement/Coursework 2.docx`,
+   `handbook_dump.txt` (CW2 section + rubric `:1091-1200`), FTUG Module Guide p.12–13
+2. **CW1 FrameHarbour design baseline** (deck + CW1 brief)
+3. **Lecturer's spoken detailed-guidance subtitles** (`guidance/cw2-detailed-guidance.txt`;
+   a copy of `CW2_Explanation_2026-11-20_19-53-24.txt`) — **clarification only, not the
+   formal brief/rubric wording**; treat as lower authority than #1, not overriding it
+4. Earlier briefing subtitles (`guidance/cw2-briefing-subtitles.txt`)
+5. Lab 6/8 connector patterns + Lab 7/11/12/Azure AI Language advanced features
+6. Lab 9 sample app patterns only; `eventlens-*` low-authority reference
+
+**CI/CD wording conflict (disclose honestly):** the formal brief says "Set up a CI/CD
+build pipeline for your **front-end** using **Azure DevOps Pipelines** connected to a
+GitHub repository…"; the lecturer's detailed follow-up *subtitles* say "Git or GitHub
+Actions". We use **GitHub Actions** (front-end auto-deploy bonus achieved) — this is
+a **deviation from the formal brief's Azure DevOps wording**, supported by the
+lecturer's later spoken clarification, not by formal brief text. The rubric itself
+only names "your CI/CD pipeline", not the tool. Video CI block now states: brief
+names Azure DevOps; lecturer follow-up said Git/GitHub Actions; this is GitHub
+Actions. Backend Functions remain manual zip (Kudu/OIDC blocked; not a hard
+front-end requirement). Do not claim Azure DevOps or formal equivalence.
 
 ## What is implemented (live)
 

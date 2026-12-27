@@ -81,7 +81,7 @@ video. The spoken script already frames quality/integration.
 - Do **not** call Inspector a “malware/virus scanner” or “server-side upload
   validation”; it parses JPEG dimensions after upload. Binary validation is not
   implemented.
-- Do **not** put a “24 checks” callout unless the green E2E/reconcile steps are
+- Do **not** put a “31 checks” callout unless the green E2E/reconcile steps are
   visible; keep the number accurate (`31 checks`).
 - Do **not** cover the QnA meta line (`Photo help · confidence 100% ·
   FrameHarbour Photo Help · uses 51-aisle-lights.jpg · asset verified via RIPS`)

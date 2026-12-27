@@ -406,7 +406,7 @@ Implemented/live:
 - E2E **29 checks PASS** (PDF header/pages/size/JPEG stream, real Irish +
   insights text, draft 403, UI success, client button, axe 0, hygiene 0/0/0).
 - Video: PDF beat `1:45–1:54`; timing shifts RAI `1:12–1:22`, RIPS+History
-  `1:22–1:45`, DIPS `1:54–2:02`; 782 spoken words; target 4:45–4:50, map 4:55
+  `1:22–1:45`, DIPS `1:54–2:02`; 786 spoken words; target 4:45–4:50, map 4:55
   (tight; rehearse). CW1→CW2 rationale includes PDF report as second additive
   extension; docs: `PDF-REPORT.md`.
 - Latest CI after PDF report: see `EVIDENCE.md` top/last entry (recheck Actions
@@ -647,7 +647,7 @@ event date, UTC times, real Irish + insights. E2E 31 checks PASS.
 `evt-cw2-conference` (URLs/APIs), `demo-assets/` source folder, old History
 snapshots for 51/41, historical EVIDENCE/docs, tests fixtures. User-facing UI,
 PDF, QnA pair 14, footer/provenance now clean with disclosure. Word count video
-script **782 spoken words**; target 4:45–4:50, map 4:55 (still tight; rehearse).
+script **786 spoken words**; target 4:45–4:50, map 4:55 (still tight; rehearse).
 
 
 ## Extra live edge-case suite (2026-12-28)
@@ -728,3 +728,31 @@ report any-blob-host canonical RIPS path (Low; RIPS trusted); known no-auth/
 claimed/no-restore/no-CSP boundaries. Recommendation: freeze code for video;
 post-submission journal/outbox + snapshots/restore, report unit/visual tests,
 manifest-driven E2E.
+
+
+## Source correction: detailed guidance is lecturer subtitles, not formal brief (2026-12-28)
+
+User asked whether `guidance/cw2-detailed-guidance.txt` is official requirement
+wording. **It is not.** `guidance/README.md` and `BRIEFING-NOTES.md` identify it as
+a copy of the lecturer's spoken follow-up subtitles
+(`CW2_Explanation_2026-11-20_19-53-24.txt`), while the formal requirements are
+`Coursework 2.docx` + rubric and the FTUG Module Guide p.12–13. Formal brief
+requires the **front-end CI/CD build pipeline using Azure DevOps Pipelines
+connected to a GitHub repository** (auto-deploy is a bonus, not required); the
+detailed-guidance subtitles say "Git or GitHub Actions". The rubric names only
+"your CI/CD pipeline", not a tool.
+Therefore: our **GitHub Actions** pipeline is a **deviation from the formal
+brief's Azure DevOps wording**, supported by the lecturer's later spoken
+clarification; it is not formally equivalent and must be disclosed/rationalized,
+not claimed as "authority #1". Docs authority hierarchy in `CW2-SUBMISSION.md`,
+`CW2-STATUS.md`, `FINAL-AUDIT.md`, `HIGHEST-MARKS-ASSESSMENT.md` corrected.
+Video CI block now states: brief names Azure DevOps; lecturer follow-up said
+Git/GitHub Actions; this is GitHub Actions. Front-end auto-deploy bonus achieved;
+6 Functions remain manual host-first zip (Kudu/OIDC blocked; not a hard front-end
+requirement). Also fixed stale video-script `E2E 24` → `E2E 31`/`thirty-one`,
+runbook 5→6 KV refs, cockpit 29→31 browser checks; word count 786; 4:55 map.
+No code/pipeline change; CI green #94 remains; latest after this docs commit TBD.
+If a build-only Azure DevOps pipeline is desired to match formal brief wording,
+it can be added if Azure DevOps org/sign-in is accessible (no Azure service
+connection needed for build-only); full auto-deploy/backend CD still blocked by
+tenant Entra/OIDC/Kudu. Not done yet; user to decide.
