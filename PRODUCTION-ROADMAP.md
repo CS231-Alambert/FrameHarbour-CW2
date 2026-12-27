@@ -78,3 +78,13 @@ refuses the required Azure capability; it is not silently skipped.
 | **B11 CDN / DR / lifecycle** | ❌ **Not done** | No CDN/custom domain, multi-region/backup-DR, teardown automation; budget + expiring SAS + Key Vault recovery (90d) documented; post-deadline rotation/cleanup remains manual. |
 
 **Bottom line:** B-round completed all feasible items that could be delivered and verified within tenant/platform constraints: Function manual deployment fixed & tested, read-only reconciliation in CI, latency + KQL + Log Analytics + uptime + budget, axe WCAG A/AA in E2E, load probe with honest finding. Still blocked/not feasible: Entra identity (tenant), backend CI deployment (Kudu/OIDC), server-side binary validation (native probe failed), events/retention, staging/rollback, CDN/DR. No faked auth/validation.
+
+
+## Classmate feedback (2026-12-27) — triage
+
+Full analysis in `CLASSMATE-FEEDBACK.md`. Already live: status editing, 4-language
+Translate, caption/fileName editing, original JPEG download, strong CRUD UX.
+New v2 candidates: activity trail/version history (flagship; actor only claimed,
+no auth), user tags, event stats, text/PDF export, System/API view. Recommended
+not to build PDF/System-API/full stats before deciding a concrete user story.
+No runtime changes made for this feedback.

@@ -22,6 +22,7 @@ video evidence.
 | Azure evidence / rubric map | `AZURE-EVIDENCE-MAP.md` | B1–B11 Azure-native vs CI/local vs missing; 80+ rubric descriptors → timestamp / on-screen proof / spoken phrase; Portal cheat sheet; overclaim guard |
 | Screenshot visual review | `VISUAL-REVIEW.md` | 12 walkthrough + mobile screenshots: fixed Chinese native file control, toast stacking, stale status copy; remaining observations/trade-offs |
 | Live walkthrough | `WALKTHROUGH-REPORT.md` + `WALKTHROUGH-LOG.txt` | 2026-12-26 full real-browser run: 23 checks, 12 screenshots, temp asset cleaned, baseline restored |
+| Classmate feedback triage | `CLASSMATE-FEEDBACK.md` | 2026-12-27: each suggestion vs live state; gaps/risks; Options A (activity trail+versions), B (tags+stats), C (defer); honest no-auth constraint; reply template |
 | Runtime code audit | `CODE-AUDIT.md` | 2026-12-27: deployed runtime vs mocks/placeholders/canned data; function-by-function real calls; Translator base |
 | Translator setup/presentation | `TRANSLATOR-SETUP.md` | live endpoint/region/Key Vault, code path, how to show Translator base in video; root 404 expected |
 | File & link audit | `LINK-AUDIT.md` | 2026-12-26: all Markdown links, bare URLs, artifacts/screenshots, project paths, secrets and repo state checked |
