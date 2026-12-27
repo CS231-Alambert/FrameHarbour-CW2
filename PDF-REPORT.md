@@ -350,3 +350,13 @@ A single local run also saw a transient `/api/activity` 502 during browser
 hygiene (best-effort GET; core/History checks passed); rerun was green. Hardened
 `functions/activity` Cosmos retry from 8 to 10 attempts with jitter (600ms*attempt
 + 0–300ms); no schema/semantics change. Docs/E2E counts remain 31.
+
+
+## UI polish: removed redundant yellow card eyebrows (2026-12-27)
+
+User feedback: yellow eyebrow labels above the Access/Help cards repeated the
+headings. Removed `<p class="eyebrow">SHARING</p>` above `Access & privacy` and
+`<p class="eyebrow">SELF-SERVICE FAQ · CUSTOM QNA</p>` above `Gallery help`, plus
+their now-unused CSS rule. Main headings/content remain; other `.eyebrow` uses
+(hero event topline, modals, Photo help) unchanged. Deployed static site;
+E2E **31 checks PASS**; axe 0; browser hygiene 0/0/0; baseline 51/8 unchanged.
