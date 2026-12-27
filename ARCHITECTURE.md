@@ -135,7 +135,7 @@ identity/roles are the production roadmap item documented in
 
 - `js/config.js` has `events[]`: `evt-cw2-demo` (51 wedding photos, 48/2/1 statuses) and `evt-cw2-conference` (8 conference photos, 7/1/0). The hero `Event` selector sets `state.eventId`, URL `?event=`, RAI `eventID`, RIPS/UIPS/DIPS `X-Event-ID`, IUPS event fields, cover/title/tabs. `/eventID` partitioning is now visibly exercised, not theoretical.
 - Client link is event-aware: `?event=<current>&view=client`; client view hides write/admin controls and filters to published (48 / 7); UI-only, not server auth.
-- Deploy job: build → auto-deploy `$web` → static smoke → per-event health → zero-dependency Chrome-CDP E2E (30 checks incl. temporary UI upload→inspect→edit→delete cleanup) → failure artifact. Open the latest green Actions run on recording day.
+- Deploy job: build → auto-deploy `$web` → static smoke → per-event health → zero-dependency Chrome-CDP E2E (31 checks incl. temporary UI upload→inspect→edit→delete cleanup) → failure artifact. Open the latest green Actions run on recording day.
 - Data: 59 docs / 118 blobs / 2 partitions; all referenced, 0 missing; statuses 55/3/1; manifest/local exact; QnA remains platform-level (20 pairs) and Photo help fills per selected asset. See `EVIDENCE.md`, `ORPHAN-AUDIT.md §10`.
 
 
@@ -151,7 +151,7 @@ identity/roles are the production roadmap item documented in
   Log Analytics + Function diagnostics; monthly cost budget 20 (80% actual /
   100% forecasted → owner email).
 - **CI gate:** deploy job runs per-event health then zero-dependency Chrome-CDP
-  browser E2E (30 checks incl. temp CRUD cleanup).
+  browser E2E (31 checks incl. temp CRUD cleanup).
 - **Not present / blocked:** Entra ID/app registration/OIDC (tenant refused),
   APIM, dynamic short-lived SAS, staging/rollback, events entity/retention,
   server-side binary validation, CDN/DR. (CI read-only reconciliation IS present.)
@@ -161,7 +161,7 @@ identity/roles are the production roadmap item documented in
 ## B-round additions (2026-12-26)
 
 - Observability: 7 metric alerts (5 Logic Apps + Function 5xx + Function latency) + KQL Function error alert; Log Analytics workspace + Function diagnostic setting; budget; GitHub scheduled uptime probe.
-- CI: static deploy + per-event health + 30-check Chrome E2E (Inspector/Translator/insights/QnA/axe) + read-only reconciliation (docs ↔ blobs via scoped audit SAS).
+- CI: static deploy + per-event health + 31-check Chrome E2E (Inspector/Translator/insights/QnA/axe) + read-only reconciliation (docs ↔ blobs via scoped audit SAS).
 - Backend: manual `infra/deploy-functions.ps1` + deterministic host-first zip verified; GitHub backend Function deploy blocked (Kudu 401/REDACTED creds, OIDC refused).
 - Unchanged blockers: Entra identity/RBAC/owner; server-side binary validation; events entity/retention; staging/rollback; CDN/DR. `PRODUCTION-ROADMAP.md` B-round table is authoritative.
 
@@ -177,7 +177,7 @@ identity/roles are the production roadmap item documented in
 - Admin `<details id="historyPanel">` inside the same detail modal (no new page);
   client view hides it (UI-only); read-only/no restore; Review delete remains
   permanent.
-- E2E extended to **30 checks** (History a11y 0; upload+inspect; edit+status;
+- E2E extended to **31 checks** (History a11y 0; upload+inspect; edit+status;
   delete retained as v5; client hidden; browser hygiene); activity unit test in
   local suite + CI. See `ACTIVITY-TRAIL.md`.
 - Existing baseline assets have no backfilled history; E2E temp-asset history
@@ -198,7 +198,7 @@ identity/roles are the production roadmap item documented in
 - UI: `#downloadReportBtn` in the same detail (admin + client; published only;
   draft/archived disabled); no separate page. Client-safe: no admin/activity/
   audit data, no actor, no assetID; not AI/audit/security report; QnA not included.
-- E2E now **30 checks** (report: 2,513,978 bytes, 2 pages, `/DCTDecode`, real
+- E2E now **31 checks** (report: 2,513,978 bytes, 2 pages, `/DCTDecode`, real
   Irish + insights text, no unavailable placeholder, draft 403, UI success,
   client button; axe 0; hygiene 0). See `PDF-REPORT.md`.
 - Word count/timing: 776 spoken words (quote blocks); PDF beat `1:45–1:54`;

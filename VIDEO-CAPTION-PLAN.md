@@ -62,7 +62,7 @@ video. The spoken script already frames quality/integration.
 - 2:02–2:46 Azure block: label `Key Vault + Managed Identity` while the KV
   reference lines are visible; label `8 alerts · Log Analytics · budget` while
   alert rules/Logs/budget are visible (do not read/cover all names).
-- 3:50–4:11 CI: label `30-check E2E · reconciliation` when the green steps are
+- 3:50–4:11 CI: label `31-check E2E · reconciliation` when the green steps are
   visible; do not caption raw logs.
 - 4:11–4:38 reflection: optional label `CW1 → CW2 differences & limits`; no
   bullet-point wall; keep the face/Access panel visible.
@@ -82,7 +82,7 @@ video. The spoken script already frames quality/integration.
   validation”; it parses JPEG dimensions after upload. Binary validation is not
   implemented.
 - Do **not** put a “24 checks” callout unless the green E2E/reconcile steps are
-  visible; keep the number accurate (`30 checks`).
+  visible; keep the number accurate (`31 checks`).
 - Do **not** cover the QnA meta line (`Photo help · confidence 100% ·
   FrameHarbour Photo Help · uses 51-aisle-lights.jpg · asset verified via RIPS`)
   or the action buttons — these are the strongest evidence. Subtitle can sit

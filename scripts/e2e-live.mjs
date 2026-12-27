@@ -552,6 +552,26 @@ async function run() {
   pass('Modal keyboard focus trap', 'Tab/Shift+Tab stay inside; background main/header/footer inert');
   await a11yScan('detail modal');
 
+  // 4.0b. Manual Inspector: all seeded assets are already inspected, so a
+  // re-check returns the same real JPEG SOF values. The result must be visibly
+  // structured (not just a toast/one-line status) and prove what was parsed.
+  const inspectBefore = await cdp.evaluate(`({ hidden: document.querySelector('#inspectResult').hidden, meta: document.querySelector('#detailMeta').textContent })`);
+  assert(inspectBefore.hidden && inspectBefore.meta.includes('2400×3600'), 'Inspector result initially hidden; baseline meta 2400×3600, got ' + JSON.stringify(inspectBefore));
+  await cdp.evaluate(`document.querySelector('#inspectBtn').click()`);
+  await cdp.waitFor(`!document.querySelector('#inspectResult').hidden && document.querySelector('#detailStatus').textContent.includes('2400×3600') && !document.querySelector('#inspectBtn').disabled`, 'manual Inspector result visible', 45000);
+  const inspectUi = await cdp.evaluate(`({
+    body: document.querySelector('#inspectResultBody').textContent,
+    status: document.querySelector('#detailStatus').textContent,
+    when: document.querySelector('#inspectWhen').textContent,
+    badge: document.querySelector('.inspect-badge') ? document.querySelector('.inspect-badge').textContent : '',
+    meta: document.querySelector('#detailMeta').textContent
+  })`);
+  assert(inspectUi.body.includes('2400 × 3600') && inspectUi.body.includes('2.4 MB') && inspectUi.body.includes('image/jpeg'), 'Inspector result shows real parsed values, got ' + JSON.stringify(inspectUi));
+  assert(inspectUi.body.includes('matches saved metadata') && inspectUi.body.includes('UIPS'), 'Inspector result states saved metadata match + UIPS re-save, got ' + JSON.stringify(inspectUi));
+  assert(inspectUi.badge === 'JPEG SOF' && /^Checked /.test(inspectUi.when), 'Inspector badge/time visible, got ' + JSON.stringify(inspectUi));
+  assert(inspectUi.status.includes('JPEG SOF') && inspectUi.meta.includes('2400×3600'), 'Inspector status + metadata visible, got ' + JSON.stringify(inspectUi));
+  pass('Inspector manual re-check — real SOF result visible', '2400×3600 · 2.4 MB · image/jpeg; matches saved metadata; structured result card + status; UIPS re-save');
+
   // 4.0a. Server-side PDF report (additive report export; JPEG-only). The
   // Function reads RIPS canonical data + the original JPEG and calls real
   // Translator/Language when available; it must not replace Download original.

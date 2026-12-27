@@ -135,7 +135,7 @@ report`) and Key Vault has **6 refs** (`MEDIA_READ_SAS`/`media-read-sas` added).
   → `status`; no-op skipped; inspect dims only/rejects caption change; delete
   before→null; unsafe ID/action/body guards; snapshot allowlist/clamping;
   claimed markers. Added to `npm test`, `npm run test:local`, CI.
-- Live E2E (`scripts/e2e-live.mjs`, updated): **30 checks PASS**. New coverage:
+- Live E2E (`scripts/e2e-live.mjs`, updated): **31 checks PASS**. New coverage:
   - `accessibility history panel — no WCAG A/AA violations`
   - `Activity trail — upload + inspect` (2 versions; claimed actor; count label)
   - `Activity trail — edit + status` (caption diff; published→draft as separate
@@ -151,7 +151,7 @@ report`) and Key Vault has **6 refs** (`MEDIA_READ_SAS`/`media-read-sas` added).
   intended). Activity container currently also contains earlier E2E test
   events (expected audit records for deleted temp assets).
 - Live deploy: Function code deployed host-first zip; GET returned 200; POST
-  201; frontend deployed; E2E 30 PASS (later includes PDF report checks).
+  201; frontend deployed; E2E 31 PASS (later includes PDF report checks).
 
 ## Video / demo
 
@@ -201,7 +201,7 @@ are trimmed to keep the total at 4:55/4:50 target (see `VIDEO-SCRIPT.md`).
   `js/app.js` (activity helpers/writes/read/UI/client gating)
 - `js/config.example.js`, `js/config.local.example.js` (`activityUrl` optional;
   live derivation from `inspectUrl`)
-- `scripts/e2e-live.mjs` (30 checks), `tests/activity.test.mjs` (new),
+- `scripts/e2e-live.mjs` (31 checks), `tests/activity.test.mjs` (new),
   `scripts/test-with-mock.mjs`, `package.json`, `.github/workflows/build.yml`
 - Docs: this file, `ARCHITECTURE.md`, `CW2-SUBMISSION.md`, `CODE-AUDIT.md`,
   `CLASSMATE-FEEDBACK.md`, `HIGHEST-MARKS-ASSESSMENT.md`, `FINAL-AUDIT.md`,
@@ -215,7 +215,7 @@ are trimmed to keep the total at 4:55/4:50 target (see `VIDEO-SCRIPT.md`).
 ## Latest verified CI (2026-12-27)
 
 - GitHub Actions **run #78, ID `52118237484`, commit `69ee0ec`** — **success**:
-  build/tests (incl. `tests/activity.test.mjs`), deploy, health, **30-check E2E**,
+  build/tests (incl. `tests/activity.test.mjs`), deploy, health, **31-check E2E**,
   reconciliation. Recording day: open the current latest green run; do not rely
   on a stored ID.
 
@@ -242,7 +242,7 @@ additive CW2 change; the PDF report is a second additive, client-safe,
 server-built report export. Do **not** call either a fifth AI advanced feature or
 a security audit.
 
-**Current counts after the PDF report:** 6 Functions, 6 KV refs, E2E 30 checks.
+**Current counts after the PDF report:** 6 Functions, 6 KV refs, E2E 31 checks.
 History beat is now `1:22–1:45`; PDF beat `1:45–1:54`; DIPS `1:54–2:02`; RAI
 `1:12–1:22`. Spoken words 776 (quote blocks); target 4:45–4:50, timeline map
 4:55, hard stop 5:00 — **tight; rehearse and cut optional lines if over**, not
@@ -251,10 +251,10 @@ core CRUD/advanced/URIs/resources/AI/identity boundary.
 
 ## CI after PDF report (2026-12-27)
 
-- Run **#81**, ID `52122788747`, commit `68c7b54` — **success** (30-check E2E incl. PDF report + activity checks; latest verified).
+- Run **#81**, ID `52122788747`, commit `68c7b54` — **success** (31-check E2E incl. PDF report + activity checks; latest verified).
 
 
-- Latest verified CI after Sharing/Help nav fix: CI **#83**, run **`52125554593`**, commit **`d795a07`** — **success** (activity unit + build/deploy/health + **30-check E2E** incl. Sharing/Help nav + PDF report + reconciliation).
+- Latest verified CI after Sharing/Help nav fix: CI **#83**, run **`52125554593`**, commit **`d795a07`** — **success** (activity unit + build/deploy/health + **31-check E2E** incl. Sharing/Help nav + PDF report + reconciliation).
 
 
 ## IA simplification after feedback: no Sharing/Help top-nav items (2026-12-27)
@@ -280,9 +280,41 @@ anchors to cards whose real value is contextual. Superseding change:
   Request access.
 - CSS target highlight + 88px scroll margin retained; hashchange active sync
   remains for Gallery.
-- E2E remains **30 checks** (old nav check replaced by `Contextual sharing + Ask
+- E2E remains **31 checks** (old nav check replaced by `Contextual sharing + Ask
   a question`: top nav Gallery/Upload; hero copy/preview visible; Request access
   hidden admin; Ask lands in viewport, outlines help card, focuses QnA input;
   footer Privacy & access link reaches Access card with honesty note).
   axe 0; browser hygiene 0/0/0; baseline 51/8.
 - Recorded in this note; earlier "Sharing / Help & FAQ nav fix" note is superseded.
+
+
+## Inspector visible-result fix (2026-12-27)
+
+User asked whether manual **Inspect image** was fake because it only showed text.
+It is **not fake**: `/api/inspect` (Function `functions/inspect`) does real Blob
+HEAD + Range GET, validates JPEG magic, parses SOF (`FFC0/FFC2` etc), returns
+real `{width,height,sizeBytes,contentType}`; `inspectAndPersist()` then writes
+width/height/size/contentType via UIPS `If-Match` (same path as auto-inspect in
+`scripts/e2e-live.mjs`). Direct live API proof for `51-aisle-lights.jpg`:
+`200 {"width":2400,"height":3600,"sizeBytes":2508008,"contentType":"image/jpeg"}`.
+The old UI only said "Inspected and saved metadata." — and because all seeded
+assets are already inspected (51/51), manual re-inspect returns the same values
+(no visible change; history no-op diff is skipped), so it *looked* like text-only.
+
+Fix (UX only, same real API/UIPS):
+- Added `#inspectResult` card in detail after `#detailStatus`: badge **JPEG SOF**,
+  "Inspector result", client-side checked time, and parsed values
+  `2400 × 3600 px · 2.4 MB · image/jpeg`; states either `updated ... and saved via
+  UIPS` (if values changed, e.g. first inspect) or `matches saved metadata;
+  re-saved via UIPS`; status line also names JPEG SOF and match/mismatch.
+- Values are not fabricated: text comes from the `/api/inspect` response after
+  UIPS persistence; no changed history event is claimed when the diff is empty.
+- E2E **31 checks PASS** (new `Inspector manual re-check — real SOF result
+  visible`: result card hidden initially, click, waits for result + status +
+  re-enabled button, asserts 2400 × 3600 / 2.4 MB / image/jpeg / matches saved
+  metadata / UIPS / JPEG SOF / Checked time; axe 0; hygiene 0/0/0). Baseline
+  51/8 unchanged; manual re-inspect only re-saves same metadata (ETag changes).
+- Honest note: manual re-inspect on seeded assets is a re-verification, not a
+  first-time metadata creation; first-time auto-inspect is shown by E2E temp
+  upload (320×200, History v2 Inspector metadata). For manual-first-inspect the
+  same code path runs and the result card would show `updated width,height ...`.

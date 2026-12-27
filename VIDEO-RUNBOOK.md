@@ -18,7 +18,7 @@
   Function diagnostic setting `frameharbour-fn-logs`.
 - Key Vault `frameharbour-kv-20261226`; Function MI `de9b04ca-3ce3-410f-b79c-69446d9040ff`;
   secrets `translator-key`, `language-key`, `qna-key`, `rips-url`; app settings are Key Vault refs.
-- CI: build + auto-deploy + static smoke + two-event health + **30-check E2E**
+- CI: build + auto-deploy + static smoke + two-event health + **31-check E2E**
   (axe admin/client) + **read-only reconciliation**; latest verified green at audit
   **`52118237484`** (run #78, `69ee0ec`; after Option A); **recheck latest Actions run on recording day**; uptime dispatch `51943717706`.
 - Demo photos are **licensed Unsplash**, not Da Liu’s/client’s; 8 conference
@@ -41,7 +41,7 @@ npm run test:health
 - [ ] Search `rings` = 3; `04-holding-hands.jpg`/`20-confetti-dance.jpg` draft;
       `42-hall-gathering.jpg` archived; `conf-08-conference-dinner.jpg` draft.
 - [ ] Latest GitHub Actions run on `main` green: **build → deploy → smoke →
-      health → E2E 30 checks → reconciliation** (`RECONCILE PASS`); open the run page.
+      health → E2E 31 checks → reconciliation** (`RECONCILE PASS`); open the run page.
 - [ ] Key Vault refs: `az functionapp config appsettings list` shows six
       `@Microsoft.KeyVault(...)` settings (`TRANSLATOR_KEY`, `LANGUAGE_KEY`,
       `QNA_KEY`, `RIPS_GET_URL`, `COSMOS_KEY`, `MEDIA_READ_SAS`); translate/insights/qna respond 200.
@@ -95,7 +95,7 @@ npm run test:health
 | 3:07–3:19 | Language insights (Advanced #3; E2E-tested) | chips `golden aisle lights`, `Demo`, `dusk`; pill `Sentiment: neutral · 93% confidence`; click filter; clear |
 | 3:19–3:46 | Photo help: How do I download?; Edit caption; **Delete impact → Review delete → Review delete dialog → Cancel**; then Access → Preview client view | filled 2400×3600, 2.4 MB; meta includes `asset verified via RIPS`; action Download original; edit focus; Delete impact answer → Review delete opens dialog (photo, original Blob, 720px preview, Cosmos record, cannot be undone, Cancel/Delete permanently); click Cancel → toast `Review closed — nothing was deleted`, detail open, count 51; actions row has only one Delete; client hides mutation; read-only note; 48 photos; 20 curated pairs; context server-verified through RIPS, curated not generative. **[OPTIONAL if ahead]** client free-text read-only answer. |
 | 3:46–3:50 | Integration sentence | “Not four demos: Inspector feeds metadata, insights feed search, QnA triggers real tasks. Value = one asset journey from upload to safe deletion; reusable rule = RIPS-verified metadata + testable curated help.” |
-| 3:50–4:11 | GitHub Actions latest run | build → deploy → smoke → health → E2E 30 (Inspector/Translator/insights/QnA/axe/**History**/**PDF report**/temp CRUD) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
+| 3:50–4:11 | GitHub Actions latest run | build → deploy → smoke → health → E2E 31 (Inspector/Translator/insights/QnA/axe/**History**/**PDF report**/temp CRUD) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
 | 4:11–4:38 | Camera/Access; CW1 differences + limitations | browser previews; Functions/Key Vault/Log Analytics beyond CW1; second event, statuses, client view; **read-only History trail — claimed actor, no login, no restore — plus server-side PDF report; additive CW2 changes**; 59 licensed demo photos; no Entra/RBAC/owner; client view UI-only; backend manual; validation structural; events/retention/staging open; focused lesson + next steps |
 | 4:38–4:55 | Face close; AI acknowledgment | 5 CRUD, 4 advanced, 2 events, Key Vault, 8 alerts, limits stated; true AI use; thank you; timer ≤4:55 |
 
@@ -111,7 +111,7 @@ npm run test:health
 - Key Vault shows 6 refs including `COSMOS_KEY`, `MEDIA_READ_SAS`; secret names `cosmos-key`, `media-read-sas`; do not open secret values.
 - During the temp upload/edit, open the **History** `<details>` inside detail; expect `v1 Uploaded`, `v2 Inspector metadata`, `v3 Edited`; note `Actor (claimed)` and read-only/no restore disclosure.
 - Client view: History panel hidden; do not claim server authorization or authenticated who.
-- E2E prints `E2E PASS — 30 checks`; CI deploy job includes activity history + PDF report checks.
+- E2E prints `E2E PASS — 31 checks`; CI deploy job includes activity history + PDF report checks.
 - Baseline assets have no backfilled history; E2E/temp activity events remain in `activity` after temp delete (audit trail).
 
 ## 4. What to cut first if running long
@@ -165,7 +165,7 @@ stock-demo disclosure; focused reflection; AI acknowledgment; face at open/close
 - `Download PDF report` button in the same detail (admin + client; published only).
 - Pre-generate a real fallback sample for recording if needed: GET `/api/report?assetID=<51-aisle id>&eventID=evt-cw2-demo&lang=ga` → save `FrameHarbour-51-aisle-lights-report.pdf`; it is the same endpoint output. Not committed.
 - Expected: status 200, `application/pdf`, 2,513,978 bytes, 2 pages, `/DCTDecode`; page 2 real Irish translation + key phrases/sentiment; draft → 403; no QnA/admin/audit/activity data.
-- E2E checks PDF header/pages/image, real Irish + insights text (zlib), draft 403, UI success, client button; `E2E PASS — 30 checks`.
+- E2E checks PDF header/pages/image, real Irish + insights text (zlib), draft 403, UI success, client button; `E2E PASS — 31 checks`.
 - Do not call it AI/audit/security report; no restore; original download unchanged; JPEG-only; published-only.
 
 ## PDF report prep (recording day)

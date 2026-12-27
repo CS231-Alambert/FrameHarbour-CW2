@@ -102,7 +102,7 @@ clean selection/cursor at the noted lines:
 | 7 | `functions/qna/index.js` | `63–95` `verifyContext`; `170–180` verified flags | **the one code glimpse to prioritise**: never trust browser context; RIPS re-read; id+event match |
 | 8 | `.github/workflows/build.yml` | `14–16` build job; `75–77` deploy; `139–148` E2E + reconcile | show CI jobs that actually ran |
 | 9 | `faq/frameharbour-faq.json` | `1–20` only (optional) | 20 curated pairs; not generative; don’t show as the engine |
-| 10 | `scripts/e2e-live.mjs` | `921` `E2E PASS — 30 checks` (optional) | test proof; don’t scroll code |
+| 10 | `scripts/e2e-live.mjs` | `921` `E2E PASS — 31 checks` (optional) | test proof; don’t scroll code |
 
 Optional: open a native workflow **designer/run history in Portal** (e.g.
 `frameharbour-native-iups`) instead of the raw JSON; raw native workflow JSON can
@@ -154,7 +154,7 @@ recording.
 | **3:07–3:19** | A live | optional 2s `functions/insights/index.js:55–75` | Analyze caption → `Sentiment: neutral · 93% confidence` + chips; click chip → gallery search; clear | “Key phrases + sentiment with confidence; chips become search; text analysis, not image vision; not persisted.” |
 | **3:19–3:46** | A live | **`functions/qna/index.js:63–95`** (2s); optional `faq:1–20` | Photo help → How do I download? filled answer + meta `asset verified via RIPS`; Edit focus; **Delete impact → Review dialog → Cancel** (photo stays, count 51); Access → Preview client view; mutating actions gone | “20 curated pairs, not generative — deterministic/testable. **The rule I’d teach:** never trust browser context — RIPS re-read; verified only on id+event match; forged context ignored. Delete impact opens Review; Cancel keeps photo. Client view = presentation only, not server authorisation.” |
 | **3:46–3:50** | A live | — | same screen; pause | “Not four separate demos: Inspector feeds metadata, insights feed search, QnA triggers real tasks. **Value = one asset journey** from upload to safe deletion; **reusable rule** = RIPS-verified metadata + testable curated help.” |
-| **3:50–4:11** | B GitHub + C | `.github/workflows/build.yml:14–16,75–77,139–148`; optional `scripts/e2e-live.mjs:1000` | latest green run; steps build → deploy → smoke → health → E2E 30 → reconcile; no secrets/logs | “Front-end auto-deployed; Functions manual host-first zip; OIDC/Kudu blocked (honest boundary); 29 browser checks incl. History/activity, forged context, Review, Ask, download, temp CRUD; reconciliation 0 orphans.” |
+| **3:50–4:11** | B GitHub + C | `.github/workflows/build.yml:14–16,75–77,139–148`; optional `scripts/e2e-live.mjs:1000` | latest green run; steps build → deploy → smoke → health → E2E 31 → reconcile; no secrets/logs | “Front-end auto-deployed; Functions manual host-first zip; OIDC/Kudu blocked (honest boundary); 29 browser checks incl. History/activity, forged context, Review, Ask, download, temp CRUD; reconciliation 0 orphans.” |
 | **4:11–4:38** | Camera or A Access | cue only: `CW2-SUBMISSION.md`, `PDF-REPORT.md` | face/camera or Access panel/final gallery | Differences + limits + **one** focused lesson; include **History (claimed actor, no login, no restore) + PDF report as additive CW2 differences**; don’t read roadmap; no overclaim |
 | **4:38–4:55** | Camera D | — | face visible; timer ≤4:55 | close; 5 CRUD, 4 advanced, Key Vault, 8 alerts, limits stated; **true AI acknowledgment**; thank you |
 
@@ -257,7 +257,7 @@ Either way:
 2:46 LIVE: 2400×3600; Irish translate; insights confidence+chips
 3:19 RULE: 20 curated not generative · verifyContext (RIPS, id+event) · Review Cancel · client UI-only
 3:46 VALUE: not four demos → one asset journey → reusable rule
-3:50 CI: latest green build→deploy→smoke→health→E2E30→reconcile
+3:50 CI: latest green build→deploy→smoke→health→E2E31→reconcile
 4:11 REFLECT: CW1 differences + limits (incl. History + PDF report additive; claimed actor/no restore) + one lesson
 4:38 FACE: AI acknowledgment (true) · thank you · ≤4:55
 ```
@@ -271,4 +271,4 @@ a fifth feature. Do not read Markdown aloud. Do not overrun 5:00.**
 - Live report sample: 2,513,978 bytes, 2 pages, `/DCTDecode`; page 2 real Irish (`Taispeántas · Soilse…`), key phrases `golden aisle lights`, `Demo`, `dusk`, sentiment neutral 93%; draft 403; published-only; client-safe; JPEG-only.
 - Keep the PDF beat short (9s): click button, cut to PDF page 1; page 2 one glance. Fallback: pre-generated real baseline PDF from the same endpoint; do not fake it.
 - Do not call it AI/audit/security report; no QnA in PDF; no restore; original download unchanged.
-- E2E 30; latest CI ID open on recording day (do not rely on stored IDs).
+- E2E 31; latest CI ID open on recording day (do not rely on stored IDs).

@@ -134,6 +134,9 @@
     $el.insightsStatus = $('#insightsStatus');
     $el.insightsResult = $('#insightsResult');
     $el.inspectBtn = $('#inspectBtn');
+    $el.inspectResult = $('#inspectResult');
+    $el.inspectResultBody = $('#inspectResultBody');
+    $el.inspectWhen = $('#inspectWhen');
     $el.saveAssetBtn = $('#saveAssetBtn');
     $el.deleteAssetBtn = $('#deleteAssetBtn');
     $el.detailStatus = $('#detailStatus');
@@ -962,6 +965,7 @@
       resetHistory();
       setStatus($el.reportStatus, '');
       if ($el.downloadReportBtn) $el.downloadReportBtn.prop('disabled', false);
+      if ($el.inspectResult) $el.inspectResult.prop('hidden', true);
       renderDetail(null);
       if (location.hash.indexOf('#asset=') === 0) history.replaceState(null, '', location.pathname + location.search);
     }
@@ -993,6 +997,9 @@
     setStatus($el.insightsStatus, '');
     $el.insightsResult.empty().prop('hidden', true);
     setStatus($el.detailStatus, '');
+    if ($el.inspectResult) $el.inspectResult.prop('hidden', true);
+    if ($el.inspectResultBody) $el.inspectResultBody.text('');
+    if ($el.inspectWhen) $el.inspectWhen.text('');
     setStatus($el.assetFaqStatus, '');
     $el.assetFaqQuestion.val('');
     $el.assetFaqAnswer.empty().prop('hidden', true);
@@ -1569,8 +1576,16 @@
         // metadata numbers (width/height/size/contentType) from the inspector.
         renderDetail($.extend({}, updated, draft));
       }
-      setStatus($el.detailStatus, 'Inspected and saved metadata.', 'success');
-      showToast('Image metadata inspected');
+      var changed = ['width', 'height', 'sizeBytes', 'contentType'].filter(function (field) {
+        return beforeInspect && String(beforeInspect[field] === undefined ? '' : beforeInspect[field]) !== String(updated[field] === undefined ? '' : updated[field]);
+      });
+      var resultLine = 'Dimensions ' + updated.width + ' × ' + updated.height + ' px · ' + formatBytes(updated.sizeBytes) + ' · ' + (updated.contentType || 'image/jpeg') + ' — ' +
+        (changed.length ? 'updated ' + changed.join(', ') + ' and saved via UIPS.' : 'matches saved metadata; re-saved via UIPS.');
+      if ($el.inspectResultBody) $el.inspectResultBody.text(resultLine);
+      if ($el.inspectWhen) $el.inspectWhen.text('Checked ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      if ($el.inspectResult) $el.inspectResult.prop('hidden', false);
+      setStatus($el.detailStatus, 'Inspector parsed ' + updated.width + '×' + updated.height + ' from JPEG SOF' + (changed.length ? '' : ' — matches saved metadata') + '; saved via UIPS.', 'success');
+      showToast('Inspector: ' + updated.width + '×' + updated.height + ' verified');
       recordActivity('inspect', beforeInspect, updated).then(function () {
         if (state.activeId) loadHistory(state.activeId);
       });

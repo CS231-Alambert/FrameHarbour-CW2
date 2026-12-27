@@ -414,3 +414,35 @@ anchors to cards whose real value is contextual. Superseding change:
   footer Privacy & access link reaches Access card with honesty note).
   axe 0; browser hygiene 0/0/0; baseline 51/8.
 - Recorded in this note; earlier "Sharing / Help & FAQ nav fix" note is superseded.
+
+
+## Inspector visible-result fix (2026-12-27)
+
+User asked whether manual **Inspect image** was fake because it only showed text.
+It is **not fake**: `/api/inspect` (Function `functions/inspect`) does real Blob
+HEAD + Range GET, validates JPEG magic, parses SOF (`FFC0/FFC2` etc), returns
+real `{width,height,sizeBytes,contentType}`; `inspectAndPersist()` then writes
+width/height/size/contentType via UIPS `If-Match` (same path as auto-inspect in
+`scripts/e2e-live.mjs`). Direct live API proof for `51-aisle-lights.jpg`:
+`200 {"width":2400,"height":3600,"sizeBytes":2508008,"contentType":"image/jpeg"}`.
+The old UI only said "Inspected and saved metadata." — and because all seeded
+assets are already inspected (51/51), manual re-inspect returns the same values
+(no visible change; history no-op diff is skipped), so it *looked* like text-only.
+
+Fix (UX only, same real API/UIPS):
+- Added `#inspectResult` card in detail after `#detailStatus`: badge **JPEG SOF**,
+  "Inspector result", client-side checked time, and parsed values
+  `2400 × 3600 px · 2.4 MB · image/jpeg`; states either `updated ... and saved via
+  UIPS` (if values changed, e.g. first inspect) or `matches saved metadata;
+  re-saved via UIPS`; status line also names JPEG SOF and match/mismatch.
+- Values are not fabricated: text comes from the `/api/inspect` response after
+  UIPS persistence; no changed history event is claimed when the diff is empty.
+- E2E **31 checks PASS** (new `Inspector manual re-check — real SOF result
+  visible`: result card hidden initially, click, waits for result + status +
+  re-enabled button, asserts 2400 × 3600 / 2.4 MB / image/jpeg / matches saved
+  metadata / UIPS / JPEG SOF / Checked time; axe 0; hygiene 0/0/0). Baseline
+  51/8 unchanged; manual re-inspect only re-saves same metadata (ETag changes).
+- Honest note: manual re-inspect on seeded assets is a re-verification, not a
+  first-time metadata creation; first-time auto-inspect is shown by E2E temp
+  upload (320×200, History v2 Inspector metadata). For manual-first-inspect the
+  same code path runs and the result card would show `updated width,height ...`.
