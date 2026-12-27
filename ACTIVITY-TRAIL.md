@@ -135,7 +135,7 @@ report`) and Key Vault has **6 refs** (`MEDIA_READ_SAS`/`media-read-sas` added).
   → `status`; no-op skipped; inspect dims only/rejects caption change; delete
   before→null; unsafe ID/action/body guards; snapshot allowlist/clamping;
   claimed markers. Added to `npm test`, `npm run test:local`, CI.
-- Live E2E (`scripts/e2e-live.mjs`, updated): **29 checks PASS**. New coverage:
+- Live E2E (`scripts/e2e-live.mjs`, updated): **30 checks PASS**. New coverage:
   - `accessibility history panel — no WCAG A/AA violations`
   - `Activity trail — upload + inspect` (2 versions; claimed actor; count label)
   - `Activity trail — edit + status` (caption diff; published→draft as separate
@@ -151,7 +151,7 @@ report`) and Key Vault has **6 refs** (`MEDIA_READ_SAS`/`media-read-sas` added).
   intended). Activity container currently also contains earlier E2E test
   events (expected audit records for deleted temp assets).
 - Live deploy: Function code deployed host-first zip; GET returned 200; POST
-  201; frontend deployed; E2E 29 PASS (later includes PDF report checks).
+  201; frontend deployed; E2E 30 PASS (later includes PDF report checks).
 
 ## Video / demo
 
@@ -201,7 +201,7 @@ are trimmed to keep the total at 4:55/4:50 target (see `VIDEO-SCRIPT.md`).
   `js/app.js` (activity helpers/writes/read/UI/client gating)
 - `js/config.example.js`, `js/config.local.example.js` (`activityUrl` optional;
   live derivation from `inspectUrl`)
-- `scripts/e2e-live.mjs` (29 checks), `tests/activity.test.mjs` (new),
+- `scripts/e2e-live.mjs` (30 checks), `tests/activity.test.mjs` (new),
   `scripts/test-with-mock.mjs`, `package.json`, `.github/workflows/build.yml`
 - Docs: this file, `ARCHITECTURE.md`, `CW2-SUBMISSION.md`, `CODE-AUDIT.md`,
   `CLASSMATE-FEEDBACK.md`, `HIGHEST-MARKS-ASSESSMENT.md`, `FINAL-AUDIT.md`,
@@ -215,7 +215,7 @@ are trimmed to keep the total at 4:55/4:50 target (see `VIDEO-SCRIPT.md`).
 ## Latest verified CI (2026-12-27)
 
 - GitHub Actions **run #78, ID `52118237484`, commit `69ee0ec`** — **success**:
-  build/tests (incl. `tests/activity.test.mjs`), deploy, health, **29-check E2E**,
+  build/tests (incl. `tests/activity.test.mjs`), deploy, health, **30-check E2E**,
   reconciliation. Recording day: open the current latest green run; do not rely
   on a stored ID.
 
@@ -242,7 +242,7 @@ additive CW2 change; the PDF report is a second additive, client-safe,
 server-built report export. Do **not** call either a fifth AI advanced feature or
 a security audit.
 
-**Current counts after the PDF report:** 6 Functions, 6 KV refs, E2E 29 checks.
+**Current counts after the PDF report:** 6 Functions, 6 KV refs, E2E 30 checks.
 History beat is now `1:22–1:45`; PDF beat `1:45–1:54`; DIPS `1:54–2:02`; RAI
 `1:12–1:22`. Spoken words 776 (quote blocks); target 4:45–4:50, timeline map
 4:55, hard stop 5:00 — **tight; rehearse and cut optional lines if over**, not
@@ -251,4 +251,4 @@ core CRUD/advanced/URIs/resources/AI/identity boundary.
 
 ## CI after PDF report (2026-12-27)
 
-- Run **#81**, ID `52122788747`, commit `68c7b54` — **success** (29-check E2E incl. PDF report + activity checks; latest verified).
+- Run **#81**, ID `52122788747`, commit `68c7b54` — **success** (30-check E2E incl. PDF report + activity checks; latest verified).

@@ -109,6 +109,9 @@ main.container-xl {
 .hero { margin-bottom: 20px; }
 .gallery-section { margin-bottom: 24px; min-width: 0; }
 .info-section { margin-bottom: 8px; }
+/* Top-nav jump targets: clear landing below the sticky header + visible focus. */
+#accessCard, #helpCard { scroll-margin-top: 88px; }
+#accessCard:target, #helpCard:target { outline: 2px solid var(--accent); outline-offset: 3px; }
 .info-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);

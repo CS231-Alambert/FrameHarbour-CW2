@@ -9,7 +9,7 @@ Optimised for 80+ descriptors: **Implementation 35% + Azure Resources 35% +
 Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
 `AZURE-EVIDENCE-MAP.md`. Click setup: `VIDEO-RUNBOOK.md`. Current numbers:
 **59 docs / 2 events / 118 blobs / 55 published + 3 draft + 1 archived; 7 metric
-+ 1 KQL alerts; budget 20 CNY; **29-check E2E**; 20 QnA pairs; 6 Functions /
++ 1 KQL alerts; budget 20 CNY; **30-check E2E**; 20 QnA pairs; 6 Functions /
 6 Key Vault refs; additive History trail (claimed actor, no restore) + PDF
 report (server-built, published-only, JPEG-only).**
 

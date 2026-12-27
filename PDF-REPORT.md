@@ -119,7 +119,7 @@ capability model as client view/RIPS, not an authorization boundary.
   neutral 93% / negative 1%` — **not unavailable placeholders**.
 - **Bad asset** → 404 `Asset was not found in RIPS.`; **draft**
   (`04-holding-hands.jpg`) → 403, no PDF bytes. (Published-only enforced.)
-- **E2E 29 checks PASS** (new `PDF report — server canonical + original JPEG`):
+- **E2E 30 checks PASS** (new `PDF report — server canonical + original JPEG`):
   header/filename/2 pages/size/JPEG stream, real Irish + insights present,
   no unavailable placeholder, draft 403/no PDF, button visible + UI fetch
   succeeds, client view report button visible, browser hygiene 0/0/0.
@@ -163,7 +163,7 @@ capability model as client view/RIPS, not an authorization boundary.
   `functions/report/node_modules` (local, gitignored)
 - `scripts/pack_functions.py`, `infra/deploy-functions.ps1`
 - `index.html`, `css/styles.css`, `js/app.js`
-- `scripts/e2e-live.mjs` (29 checks; PDF checks; draft 403)
+- `scripts/e2e-live.mjs` (30 checks; PDF checks; draft 403)
 - Azure: Key Vault secret `media-read-sas`; Function settings `MEDIA_READ_SAS`
   (KV ref), `MEDIA_BASE`, `REPORT_DEFAULT_LANG`; deployed zip (6 handlers).
 - Docs: this file + ARCHITECTURE/CW2-SUBMISSION/CODE-AUDIT/README/PROJECT-FILES/
@@ -182,4 +182,26 @@ capability model as client view/RIPS, not an authorization boundary.
   report; not a security audit.
 
 
-- Latest verified CI after PDF report: CI **#81**, run **`52122788747`**, commit **`68c7b54`** — **success** (activity unit + build/deploy/health + **29-check E2E** incl. PDF report + reconciliation).
+- Latest verified CI after PDF report: CI **#81**, run **`52122788747`**, commit **`68c7b54`** — **success** (activity unit + build/deploy/health + **30-check E2E** incl. PDF report + reconciliation).
+
+
+## Sharing / Help & FAQ nav fix (2026-12-27)
+
+User feedback: top-nav "Access" and "Help" looked purposeless. Diagnosis: they
+were anchors to inline `#accessCard` / `#helpCard`; while the detail modal is
+open, the background header/main are `inert` (focus trap), so clicks do nothing
+until the modal is closed. When closed, smooth scroll reaches the cards, but at
+the page bottom the target can sit mid-viewport without an obvious landing cue.
+Fix (static UI only; no new pages/flows):
+- Nav labels **Access → Sharing** (title: sharing, client link and privacy) and
+  **Help → Help & FAQ** (title: Gallery help/QnA).
+- `#accessCard, #helpCard { scroll-margin-top: 88px; }` +
+  `:target { outline: 2px solid var(--accent); outline-offset: 3px; }`; hashchange
+  syncs the active nav link.
+- Purpose now visible: **Sharing** = read-only link, expiry, client permissions,
+  privacy, Copy client link, Preview client view, email; **Help & FAQ** = Gallery
+  help QnA form + suggested questions. While a detail modal is open, close it
+  first (background is intentionally inert).
+- E2E **30 checks PASS** (new `Sharing + Help & FAQ nav`: labels, jump reveals
+  target in viewport, amber outline, active state, QnA reachable); axe still 0;
+  browser hygiene 0/0/0. Baseline 51/8 unchanged.

@@ -1959,6 +1959,14 @@
 
   // ---------------------------------------------------------------- events
   function bindEvents() {
+    $(window).on('hashchange', function () {
+      var hash = location.hash;
+      if (hash === '#gallerySection' || hash === '#accessCard' || hash === '#helpCard') {
+        $('.main-nav a').removeClass('active').filter(function () {
+          return this.getAttribute('href') === hash;
+        }).addClass('active');
+      }
+    });
     $('#refreshBtn').on('click', loadAssets);
     $('#eventSelect').on('change', function () { switchEvent(String(this.value || '')); });
     $('#copyLinkBtn').on('click', copyGalleryLink);

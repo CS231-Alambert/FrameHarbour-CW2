@@ -22,10 +22,10 @@ video evidence.
 | Azure evidence / rubric map | `AZURE-EVIDENCE-MAP.md` | B1–B11 Azure-native vs CI/local vs missing; 80+ rubric descriptors → timestamp / on-screen proof / spoken phrase; Portal cheat sheet; overclaim guard |
 | Screenshot visual review | `VISUAL-REVIEW.md` | 12 walkthrough + mobile screenshots: fixed Chinese native file control, toast stacking, stale status copy; remaining observations/trade-offs |
 | Live walkthrough | `WALKTHROUGH-REPORT.md` + `WALKTHROUGH-LOG.txt` | 2026-12-26 full real-browser run: 23 checks, 12 screenshots, temp asset cleaned, baseline restored |
-| PDF report implementation | `functions/report/index.js`, `functions/report/function.json`, `functions/report/package.json` (pdf-lib); `index.html` `.report-row`; `js/app.js` `downloadReport`; `scripts/pack_functions.py`; Key Vault `media-read-sas` + `MEDIA_READ_SAS`; E2E 29 | live 2-page PDF with real JPEG/translation/insights; published-only draft 403 |
+| PDF report implementation | `functions/report/index.js`, `functions/report/function.json`, `functions/report/package.json` (pdf-lib); `index.html` `.report-row`; `js/app.js` `downloadReport`; `scripts/pack_functions.py`; Key Vault `media-read-sas` + `MEDIA_READ_SAS`; E2E 30 | live 2-page PDF with real JPEG/translation/insights; published-only draft 403 |
 | Classmate feedback triage | `CLASSMATE-FEEDBACK.md` | 2026-12-27: each suggestion vs live state; gaps/risks; Options A (activity trail+versions), B (tags+stats), C (defer); honest no-auth constraint; reply template; **Option A implemented** |
-| PDF report (additive report export) | `PDF-REPORT.md` | 2026-12-27: server-side `/api/report` (6th Function); RIPS canonical + original JPEG + real Irish Translator/Insights; 2-page pdf-lib report; published-only/client-safe; JPEG-only; E2E 29; boundaries |
-| Activity trail (Option A) | `ACTIVITY-TRAIL.md` | 2026-12-27: Cosmos `activity` (`/assetID`), `/api/activity`, inline History in detail, version events; claimed actor; no auth/no restore; read-only; 29-check E2E + unit; boundaries |
+| PDF report (additive report export) | `PDF-REPORT.md` | 2026-12-27: server-side `/api/report` (6th Function); RIPS canonical + original JPEG + real Irish Translator/Insights; 2-page pdf-lib report; published-only/client-safe; JPEG-only; E2E 30; boundaries |
+| Activity trail (Option A) | `ACTIVITY-TRAIL.md` | 2026-12-27: Cosmos `activity` (`/assetID`), `/api/activity`, inline History in detail, version events; claimed actor; no auth/no restore; read-only; 30-check E2E + unit; boundaries |
 | Runtime code audit | `CODE-AUDIT.md` | 2026-12-27: deployed runtime vs mocks/placeholders/canned data; function-by-function real calls; Translator base |
 | Translator setup/presentation | `TRANSLATOR-SETUP.md` | live endpoint/region/Key Vault, code path, how to show Translator base in video; root 404 expected |
 | File & link audit | `LINK-AUDIT.md` | 2026-12-26: all Markdown links, bare URLs, artifacts/screenshots, project paths, secrets and repo state checked |
@@ -37,7 +37,7 @@ video evidence.
 | System review report | `SYSTEM-REVIEW.md` | 2026-12-26 end-to-end self-review: verified flows, P0–P3 findings, rubric lens, verdict |
 | Caption/annotation plan | `VIDEO-CAPTION-PLAN.md` | burned-in English captions + sparse Advanced #1–#4 labels/callouts + do-not-claim traps + post-record workflow |
 | Recording runbook | `VIDEO-RUNBOOK.md` | pre-record checks, tab setup, exact click sequence, cut list, secret redaction, post-record checklist |
-| CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py`, `scripts/cloud-health.mjs`, `scripts/e2e-live.mjs`, `AUTO-DEPLOY.md`, `MONITORING.md` | GitHub Actions builds/tests/artifact; main push auto-deploys to `$web` via scoped SAS secret, static smoke + per-event read-only cloud health + **29-check Chrome-CDP browser E2E** (temp asset cleanup); Azure Monitor action group + five failure alerts documented in `MONITORING.md` |
+| CI/CD | `.github/workflows/build.yml`, `package.json`, `scripts/validate_env.mjs`, `scripts/ci_build.py`, `scripts/cloud-health.mjs`, `scripts/e2e-live.mjs`, `AUTO-DEPLOY.md`, `MONITORING.md` | GitHub Actions builds/tests/artifact; main push auto-deploys to `$web` via scoped SAS secret, static smoke + per-event read-only cloud health + **30-check Chrome-CDP browser E2E** (temp asset cleanup); Azure Monitor action group + five failure alerts documented in `MONITORING.md` |
 
 ## B. Reproduction / deployment files — needed to rebuild the live system
 

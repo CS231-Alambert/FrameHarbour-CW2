@@ -742,6 +742,30 @@ async function run() {
   await cdp.evaluate(`document.querySelector('#detailClose').click()`);
   await cdp.waitFor(`document.querySelector('#detailModal').hidden`, 'detail closed');
 
+  // 6a. Top-nav "Sharing" / "Help & FAQ" must visibly land on the existing
+  // Access card / Gallery help card (not dead links or ambiguous labels).
+  await cdp.evaluate(`window.scrollTo(0, 0); document.querySelector('.main-nav a[href="#accessCard"]').click()`);
+  await cdp.waitFor(`location.hash === '#accessCard' && (() => { const r = document.querySelector('#accessCard').getBoundingClientRect(); return r.top > 40 && r.top < window.innerHeight - 60; })()`, 'Sharing nav lands on Access card');
+  const sharingNav = await cdp.evaluate(`({
+    hash: location.hash,
+    active: document.querySelector('.main-nav a.active') ? document.querySelector('.main-nav a.active').textContent.trim() : '',
+    outline: getComputedStyle(document.querySelector('#accessCard')).outlineStyle,
+    title: document.querySelector('.main-nav a[href="#accessCard"]').getAttribute('title'),
+    expiry: document.querySelector('#accessExpiry').textContent
+  })`);
+  assert(sharingNav.hash === '#accessCard' && sharingNav.active === 'Sharing' && sharingNav.outline !== 'none', 'Sharing nav target active/outlined, got ' + JSON.stringify(sharingNav));
+  assert(sharingNav.title.includes('client link') && sharingNav.title.includes('privacy') && sharingNav.expiry.includes('Expires'), 'Sharing nav purpose/expiry visible, got ' + JSON.stringify(sharingNav));
+  await cdp.evaluate(`document.querySelector('.main-nav a[href="#helpCard"]').click()`);
+  await cdp.waitFor(`location.hash === '#helpCard' && (() => { const r = document.querySelector('#helpCard').getBoundingClientRect(); return r.top > 40 && r.top < window.innerHeight - 80; })()`, 'Help & FAQ nav lands on Gallery help');
+  const helpNav = await cdp.evaluate(`({
+    hash: location.hash,
+    active: document.querySelector('.main-nav a.active') ? document.querySelector('.main-nav a.active').textContent.trim() : '',
+    outline: getComputedStyle(document.querySelector('#helpCard')).outlineStyle,
+    qnaVisible: !!document.querySelector('#qnaQuestion') && !!document.querySelector('#qnaQuestion').offsetParent
+  })`);
+  assert(helpNav.hash === '#helpCard' && helpNav.active === 'Help & FAQ' && helpNav.outline !== 'none' && helpNav.qnaVisible, 'Help & FAQ nav lands on QnA form, got ' + JSON.stringify(helpNav));
+  pass('Sharing + Help & FAQ nav', 'visible labels; jump reveals target in viewport; amber target outline; QnA form reachable');
+
   // Access & privacy button uses the same contact dialog (background is no longer inert).
   await cdp.evaluate(`document.querySelector('#contactPhotographer').click()`);
   await cdp.waitFor(`!document.querySelector('#contactModal').hidden`, 'contact dialog opens from Access button');
