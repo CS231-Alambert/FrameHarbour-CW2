@@ -13,6 +13,8 @@ Advanced Features 20% + Video 10%**. Coverage matrix and Portal cheat sheet:
 6 Key Vault refs; additive History trail (claimed actor, no restore) + PDF
 report (server-built, published-only, JPEG-only).**
 
+> **Recording order update (2026-12-28): use `RECORDING-SHEET.md` as the recording/editing script. The sheet counts ≈739 spoken words from SAY lines (the earlier 782 was an over-count of quoted cues); target remains 4:45–4:50.** DIPS temp delete is at 1:45–1:53 and open 51 + PDF at 1:53–2:02; total unchanged. This keeps PDF and the four advanced features on the same published 51.**
+
 Legend: **[SCREEN]** what to show · **[SAY]** speak naturally, not verbatim ·
 **[COVERS]** rubric evidence · `[CUT]` = drop first if behind time.
 

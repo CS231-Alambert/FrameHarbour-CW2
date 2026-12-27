@@ -24,6 +24,8 @@
 - Prototype photographs are **licensed Unsplash**, not Da Liu’s/client’s; 8 conference
   author names unresolved locally. Disclose.
 
+> **Recording order update (2026-12-28): use `RECORDING-SHEET.md` for the click-by-click script. In the CRUD block, delete temp first (1:45–1:53), then open 51 and export PDF (1:53–2:02); total unchanged.**
+
 ## 1. Ten minutes before
 
 ```powershell

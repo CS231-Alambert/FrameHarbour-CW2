@@ -208,6 +208,7 @@ INTERACTION-SPEC.md         every control, expected behaviour and verification s
 azure-pipelines.yml        Azure DevOps build pipeline
 tests/                     mock CRUD smoke test
 VIDEO-PLAN.md              CW2 recording plan
+RECORDING-SHEET.md     click-by-click recording/editing sheet (19 clips, ~739 spoken words)
 VIDEO-SCRIPT.md            5-minute narration/action script (4:50 master plan)
 ADVANCED-FEATURES.md       four advanced features quality dossier + 62s talk track
 SYSTEM-REVIEW.md           end-to-end review: verified flows, findings, rubric lens, verdict
