@@ -417,4 +417,4 @@ event date, UTC times, real Irish + insights. E2E 31 checks PASS.
 `evt-cw2-conference` (URLs/APIs), `demo-assets/` source folder, old History
 snapshots for 51/41, historical EVIDENCE/docs, tests fixtures. User-facing UI,
 PDF, QnA pair 14, footer/provenance now clean with disclosure. Word count video
-script **786 spoken words**; target 4:45–4:50, map 4:55 (still tight; rehearse).
+script **782 spoken words**; target 4:45–4:50, map 4:55 (still tight; rehearse).

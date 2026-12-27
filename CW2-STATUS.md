@@ -25,10 +25,15 @@ submitted; no code, PPT or documentation.
 5. CW1 feedback from Dec 22 (strengths; improve concluding reflection)
 6. Practical Labs 6/8/7/10/11/12
 
-CI/CD: formal brief names **Azure DevOps Pipelines** for front-end; lecturer's detailed
-follow-up subtitles said Git/GitHub Actions; we use GitHub Actions and disclose the
-deviation/rationale; rubric only names "CI/CD pipeline" (not tool). Front-end auto-deploy
-bonus achieved; backend Functions manual zip (tenant blocks OIDC/Kudu).
+CI/CD (updated 2026-12-28): formal brief names **Azure DevOps Pipelines**; a
+build-only Azure DevOps pipeline now exists (org `frameharbour-cw2`, project
+`FrameHarbour-CW2`, latest green Run 20261227.4, artifact 90,796 B) and is
+connected to GitHub via the SHA-1 mirror `FrameHarbour-CW2-azure-pipelines`
+(primary repo is SHA-256; Azure DevOps checkout/queue cannot read it; actual build
+clones primary with agent git). No Azure creds/deploy in ADO; queued manually.
+**GitHub Actions** remains auto-deploy + E2E/health/reconcile; latest green #98.
+Backend Functions manual zip (tenant blocks OIDC/Kudu). See
+`AZURE-DEVOPS-PIPELINE.md`. Do not claim full auto-CD/Azure DevOps deploy.
 7. `cw1-build/*` internal synthesis; low-authority sample/prototype
 
 ## Media scope — resolved

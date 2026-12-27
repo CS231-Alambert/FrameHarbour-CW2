@@ -234,18 +234,19 @@ context boundary; role-aware UI; teachable.
 
 **[SCREEN]** GitHub Actions latest green run (check Actions at record time; do not show a stale run ID):
 build → deploy static → smoke → health → E2E step → reconciliation step green.
-Optional 3s `E2E PASS — 31 checks` / `RECONCILE PASS`. No secrets/URLs.
+Then Azure DevOps pipeline latest green run **20261227.4** (build-only):
+tasks succeeded, artifact `frameharbour-web` published. Optional 3s `E2E PASS — 31 checks` / `RECONCILE PASS`. No secrets/URLs.
 
 **[SAY]**
-> “A push tests and builds; main auto-deploys `$web` with a scoped SAS, runs
-> health and thirty-one Chrome checks: Inspector, Translator, insights, QnA, axe,
-> temp CRUD; then reconciles 59 docs to 118 Blobs. The brief says Azure DevOps;
-> the lecturer's follow-up said Git or GitHub Actions, so this is GitHub Actions.
-> SAS because tenant OIDC is blocked; Functions are a manual zip because Kudu is
-> unavailable.”
+> “A push tests and builds; GitHub Actions auto-deploys `$web` with a scoped SAS,
+> runs health and thirty-one Chrome checks: Inspector, Translator, insights, QnA,
+> axe, temp CRUD; then reconciles 59 docs to 118 Blobs. The brief's Azure DevOps
+> build pipeline is also green, via a SHA-1 mirror. SAS because tenant OIDC is
+> blocked; Functions are a manual zip because Kudu is unavailable.”
 
-**[CUT]** zoom E2E log; just show green steps. Keep auto-deploy, gates, SAS/OIDC
-honesty, backend manual boundary.
+**[CUT]** zoom E2E log; show Azure DevOps Run green + artifact; keep auto-deploy,
+Azure DevOps build-only (SHA-1 mirror; no deploy), gates, SAS/OIDC and backend
+manual honesty.
 
 ---
 

@@ -350,7 +350,7 @@ Implemented/live:
 - E2E **29 checks PASS** (PDF header/pages/size/JPEG stream, real Irish +
   insights text, draft 403, UI success, client button, axe 0, hygiene 0/0/0).
 - Video: PDF beat `1:45–1:54`; timing shifts RAI `1:12–1:22`, RIPS+History
-  `1:22–1:45`, DIPS `1:54–2:02`; 786 spoken words; target 4:45–4:50, map 4:55
+  `1:22–1:45`, DIPS `1:54–2:02`; 782 spoken words; target 4:45–4:50, map 4:55
   (tight; rehearse). CW1→CW2 rationale includes PDF report as second additive
   extension; docs: `PDF-REPORT.md`.
 - Latest CI after PDF report: see `EVIDENCE.md` top/last entry (recheck Actions
@@ -591,7 +591,7 @@ event date, UTC times, real Irish + insights. E2E 31 checks PASS.
 `evt-cw2-conference` (URLs/APIs), `demo-assets/` source folder, old History
 snapshots for 51/41, historical EVIDENCE/docs, tests fixtures. User-facing UI,
 PDF, QnA pair 14, footer/provenance now clean with disclosure. Word count video
-script **786 spoken words**; target 4:45–4:50, map 4:55 (still tight; rehearse).
+script **782 spoken words**; target 4:45–4:50, map 4:55 (still tight; rehearse).
 
 
 ## Extra live edge-case suite (2026-12-28)
@@ -687,3 +687,33 @@ Front-end auto-deploy bonus is achieved; Functions remain manual zip. Video CI
 block discloses this distinction. Earlier statements in this file that treated
 detailed guidance as top authority / "GitHub Actions explicitly accepted" are
 overstated and corrected by this note. No code/pipeline change was made.
+
+
+## Azure DevOps build-only pipeline added (2026-12-28)
+
+Formal brief's Azure DevOps Pipelines sentence is now addressed with a real,
+green build pipeline (user authorized computer control; user entered GitHub
+password for sudo/OAuth; no password seen or stored):
+- Org `frameharbour-cw2`; private project `FrameHarbour-CW2`; pipeline definition
+  1 `FrameHarbour-CW2 build-only (GitHub SHA-1 mirror)`; see
+  `AZURE-DEVOPS-PIPELINE.md`.
+- Primary GitHub repo is **SHA-256**; Azure DevOps built-in checkout/queue fails
+  on 64-char commit IDs (Run 1 failed honestly: "couldn't find remote ref").
+  Workaround: public SHA-1 mirror `CS231-Alambert/FrameHarbour-CW2-azure-pipelines`
+  is the pipeline's GitHub repo; `checkout:none` + agent git 2.56 clones the
+  primary repo for the build.
+- Pipeline: Node 22 → template config validation → unit/contract/mock tests →
+  `ci_build.py` zip → `PublishPipelineArtifact`. **No Azure creds, no deploy**;
+  build-only; queued manually (automatic Azure trigger not verified).
+- Results: Run 1 failed (SHA-256 checkout); Runs **2, 3, 4 succeeded**; latest
+  **#20261227.4**, buildId 4, **2026-12-27T17:25:34Z**, artifact
+  **`frameharbour-web` 90,796 bytes**; clean logs after validator alignment.
+- GitHub Actions CI #96/#97 transient failures were caused by `validate_env.mjs`
+  still asserting the old Azure YAML (`FRAMEHARBOUR_CONFIG` + `ArchiveFiles`);
+  fixed to accept the build-only design and `set -e` added; #98 (`72c04dd`)
+  succeeded. This is a validator-contract issue, not a product failure.
+- GitHub Actions remains auto-deploy/E2E/health/reconcile; Functions manual zip.
+  Do not claim full automated CD or Azure DevOps deployment.
+- Video CI block now shows both GitHub Actions and Azure DevOps Run 20261227.4;
+  speech says "brief's Azure DevOps build pipeline is also green, via a SHA-1
+  mirror"; word count 782; 4:55 map unchanged.

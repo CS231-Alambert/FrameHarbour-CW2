@@ -21,16 +21,34 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
 5. Lab 6/8 connector patterns + Lab 7/11/12/Azure AI Language advanced features
 6. Lab 9 sample app patterns only; `eventlens-*` low-authority reference
 
-**CI/CD wording conflict (disclose honestly):** the formal brief says "Set up a CI/CD
-build pipeline for your **front-end** using **Azure DevOps Pipelines** connected to a
-GitHub repository…"; the lecturer's detailed follow-up *subtitles* say "Git or GitHub
-Actions". We use **GitHub Actions** (front-end auto-deploy bonus achieved) — this is
-a **deviation from the formal brief's Azure DevOps wording**, supported by the
-lecturer's later spoken clarification, not by formal brief text. The rubric itself
-only names "your CI/CD pipeline", not the tool. Video CI block now states: brief
-names Azure DevOps; lecturer follow-up said Git/GitHub Actions; this is GitHub
-Actions. Backend Functions remain manual zip (Kudu/OIDC blocked; not a hard
-front-end requirement). Do not claim Azure DevOps or formal equivalence.
+**CI/CD status (updated 2026-12-28; supersedes the wording-conflict note):**
+the formal brief requires a front-end CI/CD build pipeline using **Azure DevOps
+Pipelines** connected to a GitHub repository; the lecturer's spoken detailed
+guidance subtitles said Git/GitHub Actions. To align with the formal brief, an
+Azure DevOps organization **`frameharbour-cw2`** and private project
+**`FrameHarbour-CW2`** were created (Azure for Students free tier), with a
+build-only pipeline connected to GitHub:
+- primary repo `CS231-Alambert/FrameHarbour-CW2` uses **SHA-256** Git object IDs;
+  Azure DevOps checkout/queue cannot handle 64-char commits (Run 1 failed
+  honestly; queue rejects them). Pipeline definition therefore points at the
+  **SHA-1 mirror** `CS231-Alambert/FrameHarbour-CW2-azure-pipelines`, with
+  `checkout: none`; the hosted agent git **clones the primary SHA-256 repo** for
+  the actual build.
+- Latest Azure DevOps green run: **#20261227.4** (`buildId 4`,
+  `2026-12-27T17:25:34Z`), artifact **`frameharbour-web` 90,796 bytes**.
+  Pipeline: Node 22 → template config validation → unit/contract/mock tests →
+  `ci_build.py` zip → publish artifact. **Build-only, no Azure credentials, no
+  deployment; queued manually** (no automatic Azure trigger observed).
+- **GitHub Actions** remains the automatic build/deploy pipeline (front-end
+  auto-deploy bonus): `$web` scoped SAS, smoke, health, E2E 31, reconcile.
+  Latest green before Azure additions: **#98 `52144563618`** (`72c04dd`), in
+  addition to #95 `52142005018`; #96/#97 failed only because `validate_env.mjs`
+  still asserted the old Azure YAML shape and were fixed in #98. GitHub Actions
+  auto-deploys static only; **Functions remain manual host-first zip**
+  (`infra/deploy-functions.ps1`; Kudu/OIDC blocked).
+- Do **not** claim full automated CD, Azure DevOps deployment, or backend CD;
+  see `AZURE-DEVOPS-PIPELINE.md` for URLs, runs, mirror rationale and limits.
+
 
 ## What is implemented (live)
 
@@ -91,14 +109,17 @@ front-end requirement). Do not claim Azure DevOps or formal equivalence.
 - **Observability/ops**: Log Analytics + Function diagnostics; 8 alerts on one
   action group; KQL Function error alert; monthly budget (80/100); GitHub
   scheduled uptime probe; CI read-only reconciliation.
-- **CI/CD**: `.github/workflows/build.yml` — validate/tests/build → auto-deploy
-  `$web` with scoped SAS → smoke → per-event health → **31-check Chrome-CDP
-  browser E2E** (axe admin/detail/History/Review/client; temp CRUD cleanup;
-  activity upload/inspect/edit/status/delete) →
-  read-only reconciliation → failure screenshot artifact. Latest green at audit:
-  **`51971034303`** (`82f34e1`). OIDC blocked by tenant → SAS fallback.
-  Functions remain a manual host-first zip (`infra/deploy-functions.ps1`);
-  Kudu creds 401; backend CD not automated.
+- **CI/CD**: **GitHub Actions** (`.github/workflows/build.yml`) — validate/tests/
+  build → auto-deploy `$web` with scoped SAS → smoke → per-event health →
+  **31-check Chrome-CDP browser E2E** (axe admin/detail/History/Review/client;
+  temp CRUD cleanup; activity upload/inspect/edit/status/delete) → read-only
+  reconciliation → failure screenshot artifact. OIDC blocked by tenant → SAS
+  fallback. **Azure DevOps build-only pipeline** (org `frameharbour-cw2` /
+  project `FrameHarbour-CW2`, definition 1) — Node 22, template config, unit/
+  mock tests, `ci_build.py` artifact, latest green **Run 20261227.4**; SHA-1
+  mirror repo; no Azure creds/deploy; queued manually. Functions remain a
+  manual host-first zip (`infra/deploy-functions.ps1`); Kudu creds 401; backend
+  CD not automated.
 
 ## Verified evidence
 
@@ -132,7 +153,8 @@ auth). See `ARCHITECTURE.md`, `ACTIVITY-TRAIL.md`, `NATIVE-CONNECTORS.md`,
   sources); not client work; event names fictional; footer/PDF carry a single
   provenance line (no per-caption `Demo ·` prefix).
 - **Functions deploy manually**; no full IaC/staging/approval/rollback; static
-  site auto-deploys only.
+  site auto-deploys via GitHub Actions only. Azure DevOps is **build-only**
+  (SHA-1 mirror; no deployment; manual queue); no full automated CD.
 - **No server-side binary/malware validation**; browser validates type/size,
   Inspector parses JPEG after upload; direct IUPS bypasses UI checks.
 - **Activity trail is not a security audit**: actor/before/after are claimed,

@@ -357,7 +357,7 @@ sources (e.g. strict ≤5:00, 4 advanced features, GitHub Actions accepted).
 - [ ] Show **5 URIs** table (method/path/Logic App; actual names) and code briefly; explain `X-Event-ID`/partition; no signed URLs.
 - [ ] Show **backend resources** and how they combine (RG/Logic Apps/Blob/Cosmos/Functions/Key Vault/MI/alerts/Logs/CI); keep portal narration tied to use case.
 - [ ] Label and demonstrate **4 advanced features**; for each: show portal existence (briefly) + live behavior; QnA shows `asset verified via RIPS`; Review dialog Cancel; integration + value + reusable rule.
-- [ ] Show **CI/CD** latest run: build/test→deploy→smoke→health→E2E 31→reconcile; mention backend Functions manual if relevant (honest boundary).
+- [ ] Show **CI/CD**: GitHub Actions latest run build/test→deploy→smoke→health→E2E 31→reconcile, plus Azure DevOps Run 20261227.4 build-only success/artifact (SHA-1 mirror; no deploy); mention backend Functions manual if relevant (honest boundary).
 - [ ] **CW1 differences** + limitations + focused reflection + lesson/next step; not full roadmap.
 - [ ] Face at close; **AI acknowledgment**; ≤5:00.
 - [ ] No overclaim: curated not generative; no secure client portal; no malware validation; no batch; 4 languages; English insights; Functions anonymous; demo photos; manual backend.
@@ -400,5 +400,5 @@ PDF (2,513,978 bytes; `/DCTDecode`; real text verified via inflated content
 streams); published-only 403 for drafts; admin+client button; client-safe/no
 audit data; additive report export. E2E **31 checks**; 6 Functions / 6 KV refs.
 Video PDF beat 1:45–1:54; RAI 1:12–1:22; RIPS+History 1:22–1:45; DIPS 1:54–2:02;
-786 spoken words; still tight vs 4:55. Not AI/audit/security report; no QnA/
+782 spoken words; still tight vs 4:55. Not AI/audit/security report; no QnA/
 restore/WORM; JPEG-only; no PNG.

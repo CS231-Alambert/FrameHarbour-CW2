@@ -111,3 +111,8 @@ video. The spoken script already frames quality/integration.
 lecture or cram explanations/keywords into every frame.** Captions transcribe;
 labels orient; the spoken causal chain teaches. That combination supports the
 80+ Video and Advanced criteria without covering the evidence.
+
+
+## Azure DevOps build-only run (2026-12-28)
+
+Optional CI caption: `Azure DevOps build pipeline: Run 20261227.4 succeeded, artifact frameharbour-web`. Keep honest: build-only, SHA-1 mirror, no deployment; GitHub Actions auto-deploy; backend Functions manual. E2E callout remains **31 checks** (not 24).
