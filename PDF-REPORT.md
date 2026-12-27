@@ -180,3 +180,6 @@ capability model as client view/RIPS, not an authorization boundary.
   `œ` mapped, other unsupported chars replaced); no custom branding/fonts; no
   multi-language PDF at once (one requested lang; UI Irish); QnA/History not in
   report; not a security audit.
+
+
+- Latest verified CI after PDF report: CI **#81**, run **`52122788747`**, commit **`68c7b54`** — **success** (activity unit + build/deploy/health + **29-check E2E** incl. PDF report + reconciliation).

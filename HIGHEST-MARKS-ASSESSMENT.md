@@ -411,3 +411,6 @@ Implemented/live:
   extension; docs: `PDF-REPORT.md`.
 - Latest CI after PDF report: see `EVIDENCE.md` top/last entry (recheck Actions
   on recording day).
+
+
+- Latest verified CI after PDF report: CI **#81**, run **`52122788747`**, commit **`68c7b54`** — **success** (activity unit + build/deploy/health + **29-check E2E** incl. PDF report + reconciliation).

@@ -247,3 +247,8 @@ History beat is now `1:22–1:45`; PDF beat `1:45–1:54`; DIPS `1:54–2:02`; R
 `1:12–1:22`. Spoken words 776 (quote blocks); target 4:45–4:50, timeline map
 4:55, hard stop 5:00 — **tight; rehearse and cut optional lines if over**, not
 core CRUD/advanced/URIs/resources/AI/identity boundary.
+
+
+## CI after PDF report (2026-12-27)
+
+- Run **#81**, ID `52122788747`, commit `68c7b54` — **success** (29-check E2E incl. PDF report + activity checks; latest verified).
