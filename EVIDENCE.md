@@ -1226,3 +1226,26 @@ Fix (UX only, same real API/UIPS):
   first-time metadata creation; first-time auto-inspect is shown by E2E temp
   upload (320×200, History v2 Inspector metadata). For manual-first-inspect the
   same code path runs and the result card would show `updated width,height ...`.
+
+
+## Inspector = result card + History linkage (2026-12-27)
+
+Follow-up to "Inspect 应该是一个卡片和 audit log 的组合？": yes — Inspect now
+explicitly links its **result card** to the **activity trail** rather than leaving
+them disconnected.
+- `#inspectResult` card now includes `#inspectHistory` (`role=status`):
+  - when UIPS metadata changed / first inspect: `History: recorded as vN · Inspector metadata.`
+  - when values are unchanged (seeded asset re-check): `History: no new version — values unchanged; Inspector re-checks only add a version when metadata changes.`
+  - if activity write fails: `History: not recorded (Inspector still succeeded; see History status).`
+- No fake no-op events: the server still skips unchanged inspect events; the card
+  says so. `51-aisle-lights.jpg` keeps 0 History entries after a no-op re-check.
+  On a first/changed inspect the same call writes a real version (auto-inspect
+  after upload gives `v2 Inspector metadata`; History refresh shows it).
+- E2E **31 checks** (same manual Inspector pass, stronger): waits for result card
+  + `no new version` linkage; asserts values, badge/time, `matches saved
+  metadata`, `UIPS`, `historyItems === 0` (no fabricated event); axe 0; hygiene
+  0/0/0.
+- If every manual re-check should be logged, a distinct `Inspector check`
+  (verify/no-change) action can be added; not done because it would fill versions
+  with no-op entries and baseline History from routine checks; current no-op skip
+  is intentional and transparent in the card.

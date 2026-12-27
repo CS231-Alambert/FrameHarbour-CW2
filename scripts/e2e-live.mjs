@@ -558,19 +558,23 @@ async function run() {
   const inspectBefore = await cdp.evaluate(`({ hidden: document.querySelector('#inspectResult').hidden, meta: document.querySelector('#detailMeta').textContent })`);
   assert(inspectBefore.hidden && inspectBefore.meta.includes('2400×3600'), 'Inspector result initially hidden; baseline meta 2400×3600, got ' + JSON.stringify(inspectBefore));
   await cdp.evaluate(`document.querySelector('#inspectBtn').click()`);
-  await cdp.waitFor(`!document.querySelector('#inspectResult').hidden && document.querySelector('#detailStatus').textContent.includes('2400×3600') && !document.querySelector('#inspectBtn').disabled`, 'manual Inspector result visible', 45000);
+  await cdp.waitFor(`!document.querySelector('#inspectResult').hidden && document.querySelector('#detailStatus').textContent.includes('2400×3600') && !document.querySelector('#inspectBtn').disabled && document.querySelector('#inspectHistory').textContent.includes('no new version')`, 'manual Inspector result + History linkage visible', 45000);
   const inspectUi = await cdp.evaluate(`({
     body: document.querySelector('#inspectResultBody').textContent,
     status: document.querySelector('#detailStatus').textContent,
     when: document.querySelector('#inspectWhen').textContent,
     badge: document.querySelector('.inspect-badge') ? document.querySelector('.inspect-badge').textContent : '',
-    meta: document.querySelector('#detailMeta').textContent
+    meta: document.querySelector('#detailMeta').textContent,
+    historyNote: document.querySelector('#inspectHistory').textContent,
+    historyItems: document.querySelectorAll('#historyList .history-item').length
   })`);
   assert(inspectUi.body.includes('2400 × 3600') && inspectUi.body.includes('2.4 MB') && inspectUi.body.includes('image/jpeg'), 'Inspector result shows real parsed values, got ' + JSON.stringify(inspectUi));
   assert(inspectUi.body.includes('matches saved metadata') && inspectUi.body.includes('UIPS'), 'Inspector result states saved metadata match + UIPS re-save, got ' + JSON.stringify(inspectUi));
   assert(inspectUi.badge === 'JPEG SOF' && /^Checked /.test(inspectUi.when), 'Inspector badge/time visible, got ' + JSON.stringify(inspectUi));
   assert(inspectUi.status.includes('JPEG SOF') && inspectUi.meta.includes('2400×3600'), 'Inspector status + metadata visible, got ' + JSON.stringify(inspectUi));
-  pass('Inspector manual re-check — real SOF result visible', '2400×3600 · 2.4 MB · image/jpeg; matches saved metadata; structured result card + status; UIPS re-save');
+  assert(inspectUi.historyNote.includes('no new version') && inspectUi.historyNote.includes('values unchanged'), 'Inspector card links to History and honestly explains no new version, got ' + JSON.stringify(inspectUi.historyNote));
+  assert(inspectUi.historyItems === 0, 'no-op recheck did not fabricate a History event, got ' + inspectUi.historyItems);
+  pass('Inspector manual re-check — real SOF card + History linkage', '2400×3600 · 2.4 MB · image/jpeg; matches saved metadata; result card + "no new version — values unchanged"; UIPS re-save; no fake History event');
 
   // 4.0a. Server-side PDF report (additive report export; JPEG-only). The
   // Function reads RIPS canonical data + the original JPEG and calls real

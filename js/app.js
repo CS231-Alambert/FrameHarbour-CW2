@@ -136,6 +136,7 @@
     $el.inspectBtn = $('#inspectBtn');
     $el.inspectResult = $('#inspectResult');
     $el.inspectResultBody = $('#inspectResultBody');
+    $el.inspectHistory = $('#inspectHistory');
     $el.inspectWhen = $('#inspectWhen');
     $el.saveAssetBtn = $('#saveAssetBtn');
     $el.deleteAssetBtn = $('#deleteAssetBtn');
@@ -966,6 +967,7 @@
       setStatus($el.reportStatus, '');
       if ($el.downloadReportBtn) $el.downloadReportBtn.prop('disabled', false);
       if ($el.inspectResult) $el.inspectResult.prop('hidden', true);
+      if ($el.inspectHistory) $el.inspectHistory.text('');
       renderDetail(null);
       if (location.hash.indexOf('#asset=') === 0) history.replaceState(null, '', location.pathname + location.search);
     }
@@ -999,6 +1001,7 @@
     setStatus($el.detailStatus, '');
     if ($el.inspectResult) $el.inspectResult.prop('hidden', true);
     if ($el.inspectResultBody) $el.inspectResultBody.text('');
+    if ($el.inspectHistory) $el.inspectHistory.text('');
     if ($el.inspectWhen) $el.inspectWhen.text('');
     setStatus($el.assetFaqStatus, '');
     $el.assetFaqQuestion.val('');
@@ -1586,7 +1589,17 @@
       if ($el.inspectResult) $el.inspectResult.prop('hidden', false);
       setStatus($el.detailStatus, 'Inspector parsed ' + updated.width + '×' + updated.height + ' from JPEG SOF' + (changed.length ? '' : ' — matches saved metadata') + '; saved via UIPS.', 'success');
       showToast('Inspector: ' + updated.width + '×' + updated.height + ' verified');
-      recordActivity('inspect', beforeInspect, updated).then(function () {
+      if ($el.inspectHistory) $el.inspectHistory.text('Activity trail: recording Inspector event…');
+      recordActivity('inspect', beforeInspect, updated).then(function (saved) {
+        if ($el.inspectHistory) {
+          if (saved && saved.saved) {
+            $el.inspectHistory.text('History: recorded as v' + saved.version + ' · ' + historyActionLabel('inspect') + '.');
+          } else if (saved && saved.skipped) {
+            $el.inspectHistory.text('History: no new version — values unchanged; Inspector re-checks only add a version when metadata changes.');
+          } else {
+            $el.inspectHistory.text('History: not recorded (Inspector still succeeded; see History status).');
+          }
+        }
         if (state.activeId) loadHistory(state.activeId);
       });
       loadAssets();
