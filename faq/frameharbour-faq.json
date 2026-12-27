@@ -132,10 +132,10 @@
   {
     "id": 14,
     "source": "FrameHarbour FAQ",
-    "answer": "The current gallery uses licensed Unsplash demonstration photographs, captions are marked Demo, and no client data is used. Replace them with your own event photos before using this for a real event.",
+    "answer": "This is a prototype gallery using 59 licensed Unsplash photographs. Captions use natural descriptions, event names are fictional, and no client data is used. Replace the photographs with your own event photos before using this for a real event.",
     "questions": [
       "Are these real client photos?",
-      "Why are the photos marked Demo?",
+      "Are these photographs from real events?",
       "Can I use my own wedding photos?"
     ]
   },

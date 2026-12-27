@@ -6,8 +6,8 @@
 ## 0. Current live facts (use these numbers)
 
 - Site: `https://frameharbour20261120.z7.web.core.windows.net/`
-- Events: `evt-cw2-demo` **FrameHarbour Demo Event** (20 Nov 2026, Belfast) —
-  **51 wedding**; `evt-cw2-conference` **FrameHarbour Demo Conference**
+- Events: `evt-cw2-demo` **Harbour Wedding — Belfast** (20 Nov 2026, Belfast) —
+  **51 wedding**; `evt-cw2-conference` **Harbour Design Summit 2026**
   (15 Oct 2026, Belfast) — **8 conference**.
 - Statuses: wedding **48 published / 2 draft / 1 archived**; conference
   **7 published / 1 draft**; total **55 / 3 / 1** (59 docs).
@@ -21,7 +21,7 @@
 - CI: build + auto-deploy + static smoke + two-event health + **31-check E2E**
   (axe admin/client) + **read-only reconciliation**; latest verified green at audit
   **`52118237484`** (run #78, `69ee0ec`; after Option A); **recheck latest Actions run on recording day**; uptime dispatch `51943717706`.
-- Demo photos are **licensed Unsplash**, not Da Liu’s/client’s; 8 conference
+- Prototype photographs are **licensed Unsplash**, not Da Liu’s/client’s; 8 conference
   author names unresolved locally. Disclose.
 
 ## 1. Ten minutes before
@@ -84,7 +84,7 @@ npm run test:health
 | 0:44–1:12 | Upload `tests/fixtures/test.jpg`; custom name/caption; Add files | Uploading to Demo Event; 201; auto-inspect **320×200**; lightbox; 51→52; label inspector advanced #1 |
 | 1:12–1:22 | Close lightbox; tabs; switch event | 51, tabs 48/2/1; Draft 2; conference 8 / 7/1/0; back 51 |
 | 1:22–1:45 | Open temp asset; edit caption ` / rehearsal`; Save; **open History** | RIPS; UIPS `If-Match` 200; allowlist; 412 reload; compensation/DIPS skip-missing; History shows v3 Edited, v2 Inspector metadata, v1 Uploaded; `Actor (claimed): Da Liu`; read-only/no restore; **no separate page** |
-| 1:45–1:54 | Click **Download PDF report**; wait for status; cut/open downloaded PDF (or pre-generated real `FrameHarbour-51-aisle-lights-report.pdf`); show page 1 photo+metadata; page 2 real Irish + insights | PDF 200, 2,513,978 bytes, 2 pages, `/DCTDecode`, real Irish + key phrases + sentiment, no unavailable placeholder; draft 403; published-only; client-safe; no audit/History; JPEG-only; no separate page |
+| 1:45–1:54 | Click **Download PDF report**; wait for status; cut/open downloaded PDF (or pre-generated real `FrameHarbour-51-aisle-lights-report.pdf`); show page 1 photo+metadata; page 2 real Irish + insights | PDF 200, 2,514,045 bytes, 2 pages, `/DCTDecode`, real Irish + key phrases + sentiment, no unavailable placeholder; draft 403; published-only; client-safe; no audit/History; JPEG-only; no separate page |
 | 1:54–2:02 | Delete temp asset; confirm | DIPS 204; modal closes; count 51; no temp; seeded 51 untouched; delete event remains in activity trail |
 | 2:02–2:14 | Portal: RG overview | one RG; Storage, Cosmos (`assets`+`activity`), 5 Logic Apps, connections, Function App (6 handlers incl. activity/report), Translator, Language, Search, Key Vault, Log Analytics, App Insights |
 | 2:14–2:26 | Function Identity + Configuration; Key Vault access policy | System-assigned MI; 5 `@Microsoft.KeyVault(...)` refs (translator/language/qna/rips-url/cosmos-key); translate/insights/qna/activity 200 |
@@ -92,11 +92,11 @@ npm run test:health
 | 2:38–2:46 | Bridge to advanced | four Azure services add value to same asset |
 | 2:46–2:56 | Open `51-aisle-lights.jpg`; inspector (Advanced #1) | width/height from Function; auto after upload; optional Inspect |
 | 2:56–3:07 | Translator → Irish (Advanced #2; E2E-tested) | server-side Function; Azure AI Translator v3 global endpoint `https://api.cognitive.microsofttranslator.com`, region `eastasia`; key in Key Vault; optional Save. **[Optional 2s]** show Portal resource `frameharbour-translator-20261120` (TextTranslation, East Asia, endpoint) or Function config `TRANSLATOR_ENDPOINT`/`TRANSLATOR_REGION` + KV ref — **do not open the base URL as a webpage (404 expected)**; see `TRANSLATOR-SETUP.md` |
-| 3:07–3:19 | Language insights (Advanced #3; E2E-tested) | chips `golden aisle lights`, `Demo`, `dusk`; pill `Sentiment: neutral · 93% confidence`; click filter; clear |
+| 3:07–3:19 | Language insights (Advanced #3; E2E-tested) | chips `golden aisle lights`, `dusk`; pill `Sentiment: neutral · 82% confidence`; click filter; clear |
 | 3:19–3:46 | Photo help: How do I download?; Edit caption; **Delete impact → Review delete → Review delete dialog → Cancel**; then Access → Preview client view | filled 2400×3600, 2.4 MB; meta includes `asset verified via RIPS`; action Download original; edit focus; Delete impact answer → Review delete opens dialog (photo, original Blob, 720px preview, Cosmos record, cannot be undone, Cancel/Delete permanently); click Cancel → toast `Review closed — nothing was deleted`, detail open, count 51; actions row has only one Delete; client hides mutation; read-only note; 48 photos; 20 curated pairs; context server-verified through RIPS, curated not generative. **[OPTIONAL if ahead]** client free-text read-only answer. |
 | 3:46–3:50 | Integration sentence | “Not four demos: Inspector feeds metadata, insights feed search, QnA triggers real tasks. Value = one asset journey from upload to safe deletion; reusable rule = RIPS-verified metadata + testable curated help.” |
 | 3:50–4:11 | GitHub Actions latest run | build → deploy → smoke → health → E2E 31 (Inspector/Translator/insights/QnA/axe/**History**/**PDF report**/temp CRUD) → reconciliation; SAS/OIDC fallback; backend Functions manual host-first zip |
-| 4:11–4:38 | Camera/Access; CW1 differences + limitations | browser previews; Functions/Key Vault/Log Analytics beyond CW1; second event, statuses, client view; **read-only History trail — claimed actor, no login, no restore — plus server-side PDF report; additive CW2 changes**; 59 licensed demo photos; no Entra/RBAC/owner; client view UI-only; backend manual; validation structural; events/retention/staging open; focused lesson + next steps |
+| 4:11–4:38 | Camera/Access; CW1 differences + limitations | browser previews; Functions/Key Vault/Log Analytics beyond CW1; second event, statuses, client view; **read-only History trail — claimed actor, no login, no restore — plus server-side PDF report; additive CW2 changes**; 59 licensed Unsplash photographs (event names fictional); no Entra/RBAC/owner; client view UI-only; backend manual; validation structural; events/retention/staging open; focused lesson + next steps |
 | 4:38–4:55 | Face close; AI acknowledgment | 5 CRUD, 4 advanced, 2 events, Key Vault, 8 alerts, limits stated; true AI use; thank you; timer ≤4:55 |
 
 ## Translator API base presentation (2026-12-27)
@@ -125,7 +125,7 @@ npm run test:health
 
 **Never cut:** complete CRUD cycle; all five URIs; all four advanced features
 working; resource group + Key Vault/MI + 8 alerts; honest identity boundary;
-stock-demo disclosure; focused reflection; AI acknowledgment; face at open/close;
+licensed-photo disclosure; focused reflection; AI acknowledgment; face at open/close;
 ≤5:00.
 
 ## 5. Do NOT show / do NOT claim
@@ -164,7 +164,7 @@ stock-demo disclosure; focused reflection; AI acknowledgment; face at open/close
 
 - `Download PDF report` button in the same detail (admin + client; published only).
 - Pre-generate a real fallback sample for recording if needed: GET `/api/report?assetID=<51-aisle id>&eventID=evt-cw2-demo&lang=ga` → save `FrameHarbour-51-aisle-lights-report.pdf`; it is the same endpoint output. Not committed.
-- Expected: status 200, `application/pdf`, 2,513,978 bytes, 2 pages, `/DCTDecode`; page 2 real Irish translation + key phrases/sentiment; draft → 403; no QnA/admin/audit/activity data.
+- Expected: status 200, `application/pdf`, 2,514,045 bytes, 2 pages, `/DCTDecode`; page 2 real Irish translation + key phrases/sentiment; draft → 403; no QnA/admin/audit/activity data.
 - E2E checks PDF header/pages/image, real Irish + insights text (zlib), draft 403, UI success, client button; `E2E PASS — 31 checks`.
 - Do not call it AI/audit/security report; no restore; original download unchanged; JPEG-only; published-only.
 

@@ -25,8 +25,8 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
   multi-event (`?event=`, per-event routing), status tabs (48/2/1 + 7/1/0),
   search/sort/load-more/select/grid-list, real **Save/Download selected**,
   **client view** (`?view=client`, 48 published), real **contact**.
-- **Data**: 59 licensed demo photos across 2 events (51 wedding + 8 conference;
-  `Demo ·` captions, sources/manifest in `demo-assets`), 59 docs / 118 Blobs
+- **Data**: 59 licensed Unsplash photographs across 2 events (51 wedding + 8 conference;
+  natural captions; licensed Unsplash photographs with sources/manifest in `demo-assets`), 59 docs / 118 Blobs
   (59 originals + 59 previews), 55 published / 3 draft / 1 archived; all inspected.
 - **Advanced #1 — JPEG Inspector**: Function `inspect` parses JPEG SOF; automatic
   after upload + manual Inspect + QnA action; persists width/height/size/type
@@ -112,8 +112,9 @@ auth). See `ARCHITECTURE.md`, `ACTIVITY-TRAIL.md`, `NATIVE-CONNECTORS.md`,
 
 - **No login/RBAC/ownership**; client view is UI presentation only; API trigger
   URLs and static read SAS are capability credentials. Not a secure client portal.
-- **Demo photos** (licensed Unsplash; conference authors incomplete in local
-  sources); not real client work; labelled `Demo ·`.
+- **Prototype photographs** (59 licensed Unsplash; conference authors incomplete in local
+  sources); not client work; event names fictional; footer/PDF carry a single
+  provenance line (no per-caption `Demo ·` prefix).
 - **Functions deploy manually**; no full IaC/staging/approval/rollback; static
   site auto-deploys only.
 - **No server-side binary/malware validation**; browser validates type/size,

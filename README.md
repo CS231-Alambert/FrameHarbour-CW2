@@ -75,7 +75,7 @@ and the native Blob/Cosmos connector workflow design.
 - [x] GitHub Actions connected and successful (artifact `frameharbour-web`)
 - [x] **Auto-deploy to Azure `$web` on main push** (scoped container SAS secret) + post-deploy static smoke + read-only cloud health (2026-12-25; run `51802029840`)
 - [x] Read-only health check `npm run test:health` (RAI pagination, RIPS guards/ETag)
-- [x] **59 licensed demo photos across 2 events**: 51 wedding (`evt-cw2-demo`) + 8 conference (`evt-cw2-conference`); all licensed, inspected and captioned (`Demo · ...`); 59 originals/59 previews/118 Blobs/59 Cosmos docs; ring search still 3
+- [x] **59 licensed Unsplash photographs across 2 events**: 51 wedding (`evt-cw2-demo`) + 8 conference (`evt-cw2-conference`); all licensed, inspected and captioned (`Demo · ...`); 59 originals/59 previews/118 Blobs/59 Cosmos docs; ring search still 3
 - [x] **Multi-event switcher**: event selector in hero; RAI `eventID`, RIPS/UIPS/DIPS `X-Event-ID`, IUPS `eventID/eventName/eventDate` all follow the selected event; `?event=...` URL; 51 vs 8 photos, per-event tabs
 - [x] **Status distribution**: first event 48 published / 2 draft (`04-holding-hands.jpg`, `20-confetti-dance.jpg`) / 1 archived (`42-hall-gathering.jpg`); second event 7 published / 1 draft (`conf-08-conference-dinner.jpg`); total 55/3/1; tabs and client filtering exercised
 - [x] **Real Access contact**: `contactEmail=2455943464@qq.com` (config only, not committed); `Email the photographer` and footer contact now live mailto with access-request subject

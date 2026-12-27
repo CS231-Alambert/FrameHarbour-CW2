@@ -242,3 +242,11 @@ Screenshot: `../demo-assets/photo-help-preview.png` (contextual Photo help insid
   an authenticated admin endpoint. Keys stay server-side.
 - Azure AI Search free tier + Language F0 are adequate for demo; for production
   scale review quotas/SLAs and private networking.
+
+
+## FAQ 14 prototype update (2026-12-28)
+
+Pair 14 answer/questions updated (prototype gallery, 59 licensed Unsplash
+photographs, natural captions, fictional event names, no client data) via QnA
+authoring `op:replace` + production redeploy; runtime verified new answer at
+confidence 1.0; project remains 20 pairs. FAQ source updated.

@@ -159,6 +159,7 @@ main.container-xl {
 .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .hero-actions .btn-link { color: var(--ink-2); text-decoration: none; }
 .hero-actions .btn-link:hover { text-decoration: underline; }
+.hero-share { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 /* toolbar */
 .toolbar {
@@ -564,13 +565,16 @@ body.client-view .detail-modal { width: min(900px, 100%); }
 .footer-inner {
   min-height: 58px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 6px 16px;
+  padding: 10px 0;
   color: var(--muted);
   font-size: 12px;
 }
 .footer-inner a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.footer-provenance { flex: 1 1 100%; order: 5; font-size: 11px; }
 .toast-area {
   position: fixed;
   right: 22px;
@@ -641,13 +645,15 @@ body.client-view .detail-modal { width: min(900px, 100%); }
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  margin: 0 0 18px;
-  padding: 11px 13px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
   border: 1px solid var(--rule);
   border-radius: 8px;
   background: #fbfbf8;
 }
-.report-row .report-hint { color: var(--muted); font-size: 11.5px; line-height: 1.4; flex: 1 1 260px; }
+.report-copy { display: flex; flex-direction: column; gap: 2px; flex: 1 1 240px; }
+.report-title { color: var(--ink); font-size: 13px; }
+.report-row .report-hint { color: var(--muted); font-size: 11.5px; line-height: 1.4; flex: none; }
 .report-row .form-status { flex: 1 0 100%; margin: 0; min-height: 0; }
 
 /* Activity trail (admin detail only) — read-only versions, claimed actor. */

@@ -45,11 +45,11 @@ way of the UI evidence. All claims are already in the spoken script/evidence.
 |---|---|---|---|
 | 2:46–2:56 | **Advanced #1 — Inspector** | `JPEG → width/height → UIPS` | “First, the Inspector… automatically after upload… 320 by 200… saves through UIPS.” |
 | 2:56–3:07 | **Advanced #2 — Translator** | `Azure AI Translator · server-side` (small) | “Second, Translator… Welsh, Irish, French or Spanish… key never reaches the browser… Save through UIPS.” |
-| 3:07–3:19 | **Advanced #3 — Language insights** | `key phrases + sentiment → search` | “Third, Language insights… clicking a chip filters the gallery… neutral at 93% confidence.” |
+| 3:07–3:19 | **Advanced #3 — Language insights** | `key phrases + sentiment → search` | “Third, Language insights… clicking a chip filters the gallery… neutral at 82% confidence.” |
 | 3:19–3:46 | **Advanced #4 — Custom QnA** | `RIPS-verified metadata · task actions`, then `Review delete: review dialog — Cancel keeps photo`; optional small callout `Rule: never trust browser context → RIPS re-read` (not too long), `curated 20 pairs · not generative` [only if space] | “Fourth, Custom QnA… fills metadata and links to real tasks… Delete impact opens a review dialog — nothing deleted until Delete permanently… RIPS re-reads asset… client view presentation only.” |
 | 1:22–1:45 | `History — server versions · claimed actor · read-only` | `v1 Uploaded → v2 Inspector → v3 Edited · Actor (claimed) · no restore` |
 | 1:45–1:54 | `PDF report — server canonical · original JPEG · real Irish + insights` | `2 pages · published-only · client-safe · no audit data` |
-| 3:46–3:50 | `Integration — not four demos` | `metadata → insights → search → tasks`; optional `one asset journey · reusable rule` | “So this is not four separate demos… that is the integration.” |
+| 3:46–3:50 | `Integration — not four demos` | `metadata → insights → search → tasks`; optional `one asset journey · reusable rule` | “So this is not four separate advanced features… that is the integration.” |
 
 **Do not** label the feature block with rubric weights (e.g. “Advanced 20%”) on
 screen; that reads like teaching to the rubric, not a professional product

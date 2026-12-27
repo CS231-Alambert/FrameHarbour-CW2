@@ -55,7 +55,7 @@ connectors; brief code explanation; DIPS ordering.
 **[SCREEN]** Live site in fresh profile. Upload modal open.
 
 ### 0:44–1:12 — IUPS + auto-inspect (28s)
-- Show current event label **“Uploading to FrameHarbour Demo Event”**.
+- Show current event label **“Uploading to Harbour Wedding — Belfast”**.
 - Choose `tests/fixtures/test.jpg`; set custom name/caption; **Add files**.
 - Show `POST /assets` **201** (brief Network/EVIDENCE); modal closes, new asset
   opens in lightbox; counts 51→52; show **320×200**.
@@ -73,7 +73,7 @@ connectors; brief code explanation; DIPS ordering.
 - Close lightbox; show **51 photos · 43.9 MB · 51/51 inspected**; tabs
   **All 51 / Published 48 / Draft 2 / Archived 1**.
 - Click **Draft** (two cards: `04-holding-hands.jpg`, `20-confetti-dance.jpg`);
-  back to All; switch **Event** to **FrameHarbour Demo Conference**:
+  back to All; switch **Event** to **Harbour Design Summit 2026**:
   **8 photos**, tabs **8/7/1/0**, URL `?event=evt-cw2-conference`; switch back.
 - [CUT] Archived click / `rings` search (say “seeded statuses make filters real;
   `rings` returns 3” only if time).
@@ -168,7 +168,7 @@ causal chains.
 ## 2:46–3:48 — Four advanced features on the same asset (62s)  [ADVANCED — QUALITY TIER; COVERS: Advanced 20%]
 
 Open **`51-aisle-lights.jpg`** (existing seeded asset): caption
-`Demo · golden aisle lights glowing at dusk`, 2400×3600, 2.4 MB. **Frame this block as
+`golden aisle lights glowing at dusk, not at once`, 2400×3600, 2.4 MB. **Frame this block as
 expert integration: four Azure services on one selected asset, not four separate
 demos.** Spoken signposts use **First / Second / Third / Fourth** (not
 “firstly/secondly/thirdly/fourthly”); the screen/overlay may label each as
@@ -180,17 +180,17 @@ demos.** Spoken signposts use **First / Second / Third / Fourth** (not
 > saves through UIPS.” [CUT] re-running Inspect.
 
 ### 2:56–3:07 — Translator — Advanced #2 (11s)
-**[SCREEN]** Irish; **Translate**; translation appears (e.g. `Taispeántas · Soilse an aisle órga…`). **[Optional if ahead]** 2s Portal `frameharbour-translator-20261120` endpoint / Function `TRANSLATOR_ENDPOINT`+`TRANSLATOR_REGION`+KV ref; never open base as a webpage.
+**[SCREEN]** Irish; **Translate**; translation appears (e.g. `soilse órga na pasáiste ag lonrú ag tráthnóna…`). **[Optional if ahead]** 2s Portal `frameharbour-translator-20261120` endpoint / Function `TRANSLATOR_ENDPOINT`+`TRANSLATOR_REGION`+KV ref; never open base as a webpage.
 > “**Second, Translator:** server-side Azure AI Translator through a Function;
 > Welsh, Irish, French or Spanish; the key never reaches the browser; Save persists
 > through UIPS.” [CUT] Save.
 
 ### 3:07–3:19 — Language insights — Advanced #3 (12s)
-**[SCREEN]** **Analyze caption**; chips `golden aisle lights`, `Demo`, `dusk`;
+**[SCREEN]** **Analyze caption**; chips `golden aisle lights`, `dusk`;
 click one; filtered result; clear.
 > “**Third, Language insights:** key phrases and sentiment from Azure AI
 > Language; the chips are interactive — clicking one filters the gallery;
-> sentiment is neutral at 93% confidence.” [CUT] click detail.
+> sentiment is neutral at 82% confidence.” [CUT] click detail.
 
 ### 3:19–3:46 — Contextual Photo help QnA + Review delete + client view — Advanced #4 (27s)
 **[SCREEN]** Scroll to Photo help; (optional 2s: `functions/qna/index.js` `verifyContext`) click **How do I download?** → filled answer
@@ -211,7 +211,7 @@ upload/edit/delete hidden; read-only File/Caption/Status; count 48.
 > suppresses mutations — presentation only, not authorisation.”
 
 **[CUT]** client free-text answer or related-question chips to save 4–6s.
-**Never cut** all four demos, QnA filled answer/action, **Review delete
+**Never cut** all four advanced features, QnA filled answer/action, **Review delete
 (no automatic deletion)**, or client boundary sentence.
 
 **[COVERS]** multiple advanced features; expert integration; value; curated/
@@ -221,7 +221,7 @@ context boundary; role-aware UI; teachable.
 
 ### 3:46–3:50 — Integration sentence (4s)
 
-> “So this is not four separate demos: Inspector feeds metadata, insights feed
+> “So this is not four separate advanced features: Inspector feeds metadata, insights feed
 > search, QnA triggers real tasks. The **value is one asset journey** from upload
 > to safe deletion — and the **reusable rule** is RIPS-verified metadata plus
 > testable, curated help.”
@@ -264,7 +264,7 @@ honesty, backend manual boundary.
 > “Differences: browser previews; Functions, Key Vault and Log Analytics exceed
 > Labs 1–6; second event, statuses, client view; and from classmate feedback a
 > read-only History trail — claimed actor, no login, no restore — plus a
-> server-side PDF report; additive CW2 changes. Photos are 59 licensed demos.
+> server-side PDF report; additive CW2 changes. Photos are 59 licensed Unsplash photographs (event names fictional).
 > Boundaries: no Entra/RBAC/owner;
 > the read-only link is a capability plus UI client view, not server
 > authorisation; backend manual; validation structural; events/staging open.
@@ -272,7 +272,7 @@ honesty, backend manual boundary.
 > misleading — so I made it explicit. Next: Entra, APIM, short-lived SAS,
 > server-side validation.”
 
-**[CUT]** region clause/secondary gaps; keep identity boundary, demo disclosure,
+**[CUT]** region clause/secondary gaps; keep identity boundary, licensed-photo disclosure,
 focused lesson, next steps. Do not overrun.
 
 ---
@@ -302,7 +302,7 @@ declaration.
 5. E2E/reconcile log text → show green steps only.
 
 **Never cut:** complete CRUD cycle; five URIs; all four advanced features;
-resource group + Key Vault/MI + alerts; identity boundary; stock-demo disclosure;
+resource group + Key Vault/MI + alerts; identity boundary; licensed-photo disclosure;
 focused reflection; AI acknowledgment; face at open/close; ≤5:00.
 
 ## Hard reset before recording

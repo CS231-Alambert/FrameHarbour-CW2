@@ -596,8 +596,9 @@ async function run() {
   assert(reportResponse.buf.includes(Buffer.from('/DCTDecode')), 'report embeds a JPEG image stream');
   assert(reportResponse.buf.includes(Buffer.from('/Count 2')), 'report has 2 pages');
   const reportReadable = pdfReadable(reportResponse.buf);
-  assert(reportReadable.includes('Taispeántas') && reportReadable.includes('Soilse'), 'report includes real Irish Translator output');
+  assert(reportReadable.includes('soilse órga') && reportReadable.includes('ag lonrú'), 'report includes real Irish Translator output');
   assert(reportReadable.includes('golden aisle lights') && reportReadable.includes('Sentiment: neutral'), 'report includes real Language key phrases + sentiment');
+  assert(!reportReadable.includes('Demo'), 'PDF contains no Demo wording (clean prototype data)');
   assert(!reportReadable.includes('Translation unavailable') && !reportReadable.includes('Insights unavailable'), 'report services succeeded (no unavailable placeholder)');
   assert(reportReadable.includes('20 Nov 2026') && !reportReadable.includes('20 Nov 2026, 00:00') && !reportReadable.includes('00:00'), 'event date is date-only, no fake 00:00');
   assert(reportReadable.includes('22 Dec 2026, 11:44 UTC') && reportReadable.includes('Generated '), 'uploaded/generated timestamps labelled UTC, got date context');

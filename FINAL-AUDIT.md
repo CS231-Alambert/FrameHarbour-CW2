@@ -83,7 +83,7 @@ dialog, persistent download fallback cards, no-match/related Ask UX, race fix.
 Production caveats (after authority check — **not CW2 criterion failures**):
 - No authentication/RBAC/ownership; client view is **UI-only** (CW1 excluded
   identity; documented; do not claim secure portal).
-- Demo photos (59 licensed Unsplash, disclosed; not client work).
+- Prototype photographs (59 licensed Unsplash, disclosed; fictional event names; not client work).
 - Functions deploy manually; no staging/approval/rollback/IaC (not required by
   brief/guidance; documented constraint, not automatic failure).
 - No server-side binary/malware validation; direct IUPS can bypass UI checks;
@@ -350,7 +350,7 @@ Implemented/live:
 - E2E **29 checks PASS** (PDF header/pages/size/JPEG stream, real Irish +
   insights text, draft 403, UI success, client button, axe 0, hygiene 0/0/0).
 - Video: PDF beat `1:45–1:54`; timing shifts RAI `1:12–1:22`, RIPS+History
-  `1:22–1:45`, DIPS `1:54–2:02`; 776 spoken words; target 4:45–4:50, map 4:55
+  `1:22–1:45`, DIPS `1:54–2:02`; 782 spoken words; target 4:45–4:50, map 4:55
   (tight; rehearse). CW1→CW2 rationale includes PDF report as second additive
   extension; docs: `PDF-REPORT.md`.
 - Latest CI after PDF report: see `EVIDENCE.md` top/last entry (recheck Actions
@@ -534,3 +534,61 @@ headings. Removed `<p class="eyebrow">SHARING</p>` above `Access & privacy` and
 their now-unused CSS rule. Main headings/content remain; other `.eyebrow` uses
 (hero event topline, modals, Photo help) unchanged. Deployed static site;
 E2E **31 checks PASS**; axe 0; browser hygiene 0/0/0; baseline 51/8 unchanged.
+
+
+## Seed presentation rebrand + UI cleanup + QnA update (2026-12-28)
+
+**Why:** user feedback: reduce user-visible "Demo" wording (avoid teacher mistaking
+the whole solution for generated/sample content; no overclaim), clean up UI
+hierarchy after incremental additions. Still a prototype; licensed Unsplash
+photos, fictional event names, not client work; disclosure kept in footer + PDF
+provenance + docs/video.
+
+**Seed data (presentation cleanup; not user edits / no activity backfill):**
+- 59 captions stripped leading `Demo · ` via normal **UIPS** (41 already cleaned
+  earlier): sample `51-aisle-lights`: `golden aisle lights glowing at dusk, not at
+  once`; 0 captions contain Demo; all 51/8 counts unchanged; 51/51 inspected.
+- 59 `eventName` values updated in Cosmos assets via one-off seed migration
+  (UIPS rejects `eventName` as non-editable): `evt-cw2-demo` → **Harbour Wedding —
+  Belfast**; `evt-cw2-conference` → **Harbour Design Summit 2026**; 51/8 docs;
+  eventIDs, schema, blobs, status preserved. Old History snapshots on 51/41 still
+  contain old `Demo ·` text (append-only; not rewritten); no activity was written
+  for this maintenance.
+- `js/config.js` + `.example` names updated; GitHub Actions secret
+  `FRAMEHARBOUR_CONFIG` updated **2026-12-27T16:02:33Z** (source of CI config).
+- `faq/frameharbour-faq.json` id14 answer/questions rewritten: prototype gallery,
+  59 licensed Unsplash photographs, natural captions, fictional event names, no
+  client data; QnA authoring PATCH + production deployment redeployed; runtime
+  query verified (`confidence 1.0`, new answer). Project remains 20 pairs.
+
+**PDF:** no `Demo` anywhere; caption/event clean; provenance adds **“Prototype
+report — licensed Unsplash photograph; event names are fictional; not client
+work.”**; live report **2,514,045 bytes, 2 pages, `/DCTDecode`**, real Irish
+`soilse órga na pasáiste ag lonrú ag tráthnóna, ní ag an am céanna`, real key
+phrases `golden aisle lights`, `dusk`, sentiment neutral (positive 4% / neutral
+82% / negative 14%); E2E asserts `!reportReadable.includes('Demo')`, date-only
+event date, UTC times, real Irish + insights. E2E 31 checks PASS.
+
+**UI cleanup (no new functions/pages; CW1 palette/fonts/main structure kept):**
+- Hero: admin primary is now **Upload photos** (redundant admin Browse gallery
+  removed); `Copy client link` + `Preview client view` grouped in `.hero-share`
+  (small outline buttons; still `.admin-only`); Ask a question remains a text
+  link; client keeps Browse gallery primary + Ask + Request access.
+- Detail: `Download PDF report` row is now a compact **Photo report** card
+  (`report-title` + 1-line hint `2-page PDF · RIPS canonical + original JPEG ·
+  translation & insights` + button), not a long debug banner; Inspector result
+  card and History unchanged in behavior.
+- Footer adds one provenance line: **“Prototype gallery — 59 licensed Unsplash
+  photographs; event names are fictional. Not client work.”** Access privacy says
+  `Prototype data contains no client PII`; QnA id14 carries the prototype
+  disclosure.
+- Earlier same-day UI fixes remain: no top-nav Sharing/Help; no yellow eyebrows
+  above Access/Help cards.
+- Live: static deployed; E2E **31 checks PASS**; axe 0; hygiene 0/0/0; local
+  `npm run test:local` PASS. Baseline 51/8, 48/2/1 + 7/1/0; no E2E assets.
+
+**Residual internal Demo strings (not user-facing):** event IDs `evt-cw2-demo` /
+`evt-cw2-conference` (URLs/APIs), `demo-assets/` source folder, old History
+snapshots for 51/41, historical EVIDENCE/docs, tests fixtures. User-facing UI,
+PDF, QnA pair 14, footer/provenance now clean with disclosure. Word count video
+script **782 spoken words**; target 4:45–4:50, map 4:55 (still tight; rehearse).

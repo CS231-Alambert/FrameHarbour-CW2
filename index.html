@@ -53,10 +53,12 @@
         <p class="link-state"><span class="link-dot" aria-hidden="true"></span> <span id="linkStateText">Read-only link · 30-day expiry</span></p>
         <p class="small muted client-only client-mode-note"><strong>Read-only client view</strong> · photographer tools are hidden in this presentation. Server-side roles remain a production roadmap item.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#gallerySection">Browse gallery</a>
-          <a class="btn btn-outline-dark admin-only" href="#uploadModal" data-open-upload>Upload photos</a>
-          <button id="copyLinkBtn" class="btn btn-outline-dark admin-only" type="button" title="Copy the read-only client gallery link">Copy client link</button>
-          <a id="previewClientLink" class="btn btn-outline-dark admin-only" href="?view=client" title="Open the read-only client view">Preview client view</a>
+          <a class="btn btn-primary client-only" href="#gallerySection">Browse gallery</a>
+          <a class="btn btn-primary admin-only" href="#uploadModal" data-open-upload>Upload photos</a>
+          <span class="hero-share admin-only">
+            <button id="copyLinkBtn" class="btn btn-outline-dark btn-sm admin-only" type="button" title="Copy the read-only client gallery link">Copy client link</button>
+            <a id="previewClientLink" class="btn btn-outline-dark btn-sm admin-only" href="?view=client" title="Open the read-only client view">Preview client view</a>
+          </span>
           <button id="askHelpBtn" class="btn btn-link" type="button" title="Ask the Gallery QnA a question">Ask a question</button>
           <a id="accessLink" class="btn btn-link client-only" href="#accessCard">Request access</a>
         </div>
@@ -131,7 +133,7 @@
             <div class="access-item">
               <span class="access-label">Privacy</span>
               <strong>Invite-only link</strong>
-              <small>Demo data contains no client PII</small>
+              <small>Prototype data contains no client PII</small>
             </div>
           </div>
           <div class="access-actions">
@@ -173,6 +175,7 @@
     <div class="container-xl footer-inner">
       <span>FrameHarbour · private delivery</span>
       <span id="footerEvent">—</span>
+      <span class="footer-provenance">Prototype gallery — 59 licensed Unsplash photographs; event names are fictional. Not client work.</span>
       <span><a href="#accessCard">Privacy &amp; access</a><span id="footerContactWrap" hidden> · <a id="footerContact" href="#">Contact</a></span></span>
     </div>
   </footer>
@@ -255,8 +258,11 @@
           </div>
         </div>
         <div class="report-row">
+          <div class="report-copy">
+            <strong class="report-title">Photo report</strong>
+            <span class="report-hint">2-page PDF · RIPS canonical + original JPEG · translation &amp; insights</span>
+          </div>
           <button id="downloadReportBtn" class="btn btn-outline-dark btn-sm" type="button">Download PDF report</button>
-          <span class="report-hint">Server-built from RIPS canonical data + the original JPEG; real Irish translation and language insights are included when available.</span>
           <p id="reportStatus" class="form-status" role="status" aria-live="polite"></p>
         </div>
         <details id="historyPanel" class="history-panel admin-only">

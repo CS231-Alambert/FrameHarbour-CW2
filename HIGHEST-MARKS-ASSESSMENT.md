@@ -122,7 +122,7 @@ demonstration**.
 
 | Criterion | 80+ descriptor (verbatim summary) | What must be visible / demonstrated | Current evidence | Gap / action |
 |---|---|---|---|---|
-| **Implementation 35%** | “exceptional, innovative implementation with all components expertly integrated and functional, of a standard that could be used to teach others” | One asset through the whole lifecycle; native Logic Apps + Blob + Cosmos + SPA working together; no dead UI; edge cases/limitations handled; design matched or differences explained | Native five-endpoint cloud CRUD + live browser automation; **59 licensed demo photos across 2 events** (51 wedding `evt-cw2-demo` + 8 conference `evt-cw2-conference`) with natural captions (`Demo · ...`), 59 real previews, 12/page pagination, bulk upload + drag/drop + auto-inspect, **status distribution 55 published / 3 draft / 1 archived** (tabs exercised: first event 48/2/1, second 7/1/0), **multi-event switcher** with per-event RAI/IUPS/RIPS/UIPS/DIPS routing and `?event=`, **client view** (`?view=client`, event-aware link) read-only presentation + admin view, real **contact mailto** (`2455943464@qq.com`), four advanced features live, **Wave 1 native hardening**, **zero-dependency Chrome-CDP browser E2E in CI** (24 checks incl. temp upload→auto-inspect→edit→delete + cleanup; run `51971034303`); all 59 inspected | No video recording yet; final end-to-end rehearsal; replace demo photos with own if possible |
+| **Implementation 35%** | “exceptional, innovative implementation with all components expertly integrated and functional, of a standard that could be used to teach others” | One asset through the whole lifecycle; native Logic Apps + Blob + Cosmos + SPA working together; no dead UI; edge cases/limitations handled; design matched or differences explained | Native five-endpoint cloud CRUD + live browser automation; **59 licensed Unsplash photographs across 2 events** (51 wedding `evt-cw2-demo` + 8 conference `evt-cw2-conference`) with natural captions (`Demo · ...`), 59 real previews, 12/page pagination, bulk upload + drag/drop + auto-inspect, **status distribution 55 published / 3 draft / 1 archived** (tabs exercised: first event 48/2/1, second 7/1/0), **multi-event switcher** with per-event RAI/IUPS/RIPS/UIPS/DIPS routing and `?event=`, **client view** (`?view=client`, event-aware link) read-only presentation + admin view, real **contact mailto** (`2455943464@qq.com`), four advanced features live, **Wave 1 native hardening**, **zero-dependency Chrome-CDP browser E2E in CI** (24 checks incl. temp upload→auto-inspect→edit→delete + cleanup; run `51971034303`); all 59 inspected | No video recording yet; final end-to-end rehearsal; replace demo photos with own if possible |
 | **Use of Azure Resources 35%** | “masterful use of Azure resources, flawless deployment and integration … could be used to teach others” | Show actual resource group, Storage, Cosmos, five Logic Apps, API connections, Functions, Translator, Language+Search, App Insights/CI; show how they interact; show run history | Live RG has all; API connections Connected; Functions inspect/translate/insights/qna; App Insights exists (`frameharbour-inspect-20261120`); GitHub Actions success; **auto-deploy to `$web` with scoped SAS + static smoke + per-event read-only cloud health + browser E2E** (latest green `51971034303`); **Azure Monitor action group + five Logic Apps failure alerts** (`RunsFailed > 4 / 15m`); **RAI Wave 2 continuation pagination** (5 pages = 51 unique + 1 page = 8 for the second event; health-checked); **2 event partitions**, 118 blobs/59 docs, no orphan resources; **Key Vault `frameharbour-kv-20261226` + Function system-assigned MI**, Translator/Language/QnA keys as Key Vault references; **8 alerts** (5 Logic Apps + Function `Http5xx` + Function latency + KQL Function error logs), Log Analytics workspace + diagnostics, **monthly budget** (80% actual / 100% forecast), GitHub scheduled uptime probe; **read-only CI reconciliation** (59 docs ↔ 118 blobs, 0 missing/unreferenced); **axe WCAG A/AA 0 violations** in E2E | Show resources + run history + auto-deploy/E2E + Key Vault/MI/8 alerts/budget in video; no dead resources |
 | **Advanced Features 20%** | “advanced features integrated at an expert level, adding significant value … teachable” | Four features clearly identified, working on the same asset, and explained why they add value to the use case | **4 advanced features**: (1) JPEG inspector Function — automatic after upload + manual, writes width/height; (2) Translator Function — server-side Welsh/Irish/French/Spanish caption translation; (3) **Azure AI Language** insights Function — key phrases + sentiment, clickable chips search the gallery; (4) **Custom QnA** (Lab 11) — 20-pair project (14 platform + 6 contextual Photo help) on Language + Search; **Photo help inside the asset lightbox fills answers from the selected photo and links to core actions** (Download original, Edit caption, Translate caption, Inspect image now, Review delete dialog — Cancel keeps photo; only Delete permanently calls DIPS); **QnA context is server-verified through RIPS (forged browser context ignored; canonical metadata)**; Gallery help for platform tasks; tests + live UI + E2E + forged-context test verified | Show QnA tied to a selected photo and its action in the video (including `asset verified via RIPS` and client-view read-only gating), not just a generic FAQ; disclose QnA is curated/non-generative and RIPS fallback is unverified |
 | **Video Quality 10%** | “exemplary video of a highly professional, publishable standard, clearly structured, that could be used to teach others” | Face, clear audio, strong opening, logical sections, strong closing reflection, strict ≤5:00, no secrets/test data | No recording yet; `VIDEO-SCRIPT.md` (4:45–4:50 target; timing map to 4:55 ceiling; 743 spoken words; **62s Advanced quality-tier block**), `ADVANCED-FEATURES.md`, `VIDEO-RUNBOOK.md`, `VIDEO-PLAN.md` and `AZURE-EVIDENCE-MAP.md` updated for 2 events, 48/2/1 tabs, contact, Key Vault/MI, 8 alerts/Log Analytics/budget, client view, 24-check E2E and honest B-round limits | Record at 4:45–4:50 (hard stop 5:00); include brief code, resources, URIs, advanced, differences, AI acknowledgment, focused reflection |
@@ -406,7 +406,7 @@ Implemented/live:
 - E2E **29 checks PASS** (PDF header/pages/size/JPEG stream, real Irish +
   insights text, draft 403, UI success, client button, axe 0, hygiene 0/0/0).
 - Video: PDF beat `1:45–1:54`; timing shifts RAI `1:12–1:22`, RIPS+History
-  `1:22–1:45`, DIPS `1:54–2:02`; 776 spoken words; target 4:45–4:50, map 4:55
+  `1:22–1:45`, DIPS `1:54–2:02`; 782 spoken words; target 4:45–4:50, map 4:55
   (tight; rehearse). CW1→CW2 rationale includes PDF report as second additive
   extension; docs: `PDF-REPORT.md`.
 - Latest CI after PDF report: see `EVIDENCE.md` top/last entry (recheck Actions
@@ -590,3 +590,61 @@ headings. Removed `<p class="eyebrow">SHARING</p>` above `Access & privacy` and
 their now-unused CSS rule. Main headings/content remain; other `.eyebrow` uses
 (hero event topline, modals, Photo help) unchanged. Deployed static site;
 E2E **31 checks PASS**; axe 0; browser hygiene 0/0/0; baseline 51/8 unchanged.
+
+
+## Seed presentation rebrand + UI cleanup + QnA update (2026-12-28)
+
+**Why:** user feedback: reduce user-visible "Demo" wording (avoid teacher mistaking
+the whole solution for generated/sample content; no overclaim), clean up UI
+hierarchy after incremental additions. Still a prototype; licensed Unsplash
+photos, fictional event names, not client work; disclosure kept in footer + PDF
+provenance + docs/video.
+
+**Seed data (presentation cleanup; not user edits / no activity backfill):**
+- 59 captions stripped leading `Demo · ` via normal **UIPS** (41 already cleaned
+  earlier): sample `51-aisle-lights`: `golden aisle lights glowing at dusk, not at
+  once`; 0 captions contain Demo; all 51/8 counts unchanged; 51/51 inspected.
+- 59 `eventName` values updated in Cosmos assets via one-off seed migration
+  (UIPS rejects `eventName` as non-editable): `evt-cw2-demo` → **Harbour Wedding —
+  Belfast**; `evt-cw2-conference` → **Harbour Design Summit 2026**; 51/8 docs;
+  eventIDs, schema, blobs, status preserved. Old History snapshots on 51/41 still
+  contain old `Demo ·` text (append-only; not rewritten); no activity was written
+  for this maintenance.
+- `js/config.js` + `.example` names updated; GitHub Actions secret
+  `FRAMEHARBOUR_CONFIG` updated **2026-12-27T16:02:33Z** (source of CI config).
+- `faq/frameharbour-faq.json` id14 answer/questions rewritten: prototype gallery,
+  59 licensed Unsplash photographs, natural captions, fictional event names, no
+  client data; QnA authoring PATCH + production deployment redeployed; runtime
+  query verified (`confidence 1.0`, new answer). Project remains 20 pairs.
+
+**PDF:** no `Demo` anywhere; caption/event clean; provenance adds **“Prototype
+report — licensed Unsplash photograph; event names are fictional; not client
+work.”**; live report **2,514,045 bytes, 2 pages, `/DCTDecode`**, real Irish
+`soilse órga na pasáiste ag lonrú ag tráthnóna, ní ag an am céanna`, real key
+phrases `golden aisle lights`, `dusk`, sentiment neutral (positive 4% / neutral
+82% / negative 14%); E2E asserts `!reportReadable.includes('Demo')`, date-only
+event date, UTC times, real Irish + insights. E2E 31 checks PASS.
+
+**UI cleanup (no new functions/pages; CW1 palette/fonts/main structure kept):**
+- Hero: admin primary is now **Upload photos** (redundant admin Browse gallery
+  removed); `Copy client link` + `Preview client view` grouped in `.hero-share`
+  (small outline buttons; still `.admin-only`); Ask a question remains a text
+  link; client keeps Browse gallery primary + Ask + Request access.
+- Detail: `Download PDF report` row is now a compact **Photo report** card
+  (`report-title` + 1-line hint `2-page PDF · RIPS canonical + original JPEG ·
+  translation & insights` + button), not a long debug banner; Inspector result
+  card and History unchanged in behavior.
+- Footer adds one provenance line: **“Prototype gallery — 59 licensed Unsplash
+  photographs; event names are fictional. Not client work.”** Access privacy says
+  `Prototype data contains no client PII`; QnA id14 carries the prototype
+  disclosure.
+- Earlier same-day UI fixes remain: no top-nav Sharing/Help; no yellow eyebrows
+  above Access/Help cards.
+- Live: static deployed; E2E **31 checks PASS**; axe 0; hygiene 0/0/0; local
+  `npm run test:local` PASS. Baseline 51/8, 48/2/1 + 7/1/0; no E2E assets.
+
+**Residual internal Demo strings (not user-facing):** event IDs `evt-cw2-demo` /
+`evt-cw2-conference` (URLs/APIs), `demo-assets/` source folder, old History
+snapshots for 51/41, historical EVIDENCE/docs, tests fixtures. User-facing UI,
+PDF, QnA pair 14, footer/provenance now clean with disclosure. Word count video
+script **782 spoken words**; target 4:45–4:50, map 4:55 (still tight; rehearse).

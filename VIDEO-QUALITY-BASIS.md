@@ -400,5 +400,5 @@ PDF (2,513,978 bytes; `/DCTDecode`; real text verified via inflated content
 streams); published-only 403 for drafts; admin+client button; client-safe/no
 audit data; additive report export. E2E **31 checks**; 6 Functions / 6 KV refs.
 Video PDF beat 1:45–1:54; RAI 1:12–1:22; RIPS+History 1:22–1:45; DIPS 1:54–2:02;
-776 spoken words; still tight vs 4:55. Not AI/audit/security report; no QnA/
+782 spoken words; still tight vs 4:55. Not AI/audit/security report; no QnA/
 restore/WORM; JPEG-only; no PNG.
