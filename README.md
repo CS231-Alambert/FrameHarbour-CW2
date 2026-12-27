@@ -39,7 +39,7 @@ read-only **History** panel: server-assigned version/time/diff in Cosmos
 `activity` (`/assetID`), written by the 5th Function `/api/activity`. A 6th Function `/api/report` builds the PDF export. Events:
 upload → inspector → edit/status → delete. Actor and snapshots are **claimed**
 (no login/RBAC); admin-only UI, client view hides it (UI-only); no restore.
-See `ACTIVITY-TRAIL.md`. E2E is now **31 checks**.
+See `ACTIVITY-TRAIL.md`. E2E is now **31 checks**. Extra live API edge tests: **`npm run test:edge`** (59 checks; temp asset cleaned; see `EDGE-LIVE-TESTS.md`).
 
 **PDF photo report (additive, 2026-12-27):** the same detail has **Download PDF report** (admin + client, published only): server-side `/api/report` reads **RIPS canonical + original JPEG**, includes real Irish Translator + Language insights, and returns a 2-page PDF (photo, metadata, translation, insights, provenance). JPEG-only; client-safe; original download unchanged; not AI/audit. See `PDF-REPORT.md`.
 

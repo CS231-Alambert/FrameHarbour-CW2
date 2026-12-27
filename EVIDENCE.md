@@ -1372,3 +1372,35 @@ event date, UTC times, real Irish + insights. E2E 31 checks PASS.
 snapshots for 51/41, historical EVIDENCE/docs, tests fixtures. User-facing UI,
 PDF, QnA pair 14, footer/provenance now clean with disclosure. Word count video
 script **782 spoken words**; target 4:45–4:50, map 4:55 (still tight; rehearse).
+
+
+## Extra live edge-case suite (2026-12-28)
+
+Added `scripts/edge-live.mjs` + `npm run test:edge` + `EDGE-LIVE-TESTS.md`;
+**59 checks, 0 failed, EDGE LIVE PASS** against live Azure (manual/live, not in
+CI; CI stays unit/mock + 31-check browser E2E + reconcile). Covers:
+- baseline invariants (51+8, 48/2/1+7/1/0, 51 inspected, no Demo in captions/
+  eventNames); RIPS missing id / wrong X-Event-ID → 404; canonical 51 = 2400×3600
+- Inspector: missing url → 400, disallowed host → 400, real 51 → 2400×3600,
+  temp fixture → 320×200
+- Report: missing/invalid lang → 400, draft → 403/no PDF, missing asset → 404,
+  ga → 200 2-page `/DCTDecode` with real Irish/insights/clean event/no Demo/no
+  00:00/prototype provenance; fr/es/cy each → 200 + correct language section;
+  re-seeded 41 → 200 clean caption
+- Activity: missing/unsafe params → 400, OPTIONS 204, invalid action → 400,
+  oversized → 413, no-op inspect → `saved:false skipped` + no History version
+- Translator ga/fr/es/cy real translations, empty → 400, >180 → 400; Insights
+  real key phrases/sentiment neutral, empty → 400, >500 → 400; QnA pair 14 new
+  prototype/Unsplash answer, empty → 400
+- temp CRUD: IUPS 201, RAI/RIPS, ETag, Inspector 320×200, UIPS 200; **stale ETag
+  → 412 and no overwrite**; **forbidden filePath/eventID/userID → 400 and not
+  applied**; no-op activity did not add a version; DIPS 204 → RIPS 404 → RAI 51,
+  no TEST-EDGE → original+preview Blob HEAD 404 → final 51/8 + 51 inspected
+- media blob count read-only via Azure CLI = **118**; baseline 51/8 unchanged;
+  seed/History/report data untouched by edge tests (temp only; no activity for
+  temp asset). Not covered: live non-JPEG 415, offline/cold-start, 20MB/50-file
+  upload limits, QnA RIPS-down fallback, PDF service-failure path, full
+  responsive matrix beyond E2E axe — see `EDGE-LIVE-TESTS.md`.
+- Local suites after: `npm run test:local` PASS; `cloud-health` PASS; E2E 31
+  PASS; latest CI before this docs commit #91 success; this commit will produce
+  a new CI run.

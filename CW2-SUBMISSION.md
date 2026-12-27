@@ -94,6 +94,7 @@ Live site: **https://frameharbour20261120.z7.web.core.windows.net/**
 - Local regression: `npm run test:local` PASS; unit tests incl. QnA RIPS
   verification + UI-language audit; read-only cloud health PASS.
 - E2E **31 checks PASS** (local + CI); `tests/activity.test.mjs` in local suite + CI.
+- Extra live edge suite **`npm run test:edge`**: **59 checks, 0 failed, EDGE LIVE PASS** (API negative/validation, stale ETag 412, UIPS allowlist 400, Inspector, 4-language Translator, Insights, QnA pair 14, PDF ga/fr/es/cy + draft 403/no Demo, activity no-op skip, temp CRUD/DIPS cleanup); baseline 51/8, 118 blobs; see `EDGE-LIVE-TESTS.md`.
 - Real-mouse download: `51-aisle-lights.jpg` 2,508,008 B saved; Download-selected
   cards + manual fallback verified.
 
