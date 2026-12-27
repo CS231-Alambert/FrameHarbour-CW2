@@ -25,7 +25,7 @@ VS Code code glimpse (optional 1–2s) is only supporting explanation, not a
 | **URIs without placeholders** | `URI-TABLE.md` is the conceptual contract. For the video show **`dev/tmp/recording-uri-table.md`** — generated from live `js/config.js` by `node scripts/make_recording_uri_table.mjs`; it has **actual Logic App names + actual trigger hosts/paths**, with query/signature omitted. No `<logic-app-host>` placeholder, no `?sig=`, no raw config. It is local/gitignored, not committed. |
 | **Advanced band** | 4 features live. **70–79 already requires “expertly integrated … synthesis with core”; 80+ adds “expert level, significant value, teachable.”** Not “good integration” (that wording is 60–69). 4 is enough; **no fifth**. |
 | **Translator** | Live endpoint `https://api.cognitive.microsofttranslator.com` is the real Azure Translator v3 global endpoint (resource `frameharbour-translator-20261120`, region `eastasia`). It is an API, not a webpage: `/` → 404 is expected. Show resource/config/code + real Irish output; never open root as a webpage. |
-| **Latest CI** | Do not rely on a run ID written in a doc. On recording day open GitHub Actions and use the actual latest green run; last audited **`51975532507`** (`5de5ffa`). Docs commits after that may have newer runs. |
+| **Latest CI** | Do not rely on a run ID written in a doc. On recording day open GitHub Actions and use the actual latest green run; last audited **`52118237484`** (#78, `69ee0ec`; Option A). Docs commits after that may have newer runs. |
 | **Submission** | Only the video is submitted (Panopto preferred / Blackboard Ultra). Local code/docs are shown only inside the video as evidence; they are not separately submitted. |
 
 ## 0. The rule for the recording
@@ -102,7 +102,7 @@ clean selection/cursor at the noted lines:
 | 7 | `functions/qna/index.js` | `63–95` `verifyContext`; `170–180` verified flags | **the one code glimpse to prioritise**: never trust browser context; RIPS re-read; id+event match |
 | 8 | `.github/workflows/build.yml` | `14–16` build job; `75–77` deploy; `139–148` E2E + reconcile | show CI jobs that actually ran |
 | 9 | `faq/frameharbour-faq.json` | `1–20` only (optional) | 20 curated pairs; not generative; don’t show as the engine |
-| 10 | `scripts/e2e-live.mjs` | `848` `E2E PASS — 28 checks` (optional) | test proof; don’t scroll code |
+| 10 | `scripts/e2e-live.mjs` | `921` `E2E PASS — 28 checks` (optional) | test proof; don’t scroll code |
 
 Optional: open a native workflow **designer/run history in Portal** (e.g.
 `frameharbour-native-iups`) instead of the raw JSON; raw native workflow JSON can
@@ -153,7 +153,7 @@ recording.
 | **3:07–3:19** | A live | optional 2s `functions/insights/index.js:55–75` | Analyze caption → `Sentiment: neutral · 93% confidence` + chips; click chip → gallery search; clear | “Key phrases + sentiment with confidence; chips become search; text analysis, not image vision; not persisted.” |
 | **3:19–3:46** | A live | **`functions/qna/index.js:63–95`** (2s); optional `faq:1–20` | Photo help → How do I download? filled answer + meta `asset verified via RIPS`; Edit focus; **Delete impact → Review dialog → Cancel** (photo stays, count 51); Access → Preview client view; mutating actions gone | “20 curated pairs, not generative — deterministic/testable. **The rule I’d teach:** never trust browser context — RIPS re-read; verified only on id+event match; forged context ignored. Delete impact opens Review; Cancel keeps photo. Client view = presentation only, not server authorisation.” |
 | **3:46–3:50** | A live | — | same screen; pause | “Not four separate demos: Inspector feeds metadata, insights feed search, QnA triggers real tasks. **Value = one asset journey** from upload to safe deletion; **reusable rule** = RIPS-verified metadata + testable curated help.” |
-| **3:50–4:11** | B GitHub + C | `.github/workflows/build.yml:14–16,75–77,139–148`; optional `scripts/e2e-live.mjs:848` | latest green run; steps build → deploy → smoke → health → E2E 28 → reconcile; no secrets/logs | “Front-end auto-deployed; Functions manual host-first zip; OIDC/Kudu blocked (honest boundary); 24 browser checks incl. forged context, Review, Ask, download, temp CRUD; reconciliation 0 orphans.” |
+| **3:50–4:11** | B GitHub + C | `.github/workflows/build.yml:14–16,75–77,139–148`; optional `scripts/e2e-live.mjs:921` | latest green run; steps build → deploy → smoke → health → E2E 28 → reconcile; no secrets/logs | “Front-end auto-deployed; Functions manual host-first zip; OIDC/Kudu blocked (honest boundary); 28 browser checks incl. History/activity, forged context, Review, Ask, download, temp CRUD; reconciliation 0 orphans.” |
 | **4:11–4:38** | Camera or A Access | cue only: `CW2-SUBMISSION.md:92–107`, `SYSTEM-REVIEW.md:65–98` | face/camera or Access panel/final gallery | Differences + limits + **one** focused lesson; don’t read roadmap; no overclaim |
 | **4:38–4:55** | Camera D | — | face visible; timer ≤4:55 | close; 5 CRUD, 4 advanced, Key Vault, 8 alerts, limits stated; **true AI acknowledgment**; thank you |
 
@@ -200,7 +200,7 @@ is the code” without pointing at a line; show full JSON/YAML with identifiers.
 `ARCHITECTURE.md` (excerpt), **`dev/tmp/recording-uri-table.md`** (local-only; generated; no query/sig), `URI-TABLE.md` (contract; do not show its conceptual base as the URI evidence),
 `js/app.js` (not config), `functions/inspect|translate|insights|qna/index.js`,
 `faq/frameharbour-faq.json` (optional; source content, not the engine),
-`.github/workflows/build.yml`, `scripts/e2e-live.mjs` (line 848), `tests/*.mjs`
+`.github/workflows/build.yml`, `scripts/e2e-live.mjs` (line 921), `tests/*.mjs`
 and `tests/fixtures/test.jpg` (fixture only as upload demo),
 `infra/workflows-native/*.json` only via action names/designer (avoid raw
 connection IDs), `transcript` files? not as video evidence.

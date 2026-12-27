@@ -323,3 +323,4 @@ This strengthens Implementation/Azure integration/product feedback loop but
 does not change the core verdict: **80+ competitive; video still unrecorded;
 ~80 central if video is clean (78–84)**. Earlier counts (24 checks, 4 Functions,
 4 KV refs) are superseded where stale; historical sections retained.
+Latest verified CI after Option A: **run #78, ID `52118237484`, `69ee0ec`** — success (28-check E2E).

@@ -1102,3 +1102,5 @@ Classmate feedback → user selected Option A. Implemented/live:
   + settings; cost negligible.
 - Docs: `ACTIVITY-TRAIL.md`, `CLASSMATE-FEEDBACK.md`, `CW2-SUBMISSION.md`,
   `ARCHITECTURE.md`, `CODE-AUDIT.md`, video docs, etc.
+
+- CI after Option A: **run #78, ID `52118237484`, commit `69ee0ec` — success** (activity unit test + 28-check E2E).

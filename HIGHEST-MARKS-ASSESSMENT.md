@@ -379,3 +379,4 @@ Vault refs**, **28-check E2E** + `tests/activity.test.mjs`, 747 spoken words
 depth slightly stronger; no change to the ~80 central estimate (80+ still
 video-dependent; no video recorded). See `ACTIVITY-TRAIL.md`,
 `CW2-SUBMISSION.md`, `ARCHITECTURE.md`.
+Latest verified CI after Option A: **run #78, ID `52118237484`, `69ee0ec`** — success (28-check E2E).

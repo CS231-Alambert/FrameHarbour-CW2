@@ -20,7 +20,7 @@
   secrets `translator-key`, `language-key`, `qna-key`, `rips-url`; app settings are Key Vault refs.
 - CI: build + auto-deploy + static smoke + two-event health + **28-check E2E**
   (axe admin/client) + **read-only reconciliation**; latest verified green at audit
-  **`51975532507`** (`5de5ffa`); **recheck latest Actions run on recording day**; uptime dispatch `51943717706`.
+  **`52118237484`** (run #78, `69ee0ec`; after Option A); **recheck latest Actions run on recording day**; uptime dispatch `51943717706`.
 - Demo photos are **licensed Unsplash**, not Da Liu’s/client’s; 8 conference
   author names unresolved locally. Disclose.
 

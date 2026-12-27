@@ -207,3 +207,11 @@ are trimmed to keep the total at 4:55/4:50 target (see `VIDEO-SCRIPT.md`).
 - Azure: Cosmos container `activity`; Key Vault secret `cosmos-key`; Function
   settings `COSMOS_*`; deployed Function zip + static site; no other resources
   changed.
+
+
+## Latest verified CI (2026-12-27)
+
+- GitHub Actions **run #78, ID `52118237484`, commit `69ee0ec`** — **success**:
+  build/tests (incl. `tests/activity.test.mjs`), deploy, health, **28-check E2E**,
+  reconciliation. Recording day: open the current latest green run; do not rely
+  on a stored ID.
